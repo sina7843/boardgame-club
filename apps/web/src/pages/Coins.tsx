@@ -68,7 +68,10 @@ export function CoinsPage() {
             </div>
             {sub.data.premium && <span className="ac-cap">{faNum(left)} روز مانده</span>}
             <div className="ac-premium2__ctas">
-              {day && <Button size="sm" loading={busy === day.key} disabled={day.cost > d.balance || !!busy} onClick={() => spend(day.key)}>۱ روز با <Coin amount={day.cost} size="sm" /></Button>}
+              {/* Not enough coins: a quiet line instead of a greyed-out token inside the card. */}
+              {day && (day.cost <= d.balance
+                ? <Button size="sm" loading={busy === day.key} disabled={!!busy} onClick={() => spend(day.key)}>۱ روز با <Coin amount={day.cost} size="sm" /></Button>
+                : <span className="ac-cap">۱ روز پریمیوم با {faNum(day.cost)} سکه؛ {faNum(day.cost - d.balance)} سکه دیگر لازم است</span>)}
               <Button size="sm" href="/plans">پلن‌ها</Button>
             </div>
           </Card>

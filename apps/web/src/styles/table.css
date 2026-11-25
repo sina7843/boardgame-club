@@ -17,7 +17,14 @@ html[data-immersive] .app-page { gap: 0; }
 .tbl-seats .bgv-lobbyseat > .bgv-identity { min-inline-size: 0; }
 .tbl-seats { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .tbl-rules { display: grid; gap: var(--space-2); }
-.tbl-rules > .bgv-listitem, .tbl-rules > * { border-radius: var(--radius-md); background: var(--surface-sunken); }
+/* Rule tiles (reference .ts-rule): white tile with a hairline frame and a plain inline icon; no tinted box inside the card. */
+.tbl-rule { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface);
+  box-shadow: var(--shadow-ring); font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.tbl-rule > .bgv-icon { flex: none; color: var(--heading); margin-block-start: 2px; }
+.tbl-rule b { display: block; font-size: 14px; color: var(--text); }
+/* Invite link (reference .ts-link): the field and a separate «کپی» token side by side. */
+.tbl-link { display: flex; align-items: flex-end; gap: var(--space-2); }
+.tbl-link > .bgv-field { flex: 1; min-inline-size: 0; }
 .tbl-lobbychat { block-size: 460px; }
 
 /* Game */
@@ -130,7 +137,7 @@ html[data-immersive] .app-page { gap: 0; }
     padding: var(--space-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); }
   .tbl-lobbybar__note { margin: 0; }
   .tbl-lobbybar__row { display: flex; align-items: center; gap: var(--space-3); }
-  .tbl-lobbybar__row > .bgv-btn:not(.bgv-btn--icon) { flex: 1; }
+  .tbl-lobbybar__row > :is(.bgv-btn--primary, .bgv-btn--secondary):not(.bgv-btn--icon) { flex: 1; }
   .tbl-lobbyroot-pad { display: block; block-size: 160px; }
 }
 
@@ -208,12 +215,14 @@ html[data-immersive] .app-page { gap: 0; }
   .tbl-own__body { flex: 1; display: flex; flex-direction: column; min-block-size: 0; }
   .tbl-own__body > .ch { flex: 1; }
 }
-.tbl-ownres { display: grid; gap: var(--space-3); padding: 0 20px var(--space-3); }
+.tbl-ownres { display: grid; gap: var(--space-3); padding: 0 20px var(--space-3); min-inline-size: 0; }
 .tbl-ownres__rating { margin: 0; text-align: center; font-size: 14px; color: var(--text); }
 .tbl-ownres__up { color: var(--success); font-weight: 700; }
 .tbl-ownres__down { color: var(--danger); font-weight: 700; }
 .tbl-ownres__btns { display: grid; gap: var(--space-2); }
-.tbl-ownres__foot { display: flex; justify-content: center; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
+/* Wraps: a nowrap row here sets the min-content width of the chess end card's grid track, which then overflows its
+   400px card and is cut on the inline-end (left) side in RTL (QA: result card clipped). */
+.tbl-ownres__foot { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); }
 .tbl-ownt { display: grid; gap: var(--space-2); background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-card), var(--shadow-ring); padding: var(--space-3); }
 .tbl-ownt__round { display: flex; align-items: center; gap: var(--space-2); font-size: 14px; color: var(--text); text-decoration: none; }
 .tbl-ownt__round b { color: var(--heading); }
@@ -348,7 +357,7 @@ html[data-immersive] .app-page { gap: 0; }
 .gf-seat__meta { grid-column: 2 / 4; }
 
 /* result over the whole felt column (the board stays reachable with «تاریخچهٔ حرکت‌ها و صفحهٔ بازی») */
-.gf-over { position: absolute; inset: 0; z-index: calc(var(--z-felt) + 1); display: grid; place-items: center; overflow: auto; padding: var(--space-3); background: var(--scrim); }
+.gf-over { position: absolute; inset: 0; z-index: calc(var(--z-felt) + 1); display: grid; place-items: safe center; overflow: auto; padding: var(--space-3); background: var(--scrim); }
 .gf-over > .tbl-result { max-inline-size: 100%; }
 
 /* phone: game bar, strip/bar, felt, status line, turn buttons, your bar, fixed 4-item dock */

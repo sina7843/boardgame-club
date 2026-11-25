@@ -227,7 +227,7 @@ function TourCard({ active, onClose, onSkip, onBack, onNext, onCheck }: {
         </div>
         <h2 id="tour-h" className="t-title bgv-row" style={{ margin: 0, flexWrap: 'nowrap' }}>{STEP_ICON[step.target ?? ''] && <Icon name={STEP_ICON[step.target!]!} />}{step.titleFa}</h2>
         <p style={{ margin: 0 }} aria-live="polite">{step.bodyFa}</p>
-        <div className="hm-tour__dots" aria-hidden>{tour.steps.map((s, i) => <span key={s.key} className={cn(i <= index && 'is-on')} />)}</div>
+        <div className="hm-tour__dots" aria-hidden>{tour.steps.map((s, i) => <span key={s.key} className={cn(i <= index && 'is-on', i === index && 'is-cur')} />)}</div>
         <div className="hm-tour__actions tour-card__actions">
           {isTour ? (
             <>

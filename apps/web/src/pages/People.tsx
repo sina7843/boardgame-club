@@ -283,7 +283,7 @@ function ProfileMenu({ items }: { items: Parameters<typeof Menu>[0]['items'] }) 
 }
 
 /** A player's profile. `/me/profile` renders the same page for oneself with `own` (Profile-Own-Desktop): completeness card and shortcuts in `extra`. */
-export function ProfilePage({ userId, own, extra }: { userId?: string; own?: boolean; extra?: ReactNode } = {}) {
+export function ProfilePage({ userId, own, extra, side }: { userId?: string; own?: boolean; extra?: ReactNode; side?: ReactNode } = {}) {
   const phone = usePhone();
   const params = useParams();
   const id = userId ?? params.id ?? '';
@@ -313,7 +313,8 @@ export function ProfilePage({ userId, own, extra }: { userId?: string; own?: boo
   const self = u.relationship === 'self';
   const actions = <>
           {self && <>
-            <Button variant="primary" icon="pencil" href={own ? '/me/studio' : '/me/profile'}>ویرایش پروفایل</Button>
+            {/* Profile-Own: a secondary token on desktop (the header holds the one amber action), primary on the phone. */}
+            <Button variant={phone ? 'primary' : 'secondary'} icon="pencil" href={own ? '/me/studio' : '/me/profile'}>ویرایش پروفایل</Button>
             {own && <Button variant="secondary" icon="eye" href={`/users/${u.id}`}>نمای عمومی</Button>}
             <CopyProfileLink userId={u.id} iconOnly />
           </>}
@@ -423,6 +424,12 @@ export function ProfilePage({ userId, own, extra }: { userId?: string; own?: boo
               )}
             </section>
           )}
+          {own && !u.mastery?.length && (
+            <section className="bgv-card pf-pcard" aria-labelledby="mast-h">
+              <h2 id="mast-h" className="pf-h2">تسلط بر بازی‌ها</h2>
+              <StateBlock kind="empty" title="هنوز تسلطی ثبت نشده" text="با هر بازی تمام‌شده، تسلط شما در آن بازی بالا می‌رود." action={<Button variant="secondary" icon="dices" href="/games">بازی‌ها</Button>} />
+            </section>
+          )}
           {u.mastery && u.mastery.length > 0 && show('games') && (
             <section className="bgv-card pf-pcard" aria-labelledby="mast-h">
               <div className="bgv-row"><h2 id="mast-h" className="pf-h2">تسلط بر بازی‌ها</h2>
@@ -439,6 +446,13 @@ export function ProfilePage({ userId, own, extra }: { userId?: string; own?: boo
           )}
         </div>
         <aside className="pf-profside">
+          {/* Own profile: empty sections keep their card so the side column never collapses (Profile-Own-Desktop). */}
+          {own && !favourites.length && (
+            <section className="bgv-card pf-pcard" aria-labelledby="fav-h">
+              <h2 id="fav-h" className="pf-h2">بازی‌های محبوب</h2>
+              <StateBlock kind="empty" title="بازی محبوبی انتخاب نکرده‌اید" action={<Button variant="secondary" icon="heart" href="/me/studio">انتخاب بازی‌ها</Button>} />
+            </section>
+          )}
           {favourites.length > 0 && show('overview') && (
             <section className="bgv-card pf-pcard" aria-labelledby="fav-h">
               <div className="bgv-row"><h2 id="fav-h" className="pf-h2">بازی‌های محبوب</h2></div>
@@ -477,6 +491,13 @@ export function ProfilePage({ userId, own, extra }: { userId?: string; own?: boo
               ))}</ul>
             </section>
           )}
+          {own && !u.clubs.length && (
+            <section className="bgv-card pf-pcard" aria-labelledby="clubs-h">
+              <h2 id="clubs-h" className="pf-h2">باشگاه‌ها</h2>
+              <StateBlock kind="empty" title="عضو باشگاهی نیستید" action={<Button variant="secondary" icon="shield" href="/clubs">باشگاه‌ها</Button>} />
+            </section>
+          )}
+          {side}
           {u.mutualFriends.length > 0 && show('overview') && (
             <section className="bgv-card pf-mutual" aria-label="دوستان مشترک">
               <span className="bgv-avatars" aria-hidden="true">{u.mutualFriends.slice(0, 3).map((f) => <span key={f.id} className="bgv-avatar bgv-avatar--sm">{[...f.displayName][0]}</span>)}</span>

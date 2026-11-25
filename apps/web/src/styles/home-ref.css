@@ -1686,3 +1686,33 @@
 /* Long Latin titles wrap (2 lines max) instead of running into the meta row. */
 .cx-gamepage .cx-card__body {grid-template-columns:minmax(0,1fr)}
 .cx-gamepage .cx-card__name small {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow-wrap:anywhere;overflow:hidden}
+/* Learn band: without a screenshot the «درباره» card keeps its own height instead of stretching to the steps column. */
+.cx-gamepage .gd-grid--learn>.gd-about:not(:has(.gd-shot)) {align-self:start}
+/* Hero «بیشتر» exists only for the phone clamp. */
+.cx-gamepage .gd-more {display:none}
+/* GameDetail-Phone compact hero (reference .gd-a--ph): 64px box beside title + modes, 3-line summary with «بیشتر»,
+   one row of 4 stats, full-width «بازی سریع» then a 2-column grid of the other actions; no breadcrumb on the phone. */
+@media (max-width:899px) {
+  .cx-gamepage > .gd-crumbs {display:none}
+  .cx-gamepage .gd-a {grid-template-columns:64px minmax(0,1fr)!important;gap:12px!important;padding:16px!important}
+  .cx-gamepage .gd-a .gd-box {inline-size:64px;block-size:64px;grid-column:1;grid-row:1/span 2}
+  .cx-gamepage .gd-a .gd-name {grid-column:2;grid-row:1;font-size:24px;align-self:end}
+  .cx-gamepage .gd-a .gd-name small {font-size:10.5px}
+  .cx-gamepage .gd-a .gd-modes {grid-column:2;grid-row:2;align-self:start;display:flex;flex-wrap:wrap;gap:4px}
+  .cx-gamepage .gd-a .gd-modes span {block-size:22px;padding-inline:7px;font-size:11.5px}
+  .cx-gamepage .gd-a .gd-desc {grid-column:1/-1;font-size:14px;line-height:1.85;margin:0}
+  .cx-gamepage .gd-a .gd-clamp:not(.is-open) {display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .cx-gamepage .gd-a .gd-more {all:unset;display:block;grid-column:1/-1;justify-self:start;margin-block-start:-8px;cursor:pointer;font-size:13.5px;font-weight:800;color:var(--felt-gold);padding-block:4px}
+  .cx-gamepage .gd-a .gd-more:focus-visible {outline:2px solid var(--focus-on-felt);outline-offset:2px;border-radius:var(--radius-xs)}
+  .cx-gamepage .gd-a .gd-stats {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .cx-gamepage .gd-a .gd-stats>li {grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:7px 4px}
+  .cx-gamepage .gd-a .gd-stats>li.gd-statli {display:grid;padding:0}
+  .cx-gamepage .gd-a .gd-stats .gd-statlink {display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;text-align:center;block-size:100%;inline-size:100%;box-sizing:border-box;padding:7px 4px}
+  .cx-gamepage .gd-a .gd-stats .bgv-icon {display:none}
+  .cx-gamepage .gd-a .gd-stats .gd-statlink small .bgv-icon {display:inline-block;inline-size:11px;block-size:11px}
+  .cx-gamepage .gd-a .gd-stats b {font-size:13.5px}
+  .cx-gamepage .gd-a .gd-stats small {font-size:11px}
+  .cx-gamepage .gd-a__acts {grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .cx-gamepage .gd-a__acts .bgv-btn--lg {--_h:46px;font-size:14.5px;padding-inline:10px}
+  .cx-gamepage .gd-a__acts .gd-tlink {grid-column:auto;min-block-size:46px}
+}

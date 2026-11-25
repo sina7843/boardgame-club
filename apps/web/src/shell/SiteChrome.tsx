@@ -135,12 +135,15 @@ export function AccountPopover({ name, sub, initials, src, coins, unreadMessages
   );
 }
 
-/** eNamad trust seal, markup as issued by enamad.ir (the img `code` attribute is part of their snippet). */
+/** eNamad trust seal, markup as issued by enamad.ir (the img `code` attribute is part of their snippet).
+ *  If their image does not load (blocked, offline), the link keeps a local text tile instead of a broken image. */
 export function EnamadSeal() {
+  const [failed, setFailed] = useState(false);
   return (
     <a className="app-page__seal" referrerPolicy="origin" target="_blank" rel="noopener" href="https://trustseal.enamad.ir/?id=8074182&Code=zujYLwMpxeZT6OPGu7uoy0mv35gZtFXi" aria-label="نماد اعتماد الکترونیکی (اینماد)">
-      <img referrerPolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8074182&Code=zujYLwMpxeZT6OPGu7uoy0mv35gZtFXi" alt="نماد اعتماد الکترونیکی" width={125} height={136} loading="lazy"
-        {...{ code: 'zujYLwMpxeZT6OPGu7uoy0mv35gZtFXi' }} />
+      {failed ? <span className="app-page__sealtxt"><Icon name="badge-check" />نماد اعتماد الکترونیکی</span>
+        : <img referrerPolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8074182&Code=zujYLwMpxeZT6OPGu7uoy0mv35gZtFXi" alt="نماد اعتماد الکترونیکی" width={125} height={136} loading="lazy"
+          onError={() => setFailed(true)} {...{ code: 'zujYLwMpxeZT6OPGu7uoy0mv35gZtFXi' }} />}
     </a>
   );
 }
@@ -158,8 +161,12 @@ const SOCIAL = ([['send', 'تلگرام', import.meta.env.VITE_SOCIAL_TELEGRAM],
 
 /** Footer for the public pages only (games, game page, wiki, support, guides, home); never on tables, messages or settings. */
 export function PublicFooter() {
+  // The blurb counts the real catalogue (the DS default text hard-codes a number).
+  const games = useApi<{ items: GameSummary[] }>('/games');
+  const count = games.data?.items.filter((g) => !g.isTestGame).length;
   return (
-    <SiteFooter logo={{ src: '/brand/logo-fa-reversed.svg' }} storeHref={BAZAAR_URL} seal={<EnamadSeal />} social={SOCIAL.length ? SOCIAL : false}
+    <SiteFooter logo={{ src: '/brand/logo-fa-reversed.svg' }} storeHref={BAZAAR_URL}
+      about={`${count ? `${faNum(count)} بردگیم` : 'بردگیم‌های'} محبوب و آنلاین؛ با دوستانت میز بساز یا هم‌بازی پیدا کن.`} seal={<EnamadSeal />} social={SOCIAL.length ? SOCIAL : false}
       columns={[
         { title: 'بازی‌های محبوب', links: [['کاتان آنلاین', '/games/catan'], ['آزول آنلاین', '/games/azul'], ['تیکت تو راید آنلاین', '/games/ticket-to-ride'],
           ['اونو آنلاین', '/games/uno'], ['شطرنج آنلاین', '/games/chess'], ['تخته‌نرد آنلاین', '/games/backgammon']] },

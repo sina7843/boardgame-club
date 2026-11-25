@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import type { GameDetail, PublicProfile } from '@bg/contracts';
-import { Banner, Breadcrumbs, Button, Checkbox, Icon, Identity, PageHead, Segmented, Select, Skeleton, StateBlock, Switch, TextField } from '@bg/ui/bgv';
+import { Banner, Breadcrumbs, Button, Checkbox, Chip, Icon, Identity, PageHead, Segmented, Select, Skeleton, StateBlock, Switch, TextField } from '@bg/ui/bgv';
 import { BotPlay } from '../games/BotPlay.tsx';
 import { userIdentity } from '../lib/bgv.tsx';
 import { api, ApiFailure, useApi } from '../lib/api.ts';
@@ -30,15 +30,18 @@ export function CreateTable() {
   const [invite, setInvite] = useState<string[]>([]);
   const [friendQ, setFriendQ] = useState('');
   const [mode, setMode] = useState<Mode>('custom');
+  const [params] = useSearchParams();
+  const wantBot = params.get('mode') === 'bot';
 
   useEffect(() => {
     if (!g) return;
     // The game's first pace stays the default (many flows rely on it); its matching mode card is selected.
     setPace(g.paces[0]!);
-    setMode(g.paces[0] === 'turn' ? 'link' : 'live');
+    // «بازی با ربات» on the game page opens this page with ?mode=bot.
+    setMode(wantBot && g.botAvailable ? 'bot' : g.paces[0] === 'turn' ? 'link' : 'live');
     setCapacity(g.minPlayers);
     setOptions(Object.fromEntries(g.options.map((o) => [o.key, o.default])));
-  }, [g]);
+  }, [g, wantBot]);
   useEffect(() => {
     if (!g) return;
     setTurnSeconds(defaultTime(pace === 'live' ? g.liveSeconds : g.turnSeconds, pace));
@@ -105,7 +108,7 @@ export function CreateTable() {
                 <button key={m.key} type="button" role="radio" aria-checked={mode === m.key} className={`pg-mode${mode === m.key ? ' is-on' : ''}`} onClick={() => pick(m.key)}>
                   <span className="pg-mode__ic"><Icon name={m.icon} /></span>
                   <span className="pg-mode__text"><b>{m.title}</b><span className="pg-mode__line">{m.line}</span><span className="pg-meta">{m.text}</span></span>
-                  {mode === m.key && <Icon name="circle-check" className="pg-mode__tick" />}
+                  {mode === m.key && <span className="pg-mode__tick" aria-hidden><Icon name="check" size="sm" /></span>}
                 </button>
               ))}
             </div>
@@ -132,7 +135,7 @@ export function CreateTable() {
                       <li key={f.id}><Identity {...userIdentity(f, { size: 'md', sub: 'دعوت فرستاده می‌شود' })} />
                         <Button size="sm" variant="ghost" iconOnly icon="x" onClick={() => setInvite(invite.filter((x) => x !== f.id))}>{`برداشتن ${f.displayName}`}</Button></li>
                     ))}
-                    {empty > 0 && <li className="pg-seats__empty"><span className="pg-meta"><Icon name="user-plus" size="sm" />{faNum(empty)} صندلی خالی، دعوت کنید</span></li>}
+                    {empty > 0 && <li className="pg-seats__empty"><Chip variant="invite" icon="user-plus" onClick={() => document.querySelector<HTMLInputElement>('input[aria-label="جست‌وجوی دوستان"]')?.focus()}>{empty > 1 ? `${faNum(empty)} صندلی خالی` : 'صندلی خالی'}، دعوت کنید</Chip></li>}
                   </ul>
                 </div>
                 <div className="pg-stack">

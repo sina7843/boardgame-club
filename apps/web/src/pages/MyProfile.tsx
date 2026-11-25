@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { avatarKeys, displayNameSchema, parseAvatar, type Me } from '@bg/contracts';
 import { useToast } from '@bg/ui';
-import { Avatar, Button, Card, Chip, Icon, Progress, StateBlock, TextField } from '@bg/ui/bgv';
+import { Avatar, Button, Chip, Icon, Progress, StateBlock, TextField } from '@bg/ui/bgv';
 import { api, ApiFailure } from '../lib/api.ts';
 import { userIdentity } from '../lib/bgv.tsx';
 import { AVATAR_FA, faNum, jalaliDate } from '../lib/format.ts';
@@ -23,7 +23,8 @@ export function CopyProfileLink({ userId, size = 'md', iconOnly = false }: { use
     : <Button variant="secondary" size={size} icon="link" onClick={copy}>کپی لینک پروفایل</Button>;
 }
 
-function ProfileForm({ me }: { me: Me }) {
+/** Display name and simple symbol; lives in Settings › پروفایل (customisation is in Studio). */
+export function ProfileForm({ me }: { me: Me }) {
   const { setMe } = useSession();
   const toast = useToast();
   const [name, setName] = useState(me.displayName);
@@ -115,12 +116,8 @@ export function MyProfile() {
   if (!me) return <StateBlock kind="denied" title="برای ویرایش پروفایل وارد شوید" action={<Button variant="primary" href="/login?next=/me/profile">ورود</Button>} />;
   return (
     <>
-      <ProfilePage userId={me.id} own extra={<OwnExtras me={me} />} />
-      {/* Customisation lives in Studio; only the display name and the invite link stay here. */}
-      <section id="profile-edit" className="bgv-stack" aria-label="حساب و دعوت">
-        <Card title="نام و آواتار" aria-label="نام و آواتار"><ProfileForm me={me} /></Card>
-        <InviteCard />
-      </section>
+      {/* One amber action at most: name editing moved to Settings › پروفایل, customisation is Studio; the invite card sits in the side column. */}
+      <ProfilePage userId={me.id} own extra={<OwnExtras me={me} />} side={<InviteCard />} />
     </>
   );
 }

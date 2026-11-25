@@ -12,6 +12,7 @@ import { notifyFailFa } from '../lib/push.ts';
 import { saveAlertPrefs, useAlertPrefs, usePrefs, type Prefs } from '../lib/prefs.tsx';
 import { useSession } from '../lib/session.tsx';
 import { usePageTitle } from '../lib/usePageTitle.ts';
+import { ProfileForm } from './MyProfile.tsx';
 
 const THEMES: { value: Prefs['theme']; label: string }[] = [{ value: 'system', label: 'مطابق دستگاه' }, { value: 'light', label: 'روشن' }, { value: 'dark', label: 'تیره' }];
 
@@ -103,9 +104,10 @@ export function Settings() {
         <div className="ac-sets"><div className="ac-stack" style={{ gap: 20 }}>
           <Section id="profile-h" icon="user" title="پروفایل">
             <div className="ac-row">
-              <Identity size="lg" {...userIdentity(me, { sub: 'نام، آواتار، معرفی، لقب، بنر و ویترین جام‌ها' })} />
-              <Button size="sm" icon="pencil" href="/me/profile">ویرایش پروفایل</Button>
+              <Identity size="lg" {...userIdentity(me, { sub: 'آواتار، معرفی، لقب، بنر و ویترین جام‌ها در استودیو' })} />
+              <Button size="sm" icon="palette" href="/me/studio">استودیو پروفایل</Button>
             </div>
+            <ProfileForm me={me} />
           </Section>
         </div></div>
       )}

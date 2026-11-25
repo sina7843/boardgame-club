@@ -114,6 +114,7 @@ export function GameDetailPage() {
   const [tab, setTab] = useState('play');
   // Full rules load only once opened (one lazy chunk per game); the hero «قوانین کامل» link opens them too.
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [descOpen, setDescOpen] = useState(false);
   const startTutorial = async () => {
     if (!me) { navigate(loginTo(`/games/${id}`)); return; }
     setTutorialBusy(true); setTutorialError(undefined);
@@ -168,12 +169,14 @@ export function GameDetailPage() {
             {g.isTestGame && <span><Icon name="triangle-alert" size="sm" />بازی آزمایشی</span>}
           </div>
           <h1 className="gd-name" id="gd-h1">{g.nameFa}<small dir="ltr">{g.nameOriginal}</small></h1>
-          <p className="gd-desc gd-just">{g.summaryFa}</p>
+          {/* Phone clamps the summary to 3 lines with «بیشتر» (GameDetail-Phone); desktop shows it whole. */}
+          <p className={descOpen ? 'gd-desc gd-just gd-clamp is-open' : 'gd-desc gd-just gd-clamp'}>{g.summaryFa}</p>
+          {!descOpen && <button type="button" className="gd-more gd-more--felt" onClick={() => setDescOpen(true)}>بیشتر</button>}
           <ul className="gd-stats">
             <li><Icon name="users" /><b>{span(g.minPlayers, g.maxPlayers)}</b><small>نفر</small></li>
             <li><Icon name="clock" /><b>{span(g.minMinutes, g.maxMinutes)}</b><small>دقیقه</small></li>
             <li><Icon name="gauge" /><b>{DIFFICULTY_FA[g.difficulty]}</b><small>سختی</small></li>
-            <li className="gd-statli"><a className="gd-statlink" href="#tables"><Icon name="armchair" /><b>{faNum(openCount)}</b><small>میز باز<Icon name="arrow-left" size="sm" /></small></a></li>
+            <li className="gd-statli"><a className="gd-statlink" href="#tables"><Icon name="armchair" /><b>{faNum(openCount)}</b><small>میز باز<Icon name="arrow-down" size="sm" /></small></a></li>
           </ul>
         </div>
         <div className="gd-a__acts" data-tour="game-actions">
@@ -183,6 +186,7 @@ export function GameDetailPage() {
           </>}
           <Button variant="secondary" size="lg" icon="armchair" className="gd-totables" href="#tables">میزهای باز ({faNum(openCount)})</Button>
           {g.tutorialEnabled && <Button variant="secondary" size="lg" icon="book-open" loading={tutorialBusy} onClick={startTutorial}>{tutorialLabel}</Button>}
+          {g.botAvailable && g.acceptingNewTables && <Button variant="secondary" size="lg" icon="bot" href={member ? `/games/${g.id}/new?mode=bot` : loginTo(`/games/${g.id}/new?mode=bot`)}>بازی با ربات</Button>}
           <a className="gd-tlink" href="#rules" onClick={() => setRulesOpen(true)}><Icon name="list" size="sm" />قوانین کامل</a>
         </div>
       </section>
@@ -334,7 +338,7 @@ export function GameDetailPage() {
       {similar.length > 0 && (
         <section className="gd-band" id="similar" aria-labelledby="similar-h">
           <BandHead id="similar-h" icon="layout-grid" title="بازی‌های بیشتر" sub="بازی‌های دیگر بردگیم‌ورس که شاید دوست داشته باشید." more={['همه بازی‌ها', '/games']} />
-          <div className="gd-similar gd-similar--12">{similar.map(({ x, shared }) => <ShelfCard key={x.id} game={x} why={GAME_TAG_FA[shared[0]!]} />)}</div>
+          <div className="gd-similar gd-similar--12">{similar.map(({ x, shared }) => <ShelfCard key={x.id} game={x} why={GAME_TAG_FA[shared[0]!]} eager />)}</div>
         </section>
       )}
     </div>

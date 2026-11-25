@@ -14,7 +14,7 @@
 /* Section card: head (tile + title + extra) and rows */
 .ac-sec { padding: 0; display: grid; overflow: hidden; align-content: start; }
 .ac-sec__head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-block-end: 1px solid var(--line); flex-wrap: wrap; }
-.ac-sec__head > h2, .ac-sec__head > h3 { flex: 1; min-inline-size: 0; }
+.ac-sec__head > h2, .ac-sec__head > h3 { flex: 1 1 10em; min-inline-size: 0; } /* a narrow card wraps the tag under the title instead of squeezing the title into one word per line */
 .ac-sec__body { padding: 20px; display: grid; gap: 16px; }
 .ac-tile { inline-size: 36px; block-size: 36px; border-radius: var(--radius-md); display: grid; place-items: center; flex: none;
   background: var(--surface-raised); color: var(--heading); box-shadow: var(--shadow-tile); }
@@ -101,7 +101,9 @@
 .ac-theme__art .ac-chip { background: var(--surface-raised); block-size: 6px; inline-size: 60%; }
 .ac-theme__art--split { grid-template-columns: 1fr 1fr; gap: 0; padding: 0; }
 .ac-theme__art--split > span { display: grid; grid-template-columns: 16px 1fr; gap: 4px; padding: 6px; background: var(--bg); }
-.ac-theme.is-on .ac-theme__art { outline: 2px solid var(--primary); outline-offset: 3px; }
+/* Selection is navy (cream in dark): resolved on the label, because the preview art carries its own data-theme. */
+.ac-theme.is-on { --_sel: var(--selected); }
+.ac-theme.is-on .ac-theme__art { outline: 2px solid var(--_sel); outline-offset: 3px; }
 .ac-theme input:focus-visible + .ac-theme__art { outline: 3px solid var(--focus); outline-offset: 4px; }
 .ac-danger { border-color: var(--danger); box-shadow: var(--shadow-card); }
 
@@ -114,11 +116,11 @@
 .ac-perks li { display: flex; gap: 10px; align-items: flex-start; }
 .ac-perks li > i { inline-size: 22px; block-size: 22px; border-radius: var(--radius-pill); display: grid; place-items: center; flex: none;
   background: var(--success-soft); color: var(--success); margin-block-start: 1px; }
-.ac-plan--top { background: var(--felt); border-color: var(--felt-rim); color: var(--felt-ink); box-shadow: var(--shadow-felt); outline: 2px solid var(--accent); }
+.ac-plan--top { background: var(--felt); border-color: var(--felt-rim); color: var(--felt-ink); box-shadow: var(--shadow-felt); outline: 2px solid var(--felt-rim); }
 .ac-plan--top :is(h2, .ac-plan__price) { color: var(--felt-ink); }
 .ac-plan--top .ac-plan__price small, .ac-plan--top .ac-muted { color: var(--felt-muted); }
-.ac-plan--top .ac-perks li > i { background: var(--accent); color: var(--on-accent); }
-.ac-plan--top .bgv-badge { background: var(--felt-plate); color: var(--felt-ink); }
+.ac-plan--top .ac-perks li > i { background: var(--felt-ink); color: var(--felt); }
+.ac-plan--top .bgv-badge:not(.bgv-badge--success) { background: var(--felt-plate); color: var(--felt-ink); }
 .ac-plan .ac-muted { color: var(--text-muted); margin: 0; }
 .ac-plan__why { text-align: center; font-size: 13px; }
 .ac-tablecard .bgv-table th:first-child, .ac-tablecard .bgv-table td:first-child { padding-inline-start: 20px; }
@@ -126,7 +128,8 @@
 .ac-tablecard .bgv-table td { white-space: nowrap; }
 .ac-cmp { min-inline-size: 560px; }
 .ac-cmp tbody th { font-weight: 600; text-align: start; }
-.ac-cmp__hl { background: var(--warning-soft); }
+/* No tinted column inside the card (Plans-Desktop): raised surface = white in light. */
+.ac-cmp__hl { background: var(--surface-raised); }
 .ac-shop { display: flex; flex-direction: column; gap: 12px; padding: 24px; }
 .ac-shop > .bgv-btn { margin-block-start: auto; }
 .ac-pack { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 24px 20px 20px; }

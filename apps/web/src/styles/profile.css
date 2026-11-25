@@ -209,7 +209,9 @@
 .pf-mhead__actions > .bgv-btn--icon { flex: none; }
 
 .pf-prevfelt { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--felt); }
-.pf-prevrow { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--invite-soft); }
+.pf-prevrow { border-radius: var(--radius-md); }
+.pf-prevrow .bgv-table { inline-size: 100%; }
+.pf-prevrow__n { inline-size: 44px; font-weight: 900; }
 
 /* Shop: seasonal bundle, preview contexts, gift row. */
 /* Shop-Desktop / Shop-Mobile: the seasonal bundle as a felt hero, chips, item grid with rarity + kind. */

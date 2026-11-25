@@ -96,7 +96,7 @@ export function NotificationsPage() {
 
   return (
     <>
-      <PageHead title="اعلان‌ها" sub={unread ? `${faNum(unread)} اعلان خوانده‌نشده` : 'همه‌ی اعلان‌ها خوانده شده‌اند'}
+      <PageHead title="اعلان‌ها" sub={unread ? `${faNum(unread)} اعلان خوانده‌نشده` : 'همهٔ اعلان‌ها خوانده شده‌اند'}
         actions={<>
           <Button variant="ghost" icon="check-check" disabled={!unread} onClick={() => void markAll()}>همه را خوانده کن</Button>
           <Button variant="secondary" icon="settings" href="/settings?tab=alerts">تنظیمات اعلان</Button>
@@ -108,17 +108,17 @@ export function NotificationsPage() {
         <aside className="bgv-stack">
           {/* Notifications-Desktop: five switches, the same account settings as on /settings. */}
           <Card title="چطور خبردار شوید" className="nt-how">
-            <Switch label="صدا" hint="وقتی نوبت شما شد، داخل سایت" checked={alerts.sound} onChange={(sound: boolean) => void saveAlerts({ ...alerts, sound })} />
-            <Switch label="لرزش" hint="روی گوشی، داخل سایت" checked={alerts.vibration} onChange={(vibration: boolean) => void saveAlerts({ ...alerts, vibration })} />
-            <Switch label="اعلان مرورگر" hint="وقتی در سایت نیستید؛ در این مرورگر فعال است. اجازه فقط با همین کلید درخواست می‌شود."
+            <Switch hideState label="صدا" hint="وقتی نوبت شما شد، داخل سایت" checked={alerts.sound} onChange={(sound: boolean) => void saveAlerts({ ...alerts, sound })} />
+            <Switch hideState label="لرزش" hint="روی گوشی، داخل سایت" checked={alerts.vibration} onChange={(vibration: boolean) => void saveAlerts({ ...alerts, vibration })} />
+            <Switch hideState label="اعلان مرورگر" hint="وقتی در سایت نیستید؛ در این مرورگر فعال است. اجازه فقط با همین کلید درخواست می‌شود."
               checked={browser} onChange={async (v) => {
                 const ok = await setBrowserNotifications(v);
                 setBrowser(v && ok);
                 if (v && !ok) toast('error', notifyFailFa());
               }} />
-            {settings.data && <Switch label="یادآوری مهلت نوبتی" hint="نوبت و یادآوری پیش از پایان مهلت" checked={settings.data.notify.turn}
+            {settings.data && <Switch hideState label="یادآوری مهلت نوبتی" hint="نوبت و یادآوری پیش از پایان مهلت" checked={settings.data.notify.turn}
               onChange={(turn: boolean) => void saveSettings({ ...settings.data!, notify: { ...settings.data!.notify, turn } })} />}
-            <Switch label="ساعت سکوت" hint={`اعلان‌ها بی‌صدا از ${faNum(alerts.quietHours.startHour)}:۰۰ تا ${faNum(alerts.quietHours.endHour)}:۰۰`} checked={alerts.quietHours.enabled}
+            <Switch hideState label="ساعت سکوت" hint={`اعلان‌ها بی‌صدا از ${faNum(alerts.quietHours.startHour)}:۰۰ تا ${faNum(alerts.quietHours.endHour)}:۰۰`} checked={alerts.quietHours.enabled}
               onChange={(enabled: boolean) => void saveAlerts({ ...alerts, quietHours: { ...alerts.quietHours, enabled } })} />
             <p className="t-caption bgv-muted" style={{ margin: 0 }}><Icon name="info" size="sm" /> پیامک نمی‌فرستیم؛ بیرون از سایت فقط اعلان مرورگر.</p>
           </Card>

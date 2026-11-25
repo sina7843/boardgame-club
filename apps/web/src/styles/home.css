@@ -79,6 +79,7 @@
 .hm-delta.down { color: var(--danger); }
 .hm-tabsbar { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; border-block-end: 1px solid var(--line); }
 .hm-tabsbar .bgv-tabs { border: 0; }
+.hm-tabsbar .bgv-chips { margin-inline-start: auto; }
 @media (max-width: 899px) {
   .hm-colhead { display: none; }
   .hm-myrow { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; gap: 8px 12px; }
@@ -123,7 +124,8 @@ dialog.celebrate .bgv-dialog { inline-size: 100%; max-inline-size: none; }
 @media (min-width: 640px) { .hm-tour { inset-inline: auto; inset-block-end: auto; margin-inline: 0; inline-size: 380px; } .hm-tour--center { inset-inline-start: 50%; transform: translate(-50%, -50%); } }
 .hm-tour__dots { display: flex; gap: 4px; }
 .hm-tour__dots span { inline-size: 8px; block-size: 8px; border-radius: var(--radius-pill); background: var(--surface-sunken); border: 1px solid var(--line); }
-.hm-tour__dots span.is-on { background: var(--primary); border-color: var(--primary); }
+.hm-tour__dots span.is-on { background: var(--selected); border-color: var(--selected); }
+.hm-tour__dots span.is-cur { inline-size: 20px; }
 .hm-tour__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* Contextual hint */

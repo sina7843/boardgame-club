@@ -35,10 +35,11 @@ export function NotifyPrompt() {
   return (
     <div className="tbl-overlay" onClick={(e) => { if (e.target === e.currentTarget) done(); }}>
       <Sheet aria-label="خبرتان کنیم؟"
-        footer={<>
-          <Button variant="primary" block icon="bell" onClick={async () => { await setBrowserNotifications(true); done(); }}>اجازه‌ی اعلان</Button>
-          <Button variant="secondary" block onClick={done}>فعلاً نه</Button>
-        </>}>
+        footer={/* Push-Preprompt-Mobile: the two actions stacked full width, primary on top. */
+          <div style={{ display: 'grid', gap: 'var(--space-2)', inlineSize: '100%' }}>
+            <Button variant="primary" block icon="bell" onClick={async () => { await setBrowserNotifications(true); done(); }}>اجازهٔ اعلان</Button>
+            <Button variant="secondary" block onClick={done}>فعلاً نه</Button>
+          </div>}>
         <div className="np">
           <span className="np__icon"><Icon name="bell" /></span>
           <h2 className="t-title np__title">وقتی نوبت شما شد، خبرتان کنیم؟</h2>

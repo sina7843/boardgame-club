@@ -5,6 +5,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { DailyGame, EventSummary, GameSummary, HomeOverview, MyTableItem, OpenTableItem } from '@bg/contracts';
 import { Avatar, Badge, Banner, Button, Icon, ModeTag, Skeleton, StateBlock } from '@bg/ui/bgv';
+import { useOnline } from '@bg/ui';
 import { useApi } from '../lib/api.ts';
 import { faNum, PACE_FA, remainingFa } from '../lib/format.ts';
 import { useSession, wasSignedIn } from '../lib/session.tsx';
@@ -42,10 +43,10 @@ function Faces({ people, max = 4, size = 'xs' }: { people: { name: string; avata
 }
 
 /** The game's box (DS v2.4.3 img.bgv-box); our own games (no printed box) get the house box. */
-function ShelfBox({ game, alt = '' }: { game: Pick<GameSummary, 'id' | 'nameFa'>; alt?: string }) {
+function ShelfBox({ game, alt = '', eager }: { game: Pick<GameSummary, 'id' | 'nameFa'>; alt?: string; eager?: boolean }) {
   const [missing, setMissing] = useState(false);
   if (missing) return <span className="cx-housebox"><img src="/brand/symbol-reversed-small.svg" alt="" /><b>{game.nameFa}</b><i />ساخت بردگیم‌ورس</span>;
-  return <img className="bgv-box" src={`/covers/box/${game.id}.webp`} alt={alt} loading="lazy" decoding="async" onError={() => setMissing(true)} />;
+  return <img className="bgv-box" src={`/covers/box/${game.id}.webp`} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setMissing(true)} />;
 }
 
 const Thumb = ({ gameId, small }: { gameId: string; small?: boolean }) => (
@@ -66,14 +67,15 @@ function ModeRow({ game }: { game: GameSummary }) {
 }
 
 /** Shelf card: box, Persian name with the original, players and time; the mode tag row under it. */
-export function ShelfCard({ game, why }: { game: GameSummary; why?: string }) {
+/** `eager`: below-the-fold shelves that must paint without a scroll (game page «بازی‌های بیشتر», full-page captures). */
+export function ShelfCard({ game, why, eager }: { game: GameSummary; why?: string; eager?: boolean }) {
   return (
     <div className="T-wrap has-tag">
       <a className="cx-card" href={`/games/${game.id}`}>
         <span className="cx-shelf">
           {why && <span className="gd-why">{why}</span>}
           {game.isTestGame && <span className="cx-flags"><Badge size="sm" tone="test">آزمایشی</Badge></span>}
-          <ShelfBox game={game} alt={`جعبهٔ ${game.nameFa}`} />
+          <ShelfBox game={game} alt={`جعبهٔ ${game.nameFa}`} eager={eager} />
         </span>
         <span className="cx-card__body">
           <span className="cx-card__name">{game.nameFa}<small dir="ltr">{game.nameOriginal}</small></span>
@@ -449,10 +451,11 @@ function MemberHero({ name, avatarKey, turns, last, all, home }: { name: string;
   // The game to play now: the last one played, else the most popular this week.
   const game = (last && all.find((g) => g.id === last.gameId)) ?? popularOrder(all, home?.popular)[0];
   const q = game ? home?.queues[game.id] : undefined;
+  const online = useOnline();
   return (
     <section className="bgv-felt cx-f-hero" aria-labelledby="hello-h">
       <div className="cx-f-hello">
-        <span className="cx-d-greet"><Face name={name} avatarKey={avatarKey} size="sm" you />سلام <bdi>{name}</bdi>، خوش آمدی</span>
+        <span className="cx-d-greet"><Face name={name} avatarKey={avatarKey} size="sm" you /><span>سلام <bdi>{name}</bdi>، خوش آمدی</span></span>
         <h1 id="hello-h" className="cx-d-display">امشب چی بازی کنیم؟</h1>
         <p className="cx-f-sub">{turns > 0 ? <><strong>{faNum(turns)} میز</strong> منتظر حرکت شماست؛ یا یک بازی جدید شروع کن.</> : 'میزی منتظر حرکت شما نیست؛ یک بازی جدید شروع کن.'}</p>
       </div>
@@ -467,10 +470,16 @@ function MemberHero({ name, avatarKey, turns, last, all, home }: { name: string;
           {q && (q.searching > 0 || q.seated > 0) && (
             <span className="cx-f-proof cx-d-proof"><span><strong>{faNum(q.searching || q.seated)}</strong> {q.searching > 0 ? `نفر الان دنبال میز ${game.nameFa}‌اند` : `نفر الان سر میز ${game.nameFa}‌اند`}</span></span>
           )}
+          {/* Offline-Mobile: actions that need the server are disabled tokens with wifi-off, not live links. */}
           <div className="cx-f-qp__ctas">
-            <Button variant="primary" size="lg" icon="zap" href={`/play?game=${game.id}`}>بازی سریع</Button>
-            <Button variant="secondary" size="lg" icon="refresh-cw" href="/play">تغییر بازی</Button>
-            <Button variant="ghost" size="lg" icon="plus" className="cx-f-create" href={`/games/${game.id}/new`}>ساخت میز</Button>
+            {online ? <>
+              <Button variant="primary" size="lg" icon="zap" href={`/play?game=${game.id}`}>بازی سریع</Button>
+              <Button variant="secondary" size="lg" icon="refresh-cw" href="/play">تغییر بازی</Button>
+              <Button variant="ghost" size="lg" icon="plus" className="cx-f-create" href={`/games/${game.id}/new`}>ساخت میز</Button>
+            </> : <>
+              <Button variant="primary" size="lg" icon="wifi-off" disabled>بازی سریع، نیاز به اتصال</Button>
+              <Button variant="secondary" size="lg" icon="wifi-off" disabled>ساخت میز، نیاز به اتصال</Button>
+            </>}
           </div>
         </div>
       )}

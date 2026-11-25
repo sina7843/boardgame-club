@@ -130,7 +130,8 @@ function Studio({ me, w, privacy, saving, tab, setTab, frames, setFrames, setPri
           <span className="t-caption bgv-muted pf-pv--table">صندلی در لابی</span>
           <LobbySeat className="pf-pv--table" {...id} name={<bdi>{me.displayName}</bdi>} you ready seat={1} />
           <span className="t-caption bgv-muted pf-pv--rank">ردیف جدول رتبه</span>
-          <div className="pf-prevrow pf-pv--rank"><b className="bgv-num">۱۲۸</b><Identity {...userIdentity(draftMe, { size: 'sm', you: true })} /></div>
+          {/* The «شما» row of the DS table (navy selection with the inline-end bar), never an amber fill. */}
+          <div className="bgv-scroll-x pf-prevrow pf-pv--rank"><table className="bgv-table"><tbody><tr className="is-you"><td className="pf-prevrow__n">{faNum(128)}</td><td><Identity {...userIdentity(draftMe, { size: 'sm', you: true })} /></td></tr></tbody></table></div>
           <span className="t-caption bgv-muted"><Badge tone="info" icon="eye">دیگران دقیقاً همین‌طور می‌بینند.</Badge></span>
         </section>
       </div>
