@@ -477,8 +477,8 @@ function MemberHero({ name, avatarKey, turns, last, all, home }: { name: string;
               <Button variant="secondary" size="lg" icon="refresh-cw" href="/play">تغییر بازی</Button>
               <Button variant="ghost" size="lg" icon="plus" className="cx-f-create" href={`/games/${game.id}/new`}>ساخت میز</Button>
             </> : <>
-              <Button variant="primary" size="lg" icon="wifi-off" disabled>بازی سریع، نیاز به اتصال</Button>
-              <Button variant="secondary" size="lg" icon="wifi-off" disabled>ساخت میز، نیاز به اتصال</Button>
+              <Button variant="primary" size="lg" icon="wifi-off" disabled aria-label="بازی سریع، نیاز به اتصال">بازی سریع</Button>
+              <Button variant="secondary" size="lg" icon="wifi-off" disabled aria-label="ساخت میز، نیاز به اتصال">ساخت میز</Button>
             </>}
           </div>
         </div>
