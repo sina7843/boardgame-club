@@ -2,14 +2,13 @@
 // with messages and a group, so the profile, DM and group screens have data.
 import { existsSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { signIn } from './helpers.ts';
+import { QA_BASE, QA_HDR as HDR, signIn } from './helpers.ts';
 test.skip(!process.env.BGV_QA_SETUP, 'design-QA setup: run with BGV_QA_SETUP=1 (see design/qa/README.md)');
 
-const HDR = { origin: 'http://127.0.0.1:5173' };
 
 test('qa social data', async ({ browser }) => {
   test.setTimeout(120_000);
-  const base = { locale: 'fa-IR', timezoneId: 'Asia/Tehran', baseURL: 'http://127.0.0.1:5173' };
+  const base = { locale: 'fa-IR', timezoneId: 'Asia/Tehran', baseURL: QA_BASE };
   if (!existsSync('design/qa/app/.storage.json')) {
     const c = await browser.newContext(base);
     await signIn(await c.newPage(), 'مینا');

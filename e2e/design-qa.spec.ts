@@ -4,15 +4,19 @@
 //   then: node scripts/ds-qa-report.mjs
 // Output: design/qa/app/<screen>@<width>.png + design/qa/app/audit.json
 // Only reads design/reference/screens.json + design/ds.config.json. Never edit those to make QA pass.
-import { execFileSync } from 'node:child_process';
+// States and data come from the setup specs (e2e/qa-*.spec.ts, BGV_QA_SETUP=1) via design/qa/tables.json; run order,
+// env (BGV_QA_BASEURL, BGV_QA_DB, BGV_QA_PG_CONTAINER) and the rate-limit note are in design/qa/README.md.
+// Rate limit: the API allows 300 requests per minute per signed-in user (apps/api/src/app.ts, not configurable by env;
+// OTP_REQUESTS_PER_IP_PER_10_MIN only covers login). A capture that sees a 429 waits for the window and retries.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { test, type Browser, type Page } from '@playwright/test';
-import { signIn } from './helpers.ts';
+import { freshMobile, QA_BASE, qaRows, qaSql, signIn } from './helpers.ts';
 
 type Screen = { id: string; page: string; title: string; route: string | null; kind: string; state: string; theme: 'light' | 'dark'; responsive: boolean; viewports: number[]; reference: string[]; capture: string; supersededBy?: string };
 const SCREENS: { screens: Screen[] } = JSON.parse(readFileSync('design/reference/screens.json', 'utf8'));
 const CFG = JSON.parse(readFileSync('design/ds.config.json', 'utf8'));
 const QA = CFG.qa ?? {};
+const BASE: string = process.env.BGV_QA_BASEURL ?? QA.baseURL ?? QA_BASE;
 const OUT = 'design/qa/app';
 mkdirSync(OUT, { recursive: true });
 const AUDIT_FILE = `${OUT}/audit.json`;
@@ -22,7 +26,11 @@ const save = () => writeFileSync(AUDIT_FILE, JSON.stringify(audit, null, 1));
 // Optional: live table URLs for table screens, e.g. BGV_QA_TABLES='{"catan":"/tables/abc","uno":"/tables/def"}'.
 // Without it, table screens are reported as "needs-flow" and the QA agent captures them with a game flow (see /bgv-qa).
 // Values: a path, or { url, storage } when the table belongs to another account (e2e/qa-setup.spec.ts).
-const TABLES: Record<string, string | { url: string; storage: string }> = process.env.BGV_QA_TABLES ? JSON.parse(process.env.BGV_QA_TABLES) : {};
+// Without BGV_QA_TABLES, BGV_QA_REUSE=1 reads design/qa/tables.json. Any screen id may be mapped (page screens too: url + account).
+type Mapped = { url: string; storage: string; opponent?: string };
+const TABLES: Record<string, string | Mapped> = process.env.BGV_QA_TABLES ? JSON.parse(process.env.BGV_QA_TABLES)
+  : process.env.BGV_QA_REUSE && existsSync('design/qa/tables.json') ? JSON.parse(readFileSync('design/qa/tables.json', 'utf8')) : {};
+const mapped = (id: string) => (typeof TABLES[id] === 'object' ? TABLES[id] as Mapped : undefined);
 // A table is looked up by screen id first (state screens), then by the game named first in the state text.
 const tableOf = (s: { id: string; kind: string; state: string }) => (s.kind === 'table' ? TABLES[s.id] ?? TABLES[(s.state.split(',')[0] ?? '').trim()] ?? (s.id.startsWith('Turn-') ? TABLES.chess : undefined) : undefined);
 const ONLY = process.env.BGV_QA_ONLY?.split(',').map((s) => s.trim()).filter(Boolean);
@@ -36,20 +44,63 @@ const DS_RADII = [...new Set([...BUNDLE_CSS.matchAll(/border-radius:\s*([^;}]+)/
 
 /** Interactions that bring a screen into its designed state (overlays, disconnects, open chat). Screens without one stay manual. */
 const chatOpen = async (page: Page) => { await page.locator('.tbl-chatbtn:visible, .tbl-chatpeek:visible').or(page.getByRole('button', { name: 'گفت‌وگوی میز' })).first().click({ timeout: 4000 }).catch(() => undefined); await page.waitForTimeout(600); };
-const hold = async (page: Page, sel: string) => { await page.locator(sel).first().evaluate((el) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))); await page.waitForTimeout(900); };
-/** Moves the pending turn deadline of the table in the page URL (dev DB only) so the clock shows the wanted state. The worker is off in this run, so nothing fires. */
-const setTurnLeft = async (page: Page, seconds: number) => {
-  const id = page.url().split('/').pop()?.split('?')[0] ?? '';
-  if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error('not a table url');
-  execFileSync('docker', ['exec', process.env.BGV_QA_PG_CONTAINER ?? 'boardgame-dev-postgres-1', 'psql', '-U', 'boardgame', '-d', 'boardgame', '-c',
-    `update scheduled_deadlines set due_at = now() + interval '${seconds} seconds' where table_id = '${id}' and deadline_key = 'turn' and status = 'pending'`]);
-  await page.reload(); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(800);
+// The newest matching message (older ones may be scrolled out of the sheet).
+const hold = async (page: Page, sel: string) => { await page.locator(sel).last().evaluate((el) => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))); await page.waitForTimeout(900); };
+const tableId = (page: Page) => { const id = new URL(page.url()).pathname.split('/').pop() ?? ''; if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error('not a table url'); return id; };
+/** Moves the pending turn deadline of the table in the page URL (dev DB only) so the clock shows the wanted state. Throws when the table
+ *  has no pending turn deadline (finished, not started): that is a setup problem, never a silent pass. The worker keeps running, so a
+ *  deadline that passes is fired by it (Turn-Timeout). */
+// The first visible piece of the table frame (some of these are hidden at one width or the other).
+const tableReady = (page: Page) => page.locator('.gf-seat, .gf-bar, .tbl-head, .gf-rail, .gf-mstatus, .bgv-tablescreen').filter({ visible: true }).first().waitFor({ timeout: 30_000 });
+const setTurnLeft = async (page: Page, seconds: number, reload = true) => {
+  const id = tableId(page);
+  await tableReady(page); // modules cached first, so the reload below shows the clock within a second
+  const n = qaRows(qaSql(`update scheduled_deadlines set due_at = now() + make_interval(secs => ${seconds}) where table_id = '${id}' and deadline_key = 'turn' and status = 'pending'`));
+  if (n === 0) throw new Error(`setTurnLeft: no pending turn deadline on table ${id} (finished or not started?)`);
+  if (reload) { // wait for the table itself, not the loading state (the dev server can be slow to serve Table.tsx)
+    await page.reload(); await tableReady(page); await page.waitForTimeout(1000);
+  }
 };
+/** Turn length of the table in the page URL (live bot tables use the game's longest live time). */
+const turnSeconds = async (page: Page) => ((await (await page.request.get(`/api/tables/${tableId(page)}`)).json()) as { table: { settings: { turnSeconds: number } } }).table.settings.turnSeconds;
+/** A second client for the mapped `opponent` account (chat bubbles, going offline). */
+const opponentPage = async (page: Page, id: string) => {
+  const o = mapped(id)?.opponent; if (!o) throw new Error(`no opponent account mapped for ${id}`);
+  const ctx = await page.context().browser()!.newContext({ baseURL: BASE, storageState: o, locale: 'fa-IR', timezoneId: 'Asia/Tehran' });
+  return ctx.newPage();
+};
+/** Locked items that are sold for coins (not premium- or level-locked). */
+const lockedForCoins = '.bgv-cosm.is-locked:has(.bgv-coin)';
 const PREPARE: Record<string, (page: Page) => Promise<void>> = {
-  'Turn-Start-Mobile': async (page) => { await setTurnLeft(page, 290); },
-  'Turn-Warn-Mobile': async (page) => { await setTurnLeft(page, 140); },
+  'Turn-Start-Mobile': async (page) => { await setTurnLeft(page, (await turnSeconds(page)) - 5); },
+  'Turn-Warn-Mobile': async (page) => { await setTurnLeft(page, Math.round((await turnSeconds(page)) * 0.47)); },
   'Turn-Critical-Mobile': async (page) => { await setTurnLeft(page, 9); },
-  'Turn-Timeout-Mobile': async (page) => { await setTurnLeft(page, -3); },
+  // The worker fires the deadline (auto-move + strike) and the open page shows the timeout notice.
+  'Turn-Timeout-Mobile': async (page) => { await setTurnLeft(page, 1, false); await page.waitForTimeout(5000); },
+  'Table-OpponentOffline-Mobile': async (page) => {
+    await setTurnLeft(page, 45);
+    const o = await opponentPage(page, 'Table-OpponentOffline-Mobile');
+    await o.goto(new URL(page.url()).pathname); await o.waitForTimeout(2500); await o.context().close(); // connected, then gone
+    await page.locator('.gf-pill:has-text("آفلاین"), [class*="offline"]').first().waitFor({ timeout: 20_000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
+  },
+  'Login-Otp-Mobile': async (page) => { await page.getByLabel('شماره موبایل').fill(freshMobile()); await page.getByRole('button', { name: 'دریافت کد' }).click(); await page.getByRole('group', { name: 'کد تأیید' }).waitFor(); await page.waitForTimeout(500); },
+  'Login-Profile-Mobile': async (page) => {
+    await page.getByLabel('شماره موبایل').fill(freshMobile()); await page.getByRole('button', { name: 'دریافت کد' }).click();
+    await page.getByRole('group', { name: 'کد تأیید' }).getByRole('textbox').first().fill('123456');
+    await page.getByLabel('نام نمایشی').waitFor(); await page.waitForTimeout(500);
+  },
+  'AdminGames-Desktop': async (page) => { await page.goto('/admin?tab=games&game=catan'); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(800); },
+  'Alert-Settings-Desktop': async (page) => { await page.goto('/settings?tab=alerts'); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(600); },
+  'Club-Chat-Moderation-Desktop': async (page) => { // the club owner opens the menu of a member's message (kick, delete, report)
+    await page.getByRole('radio', { name: 'گفت‌وگو' }).or(page.getByRole('tab', { name: 'گفت‌وگو' })).or(page.getByRole('button', { name: 'گفت‌وگو', exact: true })).first().click({ timeout: 8000 });
+    await page.locator('.chat-msg:not(.chat-msg--mine)').first().waitFor();
+    await page.locator('.chat-msg:not(.chat-msg--mine) .chat-msg__more').last().click(); await page.waitForTimeout(600);
+  },
+  'Club-Chat-Report-Desktop': async (page) => {
+    await PREPARE['Club-Chat-Moderation-Desktop']!(page);
+    await page.getByRole('menuitem', { name: 'گزارش' }).click(); await page.getByRole('dialog').first().waitFor({ timeout: 5000 }); await page.waitForTimeout(500);
+  },
   'Table-ConnectionLost-Mobile': async (page) => { await page.context().setOffline(true); await page.waitForTimeout(4000); },
   'Offline-Mobile': async (page) => { await page.context().setOffline(true); await page.evaluate(() => window.dispatchEvent(new Event('offline'))); await page.waitForTimeout(1500); },
   'Chat-Docked-Desktop': async () => undefined,
@@ -60,7 +111,7 @@ const PREPARE: Record<string, (page: Page) => Promise<void>> = {
   'Msg-Menu-Others-Mobile': async (page) => { await chatOpen(page); await hold(page, '.chat-msg:not(.chat-msg--mine)'); },
   'Msg-Menu-Mine-Mobile': async (page) => { await chatOpen(page); await hold(page, '.chat-msg--mine'); },
   'Mention-Compose-Mobile': async (page) => { await chatOpen(page); await page.getByPlaceholder('پیام به میز…').fill('@نیل'); await page.waitForTimeout(500); },
-  'Onboarding-Tour-Mobile': async (page) => { await page.goto('/guides'); await page.getByRole('listitem').filter({ hasText: 'آشنایی با باشگاه' }).getByRole('button', { name: 'شروع' }).click({ timeout: 5000 }); await page.waitForTimeout(900); },
+  'Onboarding-Tour-Mobile': async (page) => { await page.goto('/guides'); await page.getByRole('listitem').filter({ hasText: 'آشنایی با بردگیم‌ورس' }).getByRole('button', { name: 'شروع' }).click({ timeout: 5000 }); await page.waitForTimeout(900); },
   'Celebration-LevelUp-Mobile': async (page) => {
     const me = await (await page.request.get('/api/me')).json() as { id?: string; user?: { id: string } };
     const id = me.id ?? me.user?.id;
@@ -73,9 +124,21 @@ const PREPARE: Record<string, (page: Page) => Promise<void>> = {
     await page.addInitScript(() => { try { localStorage.removeItem('bg.notifyAsked'); Object.defineProperty(Notification, 'permission', { get: () => 'default' }); } catch { /* storage blocked */ } });
     await page.goto(t.url); await page.waitForSelector('text=خبرتان کنیم؟', { timeout: 15000 });
   },
-  'Hud-Bubbles-Mobile': async (page) => { const id = page.url().split('/').pop(); await page.request.post(`/api/tables/${id}/chat`, { headers: { origin: QA.baseURL }, data: { body: 'نوبت توئه! 😄' } }); await page.waitForTimeout(900); },
-  'Shop-Item-Sheet-Mobile': async (page) => { await page.locator('.bgv-cosm').first().click({ timeout: 4000 }); await page.waitForTimeout(700); },
-  'Avatar-Builder-Mobile-Buy': async (page) => { await page.getByRole('button', { name: /خرید/ }).first().click({ timeout: 4000 }); await page.waitForTimeout(700); }
+  'Hud-Bubbles-Mobile': async (page) => { // the opponent says something: the bubble floats over their HUD card
+    const o = await opponentPage(page, 'Hud-Bubbles-Mobile');
+    const r = await o.request.post(`/api/tables/${tableId(page)}/chat`, { headers: { origin: BASE }, data: { body: 'نوبت توئه! 😄' } });
+    await o.context().close();
+    if (r.status() >= 300) throw new Error(`chat post ${r.status()}`);
+    await page.locator('.tbl-said, .bgv-bubble-float').first().waitFor({ timeout: 5000 }).catch(() => undefined);
+  },
+  'Shop-Item-Sheet-Mobile': async (page) => { await page.locator(lockedForCoins).first().click({ timeout: 8000 }); await page.waitForTimeout(700); },
+  'Avatar-Builder-Mobile-Buy': async (page) => { // try on a coin-locked item (switching slots until one has one), then «خرید»
+    const chips = page.locator('.bgv-card .bgv-chip');
+    for (let i = 0; i < 12 && !(await page.locator(lockedForCoins).count()); i++) { if (i >= await chips.count()) break; await chips.nth(i).click(); await page.waitForTimeout(250); }
+    await page.locator(lockedForCoins).first().click({ timeout: 8000 });
+    await page.getByRole('button', { name: /^خرید با/ }).filter({ visible: true }).first().click({ timeout: 4000 });
+    await page.locator('.bgv-sheet').first().waitFor({ timeout: 4000 }); await page.waitForTimeout(500);
+  }
 };
 
 let storage: string | undefined;
@@ -83,7 +146,7 @@ async function session(browser: Browser) {
   if (storage) return storage;
   // BGV_QA_REUSE=1: keep the account (and its tables) made by e2e/qa-setup.spec.ts.
   if (process.env.BGV_QA_REUSE && existsSync(`${OUT}/.storage.json`)) return (storage = `${OUT}/.storage.json`);
-  const ctx = await browser.newContext({ locale: 'fa-IR', timezoneId: 'Asia/Tehran', baseURL: QA.baseURL });
+  const ctx = await browser.newContext({ locale: 'fa-IR', timezoneId: 'Asia/Tehran', baseURL: BASE });
   const page = await ctx.newPage();
   await signIn(page, 'مینا');
   storage = `${OUT}/.storage.json`;
@@ -93,6 +156,8 @@ async function session(browser: Browser) {
 }
 
 async function resolveRoute(page: Page, route: string, s: Screen): Promise<string | null> {
+  const m = TABLES[s.id];
+  if (m) return typeof m === 'string' ? m : m.url;
   if (s.kind === 'table') {
     const t = tableOf(s);
     return typeof t === 'string' ? t : t?.url ?? null;
@@ -195,25 +260,35 @@ function domAudit(opts: { gameArt: string; minEdgeGap: number; dsColors: string[
 for (let s of SCREENS.screens) {
   if (ONLY && !ONLY.includes(s.id) && !ONLY.includes(s.page)) continue;
   test(`design-qa ${s.page}/${s.id}`, async ({ browser }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(360_000);
     const entry: Record<string, unknown> = { id: s.id, page: s.page, route: s.route, kind: s.kind, capture: s.capture, theme: s.theme, shots: [] };
     audit[s.id] = entry;
     if (s.supersededBy) { entry.status = 'superseded'; entry.supersededBy = s.supersededBy; save(); test.skip(true, `${s.id}: superseded by ${s.supersededBy}`); return; }
     if (s.id.startsWith('Catalog-') && !s.route) s = { ...s, route: '/games' }; // screens.json has no route for the catalog variants
     if (!s.route || (s.capture === 'manual' && !PREPARE[s.id])) { entry.status = s.kind === 'spec' ? 'spec-only' : 'manual'; save(); test.skip(true, `${s.id}: ${entry.status}`); return; }
     if (QA.roles?.[s.route] && !process.env[`BGV_QA_${String(QA.roles[s.route]).toUpperCase()}_STORAGE`]) { entry.status = `needs-role:${QA.roles[s.route]}`; save(); test.skip(true, entry.status as string); return; }
-    const state = QA.roles?.[s.route] ? process.env[`BGV_QA_${String(QA.roles[s.route]).toUpperCase()}_STORAGE`] : s.route === '/login' || /Guest/.test(s.id) ? undefined : (() => { const t = tableOf(s) ?? TABLES[s.id]; return typeof t === 'object' ? t.storage : undefined; })() ?? await session(browser);
+    const state = QA.roles?.[s.route] ? process.env[`BGV_QA_${String(QA.roles[s.route]).toUpperCase()}_STORAGE`] : s.route === '/login' || /Guest/.test(s.id) ? undefined : (() => { const t = TABLES[s.id] ?? tableOf(s); return typeof t === 'object' ? t.storage : undefined; })() ?? await session(browser);
     for (const w of s.viewports) {
       const h = s.responsive ? 900 : 844;
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: 'fa-IR', timezoneId: 'Asia/Tehran', reducedMotion: 'reduce', baseURL: QA.baseURL, storageState: state, hasTouch: w < 900 });
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: 'fa-IR', timezoneId: 'Asia/Tehran', reducedMotion: 'reduce', baseURL: BASE, storageState: state, hasTouch: w < 900 });
       await ctx.addInitScript((theme) => { try { localStorage.setItem('bg.prefs', JSON.stringify({ theme, motion: 'reduce', muted: true, undo: 'off' })); } catch { /* storage blocked */ } }, /Dark/.test(s.id) ? 'dark' : 'light'); // reference ids without "Dark" are light shots; screens.json theme is unreliable
       const page = await ctx.newPage();
       const url = await resolveRoute(page, s.route, s);
       if (!url) { entry.status = s.kind === 'table' ? 'needs-flow' : 'needs-data'; await ctx.close().catch(() => {}); break; }
-      await page.goto(url);
-      await page.waitForLoadState('networkidle').catch(() => {});
-      await page.waitForTimeout(600);
-      if (PREPARE[s.id]) { await PREPARE[s.id]!(page).catch((e) => { entry.note = String(e).slice(0, 160); }); await page.waitForTimeout(500); }
+      // 429: the per-user window (60 s) is full; wait it out and load again (twice at most).
+      let limited = 0;
+      page.on('response', (r) => { if (r.status() === 429) limited++; });
+      for (let attempt = 0; attempt < 3; attempt++) {
+        limited = 0; delete entry.note;
+        await page.goto(url);
+        await page.waitForLoadState('networkidle').catch(() => {});
+        await page.waitForTimeout(600);
+        if (PREPARE[s.id]) { await PREPARE[s.id]!(page).catch((e) => { entry.note = String(e).slice(0, 160); }); await page.waitForTimeout(500); }
+        if (!limited) break;
+        entry.rateLimited = attempt + 1;
+        await page.waitForTimeout(61_000);
+      }
+      if (entry.note) console.log(`PREPARE ${s.id}: ${entry.note}`);
       if (s.responsive) { // lazy images only load once scrolled into view
         await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); }).catch(() => {});
         await page.waitForLoadState('networkidle').catch(() => {});
