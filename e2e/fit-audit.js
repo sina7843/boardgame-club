@@ -76,7 +76,9 @@ function bgvFitAuditInstall(W, opts = {}) {
     let list = all(BOARD_SEL).filter(vis);
     // zoom viewport wraps the real board: keep the outer one only
     list = list.filter((el) => !list.some((o) => o !== el && o.contains(el)));
-    if (!list.length) {
+    // no visible board: if the game has a board element that is only hidden (it lives on another phone tab), this tab has
+    // no board — do not fall back to the largest image (a corporation card is not a board)
+    if (!list.length && !all(BOARD_SEL).length) {
       // fallback: the largest svg / canvas / img / *board* element inside the stage
       const stage = ROOTS[0].querySelector('.gf-stage, .tbl-stage, .tbl-own__body') || ROOTS[0];
       const cands = [...stage.querySelectorAll('svg, canvas, img, [class*="board"], [class*="Board"]')].filter(vis)

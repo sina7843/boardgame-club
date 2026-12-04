@@ -105,7 +105,7 @@ html[data-immersive]:has(.tbl-screen--bga) .bgv-app__main { padding-inline: 0 !i
   .tbl-screen--bga.bgv-tablescreen--desk {
     grid-template-columns: var(--rail-w) minmax(0, 1fr);
     /* SH10: the table is as tall as its content (block-size auto), rows start at the top, the page scrolls */
-    grid-template-rows: var(--gamebar-h) auto 1fr; align-items: start; block-size: auto; min-block-size: 0;
+    grid-template-rows: auto auto 1fr; /* auto, not --gamebar-h: a bar holding the renderer's actions can be taller */ align-items: start; block-size: auto; min-block-size: 0;
     padding: var(--space-2); gap: var(--space-2);
   }
   /* SH1: the top bar is sticky (12px from the top) and the renderer's bar sits between the title and the table buttons. */
