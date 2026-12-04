@@ -82,23 +82,72 @@ html[data-immersive] .app-page { gap: 0; }
   .tbl-overlay:not(.tbl-overlay--side) > .tbl-chatsheet { inline-size: var(--chat-w); block-size: auto; border-radius: var(--radius-lg); }
 }
 @media (min-width: 1200px) { .tbl-chatbtn { display: none; } }
-/* BGA-style tables (Gaia, TM, Brass, Ark Nova, Blood Rage handoffs): no chat column; the game column takes the width and
-   the player rail is 360px (300px for Gaia and Ark Nova). Chat opens as a sheet from the game-bar button at every width. */
-.tbl-screen--bga { --rail-w: 360px; }
-.tbl-screen--gaia-project, .tbl-screen--ark-nova, .tbl-screen--blood-rage { --rail-w: 300px; }
-.tbl-screen--bga .tbl-chatbtn { display: inline-flex; }
-/* BGA tables draw their own action bar / phone dock (steps, cost, «ثبت»/«برگرد»), so the shell dock stays only for tutorials;
-   the turn pill keeps the clock. On phones the renderer draws its own compact player chips, so the shell strip is hidden. */
+/* ---------- BGA-structure tables (design/fit GLOBAL-SPEC v3.2, CODE-CHANGES SH1–SH19; GameView + BGA_LAYOUT) ----------
+   Desktop: one sticky top bar (game bar + the renderer's <BarSlot>) | rail 240 on the right (players, log, tutorial card)
+   + the game column. The PAGE scrolls; no zone scrolls inside itself except the log and the open tutorial text. */
+:root { --bp-s: 899px; } /* SH13: the one tablet+phone breakpoint (JS: useIsPhone / BP_S in @bg/ui); media queries spell it out */
+.tbl-screen--bga { --rail-w: 240px; } /* SH3: every game 240, like BGA #right-side … */
+.tbl-screen--brass { --rail-w: 260px; } /* … Brass 260 (its Persian panel does not fit 240; owner, GLOBAL-SPEC §9 #3) … */
+@media (min-width: 1800px) { .tbl-screen--blood-rage { --rail-w: 300px; } } /* … Blood Rage 300 in XL, 240 with compact cards in L */
+.tbl-screen--bga .tbl-chatbtn { display: inline-flex; } /* no chat column: chat opens as a sheet at every width */
+/* The renderer draws its own action bar / phone dock; the shell dock stays only for phone tutorials (the desktop tutorial
+   card is in the rail). The turn pill keeps the clock. */
 .tbl-dock--bga { display: none; }
-@media (max-width: 899px) { .tbl-screen.tbl-screen--bga .bgv-hud.tbl-rail { display: none; } }
-/* Renderer <RailSlot> content joins the rail's flex column; a `.rail-top` block (status box, parameter dashboard) goes above the
-   player cards, anything else below them (log). */
+/* Renderer <RailSlot> content joins the rail's flex column; a `.rail-top` block goes above the player cards, the rest below. */
 .tbl-railslot { display: contents; }
 .tbl-rail .rail-top { order: -1; }
-/* BGA tables lay their own zones on the page (white action bar, felt cards per zone): the shell felt is only a frame-less box. */
+/* The renderer lays its own zones on the page: the shell felt is only a frame-less box. */
 .tbl-screen--bga .tbl-felt { background: none; box-shadow: none; border: 0; padding: 0; }
 .tbl-screen--bga .tbl-stage { background: none; }
-@media (min-width: 900px) { .tbl-screen--bga.bgv-tablescreen--desk { grid-template-columns: var(--rail-w) minmax(0, 1fr); } }
+/* SH9: no side gutters on the app main; table padding and column gap 8 (S21) … */
+html[data-immersive]:has(.tbl-screen--bga) .bgv-app__main { padding-inline: 0 !important; } /* !important: see the immersive rules above */
+@media (min-width: 900px) {
+  .tbl-screen--bga.bgv-tablescreen--desk {
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    /* SH10: the table is as tall as its content (block-size auto), rows start at the top, the page scrolls */
+    grid-template-rows: var(--gamebar-h) auto 1fr; align-items: start; block-size: auto; min-block-size: 0;
+    padding: var(--space-2); gap: var(--space-2);
+  }
+  /* SH1: the top bar is sticky (12px from the top) and the renderer's bar sits between the title and the table buttons. */
+  .tbl-screen--bga > .tbl-top { position: sticky; inset-block-start: var(--space-3); z-index: var(--z-sticky); }
+  .tbl-screen--bga .tbl-top .bgv-gamebar__actions { order: 2; }
+  .tbl-barslot { order: 1; flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: var(--space-2); }
+  .tbl-barslot:empty { display: none; }
+  .bgv-gamebar:has(> .tbl-barslot:not(:empty)) > .bgv-gamebar__title { flex: none; } /* SH2: the game name keeps its width */
+  /* SH4: panels whole (no inner scroll); sticky under the bar only when all of it fits (useRailFit sets --railfit). */
+  .tbl-screen--bga .tbl-rail { grid-row: 2 / 4; align-self: start; overflow: visible; max-block-size: none; }
+  .tbl-screen--bga.tbl-screen--railfit .tbl-rail { position: sticky; inset-block-start: calc(var(--gamebar-h) + var(--space-3) * 2); }
+  .tbl-screen--bga .tbl-felt { grid-row: 2 / 4; align-self: start; min-block-size: 0; }
+  .tbl-screen--bga .tbl-felt > .bgv-felt__stage { min-block-size: 0; }
+  /* SH11: in the 240 rail a name wraps (13px) instead of an ellipsis; the league shows its shield only. */
+  .tbl-screen--bga .tbl-rail .bgv-pcard__name b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; font-size: 13px; } /* break-word, not anywhere: anywhere lets the min-content width shrink to one letter */
+  /* SH12: in the 240 rail the log puts the player name on its own line above the move. */
+  .tbl-screen--bga .tbl-moves .bgv-log__item > span > b { display: block; }
+}
+@media (max-width: 599px) { .tbl-screen--bga.bgv-tablescreen--desk { padding: var(--space-1); } } /* SH9: full width under 600 */
+/* SH5: the desktop tutorial card at the FOOT of the rail, under the player cards. */
+.tbl-tutorial--rail { order: 9; }
+.tbl-tutorial__text { display: grid; gap: var(--space-1); max-block-size: 33dvh; overflow-y: auto; }
+.tbl-tutorial__text p { margin: 0; }
+.tbl-tutorial__do { font-weight: 700; }
+.tbl-tutorial__more { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--heading); cursor: pointer; }
+.tbl-tutorial__more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tbl-tutorial__btns { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.tbl-tutorial__btns > .bgv-btn { flex: none; }
+/* SH2: the table info that left the bar (Latin name, pace, clock, table type) heads the ⋮ sheet. */
+.tbl-info { display: grid; gap: var(--space-1); }
+.tbl-info__meta { font-size: 13px; color: var(--text-muted); }
+@media (max-width: 899px) {
+  /* The five heavy renderers draw their own compact player chips on phones, so the shell strip is hidden there. */
+  .tbl-screen:is(.tbl-screen--gaia-project, .tbl-screen--terraforming-mars, .tbl-screen--brass, .tbl-screen--ark-nova, .tbl-screen--blood-rage) .bgv-hud.tbl-rail { display: none; }
+  /* SH18: other BGA tables: the rail under the game column wraps: player cards two in a row, log and tutorial full width. */
+  .tbl-screen--bga .tbl-rail.bgv-hud--rail, .tbl-screen--bga .tbl-rail { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-2); overflow: visible; }
+  .tbl-screen--bga .tbl-rail > .bgv-pcard { flex: 1 1 calc(50% - var(--space-2)); inline-size: auto; min-inline-size: 0; }
+  .tbl-screen--bga .tbl-rail > :is(.tbl-moves, .tbl-tutorial) { flex: 1 1 100%; inline-size: 100%; }
+  /* SH14: a fixed renderer dock writes its height to --fit-dock-h (useDockHeight); the end of the page stays clear of it. */
+  .tbl-screen--bga { padding-block-end: calc(var(--space-2) + var(--fit-dock-h, 0px)); }
+  html[data-immersive]:has(.tbl-screen--bga) .bgv-app__main { padding-inline: 0 !important; } /* SH9: edge to edge */
+}
 
 @media (max-width: 899px) {
   .tbl-felt { padding: var(--space-2); }
