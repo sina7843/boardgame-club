@@ -42,3 +42,19 @@ No failure points at the shell (bar, rail, tutorial card, gaps): the shell zones
 - `origin` header on tutorial/bot/zoom POSTs (API origin guard → 403, empty report);
 - lazy images: wait capped at 5 s;
 - only visible tabs are clicked, click timeout 10 s (a hidden tab strip hung the run 30 min).
+
+---
+
+# H1 terraforming-mars: verdict
+
+**PASS: 9/9 at all six sizes** (tutorial table; phone hand/players tabs have no board, so the spec skips the board checks there by its own rule).
+
+| 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 (hand · Mars · players) | 390×844 (hand · Mars · players) |
+|---|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 9 · 9 · 9 | 9 · 9 · 9 |
+
+Rows (REPORT §6.2): C1 bar in `BarSlot`; C1b status short + (i) `Tooltip`; C1c «بیشتر ▾» at 900–1699 (inline toggle, tutorial target stays visible); C2 card zoom = `HoverLayer` portal; C3/C5 `--tm-hand-w` / `--tm-play-w` / `--tm-corp-w`; C4 hand → my area → Mars → others; C6 board 820 / 980 / 1100 (beside my area ≥ 2400); C7 rail panel at 240; C9 phone tabs «دست و تابلو | مریخ | بازیکنان», HQ spans, phone cards 130/280 (170/300 tablet), dock height via `useDockHeight`.
+
+Also: shell top-bar row is `auto` (the bar was 2 px taller than `--gamebar-h` and overlapped the rail); `fit-audit.js` no longer treats the largest image as a board when the real board is only hidden on another tab.
+
+Regression: `e2e/terraforming-mars.spec.ts` 6/6 (360 + 1440; 1920/768 skipped by design). Known: at 1920 the bar wraps «پایان نوبت» to a second row; «بیشتر ▾» is an inline toggle, not a `--z-pop` menu.

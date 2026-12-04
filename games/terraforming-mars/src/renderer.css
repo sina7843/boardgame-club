@@ -84,17 +84,11 @@ button.tm-card{cursor:pointer}
 .tm-card:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:4px}
 .tm-card .tm-check{inset-block-start:-8px;inset-inline-end:-8px}
 .tm-check{position:absolute;inline-size:26px;block-size:26px;border-radius:50%;background:var(--pick);color:var(--ink-felt);display:grid;place-items:center;font-weight:900;box-shadow:0 0 0 2px var(--ink-felt);z-index:2}
-/* Game Kit 2: zoom popover on hover (300 ms) or focus; never over the action bar (bar z-index is higher) */
-.tm-zoom{position:absolute;z-index:calc(var(--z-felt,1) + 5);inset-block-end:calc(100% + 8px);inset-inline-start:50%;transform:translateX(50%);inline-size:320px;max-inline-size:80vw;display:grid;gap:4px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float);visibility:hidden;opacity:0;pointer-events:none;transition:opacity var(--dur-fast,.12s) var(--ease-out,ease) 0s,visibility 0s linear var(--dur-fast,.12s)}
-[dir="ltr"] .tm-zoom{transform:translateX(-50%)}
-.tm-zoom img{inline-size:100%;border-radius:6px}
+/* Game Kit 2 / fit C2 (S1): the zoom is a HoverLayer portal on <body> (fixed, --z-pop, placed by placeLayer), over every bar */
+.tm-zoom{display:grid;gap:4px;inline-size:340px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float);font-family:var(--font-fa)}
+.tm-zoom img{display:block;inline-size:100%;border-radius:6px}
 .tm-zoom b{font-size:14px;color:var(--heading)}
 .tm-zoom small{font-size:12.5px;color:var(--danger)}
-.tm-card:hover>.tm-zoom{visibility:visible;opacity:1;transition-delay:300ms,300ms}
-.tm-card:focus-visible>.tm-zoom{visibility:visible;opacity:1;transition-delay:0s}
-.tm-stack .tm-zoom,.tm-zone--players .tm-zoom{inset-block-end:auto;inset-block-start:0}
-@media (pointer:coarse){.tm-zoom{display:none}}
-@media (prefers-reduced-motion:reduce){.tm-zoom{transition:none}}
 
 /* hand */
 .tm-hand{display:flex;flex-wrap:wrap;gap:12px 10px;align-items:flex-start}
@@ -276,7 +270,7 @@ button.tm-rs{cursor:pointer;min-block-size:44px}
   .tm-rs__nums{min-inline-size:34px}
   .tm-ahead .tm-tagc{inline-size:34px;block-size:34px}
   .tm-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .tm-sec{inline-size:auto;--cw:130px}
+  .tm-sec{inline-size:auto}
 }
 
 /* shell integration (TM tables only): seat colours = the cube palette (COMPONENTS §0) everywhere; the felt frame steps back so
@@ -329,3 +323,78 @@ button.tm-rs{cursor:pointer;min-block-size:44px}
   .tm-bar.bgv-card{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-radius:var(--radius-lg) var(--radius-lg) 0 0}
   .tm-zone--hand.is-pick .tm-zone__head{display:none}
 }
+
+/* ---------- BGA layout (design/fit games/terraforming-mars REPORT §6.2, C1–C9) ----------
+   Card and board sizes per screen size, never below BGA's (REPORT §3): hand / played / corp / board. */
+.tm{--tm-hand-w:134px;--tm-play-w:130px;--tm-corp-w:280px}
+@media (min-width:600px){.tm{--tm-play-w:170px;--tm-corp-w:300px}}
+@media (min-width:900px){.tm{--tm-hand-w:140px;--tm-play-w:140px;--tm-corp-w:190px;--tm-board-w:820px}}
+@media (min-width:1700px){.tm{--tm-hand-w:182px;--tm-play-w:174px;--tm-corp-w:228px;--tm-board-w:980px}}
+@media (min-width:2400px){.tm{--tm-hand-w:190px;--tm-play-w:190px;--tm-corp-w:256px;--tm-board-w:1100px}}
+
+/* C1: the action bar sits in the shell's one top bar (<BarSlot>) as one row; it is not a card there */
+.tbl-barslot .tm-barwrap{display:flex;flex:1 1 auto;min-inline-size:0;gap:0}
+.tbl-barslot .tm-bar.bgv-card{position:static;flex:1 1 auto;min-inline-size:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:0 8px;background:none;box-shadow:none}
+.tbl-barslot .tm-bar__row{flex-wrap:wrap;gap:6px}
+.tbl-barslot .tm-bar__text{flex:0 1 auto;white-space:nowrap}
+.tbl-barslot .tm-dockprompt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+/* C1c: from 900 to 1699 the milestone, award and the two conversions wait under «بیشتر ▾» (the tutorial's target stays out) */
+.tm-bar .tm-bar__more{display:none}
+@media (min-width:900px) and (max-width:1699px){
+  .tm-bar .tm-bar__more{display:inline-flex}
+  .tm-bar:not(.is-more) [data-more]:not(.tm-hint){display:none}
+}
+
+@media (min-width:900px){
+  /* C3: hand + draft row: head column at the row's start, then one row of cards that wraps */
+  .tm-handzone{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  .tm-handzone>.tm-zone__head{flex:0 0 150px;flex-direction:column;align-items:stretch;gap:6px}
+  .tm-handzone>.tm-zone__head .bgv-btn{margin-inline-start:0}
+  .tm-handzone>:is(.tm-hand,.tm-pickzone){flex:1;min-inline-size:0}
+  .tm-handzone>.tm-ready{flex-basis:100%}
+  .tm-hand--desk{justify-content:flex-start}
+  .tm-pickgrid{display:flex;flex-wrap:wrap;justify-content:flex-start}
+  /* C4 + C6: my area, then the board at BGA's width, centred */
+  .tm-duo{display:flex;flex-direction:column;gap:14px;min-inline-size:0}
+  .tm-zone--mars{align-self:center;inline-size:var(--tm-board-w);max-inline-size:100%;padding:0}
+  /* C5: HQ | Automated | Effects | Actions from left to right, full height */
+  .tm[dir="rtl"] .tm-secs{flex-direction:row-reverse;justify-content:flex-end}
+  /* C7: the rail panel at 240 (about 190 px, as BGA's) */
+  .tbl-rail .tm-panel{padding:0;gap:4px}
+  .tbl-rail .tm-panel__row{gap:6px}
+  .tbl-rail .tm-panel__row .tm-tr{inline-size:40px;block-size:28px}
+  .tbl-rail .tm-panel__row .tm-handn{block-size:28px;font-size:14px;padding-inline:6px}
+  .tbl-rail .tm-panel__row .tm-logo{block-size:24px}
+  .tbl-rail .tm-panel__res{padding:3px 2px;gap:2px}
+  .tbl-rail .tm-r__ic .tm-ic{block-size:26px}
+  .tbl-rail .tm-r__ic b{font-size:14px;min-inline-size:18px;padding:0 3px}
+  .tbl-rail .tm-prodv{min-inline-size:0;padding:0 3px;font-size:12.5px;line-height:1.35}
+  .tbl-rail .tm-panel .tm-tags{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 3px;justify-items:center}
+  .tbl-rail .tm-tags .tm-tagc{inline-size:24px;block-size:24px}
+  .tbl-rail .tm-tags .tm-tagc b{font-size:12px;min-inline-size:14px;padding:0 2px}
+  .tbl-rail .tm-score{inline-size:40px;block-size:40px}
+}
+/* C6: from 2400 the board sits beside my area (board right, my area left in RTL), both under the hand row */
+@media (min-width:2400px){
+  .tm-duo{display:grid;grid-template-columns:var(--tm-board-w) minmax(0,1fr);align-items:start}
+  .tm-duo>.tm-zone--mars{order:-1;inline-size:auto}
+}
+
+/* C9: phone and tablet */
+@media (max-width:899px){
+  .tm{padding-block-end:var(--fit-dock-h,var(--tm-dock-h,124px))}
+  .tm[data-tab="hand"] .tm-zone--mine{display:flex}
+  .tm-mstrip>*{min-inline-size:0}
+  .tm-mhand{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* HQ (and any closed section) spans the 2-column grid; the corporation card is never wider than the tab (F1) */
+  .tm-secs>.tm-sec[data-tm-section="hq"],.tm-secs>.tm-sec.is-closed{grid-column:1/-1}
+  .tm-sec[data-tm-section="hq"] .tm-card{max-inline-size:100%}
+  .tm-sec{min-inline-size:0;max-inline-size:100%}
+  .tm-sec__head,.tm-sec__body{min-inline-size:0}
+  .tm-sec__head{flex-wrap:nowrap}
+  .tm-sec__toggle{flex:1 1 auto}
+  .tm-sec__t small{display:none}
+  .tm-sec__t b{white-space:normal}
+  .tm-sec__menu{position:relative;z-index:1}
+}
+@media (min-width:600px) and (max-width:899px){.tm-mhand{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -10,15 +10,15 @@
 // same way. Buttons, costs, default payments, disabled reasons and legal spaces all come from the engine (legal hints,
 // `me.blocked`, `me.values`, `respond.options`).
 import './renderer.css';
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { RailSlot, ZoomBoard, getTermsLang, tx as termTx, useFlip, useFresh, usePop, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { BarSlot, HoverLayer, RailSlot, ZoomBoard, useDockHeight, getTermsLang, tx as termTx, useFlip, useFresh, usePop, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
 import { terms, tf } from './terms.ts';
-import { Avatar, Button as DsButton } from '@bg/ui/bgv';
+import { Avatar, Button as DsButton, Tooltip } from '@bg/ui/bgv';
 
 /** The DS Button as-is (icons, disabled tile, `pressed` only for real toggles). */
 type BtnProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'style'> & {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md'; icon?: string; iconOnly?: boolean; pressed?: boolean; className?: string;
-  'data-act'?: string; 'data-reason'?: string; 'data-tm-confirm'?: string;
+  'data-act'?: string; 'data-reason'?: string; 'data-tm-confirm'?: string; 'data-more'?: string;
 };
 function Button({ variant = 'primary', size = 'md', icon, ...rest }: BtnProps) {
   return <DsButton variant={variant} {...(size === 'sm' ? { size: 'sm' as const } : {})} {...(icon ? { icon: icon as never } : {})} {...rest} />;
@@ -121,13 +121,21 @@ function usePhone() {
 // ---------------- cards (kit 1 pick, kit 2 zoom) ----------------
 type Pick = 'selectable' | 'picked' | 'none';
 function TmCard({ id, w, pick = 'none', reason, onPick, res, used, seat, hint, flip, en, lazy }: {
-  id: string; w: number; pick?: Pick; reason?: string; onPick?: () => void; res?: number; used?: boolean; seat?: number; hint?: boolean;
+  id: string; w: number | string; pick?: Pick; reason?: string; onPick?: () => void; res?: number; used?: boolean; seat?: number; hint?: boolean;
   flip?: { from?: string; exit?: string }; en: boolean; lazy?: boolean;
 }) {
   const c = CARD[id];
+  const uid = useId();
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   if (!c) return null;
   const src = cardArt(id);
-  const style = { '--cw': `${w}px` } as CSSProperties;
+  const style = { '--cw': typeof w === 'number' ? `${w}px` : w } as CSSProperties;
+  // Game Kit 2 / fit C2: the zoom opens after 300 ms of hover or at once on focus, as a portal over every bar.
+  const hover = { onMouseEnter: () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setZoomed(true), 300); },
+    onMouseLeave: () => { window.clearTimeout(timer.current); setZoomed(false); }, onFocus: () => setZoomed(true), onBlur: () => setZoomed(false) };
   const body = (
     <>
       {src ? <img src={src} alt="" loading={lazy ? 'lazy' : undefined} decoding="async" draggable={false} />
@@ -135,15 +143,15 @@ function TmCard({ id, w, pick = 'none', reason, onPick, res, used, seat, hint, f
       {pick === 'picked' && <span className="tm-check" aria-hidden="true">✓</span>}
       {res !== undefined && res > 0 && c.resource && <span className="tm-cres" title={CARDRES_FA[c.resource]}><img className="tm-ic" src={CRES_ICON(c.resource)} alt="" />{num(res, en)}</span>}
       {used && seat !== undefined && <img className="tm-cused" src={cubeArt(seat)} alt="" />}
-      <span className="tm-zoom" aria-hidden="true">
-        {src && <img src={src} alt="" loading="lazy" />}
+      <HoverLayer trigger={el} open={zoomed} className="tm-zoom">
+        {src && <img src={src} alt="" />}
         <b>{cardName(id, en)}</b>{reason && <small>{reason}</small>}
-      </span>
+      </HoverLayer>
     </>
   );
   const cls = `tm-card${hint ? ' tm-hint' : ''}`;
   const common = {
-    className: cls, style, 'data-id': id, 'data-pick': pick, title: reason || undefined,
+    className: cls, style, id: uid, ref: setEl, ...hover, 'data-id': id, 'data-pick': pick, title: reason || undefined,
     ...(flip ? { 'data-flip': `card-${id}`, 'data-flip-from': flip.from, 'data-flip-exit': flip.exit } : {})
   };
   const esc = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Escape') (e.currentTarget as HTMLElement).blur(); };
@@ -364,12 +372,13 @@ function detailOf(view: TmView, k: number): TmDetail {
 
 // ---------------- player areas (§5) ----------------
 type SecId = 'hq' | 'automated' | 'effects' | 'actions' | 'events';
-const SECS: { id: SecId; fa: string; en: string; tone: string; band: number; w: number }[] = [
-  { id: 'hq', fa: 'ستاد', en: 'Headquarters', tone: 'grey', band: 1, w: 218 },
-  { id: 'automated', fa: 'خودکار', en: 'Automated', tone: 'green', band: 0.19, w: 150 },
-  { id: 'effects', fa: 'اثرها', en: 'Effects', tone: 'blue', band: 0.46, w: 150 },
-  { id: 'actions', fa: 'کنش‌ها', en: 'Actions', tone: 'blue', band: 0.46, w: 150 },
-  { id: 'events', fa: 'رویدادها', en: 'Events', tone: 'red', band: 0.13, w: 150 }
+/** Card widths per screen size come from renderer.css (`--tm-corp-w`, `--tm-play-w`: fit C5, never below BGA's). */
+const SECS: { id: SecId; fa: string; en: string; tone: string; band: number; w: string }[] = [
+  { id: 'hq', fa: 'ستاد', en: 'Headquarters', tone: 'grey', band: 1, w: 'var(--tm-corp-w)' },
+  { id: 'automated', fa: 'خودکار', en: 'Automated', tone: 'green', band: 0.19, w: 'var(--tm-play-w)' },
+  { id: 'effects', fa: 'اثرها', en: 'Effects', tone: 'blue', band: 0.46, w: 'var(--tm-play-w)' },
+  { id: 'actions', fa: 'کنش‌ها', en: 'Actions', tone: 'blue', band: 0.46, w: 'var(--tm-play-w)' },
+  { id: 'events', fa: 'رویدادها', en: 'Events', tone: 'red', band: 0.13, w: 'var(--tm-play-w)' }
 ];
 const secOf = (c: CardDef): SecId => (c.kind === 'corporation' ? 'hq' : c.kind === 'event' ? 'events' : c.kind === 'automated' ? 'automated' : c.action ? 'actions' : 'effects');
 
@@ -468,6 +477,9 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
   const [amount, setAmount] = useState(0);
   const [playersTab, setPlayersTab] = useState<number | null>(null);
   const [whole, setWhole] = useState(false);
+  const [more, setMore] = useState(false); // fit C1c: «بیشتر ▾» in the top bar at 900–1699
+  const [barEl, setBarEl] = useState<HTMLElement | null>(null);
+  useDockHeight(phone ? barEl : null); // SH14: the fixed phone bar's height keeps the end of the page clear
   const prompt = view.prompt;
   useEffect(() => {
     setFlow(null); setSel([]); setCorp(null); setAnswer(null); setMenu(null); setSheet(false); setWhole(false);
@@ -658,15 +670,16 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
         </Button>
         {!inSheet && <>
           <Button variant="secondary" aria-expanded={menu === 'projects'} onClick={() => setMenu(menu === 'projects' ? null : 'projects')}>{t('پروژهٔ استاندارد', 'Standard project')}</Button>
-          <Button variant="secondary" aria-expanded={menu === 'milestones'} onClick={() => setMenu(menu === 'milestones' ? null : 'milestones')}>{t('نقطهٔ عطف', 'Claim milestone')} <span className="tm-costpill">{fa(MILESTONE_COST)}</span></Button>
-          <Button variant="secondary" aria-expanded={menu === 'awards'} disabled={view.awards.length >= 3} onClick={() => setMenu(menu === 'awards' ? null : 'awards')}>{t('تأمین جایزه', 'Fund award')} {view.awards.length < 3 && <span className="tm-costpill">{fa(AWARD_COSTS[view.awards.length]!)}</span>}</Button>
+          <Button variant="secondary" data-more={hint?.type === 'milestone' ? undefined : ''} aria-expanded={menu === 'milestones'} onClick={() => setMenu(menu === 'milestones' ? null : 'milestones')}>{t('نقطهٔ عطف', 'Claim milestone')} <span className="tm-costpill">{fa(MILESTONE_COST)}</span></Button>
+          <Button variant="secondary" data-more={hint?.type === 'award' ? undefined : ''} aria-expanded={menu === 'awards'} disabled={view.awards.length >= 3} onClick={() => setMenu(menu === 'awards' ? null : 'awards')}>{t('تأمین جایزه', 'Fund award')} {view.awards.length < 3 && <span className="tm-costpill">{fa(AWARD_COSTS[view.awards.length]!)}</span>}</Button>
         </>}
-        <Button variant="secondary" data-act="convertHeat" disabled={!heat} {...reasonAttr(heat ? undefined : blocked.convertHeat)} className={isHint({ type: 'convertHeat' }) ? 'tm-hint' : ''} onClick={() => start({ t: 'convertHeat' })}>
+        <Button variant="secondary" data-act="convertHeat" data-more="" disabled={!heat} {...reasonAttr(heat ? undefined : blocked.convertHeat)} className={isHint({ type: 'convertHeat' }) ? 'tm-hint' : ''} onClick={() => start({ t: 'convertHeat' })}>
           <span>{fa(8)} <img className="tm-ic" src={RES_ICON.heat} alt={tf('گرما')} /> ← <img className="tm-ic" src={icon('temperature')} alt={tf('دما')} /></span>{sub(heat ? t('۱ پلهٔ دما و ۱ رتبه', '+1 temperature, +1 TR') : reasonText(blocked.convertHeat))}
         </Button>
-        <Button variant="secondary" data-act="convertPlants" disabled={!plants} {...reasonAttr(plants ? undefined : blocked.convertPlants)} className={isHint({ type: 'convertPlants' }) ? 'tm-hint' : ''} onClick={() => start({ t: 'convertPlants' })}>
+        <Button variant="secondary" data-act="convertPlants" data-more="" disabled={!plants} {...reasonAttr(plants ? undefined : blocked.convertPlants)} className={isHint({ type: 'convertPlants' }) ? 'tm-hint' : ''} onClick={() => start({ t: 'convertPlants' })}>
           <span>{fa(me?.plantsPerGreenery ?? 8)} <img className="tm-ic" src={RES_ICON.plants} alt={tf('گیاه')} /> ← <img className="tm-ic" src={icon('greenery')} alt={tf('فضای سبز')} /></span>{sub(plants ? t('یک فضای سبز', 'One greenery') : en ? `${meP?.res.plants ?? 0} of ${me?.plantsPerGreenery ?? 8} plants` : tf(`${fa(meP?.res.plants ?? 0)} از ${fa(me?.plantsPerGreenery ?? 8)} گیاه دارید`))}
         </Button>
+        {!inSheet && <Button variant="secondary" className="tm-bar__more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? t('کمتر ▴', 'Less ▴') : t('بیشتر ▾', 'More ▾')}</Button>}
       </div>
       {(inSheet || menu === 'projects') && <>
         {inSheet && <b className="tm-label">{t('پروژهٔ استاندارد', 'Standard projects')}</b>}
@@ -809,14 +822,20 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
       : prompt ? <><b>{t('تصمیم بگیرید', 'Your decision')}</b></>
         : actionTurn ? (view.phase === 'final' ? <><b>{t('دور پایانی:', 'Final round:')}</b> {t('گیاه را به فضای سبز تبدیل کنید یا پاس بدهید.', 'convert plants into greenery or pass.')}</>
           : has('firstAction') ? <><b>{t('نوبت شماست:', 'Your turn:')}</b> {t('اولین کنش، کنش اجباری شرکتتان است.', "your first action is your corporation's mandatory action.")}</>
-            : <><b>{t('نوبت شماست:', 'Your turn:')}</b> {en ? `action ${actionNo} of 2. Choose an action; playable cards in your hand and actions on the boards have an amber ring.${view.actionsTaken === 1 ? ' After the first action: «End turn» or a second action.' : ''}` : tf(`کنش ${fa(actionNo)} از ۲. یک کنش انتخاب کنید؛ کارت‌های قابل بازی حلقهٔ کهربایی دارند.${view.actionsTaken === 1 ? ' بعد از کنش اول «پایان نوبت» یا کنش دوم.' : ''}`)}</>)
+            : phone ? <><b>{t('نوبت شماست:', 'Your turn:')}</b> {en ? `action ${actionNo} of 2. Choose an action; playable cards in your hand and actions on the boards have an amber ring.${view.actionsTaken === 1 ? ' After the first action: «End turn» or a second action.' : ''}` : tf(`کنش ${fa(actionNo)} از ۲. یک کنش انتخاب کنید؛ کارت‌های قابل بازی حلقهٔ کهربایی دارند.${view.actionsTaken === 1 ? ' بعد از کنش اول «پایان نوبت» یا کنش دوم.' : ''}`)}</>
+              : <><b>{t('نوبت شماست:', 'Your turn:')}</b> {en ? `action ${actionNo} of 2` : tf(`کنش ${fa(actionNo)} از ۲`)}</>)
           : view.promptSeat !== null ? <><bdi>{who(view.promptSeat)}</bdi> {t('در حال تصمیم', 'is deciding')}</>
             : simultaneous ? (corpHint || draft || research ? null : t('انتخاب شما ثبت شد؛ در انتظار بقیه', 'Your choice is in; waiting for the others'))
               : <>{t('نوبت', 'Turn:')} <bdi>{who(view.current)}</bdi></>;
   const waiting = !actionTurn && !prompt && !corpHint && !draft && !research;
+  const statusMore = actionTurn && !phone && view.phase === 'action' && !has('firstAction') && !prompt
+    ? t('یک کنش انتخاب کنید؛ کارت‌های قابل بازی حلقهٔ کهربایی دارند. پروژه‌های استاندارد، نقطه‌های عطف و جایزه‌ها روی خود صفحهٔ مریخ هم زدنی‌اند؛ کنش کارت‌های آبی روی همان کارت. بعد از کنش اول، «پایان نوبت» یا کنش دوم.', 'Choose an action; playable cards have an amber ring. Standard projects, milestones and awards can also be clicked on the Mars board; blue-card actions on the card itself. After the first action: «End turn» or a second action.')
+    : null;
   const bar = (
-    <section className={`tm-bar bgv-card${waiting ? ' is-waiting' : ''}`} data-tm-actbar="" aria-label={t('نوار کنش', 'Action bar')}>
-      {statusText ? <div className="tm-bar__row"><span className="tm-bar__text" role="status" aria-live="polite">{statusText}</span>{!phone && <span className="tm-clock" data-shell-clock="" />}</div>
+    <section ref={setBarEl} className={`tm-bar bgv-card${waiting ? ' is-waiting' : ''}${more ? ' is-more' : ''}`} data-tm-actbar="" aria-label={t('نوار کنش', 'Action bar')}>
+      {statusText ? <div className="tm-bar__row"><span className="tm-bar__text" role="status" aria-live="polite">{statusText}</span>
+        {statusMore && <Tooltip content={statusMore} placement="bottom" trigger={<DsButton variant="ghost" size="sm" icon="info" iconOnly aria-label={statusMore} />} />}
+        {!phone && <span className="tm-clock" data-shell-clock="" />}</div>
         : null}
       {flowDock ?? promptDock ?? pickBar ?? (actionTurn && (phone && !(hint && (has('firstAction') || view.phase === 'final'))
         ? <div className="tm-bar__row"><Button onClick={() => setSheet(true)}>{t('کنش‌ها', 'Actions')}</Button>
@@ -826,7 +845,6 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
           {has('pass') && <Button variant="ghost" data-act="pass" className={isHint({ type: 'pass' }) ? 'tm-hint' : ''} onClick={() => start({ t: 'pass' })}>{t('پاس', 'Pass')}</Button>}
           {has('endTurn') && <Button variant="secondary" data-act="endTurn" className={isHint({ type: 'endTurn' }) ? 'tm-hint' : ''} onClick={() => send({ type: 'endTurn' })}>پایان نوبت</Button>}</div>
         : actionButtons(phone)))}
-      {actionTurn && !flow && !phone && view.phase === 'action' && <p className="tm-bar__hint">{t('پروژه‌های استاندارد، نقطه‌های عطف و جایزه‌ها روی خود صفحهٔ مریخ هم زدنی‌اند؛ کنش کارت‌های آبی روی همان کارت. بعد از کنش اول، «پایان نوبت» یا کنش دوم.', 'Standard projects, milestones and awards can also be clicked on the Mars board; blue-card actions on the card itself. After the first action: «End turn» or a second action.')}</p>}
     </section>
   );
 
@@ -848,20 +866,20 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
       {corpHint && <div className="tm-pickzone">
         <div className="tm-pickstep">
           <p className="tm-steph"><b>{t('۱. شرکت', '1. Corporation')}</b><small>{t('یکی از دو شرکت', 'one of two')}</small></p>
-          <div className="tm-corps">{corpHint.corps.map((id) => <TmCard key={id} id={id} w={phone ? 160 : 250} en={en} pick={corp === id ? 'picked' : 'selectable'} onPick={() => setCorp(id)} />)}</div>
+          <div className="tm-corps">{corpHint.corps.map((id) => <TmCard key={id} id={id} w={phone ? 160 : 'calc(var(--tm-hand-w) * 1.406 * 450 / 322)'} en={en} pick={corp === id ? 'picked' : 'selectable'} onPick={() => setCorp(id)} />)}</div>
         </div>
         <div className="tm-pickstep">
           <p className="tm-steph"><b>{t('۲. کارت‌های آغازین', '2. Starting cards')}</b><small>{t('هر کارت ۳ مگاکردیت از پول شرکت', '3 M€ each from the corporation money')}</small></p>
-          <div className="tm-hand tm-pickgrid">{corpHint.cards.map((id) => <TmCard key={id} id={id} w={phone ? 104 : 128} en={en} pick={sel.includes(id) ? 'picked' : 'selectable'} onPick={() => toggle(id, 10)} />)}</div>
+          <div className="tm-hand tm-pickgrid">{corpHint.cards.map((id) => <TmCard key={id} id={id} w={phone ? 104 : 'var(--tm-hand-w)'} en={en} pick={sel.includes(id) ? 'picked' : 'selectable'} onPick={() => toggle(id, 10)} />)}</div>
         </div>
       </div>}
-      {draft && <div className="tm-hand tm-hand--desk">{draft.cards.map((id) => <TmCard key={id} id={id} w={150} en={en} pick={answer === id ? 'picked' : 'selectable'} onPick={() => setAnswer(id)} />)}</div>}
-      {research && <div className="tm-hand tm-hand--desk">{research.cards.map((id) => <TmCard key={id} id={id} w={150} en={en} flip={{ exit: 'discard' }} pick={sel.includes(id) ? 'picked' : 'selectable'} onPick={() => toggle(id, research.max)} />)}</div>}
+      {draft && <div className="tm-hand tm-hand--desk">{draft.cards.map((id) => <TmCard key={id} id={id} w="var(--tm-hand-w)" en={en} pick={answer === id ? 'picked' : 'selectable'} onPick={() => setAnswer(id)} />)}</div>}
+      {research && <div className="tm-hand tm-hand--desk">{research.cards.map((id) => <TmCard key={id} id={id} w="var(--tm-hand-w)" en={en} flip={{ exit: 'discard' }} pick={sel.includes(id) ? 'picked' : 'selectable'} onPick={() => toggle(id, research.max)} />)}</div>}
       {simultaneous && <div className="tm-ready">{view.players.map((p, k) => <span key={k}><img className="tm-ic" src={cubeArt(k)} alt="" /><bdi>{seatName(k)}</bdi>{p.ready ? t(' ✓ آماده', ' ✓ ready') : t(' در حال انتخاب', ' choosing')}</span>)}</div>}
       {!pickCards && me && (me.hand.length > 0
         ? <div className={phone ? 'tm-hand tm-mhand' : 'tm-hand tm-hand--desk'}>{me.hand.map((id) => {
           const hp = handPick(id);
-          return <TmCard key={id} id={id} w={134} en={en} pick={hp.pick} reason={hp.reason} onPick={hp.go} hint={hp.hint} flip={{ from: 'deck', exit: `seat-${mySeat}` }} />;
+          return <TmCard key={id} id={id} w="var(--tm-hand-w)" en={en} pick={hp.pick} reason={hp.reason} onPick={hp.go} hint={hp.hint} flip={{ from: 'deck', exit: `seat-${mySeat}` }} />;
         })}</div>
         : <p className="tm-empty">{t('کارتی در دست ندارید.', 'No cards in hand.')}</p>)}
       {!pickCards && !me && <p className="tm-empty">{tf('تماشاگر: دست بازیکنان پنهان است.')}</p>}
@@ -886,13 +904,13 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
       })()}</ZoomBoard> : boardEl}
     </section>
   );
-  const shownPlayers = phone ? [playersTab ?? order[0]!] : order;
-  const playersZone = (
-    <section className="tm-zone tm-zone--players tm-players" data-zone="players" aria-label={t('محوطهٔ بازیکنان', 'Player areas')}>
-      {phone && <div className="tm-subtabs" role="tablist">{order.map((k) => <button key={k} type="button" role="tab" aria-selected={(playersTab ?? order[0]) === k} onClick={() => setPlayersTab(k)}><img className="tm-ic" src={cubeArt(k)} alt="" /><bdi>{seatName(k)}</bdi></button>)}</div>}
-      {shownPlayers.map((k) => <PlayerArea key={k} view={view} k={k} me={k === mySeat} en={en} seatName={seatName} cardPick={k === mySeat ? tableauPick : () => ({ pick: 'none' })} convert={convert} />)}
+  const zoneOf = (list: number[], mine = false) => (
+    <section className={`tm-zone tm-zone--players tm-players${mine ? ' tm-zone--mine' : ''}`} data-zone="players" aria-label={mine ? t('محوطهٔ شما', 'Your area') : t('محوطهٔ بازیکنان', 'Player areas')}>
+      {phone && !mine && <div className="tm-subtabs" role="tablist">{order.map((k) => <button key={k} type="button" role="tab" aria-selected={(playersTab ?? order[0]) === k} onClick={() => setPlayersTab(k)}><img className="tm-ic" src={cubeArt(k)} alt="" /><bdi>{seatName(k)}</bdi></button>)}</div>}
+      {list.map((k) => <PlayerArea key={k} view={view} k={k} me={k === mySeat} en={en} seatName={seatName} cardPick={k === mySeat ? tableauPick : () => ({ pick: 'none' })} convert={convert} />)}
     </section>
   );
+  const others = order.filter((k) => k !== mySeat);
 
   return (
     <div className="tm" ref={root} data-seq={view.seq} data-phase={view.phase} data-tab={tab} lang={lang} dir={en ? 'ltr' : 'rtl'} data-theme={pageTheme()} style={{ '--tm-z': zoom } as CSSProperties}>
@@ -922,14 +940,20 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
       {phone && <div className="tm-mturn"><span className="tm-clock" data-shell-clock="" />
         <span className="tm-genchip">{en ? `Generation ${view.generation}` : `${termTx(terms.generation)} ${fa(view.generation)}`}{view.phase === 'action' && !view.outcome ? <><span className="bgv-sep" />{en ? `action ${view.actionsTaken + 1} of 2` : tf(`کنش ${fa(view.actionsTaken + 1)} از ۲`)}</> : null}</span></div>}
       {phone && <div className="tm-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'hand'} onClick={() => setTab('hand')}>{corpHint ? t('انتخاب آغازین', 'Start') : draft ? t('درفت', 'Draft') : research ? t('پژوهش', 'Research') : t('دست و تابلو', 'Hand and tableau')}</button>
         <button type="button" role="tab" aria-selected={tab === 'mars'} onClick={() => setTab('mars')}>{t('مریخ', 'Mars')}</button>
-        <button type="button" role="tab" aria-selected={tab === 'hand'} onClick={() => setTab('hand')}>{corpHint ? t('انتخاب آغازین', 'Start') : draft ? t('درفت', 'Draft') : research ? t('پژوهش', 'Research') : `${t('دست', 'Hand')} ${num(me?.hand.length ?? 0, en)}`}</button>
         <button type="button" role="tab" aria-selected={tab === 'players'} onClick={() => setTab('players')}>{t('بازیکنان', 'Players')}</button>
       </div>}
-      {!phone && bar}
+      {!phone && <BarSlot><div className="tm tm-barwrap" lang={lang} dir={en ? 'ltr' : 'rtl'} data-theme={pageTheme()}>{bar}</div></BarSlot>}
       {(me || pickCards) && handZone}
-      {marsZone}
-      {playersZone}
+      {phone ? <>
+        {tab === 'hand' && mySeat !== null && !pickCards && zoneOf([mySeat], true)}
+        {marsZone}
+        {zoneOf([playersTab ?? order[0]!])}
+      </> : <>
+        {mySeat !== null ? <div className="tm-duo">{zoneOf([mySeat], true)}{marsZone}</div> : marsZone}
+        {others.length > 0 && zoneOf(others)}
+      </>}
       {phone && bar}
       {sheet && <div className="tm-sheetwrap" onClick={(e) => { if (e.target === e.currentTarget) setSheet(false); }}>
         <div className="tm-sheet" role="dialog" aria-modal="true" aria-label={tf('همهٔ کنش‌ها')}>

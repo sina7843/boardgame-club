@@ -5,112 +5,43 @@
   "vp": "2560x1215",
   "tab": "all",
   "pass": {
-   "boardWhole": false,
+   "boardWhole": true,
    "boardNoScroll": true,
    "noOffBoard": true,
    "noZoneScroll": true,
    "noCovered": true,
    "noClipped": true,
-   "noOverlap": false,
+   "noOverlap": true,
    "noHorizontal": true,
-   "hoverOnTop": false
+   "hoverOnTop": true
   },
   "info": {
-   "pageV": 2451,
+   "pageV": 700,
    "noPageScroll_v2": false,
    "hasBoard": true,
-   "overlapTruncated": 22,
-   "overlaps": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    }
-   ],
+   "overlaps": [],
    "boardsInView": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      0,
-      2268,
-      1908
+      1204,
+      145,
+      1100,
+      925
      ],
-     "obstructed": 0.139,
-     "obstructedBy": [
-      "div.tbl-top[zone=gamebar]",
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": false,
-     "visibleFrac": 0.637,
-     "screenShare": 1.391,
-     "heightVsVp": 1.57,
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.327,
+     "heightVsVp": 0.762,
      "scroller": null
     }
    ],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/V8W3CT",
+   "url": "/t/2WMBX8",
    "vp": [
     2560,
     1215
@@ -128,52 +59,52 @@
      2312,
      80,
      240,
-     1087
+     866
     ],
     "stage": [
      8,
-     72,
+     134,
      2296,
-     3370
+     1773
     ],
     "actionbar": [
-     8,
-     72,
-     2296,
-     204
+     288,
+     19,
+     1895,
+     48
     ],
     "hand": [
      8,
-     290,
+     134,
      2296,
-     265
+     295
     ]
    },
    "boards": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      583,
-      2268,
-      1908
+      1204,
+      443,
+      1100,
+      925
      ],
      "obstructed": 0,
      "obstructedBy": [],
      "inViewport": false,
-     "visibleFrac": 0.331,
-     "screenShare": 1.391,
-     "heightVsVp": 1.57,
+     "visibleFrac": 0.834,
+     "screenShare": 0.327,
+     "heightVsVp": 0.762,
      "scroller": null
     }
    ],
    "scroll": {
-    "pageV": 2451,
+    "pageV": 700,
     "pageH": 0,
     "inner": []
    },
-   "controls": 66,
-   "offscreen": 42,
+   "controls": 67,
+   "offscreen": 22,
    "offzone": 0,
    "coveredN": 0,
    "covered": [],
@@ -181,135 +112,16 @@
    "underDock": [],
    "clippedN": 0,
    "clipped": [],
-   "overlapN": 22,
-   "overlap": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    }
-   ],
-   "spillN": 26,
-   "spill": [
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    }
-   ],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
    "zoneOverlap": [],
    "offBoardN": 0,
    "offBoard": [],
-   "layersTested": 1,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      996,
-      -128,
-      320,
-      473
-     ],
-     "coveredPts": 6,
-     "by": "span.tm-bar__text",
-     "inside": false
-    }
-   ],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
    "horiz": {
     "offX": 0,
     "samples": []
@@ -321,9 +133,9 @@
     "noPageScroll": false,
     "noCovered": true,
     "noClipped": true,
-    "noOverlap": false,
+    "noOverlap": true,
     "noHorizontal": true,
-    "hoverOnTop": false
+    "hoverOnTop": true
    }
   }
  },
@@ -333,112 +145,43 @@
   "vp": "2560x1440",
   "tab": "all",
   "pass": {
-   "boardWhole": false,
+   "boardWhole": true,
    "boardNoScroll": true,
    "noOffBoard": true,
    "noZoneScroll": true,
    "noCovered": true,
    "noClipped": true,
-   "noOverlap": false,
+   "noOverlap": true,
    "noHorizontal": true,
-   "hoverOnTop": false
+   "hoverOnTop": true
   },
   "info": {
-   "pageV": 2226,
+   "pageV": 475,
    "noPageScroll_v2": false,
    "hasBoard": true,
-   "overlapTruncated": 22,
-   "overlaps": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    }
-   ],
+   "overlaps": [],
    "boardsInView": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      0,
-      2268,
-      1908
+      1204,
+      257,
+      1100,
+      925
      ],
-     "obstructed": 0.139,
-     "obstructedBy": [
-      "div.tbl-top[zone=gamebar]",
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": false,
-     "visibleFrac": 0.754,
-     "screenShare": 1.174,
-     "heightVsVp": 1.325,
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.276,
+     "heightVsVp": 0.643,
      "scroller": null
     }
    ],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/V8W3CT",
+   "url": "/t/2WMBX8",
    "vp": [
     2560,
     1440
@@ -456,52 +199,52 @@
      2312,
      80,
      240,
-     1087
+     866
     ],
     "stage": [
      8,
-     72,
+     134,
      2296,
-     3370
+     1773
     ],
     "actionbar": [
-     8,
-     72,
-     2296,
-     204
+     288,
+     19,
+     1895,
+     48
     ],
     "hand": [
      8,
-     290,
+     134,
      2296,
-     265
+     295
     ]
    },
    "boards": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      583,
-      2268,
-      1908
+      1204,
+      443,
+      1100,
+      925
      ],
      "obstructed": 0,
      "obstructedBy": [],
-     "inViewport": false,
-     "visibleFrac": 0.449,
-     "screenShare": 1.174,
-     "heightVsVp": 1.325,
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.276,
+     "heightVsVp": 0.643,
      "scroller": null
     }
    ],
    "scroll": {
-    "pageV": 2226,
+    "pageV": 475,
     "pageH": 0,
     "inner": []
    },
-   "controls": 66,
-   "offscreen": 42,
+   "controls": 67,
+   "offscreen": 12,
    "offzone": 0,
    "coveredN": 0,
    "covered": [],
@@ -509,149 +252,30 @@
    "underDock": [],
    "clippedN": 0,
    "clipped": [],
-   "overlapN": 22,
-   "overlap": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    }
-   ],
-   "spillN": 26,
-   "spill": [
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    }
-   ],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
    "zoneOverlap": [],
    "offBoardN": 0,
    "offBoard": [],
-   "layersTested": 1,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      996,
-      -128,
-      320,
-      473
-     ],
-     "coveredPts": 6,
-     "by": "span.tm-bar__text",
-     "inside": false
-    }
-   ],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
    "horiz": {
     "offX": 0,
     "samples": []
    },
    "pass": {
-    "boardFits": false,
+    "boardFits": true,
     "boardNoScroll": true,
     "noOffBoard": true,
     "noPageScroll": false,
     "noCovered": true,
     "noClipped": true,
-    "noOverlap": false,
+    "noOverlap": true,
     "noHorizontal": true,
-    "hoverOnTop": false
+    "hoverOnTop": true
    }
   }
  },
@@ -661,123 +285,45 @@
   "vp": "1920x1080",
   "tab": "all",
   "pass": {
-   "boardWhole": false,
+   "boardWhole": true,
    "boardNoScroll": true,
    "noOffBoard": true,
    "noZoneScroll": true,
    "noCovered": true,
    "noClipped": true,
-   "noOverlap": false,
+   "noOverlap": true,
    "noHorizontal": true,
-   "hoverOnTop": false
+   "hoverOnTop": true
   },
   "info": {
-   "pageV": 2048,
+   "pageV": 1272,
    "noPageScroll_v2": false,
    "hasBoard": true,
-   "overlapTruncated": 22,
-   "barOverlapsReserved": [
-    "div.tbl-top[zone=gamebar]|section.bgv-hud.bgv-hud--rail[zone=rail]"
-   ],
-   "overlaps": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "header.bgv-gamebar",
-     "b": "section.bgv-hud.bgv-hud--rail[zone=rail]",
-     "px": [
-      240,
-      2
-     ]
-    }
-   ],
+   "overlaps": [],
    "boardsInView": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      0,
-      1628,
-      1370
+      346,
+      128,
+      980,
+      824
      ],
-     "obstructed": 0.194,
+     "obstructed": 0.003,
      "obstructedBy": [
-      "div.tbl-top[zone=gamebar]",
-      "section.tm-bar.bgv-card"
+      "div.tbl-top[zone=gamebar]"
      ],
-     "inViewport": false,
-     "visibleFrac": 0.788,
-     "screenShare": 1.075,
-     "heightVsVp": 1.268,
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.39,
+     "heightVsVp": 0.763,
      "scroller": null
     }
    ],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/V8W3CT",
+   "url": "/t/2WMBX8",
    "vp": [
     1920,
     1080
@@ -789,58 +335,58 @@
      8,
      12,
      1904,
-     62
+     118
     ],
     "rail": [
      1672,
-     72,
+     134,
      240,
-     1087
+     866
     ],
     "stage": [
      8,
-     72,
+     190,
      1656,
-     2831
+     2154
     ],
     "actionbar": [
-     8,
-     72,
-     1656,
-     204
+     288,
+     19,
+     1255,
+     104
     ],
     "hand": [
      8,
-     290,
+     190,
      1656,
-     265
+     284
     ]
    },
    "boards": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      583,
-      1628,
-      1370
+      346,
+      1004,
+      980,
+      824
      ],
      "obstructed": 0,
      "obstructedBy": [],
      "inViewport": false,
-     "visibleFrac": 0.363,
-     "screenShare": 1.075,
-     "heightVsVp": 1.268,
+     "visibleFrac": 0.092,
+     "screenShare": 0.39,
+     "heightVsVp": 0.763,
      "scroller": null
     }
    ],
    "scroll": {
-    "pageV": 2048,
+    "pageV": 1272,
     "pageH": 0,
     "inner": []
    },
-   "controls": 66,
-   "offscreen": 44,
+   "controls": 67,
+   "offscreen": 28,
    "offzone": 0,
    "coveredN": 0,
    "covered": [],
@@ -848,152 +394,16 @@
    "underDock": [],
    "clippedN": 0,
    "clipped": [],
-   "overlapN": 22,
-   "overlap": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    }
-   ],
-   "spillN": 26,
-   "spill": [
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    }
-   ],
-   "zoneOverlap": [
-    {
-     "a": "div.tbl-top[zone=gamebar]",
-     "b": "section.bgv-hud.bgv-hud--rail[zone=rail]",
-     "px": [
-      240,
-      2
-     ]
-    },
-    {
-     "a": "header.bgv-gamebar",
-     "b": "section.bgv-hud.bgv-hud--rail[zone=rail]",
-     "px": [
-      240,
-      2
-     ]
-    }
-   ],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
    "offBoardN": 0,
    "offBoard": [],
-   "layersTested": 1,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      676,
-      -128,
-      320,
-      473
-     ],
-     "coveredPts": 6,
-     "by": "span.tm-bar__text",
-     "inside": false
-    }
-   ],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
    "horiz": {
     "offX": 0,
     "samples": []
@@ -1005,9 +415,9 @@
     "noPageScroll": false,
     "noCovered": true,
     "noClipped": true,
-    "noOverlap": false,
+    "noOverlap": true,
     "noHorizontal": true,
-    "hoverOnTop": false
+    "hoverOnTop": true
    }
   }
  },
@@ -1017,123 +427,43 @@
   "vp": "1440x900",
   "tab": "all",
   "pass": {
-   "boardWhole": false,
+   "boardWhole": true,
    "boardNoScroll": true,
    "noOffBoard": true,
    "noZoneScroll": true,
    "noCovered": true,
    "noClipped": true,
-   "noOverlap": false,
+   "noOverlap": true,
    "noHorizontal": true,
-   "hoverOnTop": false
+   "hoverOnTop": true
   },
   "info": {
-   "pageV": 1824,
+   "pageV": 1107,
    "noPageScroll_v2": false,
    "hasBoard": true,
-   "overlapTruncated": 22,
-   "barOverlapsReserved": [
-    "div.tbl-top[zone=gamebar]|section.bgv-hud.bgv-hud--rail[zone=rail]"
-   ],
-   "overlaps": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "header.bgv-gamebar",
-     "b": "section.bgv-hud.bgv-hud--rail[zone=rail]",
-     "px": [
-      240,
-      2
-     ]
-    }
-   ],
+   "overlaps": [],
    "boardsInView": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      0,
-      1148,
-      966
+      186,
+      105,
+      820,
+      690
      ],
-     "obstructed": 0.275,
-     "obstructedBy": [
-      "div.tbl-top[zone=gamebar]",
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": false,
-     "visibleFrac": 0.931,
-     "screenShare": 0.856,
-     "heightVsVp": 1.073,
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.436,
+     "heightVsVp": 0.767,
      "scroller": null
     }
    ],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/V8W3CT",
+   "url": "/t/2WMBX8",
    "vp": [
     1440,
     900
@@ -1149,54 +479,54 @@
     ],
     "rail": [
      1192,
-     72,
+     78,
      240,
-     1087
+     866
     ],
     "stage": [
      8,
-     72,
+     134,
      1176,
-     2427
+     1865
     ],
     "actionbar": [
-     8,
-     72,
-     1176,
-     204
+     288,
+     19,
+     915,
+     48
     ],
     "hand": [
      8,
-     290,
+     134,
      1176,
-     265
+     225
     ]
    },
    "boards": [
     {
      "el": "div.tm-board",
      "rect": [
-      22,
-      583,
-      1148,
-      966
+      186,
+      841,
+      820,
+      690
      ],
      "obstructed": 0,
      "obstructedBy": [],
      "inViewport": false,
-     "visibleFrac": 0.328,
-     "screenShare": 0.856,
-     "heightVsVp": 1.073,
+     "visibleFrac": 0.086,
+     "screenShare": 0.436,
+     "heightVsVp": 0.767,
      "scroller": null
     }
    ],
    "scroll": {
-    "pageV": 1824,
+    "pageV": 1107,
     "pageH": 0,
     "inner": []
    },
-   "controls": 66,
-   "offscreen": 45,
+   "controls": 64,
+   "offscreen": 29,
    "offzone": 0,
    "coveredN": 0,
    "covered": [],
@@ -1204,152 +534,16 @@
    "underDock": [],
    "clippedN": 0,
    "clipped": [],
-   "overlapN": 22,
-   "overlap": [
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    },
-    {
-     "a": "span.tm-tagc.is-zero",
-     "b": "span.tm-tagc.is-zero",
-     "px": [
-      13,
-      40
-     ]
-    }
-   ],
-   "spillN": 26,
-   "spill": [
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-tagc.is-zero",
-     "parent": "div.tm-tags",
-     "px": 17
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-r__ic",
-     "parent": "span.tm-r",
-     "px": 15
-    },
-    {
-     "child": "span.tm-prodv",
-     "parent": "span.tm-r",
-     "px": 15
-    }
-   ],
-   "zoneOverlap": [
-    {
-     "a": "div.tbl-top[zone=gamebar]",
-     "b": "section.bgv-hud.bgv-hud--rail[zone=rail]",
-     "px": [
-      240,
-      2
-     ]
-    },
-    {
-     "a": "header.bgv-gamebar",
-     "b": "section.bgv-hud.bgv-hud--rail[zone=rail]",
-     "px": [
-      240,
-      2
-     ]
-    }
-   ],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
    "offBoardN": 0,
    "offBoard": [],
-   "layersTested": 1,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      436,
-      -128,
-      320,
-      473
-     ],
-     "coveredPts": 6,
-     "by": "span.tm-bar__text",
-     "inside": false
-    }
-   ],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
    "horiz": {
     "offX": 0,
     "samples": []
@@ -1361,9 +555,9 @@
     "noPageScroll": false,
     "noCovered": true,
     "noClipped": true,
-    "noOverlap": false,
+    "noOverlap": true,
     "noHorizontal": true,
-    "hoverOnTop": false
+    "hoverOnTop": true
    }
   }
  },
@@ -1372,6 +566,110 @@
   "kind": "tutorial",
   "vp": "768x1024",
   "tab": "tab1",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1159,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KJYMHU",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     1590
+    ],
+    "actionbar": [
+     0,
+     896,
+     768,
+     128
+    ],
+    "hand": [
+     12,
+     293,
+     744,
+     299
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 1159,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 11,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 1,
+   "underDock": [
+    {
+     "el": "div.tm-card",
+     "by": "section.tm-bar.bgv-card"
+    }
+   ],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "terraforming-mars",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab2",
   "pass": {
    "boardWhole": true,
    "boardNoScroll": true,
@@ -1384,7 +682,7 @@
    "hoverOnTop": true
   },
   "info": {
-   "pageV": 617,
+   "pageV": 717,
    "noPageScroll_v2": true,
    "hasBoard": true,
    "overlaps": [],
@@ -1409,7 +707,7 @@
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/GZT6UF",
+   "url": "/t/KJYMHU",
    "vp": [
     768,
     1024
@@ -1427,7 +725,7 @@
      12,
      80,
      744,
-     1176
+     1156
     ],
     "actionbar": [
      0,
@@ -1441,7 +739,7 @@
      "el": "div.zb__viewport",
      "rect": [
       22,
-      497,
+      489,
       724,
       609
      ],
@@ -1450,14 +748,14 @@
       "section.tm-bar.bgv-card"
      ],
      "inViewport": false,
-     "visibleFrac": 0.865,
+     "visibleFrac": 0.878,
      "screenShare": 0.561,
      "heightVsVp": 0.595,
      "scroller": null
     }
    ],
    "scroll": {
-    "pageV": 617,
+    "pageV": 717,
     "pageH": 0,
     "inner": []
    },
@@ -1518,153 +816,6 @@
   "slug": "terraforming-mars",
   "kind": "tutorial",
   "vp": "768x1024",
-  "tab": "tab2",
-  "pass": {
-   "boardWhole": true,
-   "boardNoScroll": true,
-   "noOffBoard": true,
-   "noZoneScroll": true,
-   "noCovered": true,
-   "noClipped": true,
-   "noOverlap": true,
-   "noHorizontal": true,
-   "hoverOnTop": true
-  },
-  "info": {
-   "pageV": 171,
-   "noPageScroll_v2": true,
-   "hasBoard": true,
-   "overlaps": [],
-   "boardsInView": [
-    {
-     "el": "img",
-     "rect": [
-      510,
-      336,
-      236,
-      332
-     ],
-     "obstructed": 0,
-     "obstructedBy": [],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.1,
-     "heightVsVp": 0.324,
-     "scroller": null
-    }
-   ],
-   "zoneScroll": []
-  },
-  "audit": {
-   "url": "/t/GZT6UF",
-   "vp": [
-    768,
-    1024
-   ],
-   "root": "main.bgv-app__main",
-   "overlays": [],
-   "layout": {
-    "gamebar": [
-     12,
-     12,
-     744,
-     56
-    ],
-    "stage": [
-     12,
-     80,
-     744,
-     738
-    ],
-    "actionbar": [
-     0,
-     896,
-     768,
-     128
-    ],
-    "hand": [
-     12,
-     293,
-     744,
-     384
-    ]
-   },
-   "boards": [
-    {
-     "el": "img",
-     "rect": [
-      510,
-      336,
-      236,
-      332
-     ],
-     "obstructed": 0,
-     "obstructedBy": [],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.1,
-     "heightVsVp": 0.324,
-     "scroller": null
-    }
-   ],
-   "scroll": {
-    "pageV": 171,
-    "pageH": 0,
-    "inner": []
-   },
-   "controls": 14,
-   "offscreen": 2,
-   "offzone": 0,
-   "coveredN": 0,
-   "covered": [],
-   "underDockN": 0,
-   "underDock": [],
-   "clippedN": 0,
-   "clipped": [],
-   "overlapN": 0,
-   "overlap": [],
-   "spillN": 0,
-   "spill": [],
-   "zoneOverlap": [],
-   "offBoardN": 0,
-   "offBoard": [],
-   "layersTested": 1,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      468,
-      -145,
-      320,
-      473
-     ],
-     "coveredPts": 0,
-     "by": null,
-     "inside": false
-    }
-   ],
-   "horiz": {
-    "offX": 0,
-    "samples": []
-   },
-   "pass": {
-    "boardFits": true,
-    "boardNoScroll": true,
-    "noOffBoard": true,
-    "noPageScroll": true,
-    "noCovered": true,
-    "noClipped": true,
-    "noOverlap": true,
-    "noHorizontal": true,
-    "hoverOnTop": false
-   }
-  }
- },
- {
-  "slug": "terraforming-mars",
-  "kind": "tutorial",
-  "vp": "768x1024",
   "tab": "tab3",
   "pass": {
    "boardWhole": false,
@@ -1678,14 +829,14 @@
    "hoverOnTop": true
   },
   "info": {
-   "pageV": 471,
+   "pageV": 900,
    "noPageScroll_v2": true,
    "hasBoard": false,
    "overlaps": [],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/GZT6UF",
+   "url": "/t/KJYMHU",
    "vp": [
     768,
     1024
@@ -1703,7 +854,7 @@
      12,
      80,
      744,
-     1038
+     1340
     ],
     "actionbar": [
      0,
@@ -1714,23 +865,19 @@
    },
    "boards": [],
    "scroll": {
-    "pageV": 471,
+    "pageV": 900,
     "pageH": 0,
     "inner": []
    },
    "controls": 29,
-   "offscreen": 2,
+   "offscreen": 6,
    "offzone": 0,
    "coveredN": 0,
    "covered": [],
-   "underDockN": 2,
+   "underDockN": 1,
    "underDock": [
     {
-     "el": "button.tm-sec__toggle",
-     "by": "section.tm-bar.bgv-card"
-    },
-    {
-     "el": "button.tm-sec__menu",
+     "el": "div.tm-card",
      "by": "section.tm-bar.bgv-card"
     }
    ],
@@ -1743,22 +890,9 @@
    "zoneOverlap": [],
    "offBoardN": 0,
    "offBoard": [],
-   "layersTested": 2,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      47,
-      610,
-      320,
-      473
-     ],
-     "coveredPts": 3,
-     "by": "div.tm-bar__row",
-     "inside": false
-    }
-   ],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
    "horiz": {
     "offX": 0,
     "samples": []
@@ -1772,237 +906,7 @@
     "noClipped": true,
     "noOverlap": true,
     "noHorizontal": true,
-    "hoverOnTop": false
-   }
-  }
- },
- {
-  "slug": "terraforming-mars",
-  "kind": "tutorial",
-  "vp": "768x1024",
-  "tab": "tab4",
-  "pass": {
-   "boardWhole": false,
-   "boardNoScroll": true,
-   "noOffBoard": true,
-   "noZoneScroll": true,
-   "noCovered": true,
-   "noClipped": true,
-   "noOverlap": true,
-   "noHorizontal": true,
-   "hoverOnTop": true
-  },
-  "info": {
-   "pageV": 471,
-   "noPageScroll_v2": true,
-   "hasBoard": false,
-   "overlaps": [],
-   "zoneScroll": []
-  },
-  "audit": {
-   "url": "/t/GZT6UF",
-   "vp": [
-    768,
-    1024
-   ],
-   "root": "main.bgv-app__main",
-   "overlays": [],
-   "layout": {
-    "gamebar": [
-     12,
-     12,
-     744,
-     56
-    ],
-    "stage": [
-     12,
-     80,
-     744,
-     1038
-    ],
-    "actionbar": [
-     0,
-     896,
-     768,
-     128
-    ]
-   },
-   "boards": [],
-   "scroll": {
-    "pageV": 471,
-    "pageH": 0,
-    "inner": []
-   },
-   "controls": 29,
-   "offscreen": 2,
-   "offzone": 0,
-   "coveredN": 0,
-   "covered": [],
-   "underDockN": 2,
-   "underDock": [
-    {
-     "el": "button.tm-sec__toggle",
-     "by": "section.tm-bar.bgv-card"
-    },
-    {
-     "el": "button.tm-sec__menu",
-     "by": "section.tm-bar.bgv-card"
-    }
-   ],
-   "clippedN": 0,
-   "clipped": [],
-   "overlapN": 0,
-   "overlap": [],
-   "spillN": 0,
-   "spill": [],
-   "zoneOverlap": [],
-   "offBoardN": 0,
-   "offBoard": [],
-   "layersTested": 2,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      47,
-      610,
-      320,
-      473
-     ],
-     "coveredPts": 3,
-     "by": "div.tm-bar__row",
-     "inside": false
-    }
-   ],
-   "horiz": {
-    "offX": 0,
-    "samples": []
-   },
-   "pass": {
-    "boardFits": false,
-    "boardNoScroll": true,
-    "noOffBoard": true,
-    "noPageScroll": true,
-    "noCovered": true,
-    "noClipped": true,
-    "noOverlap": true,
-    "noHorizontal": true,
-    "hoverOnTop": false
-   }
-  }
- },
- {
-  "slug": "terraforming-mars",
-  "kind": "tutorial",
-  "vp": "768x1024",
-  "tab": "tab5",
-  "pass": {
-   "boardWhole": false,
-   "boardNoScroll": true,
-   "noOffBoard": true,
-   "noZoneScroll": true,
-   "noCovered": true,
-   "noClipped": true,
-   "noOverlap": true,
-   "noHorizontal": true,
-   "hoverOnTop": true
-  },
-  "info": {
-   "pageV": 471,
-   "noPageScroll_v2": true,
-   "hasBoard": false,
-   "overlaps": [],
-   "zoneScroll": []
-  },
-  "audit": {
-   "url": "/t/GZT6UF",
-   "vp": [
-    768,
-    1024
-   ],
-   "root": "main.bgv-app__main",
-   "overlays": [],
-   "layout": {
-    "gamebar": [
-     12,
-     12,
-     744,
-     56
-    ],
-    "stage": [
-     12,
-     80,
-     744,
-     1038
-    ],
-    "actionbar": [
-     0,
-     896,
-     768,
-     128
-    ]
-   },
-   "boards": [],
-   "scroll": {
-    "pageV": 471,
-    "pageH": 0,
-    "inner": []
-   },
-   "controls": 27,
-   "offscreen": 2,
-   "offzone": 0,
-   "coveredN": 0,
-   "covered": [],
-   "underDockN": 2,
-   "underDock": [
-    {
-     "el": "button.tm-sec__toggle",
-     "by": "section.tm-bar.bgv-card"
-    },
-    {
-     "el": "button.tm-sec__menu",
-     "by": "section.tm-bar.bgv-card"
-    }
-   ],
-   "clippedN": 0,
-   "clipped": [],
-   "overlapN": 0,
-   "overlap": [],
-   "spillN": 0,
-   "spill": [],
-   "zoneOverlap": [],
-   "offBoardN": 0,
-   "offBoard": [],
-   "layersTested": 2,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      47,
-      610,
-      320,
-      473
-     ],
-     "coveredPts": 3,
-     "by": "div.tm-bar__row",
-     "inside": false
-    }
-   ],
-   "horiz": {
-    "offX": 0,
-    "samples": []
-   },
-   "pass": {
-    "boardFits": false,
-    "boardNoScroll": true,
-    "noOffBoard": true,
-    "noPageScroll": true,
-    "noCovered": true,
-    "noClipped": true,
-    "noOverlap": true,
-    "noHorizontal": true,
-    "hoverOnTop": false
+    "hoverOnTop": true
    }
   }
  },
@@ -2012,7 +916,7 @@
   "vp": "390x844",
   "tab": "tab1",
   "pass": {
-   "boardWhole": true,
+   "boardWhole": false,
    "boardNoScroll": true,
    "noOffBoard": true,
    "noZoneScroll": true,
@@ -2023,32 +927,14 @@
    "hoverOnTop": true
   },
   "info": {
-   "pageV": 683,
+   "pageV": 1519,
    "noPageScroll_v2": true,
-   "hasBoard": true,
+   "hasBoard": false,
    "overlaps": [],
-   "boardsInView": [
-    {
-     "el": "div.zb__viewport",
-     "rect": [
-      14,
-      270,
-      362,
-      305
-     ],
-     "obstructed": 0,
-     "obstructedBy": [],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.335,
-     "heightVsVp": 0.361,
-     "scroller": null
-    }
-   ],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/GZT6UF",
+   "url": "/t/KJYMHU",
    "vp": [
     390,
     844
@@ -2066,61 +952,36 @@
      4,
      72,
      382,
-     896
+     1731
     ],
     "actionbar": [
      0,
      692,
      390,
      152
+    ],
+    "hand": [
+     4,
+     285,
+     382,
+     355
     ]
    },
-   "boards": [
-    {
-     "el": "div.zb__viewport",
-     "rect": [
-      14,
-      489,
-      362,
-      305
-     ],
-     "obstructed": 0.334,
-     "obstructedBy": [
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.335,
-     "heightVsVp": 0.361,
-     "scroller": null
-    }
-   ],
+   "boards": [],
    "scroll": {
-    "pageV": 683,
+    "pageV": 1519,
     "pageH": 0,
     "inner": []
    },
-   "controls": 36,
-   "offscreen": 2,
+   "controls": 28,
+   "offscreen": 15,
    "offzone": 0,
    "coveredN": 0,
    "covered": [],
-   "underDockN": 14,
+   "underDockN": 1,
    "underDock": [
     {
-     "el": "button.tm-spbtn",
-     "by": "section.tm-bar.bgv-card"
-    },
-    {
-     "el": "button.tm-spbtn",
-     "by": "section.tm-bar.bgv-card"
-    },
-    {
-     "el": "button.tm-spbtn",
-     "by": "section.tm-bar.bgv-card"
-    },
-    {
-     "el": "button.tm-spbtn",
+     "el": "button.tm-rs.is-avail",
      "by": "section.tm-bar.bgv-card"
     }
    ],
@@ -2159,7 +1020,7 @@
   "vp": "390x844",
   "tab": "tab2",
   "pass": {
-   "boardWhole": false,
+   "boardWhole": true,
    "boardNoScroll": true,
    "noOffBoard": true,
    "noZoneScroll": true,
@@ -2170,14 +1031,32 @@
    "hoverOnTop": true
   },
   "info": {
-   "pageV": 425,
+   "pageV": 655,
    "noPageScroll_v2": true,
-   "hasBoard": false,
+   "hasBoard": true,
    "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      14,
+      270,
+      362,
+      305
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.335,
+     "heightVsVp": 0.361,
+     "scroller": null
+    }
+   ],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/GZT6UF",
+   "url": "/t/KJYMHU",
    "vp": [
     390,
     844
@@ -2195,34 +1074,64 @@
      4,
      72,
      382,
-     645
+     876
     ],
     "actionbar": [
      0,
      692,
      390,
      152
-    ],
-    "hand": [
-     4,
-     285,
-     382,
-     268
     ]
    },
-   "boards": [],
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      14,
+      481,
+      362,
+      305
+     ],
+     "obstructed": 0.307,
+     "obstructedBy": [
+      "section.tm-bar.bgv-card"
+     ],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.335,
+     "heightVsVp": 0.361,
+     "scroller": null
+    }
+   ],
    "scroll": {
-    "pageV": 425,
+    "pageV": 655,
     "pageH": 0,
     "inner": []
    },
-   "controls": 14,
+   "controls": 36,
    "offscreen": 2,
    "offzone": 0,
    "coveredN": 0,
    "covered": [],
-   "underDockN": 0,
-   "underDock": [],
+   "underDockN": 13,
+   "underDock": [
+    {
+     "el": "button.tm-spbtn",
+     "by": "section.tm-bar.bgv-card"
+    },
+    {
+     "el": "button.tm-spbtn",
+     "by": "section.tm-bar.bgv-card"
+    },
+    {
+     "el": "button.tm-spbtn",
+     "by": "section.tm-bar.bgv-card"
+    },
+    {
+     "el": "button.tm-mabtn",
+     "by": "section.tm-bar.bgv-card"
+    }
+   ],
    "clippedN": 0,
    "clipped": [],
    "overlapN": 0,
@@ -2232,22 +1141,9 @@
    "zoneOverlap": [],
    "offBoardN": 0,
    "offBoard": [],
-   "layersTested": 1,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      162,
-      -88,
-      312,
-      461
-     ],
-     "coveredPts": 0,
-     "by": null,
-     "inside": false
-    }
-   ],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
    "horiz": {
     "offX": 0,
     "samples": []
@@ -2261,7 +1157,7 @@
     "noClipped": true,
     "noOverlap": true,
     "noHorizontal": true,
-    "hoverOnTop": false
+    "hoverOnTop": true
    }
   }
  },
@@ -2275,105 +1171,68 @@
    "boardNoScroll": true,
    "noOffBoard": true,
    "noZoneScroll": true,
-   "noCovered": false,
+   "noCovered": true,
    "noClipped": true,
    "noOverlap": true,
-   "noHorizontal": false,
+   "noHorizontal": true,
    "hoverOnTop": true
   },
   "info": {
-   "pageV": 836,
+   "pageV": 1204,
    "noPageScroll_v2": true,
-   "hasBoard": true,
+   "hasBoard": false,
    "overlaps": [],
-   "boardsInView": [
-    {
-     "el": "img",
-     "rect": [
-      187,
-      734,
-      218,
-      156
-     ],
-     "obstructed": 0.361,
-     "obstructedBy": [
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.08,
-     "heightVsVp": 0.163,
-     "scroller": null
-    }
-   ],
    "zoneScroll": []
   },
   "audit": {
-   "url": "/t/GZT6UF",
+   "url": "/t/KJYMHU",
    "vp": [
-    442,
-    957
+    390,
+    844
    ],
    "root": "main.bgv-app__main",
    "overlays": [],
    "layout": {
     "gamebar": [
-     56,
+     4,
      4,
      382,
      56
     ],
     "stage": [
-     56,
+     4,
      72,
      382,
-     1170
+     1425
     ],
     "actionbar": [
-     -52,
-     829,
-     442,
-     128
+     0,
+     692,
+     390,
+     152
     ]
    },
-   "boards": [
-    {
-     "el": "img",
-     "rect": [
-      187,
-      734,
-      218,
-      156
-     ],
-     "obstructed": 0.361,
-     "obstructedBy": [
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.08,
-     "heightVsVp": 0.163,
-     "scroller": null
-    }
-   ],
+   "boards": [],
    "scroll": {
-    "pageV": 836,
+    "pageV": 1204,
     "pageH": 0,
     "inner": []
    },
    "controls": 29,
-   "offscreen": 8,
+   "offscreen": 11,
    "offzone": 0,
-   "coveredN": 1,
-   "covered": [
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 3,
+   "underDock": [
+    {
+     "el": "button.tm-sec__toggle",
+     "by": "section.tm-bar.bgv-card"
+    },
     {
      "el": "button.tm-sec__menu",
-     "t": "≡",
-     "by": "button.tm-sec__toggle"
-    }
-   ],
-   "underDockN": 1,
-   "underDock": [
+     "by": "section.tm-bar.bgv-card"
+    },
     {
      "el": "div.tm-card",
      "by": "section.tm-bar.bgv-card"
@@ -2383,578 +1242,28 @@
    "clipped": [],
    "overlapN": 0,
    "overlap": [],
-   "spillN": 4,
-   "spill": [
-    {
-     "child": "div.tm-sec__head",
-     "parent": "section.tm-sec.tm-sec--grey",
-     "px": 75
-    },
-    {
-     "child": "div.tm-sec__body.tm-grid",
-     "parent": "section.tm-sec.tm-sec--grey",
-     "px": 75
-    },
-    {
-     "child": "div.tm-sec__head",
-     "parent": "section.tm-sec.tm-sec--green",
-     "px": 7
-    },
-    {
-     "child": "div.tm-sec__body.tm-stack",
-     "parent": "section.tm-sec.tm-sec--green",
-     "px": 7
-    }
-   ],
+   "spillN": 0,
+   "spill": [],
    "zoneOverlap": [],
    "offBoardN": 0,
    "offBoard": [],
-   "layersTested": 2,
-   "layerBadN": 2,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      140,
-      734,
-      312,
-      257
-     ],
-     "coveredPts": 4,
-     "by": "span.tm-bar__text",
-     "inside": false
-    },
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      0,
-      734,
-      312,
-      461
-     ],
-     "coveredPts": 0,
-     "by": null,
-     "inside": false
-    }
-   ],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
    "horiz": {
-    "offX": 5,
-    "samples": [
-     {
-      "el": "section.tm-bar.bgv-card",
-      "rect": [
-       -52,
-       829,
-       442,
-       128
-      ]
-     },
-     {
-      "el": "div.tm-bar__row",
-      "rect": [
-       -36,
-       839,
-       410,
-       48
-      ]
-     },
-     {
-      "el": "span.tm-bar__text",
-      "rect": [
-       -36,
-       839,
-       410,
-       48
-      ]
-     },
-     {
-      "el": "div.tm-bar__row",
-      "rect": [
-       -36,
-       895,
-       410,
-       52
-      ]
-     },
-     {
-      "el": "button.bgv-btn.bgv-btn--secondary",
-      "rect": [
-       -36,
-       895,
-       102,
-       48
-      ]
-     }
-    ]
+    "offX": 0,
+    "samples": []
    },
    "pass": {
     "boardFits": false,
     "boardNoScroll": true,
     "noOffBoard": true,
     "noPageScroll": true,
-    "noCovered": false,
+    "noCovered": true,
     "noClipped": true,
     "noOverlap": true,
-    "noHorizontal": false,
-    "hoverOnTop": false
-   }
-  }
- },
- {
-  "slug": "terraforming-mars",
-  "kind": "tutorial",
-  "vp": "390x844",
-  "tab": "tab4",
-  "pass": {
-   "boardWhole": false,
-   "boardNoScroll": true,
-   "noOffBoard": true,
-   "noZoneScroll": true,
-   "noCovered": false,
-   "noClipped": true,
-   "noOverlap": true,
-   "noHorizontal": false,
-   "hoverOnTop": true
-  },
-  "info": {
-   "pageV": 836,
-   "noPageScroll_v2": true,
-   "hasBoard": true,
-   "overlaps": [],
-   "boardsInView": [
-    {
-     "el": "img",
-     "rect": [
-      187,
-      734,
-      218,
-      156
-     ],
-     "obstructed": 0.361,
-     "obstructedBy": [
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.08,
-     "heightVsVp": 0.163,
-     "scroller": null
-    }
-   ],
-   "zoneScroll": []
-  },
-  "audit": {
-   "url": "/t/GZT6UF",
-   "vp": [
-    442,
-    957
-   ],
-   "root": "main.bgv-app__main",
-   "overlays": [],
-   "layout": {
-    "gamebar": [
-     56,
-     4,
-     382,
-     56
-    ],
-    "stage": [
-     56,
-     72,
-     382,
-     1170
-    ],
-    "actionbar": [
-     -52,
-     829,
-     442,
-     128
-    ]
-   },
-   "boards": [
-    {
-     "el": "img",
-     "rect": [
-      187,
-      734,
-      218,
-      156
-     ],
-     "obstructed": 0.361,
-     "obstructedBy": [
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.08,
-     "heightVsVp": 0.163,
-     "scroller": null
-    }
-   ],
-   "scroll": {
-    "pageV": 836,
-    "pageH": 0,
-    "inner": []
-   },
-   "controls": 29,
-   "offscreen": 8,
-   "offzone": 0,
-   "coveredN": 1,
-   "covered": [
-    {
-     "el": "button.tm-sec__menu",
-     "t": "≡",
-     "by": "button.tm-sec__toggle"
-    }
-   ],
-   "underDockN": 1,
-   "underDock": [
-    {
-     "el": "div.tm-card",
-     "by": "section.tm-bar.bgv-card"
-    }
-   ],
-   "clippedN": 0,
-   "clipped": [],
-   "overlapN": 0,
-   "overlap": [],
-   "spillN": 4,
-   "spill": [
-    {
-     "child": "div.tm-sec__head",
-     "parent": "section.tm-sec.tm-sec--grey",
-     "px": 75
-    },
-    {
-     "child": "div.tm-sec__body.tm-grid",
-     "parent": "section.tm-sec.tm-sec--grey",
-     "px": 75
-    },
-    {
-     "child": "div.tm-sec__head",
-     "parent": "section.tm-sec.tm-sec--green",
-     "px": 7
-    },
-    {
-     "child": "div.tm-sec__body.tm-stack",
-     "parent": "section.tm-sec.tm-sec--green",
-     "px": 7
-    }
-   ],
-   "zoneOverlap": [],
-   "offBoardN": 0,
-   "offBoard": [],
-   "layersTested": 2,
-   "layerBadN": 2,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      140,
-      734,
-      312,
-      257
-     ],
-     "coveredPts": 4,
-     "by": "span.tm-bar__text",
-     "inside": false
-    },
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      0,
-      734,
-      312,
-      461
-     ],
-     "coveredPts": 0,
-     "by": null,
-     "inside": false
-    }
-   ],
-   "horiz": {
-    "offX": 5,
-    "samples": [
-     {
-      "el": "section.tm-bar.bgv-card",
-      "rect": [
-       -52,
-       829,
-       442,
-       128
-      ]
-     },
-     {
-      "el": "div.tm-bar__row",
-      "rect": [
-       -36,
-       839,
-       410,
-       48
-      ]
-     },
-     {
-      "el": "span.tm-bar__text",
-      "rect": [
-       -36,
-       839,
-       410,
-       48
-      ]
-     },
-     {
-      "el": "div.tm-bar__row",
-      "rect": [
-       -36,
-       895,
-       410,
-       52
-      ]
-     },
-     {
-      "el": "button.bgv-btn.bgv-btn--secondary",
-      "rect": [
-       -36,
-       895,
-       102,
-       48
-      ]
-     }
-    ]
-   },
-   "pass": {
-    "boardFits": false,
-    "boardNoScroll": true,
-    "noOffBoard": true,
-    "noPageScroll": true,
-    "noCovered": false,
-    "noClipped": true,
-    "noOverlap": true,
-    "noHorizontal": false,
-    "hoverOnTop": false
-   }
-  }
- },
- {
-  "slug": "terraforming-mars",
-  "kind": "tutorial",
-  "vp": "390x844",
-  "tab": "tab5",
-  "pass": {
-   "boardWhole": false,
-   "boardNoScroll": true,
-   "noOffBoard": true,
-   "noZoneScroll": true,
-   "noCovered": false,
-   "noClipped": true,
-   "noOverlap": true,
-   "noHorizontal": false,
-   "hoverOnTop": true
-  },
-  "info": {
-   "pageV": 850,
-   "noPageScroll_v2": true,
-   "hasBoard": true,
-   "overlaps": [],
-   "boardsInView": [
-    {
-     "el": "img",
-     "rect": [
-      187,
-      748,
-      218,
-      156
-     ],
-     "obstructed": 0.445,
-     "obstructedBy": [
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.08,
-     "heightVsVp": 0.163,
-     "scroller": null
-    }
-   ],
-   "zoneScroll": []
-  },
-  "audit": {
-   "url": "/t/GZT6UF",
-   "vp": [
-    442,
-    957
-   ],
-   "root": "main.bgv-app__main",
-   "overlays": [],
-   "layout": {
-    "gamebar": [
-     56,
-     4,
-     382,
-     56
-    ],
-    "stage": [
-     56,
-     72,
-     382,
-     1184
-    ],
-    "actionbar": [
-     -52,
-     829,
-     442,
-     128
-    ]
-   },
-   "boards": [
-    {
-     "el": "img",
-     "rect": [
-      187,
-      748,
-      218,
-      156
-     ],
-     "obstructed": 0.445,
-     "obstructedBy": [
-      "section.tm-bar.bgv-card"
-     ],
-     "inViewport": true,
-     "visibleFrac": 1,
-     "screenShare": 0.08,
-     "heightVsVp": 0.163,
-     "scroller": null
-    }
-   ],
-   "scroll": {
-    "pageV": 850,
-    "pageH": 0,
-    "inner": []
-   },
-   "controls": 27,
-   "offscreen": 8,
-   "offzone": 0,
-   "coveredN": 1,
-   "covered": [
-    {
-     "el": "button.tm-sec__menu",
-     "t": "≡",
-     "by": "button.tm-sec__toggle"
-    }
-   ],
-   "underDockN": 1,
-   "underDock": [
-    {
-     "el": "div.tm-card",
-     "by": "section.tm-bar.bgv-card"
-    }
-   ],
-   "clippedN": 0,
-   "clipped": [],
-   "overlapN": 0,
-   "overlap": [],
-   "spillN": 4,
-   "spill": [
-    {
-     "child": "div.tm-sec__head",
-     "parent": "section.tm-sec.tm-sec--grey",
-     "px": 75
-    },
-    {
-     "child": "div.tm-sec__body.tm-grid",
-     "parent": "section.tm-sec.tm-sec--grey",
-     "px": 75
-    },
-    {
-     "child": "div.tm-sec__head",
-     "parent": "section.tm-sec.tm-sec--green",
-     "px": 7
-    },
-    {
-     "child": "div.tm-sec__body.tm-stack",
-     "parent": "section.tm-sec.tm-sec--green",
-     "px": 7
-    }
-   ],
-   "zoneOverlap": [],
-   "offBoardN": 0,
-   "offBoard": [],
-   "layersTested": 1,
-   "layerBadN": 1,
-   "layerBad": [
-    {
-     "el": "span.tm-zoom",
-     "rect": [
-      140,
-      748,
-      312,
-      257
-     ],
-     "coveredPts": 2,
-     "by": "span.tm-bar__text",
-     "inside": false
-    }
-   ],
-   "horiz": {
-    "offX": 5,
-    "samples": [
-     {
-      "el": "section.tm-bar.bgv-card",
-      "rect": [
-       -52,
-       829,
-       442,
-       128
-      ]
-     },
-     {
-      "el": "div.tm-bar__row",
-      "rect": [
-       -36,
-       839,
-       410,
-       48
-      ]
-     },
-     {
-      "el": "span.tm-bar__text",
-      "rect": [
-       -36,
-       839,
-       410,
-       48
-      ]
-     },
-     {
-      "el": "div.tm-bar__row",
-      "rect": [
-       -36,
-       895,
-       410,
-       52
-      ]
-     },
-     {
-      "el": "button.bgv-btn.bgv-btn--secondary",
-      "rect": [
-       -36,
-       895,
-       102,
-       48
-      ]
-     }
-    ]
-   },
-   "pass": {
-    "boardFits": false,
-    "boardNoScroll": true,
-    "noOffBoard": true,
-    "noPageScroll": true,
-    "noCovered": false,
-    "noClipped": true,
-    "noOverlap": true,
-    "noHorizontal": false,
-    "hoverOnTop": false
+    "noHorizontal": true,
+    "hoverOnTop": true
    }
   }
  },
