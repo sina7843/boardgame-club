@@ -1270,7 +1270,7 @@ function OwnFrameView({ s }: { s: ReturnType<typeof useTableSession> }) {
     timeLabel: timeLabel(t) ?? undefined,
     recordHref: finished ? `/api/tables/${t.id}/record` : undefined,
     result: (finished || aborted) ? <OwnFrameResult snap={snap} onSnap={s.accept} onReport={() => setReporting(true)} toast={toast} /> : undefined,
-    resultInfo: (finished || aborted) ? <OwnFrameResult part="info" snap={snap} onSnap={s.accept} onReport={() => setReporting(true)} toast={toast} /> : undefined,
+    resultInfo: finished && snap.table.competition === 'ranked' ? <OwnFrameResult part="info" snap={snap} onSnap={s.accept} onReport={() => setReporting(true)} toast={toast} /> : undefined,
     rematch: finished && t.mySeat !== null ? {
       pending: !!t.rematch?.votes.length, busy: rematchBusy, ask: () => void askRematch(),
       card: <OwnFrameRematch mode="card" snap={snap} onSnap={s.accept} />, bar: <OwnFrameRematch mode="bar" snap={snap} onSnap={s.accept} />
@@ -1456,6 +1456,9 @@ function useFrameNotice(snap: TableSnapshot, name: (seat: number) => string): Ta
  * 30 s countdown that started at the request. The asker waits; the other side gets «قبول / رد». «قبول» opens the new
  * table (same time control, colours swapped by the server) and both players are taken to it.
  */
+/** «۰:۲۴» for the shared rematch countdown (clock digits: no separator). */
+const clockFa = (secs: number) => `${faNum(Math.floor(secs / 60))}:${faNum(secs % 60).padStart(2, faNum(0))}`;
+
 function OwnFrameRematch({ snap, onSnap, mode }: { snap: TableSnapshot; onSnap: (s: TableSnapshot) => void; /** button: the ask button of the result card; card / bar: the compact request UI (desktop panel / phone line) */ mode: 'button' | 'card' | 'bar' }) {
   const t = snap.table;
   const r = t.rematch;
@@ -1484,7 +1487,8 @@ function OwnFrameRematch({ snap, onSnap, mode }: { snap: TableSnapshot; onSnap: 
     return (
       <div className="ch-offer ch-offer--bar" role="status" data-rematch="bar">
         <Icon name="refresh-cw" size={20} />
-        <span className="ch-offer__txt">{asker && !myVote ? <><b><bdi>{askerName}</bdi></b> بازی دوباره می‌خواهد.</> : 'منتظر جواب حریف…'}{secs !== null && <> <bdi>{faNum(secs)} ثانیه</bdi></>}</span>
+        <span className="ch-offer__txt ch-offer__txt--wrap">{asker && !myVote ? <><b><bdi>{askerName}</bdi></b> بازی دوباره می‌خواهد؛ رنگ‌ها جابه‌جا.</> : 'منتظر جواب حریف…'}</span>
+        {secs !== null && <span className="ch-offer__time" role="timer" aria-label={`مهلت: ${faNum(secs)} ثانیه`}>{clockFa(secs)}</span>}
         {asker && !myVote && <>
           <Button variant="primary" icon="check" loading={busy} onClick={() => void vote('yes')}>قبول</Button>
           <Button variant="secondary" iconOnly icon="x" disabled={busy} onClick={() => void vote('no')}>رد</Button>
@@ -1493,18 +1497,17 @@ function OwnFrameRematch({ snap, onSnap, mode }: { snap: TableSnapshot; onSnap: 
     );
   }
   return (
-    <Rematch className="tbl-rematch"
-      title={asker && !myVote ? <><bdi>{askerName}</bdi> بازی دوباره می‌خواهد.</> : 'منتظر جواب حریف…'}
-      note="همان زمان، رنگ‌ها جابه‌جا."
-      votes={t.seats.filter((x) => x.kind !== 'script').map((x) => {
-        const v = x.bot ? 'yes' : r.votes.find((y) => y.seat === x.seat)?.vote;
-        return { name: <bdi>{name(x.seat)}</bdi>, seat: seatNo(x.seat), initials: name(x.seat).charAt(0), you: x.seat === t.mySeat, vote: v ?? 'wait' };
-      })}
-      {...(secs !== null ? { countdown: { time: secs, p: secs / 30, size: 'chip' as const, label: 'مهلت' } } : {})}
-      actions={asker && !myVote ? <>
+    <div className="ch-offer ch-rematch" role="status" data-rematch="card">
+      <div className="ch-offer__t">
+        <Icon name="refresh-cw" size={20} />
+        <span className="ch-offer__grow">{asker && !myVote ? <><b><bdi>{askerName}</bdi> بازی دوباره می‌خواهد.</b> همان زمان، رنگ‌ها جابه‌جا.</> : <><b>منتظر جواب حریف…</b> همان زمان، رنگ‌ها جابه‌جا.</>}</span>
+        {secs !== null && <span className="ch-offer__time" role="timer" aria-label={`مهلت: ${faNum(secs)} ثانیه`}>{clockFa(secs)}</span>}
+      </div>
+      {asker && !myVote && <div className="ch-offer__row">
         <Button variant="primary" icon="check" loading={busy} onClick={() => void vote('yes')}>قبول</Button>
         <Button variant="secondary" icon="x" disabled={busy} onClick={() => void vote('no')}>رد</Button>
-      </> : undefined} />
+      </div>}
+    </div>
   );
 }
 
@@ -1542,7 +1545,7 @@ function OwnFrameResult({ snap, onSnap, onReport, toast, part = 'full' }: { snap
           ? <p className="tbl-ownres__rating">رتبهٔ شما: <b>{faNum(d.rating.before)} ← {faNum(d.rating.after)}</b> <span className={delta! >= 0 ? 'tbl-ownres__up' : 'tbl-ownres__down'} dir="ltr">({delta! >= 0 ? '+' : '−'}{faNum(Math.abs(delta!))})</span></p>
           : <p className="tbl-ownres__rating" role="status">{rewards.gaveUp ? 'تغییر رتبه بعداً در «پیشرفت» نمایش داده می‌شود.' : 'در حال محاسبهٔ رتبه…'}</p>
       )}
-      {t.competition === 'friendly' && t.status === 'finished' && <p className="tbl-ownres__rating">میز دوستانه روی رتبه اثری ندارد.</p>}
+      {part === 'full' && t.competition === 'friendly' && t.status === 'finished' && <p className="tbl-ownres__rating">میز دوستانه روی رتبه اثری ندارد.</p>}
       {part === 'full' && (
         <div className="tbl-ownres__btns">
           {t.status === 'finished' && <OwnFrameRematch mode="button" snap={snap} onSnap={onSnap} />}
@@ -1550,14 +1553,10 @@ function OwnFrameResult({ snap, onSnap, onReport, toast, part = 'full' }: { snap
           <Button variant="secondary" icon="search" href={`/play?game=${t.gameId}`}>حریف جدید</Button>
         </div>
       )}
-      {t.status === 'finished' && (
+      {part === 'full' && t.status === 'finished' && (
         <div className="tbl-ownres__foot">
           <Button variant="ghost" size="sm" icon="download" href={`/api/tables/${t.id}/record`}>PGN</Button>
           <Button variant="ghost" size="sm" icon="share-2" onClick={() => void share()}>اشتراک</Button>
-          {snap.game?.result && <Button variant="ghost" size="sm" icon="image" onClick={() => void shareResultImage({ gameNameFa: t.gameNameFa, gameNameLatin: t.gameNameOriginal,
-            places: [...snap.game!.result!.placements].sort((a, b) => a.place - b.place).map((p) => ({ place: p.place, name: seatNameOf(t)(p.seat), score: p.score })),
-            date: t.finishedAt ?? new Date().toISOString() }, `${t.gameId}-${t.id.slice(0, 8)}.png`)}>تصویر نتیجه</Button>}
-          <Button variant="ghost" size="sm" icon="play" href={`/tables/${t.id}/replay`}>بازپخش</Button>
           {t.mySeat !== null && <Button variant="ghost" size="sm" icon="flag" onClick={onReport}>گزارش</Button>}
         </div>
       )}
