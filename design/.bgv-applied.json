@@ -12,7 +12,7 @@
     "chess": {
       "status": "verified",
       "branch": "chess/v1.3",
-      "pr": "",
+      "pr": "#13",
       "evidence": "design/qa/chess/VERDICT.md (v1.3 round: PASS; visual-v13c.md 0 blockers; clock-v13.json; rules-test 61/0/2)",
       "at": "2026-12-04"
     },
