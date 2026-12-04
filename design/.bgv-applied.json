@@ -1,0 +1,51 @@
+{
+  "handoff": "ALL-2026-11",
+  "updated": "2026-12-04",
+  "phases": {
+    "ds-pages": {
+      "status": "skipped-already-applied",
+      "branch": "main",
+      "pr": "",
+      "evidence": "design/qa/summary.md (106 PASS, 0 FAIL, 1 TODO, static guard PASS); packages/ui/src/bgv/tokens.css == design/system/tokens.css; CLAUDE.md imports design/CLAUDE.design-system.md",
+      "at": "2026-12-04"
+    },
+    "chess": {
+      "status": "verified",
+      "branch": "chess/v1.3",
+      "pr": "",
+      "evidence": "design/qa/chess/VERDICT.md (v1.3 round: PASS; visual-v13c.md 0 blockers; clock-v13.json; rules-test 61/0/2)",
+      "at": "2026-12-04"
+    },
+    "live-site-fix": {
+      "status": "skipped-already-applied",
+      "branch": "fix/live-2026-11-22",
+      "pr": "#6",
+      "evidence": "PR #6 merged; code: scroll-to-top in apps/web/src/shell/Layout.tsx, .bgv-box-slot in apps/web/src/games/covers.tsx, favicon ?v=244 in apps/web/index.html; docs/evidence/live-fix/VERDICT.md missing",
+      "at": "2026-12-04"
+    },
+    "fit-shell": {
+      "status": "not-started"
+    },
+    "heavy": {
+      "status": "not-started"
+    },
+    "groups": {
+      "status": "not-started"
+    }
+  },
+  "fit": {
+    "H0": "not-started",
+    "H1": "not-started",
+    "H2": "not-started",
+    "H3": "not-started",
+    "H4": "not-started",
+    "H5": "not-started",
+    "G1": "not-started",
+    "G2": "not-started",
+    "G3": "not-started",
+    "G4": "not-started",
+    "G5": "not-started",
+    "G6": "not-started",
+    "A0": "not-started (0 of 1,101 COPY-MAP files at their targets)"
+  }
+}
