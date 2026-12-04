@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citadels v2 1920x1080</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&amp;display=swap">
+<style>
+html,body{margin:0}
+body{background:var(--bg);font-family:var(--font-fa)}
+.gd{--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;gap:var(--g);align-items:start;direction:ltr}
+.gd *{box-sizing:border-box}
+/* ---- ONE merged top bar ---- */
+.gd-top{grid-column:1/-1;grid-row:1;direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;padding-inline:8px 10px;
+ border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;font-size:14.5px;color:var(--text)}
+.gd-top__game{display:grid;line-height:1.25;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-size:12px;color:var(--text-muted)}
+.gd-top__status{display:inline-flex;align-items:center;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+.gd-top__status b{font-weight:900;color:var(--heading)}
+.gd-top__dot{inline-size:10px;block-size:10px;border-radius:50%;background:var(--pc,#E8A642);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#E8A642) 30%,transparent)}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__acts .bgv-btn{gap:6px;padding-inline:10px}
+.gd-top__go{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.gd-top__tools{display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-clock{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:15px}
+.gd-clock i{inline-size:16px;block-size:16px;border-radius:50%;border:2px solid var(--clock-calm,#3C8D5A);border-inline-start-color:transparent}
+/* ---- game column ---- */
+.gd-game{grid-column:1;grid-row:2;min-inline-size:0;container-type:inline-size;display:flex;flex-direction:column;gap:var(--g)}
+/* ---- rail 240 (BGA #right-side) ---- */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;display:flex;flex-direction:column;gap:8px;min-inline-size:0}
+.gd-rail.is-sticky{position:sticky;top:var(--g)}
+.gd-tut{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px;font-size:13px;color:var(--text)}
+.gd-tut__h{display:flex;align-items:center;gap:6px}
+.gd-tut__h b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h button{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#8D581A;cursor:pointer;padding:2px 4px}
+.gd-tut__body{display:none;margin-block-start:6px;line-height:1.7;max-block-size:33vh}
+.gd-tut.is-open .gd-tut__body{display:block}
+.gd-panel{--pc:#999;position:relative;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px 8px 8px;font-size:13px;color:var(--text);
+ border-inline-start:5px solid var(--pc)}
+.gd-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--primary)}
+.gd-panel.is-me{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.gd-panel__id{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.gd-panel__av{inline-size:30px;block-size:30px;border-radius:50%;flex:none;background:var(--pc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.gd-panel__av.is-light{color:#3A2E1E}
+.gd-panel__name{display:grid;line-height:1.3;min-inline-size:0}
+.gd-panel__name b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-panel__name small{color:var(--text-muted);font-size:11.5px}
+.gd-panel__vp{margin-inline-start:auto;display:grid;justify-items:center;line-height:1.1}
+.gd-panel__vp b{font-size:20px;font-weight:900;color:var(--heading)}
+.gd-panel__vp small{font-size:11px;color:var(--text-muted)}
+.gd-panel__turn{position:absolute;inset-block-start:-7px;inset-inline-end:10px;background:var(--primary);color:#3A2410;font-size:11px;font-weight:900;border-radius:999px;padding:0 8px;line-height:16px}
+.gd-log{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;min-block-size:0}
+.gd-log h3{margin:0;padding:8px 10px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:6px 10px;block-size:var(--log-h,360px);overflow-y:auto;font-size:12.5px;line-height:1.7;color:var(--text)}
+.gd-log li{padding-block:3px;border-block-end:1px dashed var(--line)}
+.gd-log li b{color:var(--heading)}
+.gd-log li.is-turn{color:var(--text-muted);font-weight:700;text-align:center}
+
+/* ===== tablet + phone (< 1140, BGA's mobile threshold): own layout, tabs; the header (bar + tabs) stays visible ===== */
+.gm{box-sizing:border-box;inline-size:100%;min-block-size:100vh;direction:rtl;background:var(--bg);color:var(--text);padding:0 var(--mg,8px) 16px;font-size:14px}
+.gm *{box-sizing:border-box}
+.gm-head{position:sticky;top:0;z-index:20;margin-inline:calc(var(--mg,8px) * -1);padding:6px var(--mg,8px) 0;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+.gm-top{display:flex;align-items:center;gap:6px;min-block-size:48px;padding:4px 6px;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.gm-top__game{display:grid;line-height:1.25;flex:none}
+.gm-top__game b{font-size:15px;font-weight:900;color:var(--heading)}
+.gm-top__status{flex:1;min-inline-size:0;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4}
+.gm-top__status b{font-weight:900;color:var(--heading)}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 2px 0}
+.gm-acts .bgv-btn{gap:5px;padding-inline:9px}
+.gm-acts__go{display:inline-flex;gap:6px;margin-inline-start:auto}
+.gm-tabs{display:flex;gap:4px;margin-block-start:6px;border-block-end:1px solid var(--line)}
+.gm-tabs a{flex:1;text-align:center;padding:9px 4px 8px;font-size:14px;font-weight:900;color:var(--text-muted);text-decoration:none;border-block-end:3px solid transparent;white-space:nowrap}
+.gm-tabs a.is-on{color:var(--heading);border-block-end-color:var(--primary)}
+.gm-tabs a small{font-weight:700;font-size:12px}
+.gm-strip{display:grid;grid-template-columns:repeat(var(--strip-cols,2),minmax(0,1fr));gap:6px;margin-block:8px}
+.gm-chip{--pc:#999;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:4px solid var(--pc);font-size:13px;min-inline-size:0}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--primary)}
+.gm-chip b{font-weight:900;color:var(--heading)}
+.gm-chip span{min-inline-size:0;overflow-wrap:anywhere}
+.gm-chip em{margin-inline-start:auto;font-style:normal;font-weight:900;color:var(--heading)}
+.gm-pane{display:flex;flex-direction:column;gap:10px;min-inline-size:0}
+.gm-panels{display:grid;grid-template-columns:repeat(var(--panel-cols,1),minmax(0,1fr));gap:8px}
+.gm .gd-log ol{block-size:auto;max-block-size:none;overflow:visible}
+/* ---- hover portal ---- */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);pointer-events:none;translate:none;transform:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+
+.ct3{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:24px;padding:20px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 40% 30%,#3E4E6A 0,#2A3550 60%,#1E2740 100%);box-shadow:var(--shadow-card)}
+.ct3-center{direction:rtl;inline-size:648px;display:grid;gap:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:#fff}
+.ct3-center h3{margin:0;font-size:15px;font-weight:900}
+.ct3-center h3 small{font-size:12.5px;font-weight:700;opacity:.8;margin-inline-start:6px}
+.ct3-chars{display:grid;grid-template-columns:repeat(4,149px);gap:14px 10px;justify-content:center}
+.ct3-deck{display:flex;gap:14px;align-items:center}
+.ct3-deck p{margin:0;font-size:13px;line-height:1.8;opacity:.9}
+.ct3-players{direction:rtl;inline-size:720px;display:grid;gap:16px}
+.ct3-pt{--pc:#999;display:grid;gap:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.ct3-pt.is-me{background:rgba(255,236,190,.16);box-shadow:inset 0 0 0 3px #E8A642}
+.ct3-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.88);border-inline-start:6px solid var(--pc);font-size:13.5px;color:#1d2a33}
+.ct3-strip b{font-size:16px;font-weight:900;color:#142B3B}
+.ct3-strip img{inline-size:24px;block-size:24px;vertical-align:-6px}
+.ct3-strip em{margin-inline-start:auto;font-style:normal;font-weight:900;color:#142B3B}
+.ct3-row{display:grid;gap:6px}
+.ct3-lab{font-size:12.5px;font-weight:700;color:#E6ECF6}
+.ct3-cards{display:flex;flex-wrap:wrap;gap:10px}
+.ct3-backs{display:flex;gap:6px}
+.ct3-backs i{inline-size:46px;block-size:64px;border-radius:6px;background:repeating-linear-gradient(45deg,#6B4E9A 0 6px,#5A3F86 6px 12px);box-shadow:inset 0 0 0 2px #C8B6E8}
+.ct3-card{position:relative;inline-size:149px;block-size:208px;box-sizing:border-box;flex:none;border-radius:10px;overflow:hidden;background:#FBF4E4;box-shadow:inset 0 0 0 3px var(--cc,#B58B3A),0 3px 6px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;font-family:var(--font-fa);color:#2A1C0C;cursor:zoom-in}
+.ct3-card--yellow{--cc:#C9A227}.ct3-card--blue{--cc:#3A6FC4}.ct3-card--green{--cc:#3C9A4A}.ct3-card--red{--cc:#B8392E}
+.ct3-art{display:block;inline-size:calc(100% - 12px);aspect-ratio:1;margin-block-start:6px;border-radius:6px;background-size:cover;background-position:center}
+.ct3-cost{position:absolute;inset-block-start:2px;inset-inline-start:2px;inline-size:34px;block-size:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 35%,#FFE38A,#C9971E);color:#3A2410;font-weight:900;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ct3-num{background:#2A1C0C;color:#FFE38A}
+.ct3-name{margin-block-start:6px;font-size:15px;font-weight:900}
+.ct3-card small{font-size:11.5px;color:#6A5030;text-align:center;padding-inline:4px;line-height:1.4}
+.ct3-card.is-can{box-shadow:inset 0 0 0 3px var(--cc),0 0 0 4px #E8A642,0 0 14px rgba(232,166,66,.8)}
+.ct3-card.is-cant{opacity:.62}
+.ct3-char.is-done{opacity:.6}.ct3-char.is-killed{filter:grayscale(1);opacity:.55}.ct3-char.is-killed::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:90px;color:#C8323C;opacity:.85}
+.ct3-char.is-now{box-shadow:inset 0 0 0 3px #B58B3A,0 0 0 4px #E8A642,0 0 16px rgba(232,166,66,.9)}
+.ct3-char.is-out{filter:grayscale(.6);opacity:.7}
+.ct3-card--back{background:repeating-linear-gradient(45deg,#6B4E9A 0 10px,#5A3F86 10px 20px);box-shadow:inset 0 0 0 3px #C8B6E8;color:#fff;justify-content:center;cursor:default}
+.ct3-card--back b{font-size:26px;font-weight:900}.ct3-card--back small{color:#fff}
+.ct3-zoom{inline-size:260px;padding:10px;border-radius:12px;background:#FAF5EC;color:#142B3B;font-family:var(--font-fa);direction:rtl;display:grid;gap:6px;justify-items:center}
+.ct3-zoom img{inline-size:200px;border-radius:8px}
+.ct3-zoom b{font-size:15px}.ct3-zoom p{margin:0;font-size:13px;line-height:1.7}
+.ct3-card--big{inline-size:220px;block-size:300px}
+.ct3-pp{display:flex;gap:10px;margin-block-start:6px;font-size:12.5px;color:var(--text-muted)}
+.ct3-pp b{color:var(--heading)}
+/* tablet / phone */
+.gm .ct3{padding:10px;gap:12px}
+.gm .ct3-center,.gm .ct3-players{inline-size:100%}
+.gm .ct3-chars{grid-template-columns:repeat(auto-fill,var(--cw));justify-content:center}
+.gm .ct3-card:not(.ct3-card--big){inline-size:var(--cw);block-size:calc(var(--cw) * 1.396)}
+.gm.is-phone .ct3-name{font-size:13px}.gm.is-phone .ct3-card small{font-size:10.5px}
+.gm .ct3-cards{justify-content:center}
+</style>
+</head>
+<body>
+<div class="gd gd--citadels" style="--log-h:360px">
+ <header class="gd-top" role="banner">
+  <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="بازگشت به لابی">→</button>
+  <span class="gd-top__game"><b>دژ</b><small>میز آموزشی · ۴ نفر</small></span>
+  <span class="gd-top__status" style="--pc:#c8323c"><i class="gd-top__dot"></i><b>نوبت شما · شاه</b><span>یک بنا بسازید یا نوبت را تمام کنید</span></span>
+  <span class="gd-top__acts"><button class="bgv-btn bgv-btn--sm bgv-btn--primary">ساختن بنا</button><button class="bgv-btn bgv-btn--sm">درآمد بناهای زرد</button></span>
+  <span class="gd-top__go"><button class="bgv-btn bgv-btn--sm">پایان نوبت</button><span class="gd-clock" aria-label="زمان شما"><i></i>۱:۴۲</span></span>
+  <span class="gd-top__tools">
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="قوانین">؟</button>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="گفتگو">💬</button>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="منو">⋮</button>
+  </span>
+ </header>
+ <main class="gd-game"><div class="ct3" aria-label="میز دژ"><section class="ct3-center" aria-label="وسط میز">
+  <h3>شخصیت‌های این دور <small>به ترتیب صدا زدن</small></h3><div class="ct3-chars"><div class="ct3-card ct3-char is-done" data-zoom="chz-1"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-assassin.webp)"></span><b class="ct3-cost ct3-num">۱</b><span class="ct3-name">آدم‌کش</span><small>بازی کرد · آرش</small></div><div class="ct3-card ct3-char is-done" data-zoom="chz-2"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-thief.webp)"></span><b class="ct3-cost ct3-num">۲</b><span class="ct3-name">دزد</span><small>بازی کرد · آرش</small></div><div class="ct3-card ct3-char is-killed" data-zoom="chz-3"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-magician.webp)"></span><b class="ct3-cost ct3-num">۳</b><span class="ct3-name">شعبده‌باز</span><small>کشته شد</small></div><div class="ct3-card ct3-char is-now" data-zoom="chz-4"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-king.webp)"></span><b class="ct3-cost ct3-num">۴</b><span class="ct3-name">شاه</span><small>اکنون · سارا</small></div><div class="ct3-card ct3-char is-out" data-zoom="chz-5"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-bishop.webp)"></span><b class="ct3-cost ct3-num">۵</b><span class="ct3-name">اسقف</span><small>کنار گذاشته (رو)</small></div><div class="ct3-card ct3-char " data-zoom="chz-6"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-merchant.webp)"></span><b class="ct3-cost ct3-num">۶</b><span class="ct3-name">بازرگان</span><small>منتظر صدا زدن</small></div><div class="ct3-card ct3-char " data-zoom="chz-7"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-architect.webp)"></span><b class="ct3-cost ct3-num">۷</b><span class="ct3-name">معمار</span><small>منتظر صدا زدن</small></div><div class="ct3-card ct3-char " data-zoom="chz-8"><span class="ct3-art" style="background-image:url(../assets/games/citadels/ch-warlord.webp)"></span><b class="ct3-cost ct3-num">۸</b><span class="ct3-name">سردار</span><small>منتظر صدا زدن</small></div></div>
+  <div class="ct3-deck"><div class="ct3-card ct3-card--back"><b>۴۱</b><small>کارت بنا</small></div><p>هر بنا هزینه‌اش را به طلا می‌خواهد و همان‌قدر امتیاز دارد. اولین کسی که ۸ بنا بسازد پایان بازی را اعلام می‌کند.</p></div>
+ </section><div class="ct3-players"><section class="ct3-pt is-me" style="--pc:#c8323c"><div class="ct3-row ct3-hand"><span class="ct3-lab">دست شما · ۴ کارت</span><div class="ct3-cards"><div class="ct3-card ct3-card--yellow is-cant" data-zoom="cz-%DA%A9%D8%A7%D8%AE"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۵</b><span class="ct3-name">کاخ</span><small>اشرافی</small></div><div class="ct3-card ct3-card--blue is-can" data-zoom="cz-%D8%B5%D9%88%D9%85%D8%B9%D9%87"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">صومعه</span><small>مذهبی</small></div><div class="ct3-card ct3-card--green is-can" data-zoom="cz-%D8%A7%D8%B3%DA%A9%D9%84%D9%87"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">اسکله</span><small>تجاری</small></div><div class="ct3-card ct3-card--yellow is-cant" data-zoom="cz-%D9%82%D8%B5%D8%B1%20%DA%A9%D9%88%DA%86%DA%A9"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۴</b><span class="ct3-name">قصر کوچک</span><small>اشرافی</small></div></div></div>
+   <div class="ct3-strip"><b>سارا</b><img src="../assets/games/citadels/crown.webp" alt="تاج"><span><img src="../assets/games/citadels/coin.webp" alt="">۵ طلا</span><span>شخصیت: شاه</span><em>۷ امتیاز</em></div>
+   <div class="ct3-row"><span class="ct3-lab">شهر · ۴ از ۸ بنا</span><div class="ct3-cards"><div class="ct3-card ct3-card--blue " data-zoom="cz-%D9%85%D8%B9%D8%A8%D8%AF"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">معبد</span><small>مذهبی</small></div><div class="ct3-card ct3-card--green " data-zoom="cz-%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">بازارچه</span><small>تجاری</small></div><div class="ct3-card ct3-card--yellow " data-zoom="cz-%D8%B9%D9%85%D8%A7%D8%B1%D8%AA"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">عمارت</span><small>اشرافی</small></div><div class="ct3-card ct3-card--red " data-zoom="cz-%D8%A8%D8%B1%D8%AC%20%D8%AF%DB%8C%D8%AF%D9%87%E2%80%8C%D8%A8%D8%A7%D9%86%DB%8C"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">برج دیده‌بانی</span><small>نظامی</small></div></div></div></section><section class="ct3-pt" style="--pc:#2f62c9"><div class="ct3-row ct3-hand ct3-hand--hidden"><span class="ct3-lab">۳ کارت در دست</span><div class="ct3-backs"><i></i><i></i><i></i></div></div>
+   <div class="ct3-strip"><b>آرش</b><span><img src="../assets/games/citadels/coin.webp" alt="">۲ طلا</span><span>شخصیت: دزد</span><em>۱۱ امتیاز</em></div>
+   <div class="ct3-row"><span class="ct3-lab">شهر · ۵ از ۸ بنا</span><div class="ct3-cards"><div class="ct3-card ct3-card--green " data-zoom="cz-%DA%A9%D8%A7%D8%B1%D9%88%D8%A7%D9%86%D8%B3%D8%B1%D8%A7"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">کاروانسرا</span><small>تجاری</small></div><div class="ct3-card ct3-card--blue " data-zoom="cz-%DA%A9%D9%84%DB%8C%D8%B3%D8%A7"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">کلیسا</span><small>مذهبی</small></div><div class="ct3-card ct3-card--red " data-zoom="cz-%D8%B2%D9%86%D8%AF%D8%A7%D9%86"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">زندان</span><small>نظامی</small></div><div class="ct3-card ct3-card--green " data-zoom="cz-%D8%AA%DB%8C%D9%85%DA%86%D9%87"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">تیمچه</span><small>تجاری</small></div><div class="ct3-card ct3-card--green " data-zoom="cz-%D8%A8%D9%86%D8%AF%D8%B1"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۴</b><span class="ct3-name">بندر</span><small>تجاری</small></div></div></div></section><section class="ct3-pt" style="--pc:#3c9a4a"><div class="ct3-row ct3-hand ct3-hand--hidden"><span class="ct3-lab">۵ کارت در دست</span><div class="ct3-backs"><i></i><i></i><i></i><i></i><i></i></div></div>
+   <div class="ct3-strip"><b>نگار</b><span><img src="../assets/games/citadels/coin.webp" alt="">۴ طلا</span><span>شخصیت: پنهان</span><em>۵ امتیاز</em></div>
+   <div class="ct3-row"><span class="ct3-lab">شهر · ۳ از ۸ بنا</span><div class="ct3-cards"><div class="ct3-card ct3-card--yellow " data-zoom="cz-%D8%B9%D9%85%D8%A7%D8%B1%D8%AA"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">عمارت</span><small>اشرافی</small></div><div class="ct3-card ct3-card--blue " data-zoom="cz-%D9%85%D8%B9%D8%A8%D8%AF"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">معبد</span><small>مذهبی</small></div><div class="ct3-card ct3-card--green " data-zoom="cz-%DA%A9%D8%A7%D8%B1%D9%88%D8%A7%D9%86%D8%B3%D8%B1%D8%A7"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">کاروانسرا</span><small>تجاری</small></div></div></div></section><section class="ct3-pt" style="--pc:#e0861a"><div class="ct3-row ct3-hand ct3-hand--hidden"><span class="ct3-lab">۲ کارت در دست</span><div class="ct3-backs"><i></i><i></i></div></div>
+   <div class="ct3-strip"><b>بهرام</b><span><img src="../assets/games/citadels/coin.webp" alt="">۱ طلا</span><span>شخصیت: سردار</span><em>۱۸ امتیاز</em></div>
+   <div class="ct3-row"><span class="ct3-lab">شهر · ۶ از ۸ بنا</span><div class="ct3-cards"><div class="ct3-card ct3-card--red " data-zoom="cz-%D9%85%DB%8C%D8%AF%D8%A7%D9%86%20%D9%86%D8%A8%D8%B1%D8%AF"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">میدان نبرد</span><small>نظامی</small></div><div class="ct3-card ct3-card--red " data-zoom="cz-%D8%AF%DA%98"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۵</b><span class="ct3-name">دژ</span><small>نظامی</small></div><div class="ct3-card ct3-card--blue " data-zoom="cz-%DA%A9%D9%84%DB%8C%D8%B3%D8%A7"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">کلیسا</span><small>مذهبی</small></div><div class="ct3-card ct3-card--green " data-zoom="cz-%D8%A7%D8%B3%DA%A9%D9%84%D9%87"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">اسکله</span><small>تجاری</small></div><div class="ct3-card ct3-card--green " data-zoom="cz-%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">بازارچه</span><small>تجاری</small></div><div class="ct3-card ct3-card--yellow " data-zoom="cz-%D8%B9%D9%85%D8%A7%D8%B1%D8%AA"><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">عمارت</span><small>اشرافی</small></div></div></div></section></div></div></main>
+ <aside class="gd-rail" aria-label="بازیکنان و گزارش">
+  <section class="gd-tut"><div class="gd-tut__h"><span aria-hidden="true">🎓</span><b>آموزش · گام ۵ از ۹</b><button type="button">بیشتر ▾</button></div><div class="gd-tut__body">شاه برای هر بنای زرد ۱ طلا می‌گیرد. با ۵ طلا فقط «صومعه» یا «اسکله» را می‌توانید بسازید.</div></section>
+  <section class="gd-panel is-turn is-me" style="--pc:#c8323c" aria-label="سارا">
+  <span class="gd-panel__turn">نوبت</span>
+  <div class="gd-panel__id"><span class="gd-panel__av">س</span>
+   <span class="gd-panel__name"><b>سارا</b><small>تاج دارد</small></span>
+   <span class="gd-panel__vp"><b>۷</b><small>امتیاز</small></span></div>
+  <div class="ct3-pp"><span><b>۵</b> طلا</span><span><b>۴</b> بنا</span><span><b>۴</b> کارت</span><span>شاه</span></div>
+ </section>
+<section class="gd-panel" style="--pc:#2f62c9" aria-label="آرش">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">آ</span>
+   <span class="gd-panel__name"><b>آرش</b><small>نفر ۲</small></span>
+   <span class="gd-panel__vp"><b>۱۱</b><small>امتیاز</small></span></div>
+  <div class="ct3-pp"><span><b>۲</b> طلا</span><span><b>۵</b> بنا</span><span><b>۳</b> کارت</span><span>دزد</span></div>
+ </section>
+<section class="gd-panel" style="--pc:#3c9a4a" aria-label="نگار">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">ن</span>
+   <span class="gd-panel__name"><b>نگار</b><small>نفر ۳</small></span>
+   <span class="gd-panel__vp"><b>۵</b><small>امتیاز</small></span></div>
+  <div class="ct3-pp"><span><b>۴</b> طلا</span><span><b>۳</b> بنا</span><span><b>۵</b> کارت</span><span>شخصیت پنهان</span></div>
+ </section>
+<section class="gd-panel" style="--pc:#e0861a" aria-label="بهرام">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">ب</span>
+   <span class="gd-panel__name"><b>بهرام</b><small>نفر ۴</small></span>
+   <span class="gd-panel__vp"><b>۱۸</b><small>امتیاز</small></span></div>
+  <div class="ct3-pp"><span><b>۱</b> طلا</span><span><b>۶</b> بنا</span><span><b>۲</b> کارت</span><span>سردار</span></div>
+ </section>
+  <section class="gd-log"><h3>گزارش بازی</h3><ol><li class="is-turn">دور ۳ · صدا زدن شخصیت‌ها</li><li><b>آرش</b> (آدم‌کش) شعبده‌باز را کشت.</li><li><b>آرش</b> (دزد) از بازرگان دزدید.</li><li>شعبده‌باز کشته شده بود.</li><li>شاه: <b>سارا</b> تاج را گرفت و ۲ طلا برداشت.</li></ol></section>
+ </aside>
+</div>
+<div hidden><template id="chz-1"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-assassin.webp" alt=""><b>۱. آدم‌کش</b><p>یک شخصیت را نام ببرید؛ آن شخصیت این دور بازی نمی‌کند.</p></div></template><template id="chz-2"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-thief.webp" alt=""><b>۲. دزد</b><p>از یک شخصیت بدزدید؛ وقتی صدایش کنند، طلایش مال شماست.</p></div></template><template id="chz-3"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-magician.webp" alt=""><b>۳. شعبده‌باز</b><p>دستتان را با یک بازیکن یا با دسته عوض کنید.</p></div></template><template id="chz-4"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-king.webp" alt=""><b>۴. شاه</b><p>تاج را بگیرید؛ برای هر بنای زرد ۱ طلا.</p></div></template><template id="chz-5"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-bishop.webp" alt=""><b>۵. اسقف</b><p>سردار نمی‌تواند بنای شما را خراب کند؛ برای هر بنای آبی ۱ طلا.</p></div></template><template id="chz-6"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-merchant.webp" alt=""><b>۶. بازرگان</b><p>۱ طلای اضافه؛ برای هر بنای سبز ۱ طلا.</p></div></template><template id="chz-7"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-architect.webp" alt=""><b>۷. معمار</b><p>۲ کارت بیشتر بکشید و تا ۳ بنا بسازید.</p></div></template><template id="chz-8"><div class="ct3-zoom"><img src="../assets/games/citadels/ch-warlord.webp" alt=""><b>۸. سردار</b><p>یک بنا را با پرداخت هزینه‌اش منهای ۱ خراب کنید؛ برای هر بنای قرمز ۱ طلا.</p></div></template><template id="cz-%DA%A9%D8%A7%D8%AE"><div class="ct3-zoom"><div class="ct3-card ct3-card--yellow ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۵</b><span class="ct3-name">کاخ</span><small>اشرافی</small></div><p>اشرافی · هزینهٔ ۵ طلا · ۵ امتیاز</p></div></template><template id="cz-%D8%B5%D9%88%D9%85%D8%B9%D9%87"><div class="ct3-zoom"><div class="ct3-card ct3-card--blue ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">صومعه</span><small>مذهبی</small></div><p>مذهبی · هزینهٔ ۳ طلا · ۳ امتیاز</p></div></template><template id="cz-%D8%A7%D8%B3%DA%A9%D9%84%D9%87"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">اسکله</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۳ طلا · ۳ امتیاز</p></div></template><template id="cz-%D9%82%D8%B5%D8%B1%20%DA%A9%D9%88%DA%86%DA%A9"><div class="ct3-zoom"><div class="ct3-card ct3-card--yellow ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۴</b><span class="ct3-name">قصر کوچک</span><small>اشرافی</small></div><p>اشرافی · هزینهٔ ۴ طلا · ۴ امتیاز</p></div></template><template id="cz-%D9%85%D8%B9%D8%A8%D8%AF"><div class="ct3-zoom"><div class="ct3-card ct3-card--blue ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">معبد</span><small>مذهبی</small></div><p>مذهبی · هزینهٔ ۱ طلا · ۱ امتیاز</p></div></template><template id="cz-%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">بازارچه</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۲ طلا · ۲ امتیاز</p></div></template><template id="cz-%D8%B9%D9%85%D8%A7%D8%B1%D8%AA"><div class="ct3-zoom"><div class="ct3-card ct3-card--yellow ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">عمارت</span><small>اشرافی</small></div><p>اشرافی · هزینهٔ ۳ طلا · ۳ امتیاز</p></div></template><template id="cz-%D8%A8%D8%B1%D8%AC%20%D8%AF%DB%8C%D8%AF%D9%87%E2%80%8C%D8%A8%D8%A7%D9%86%DB%8C"><div class="ct3-zoom"><div class="ct3-card ct3-card--red ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">برج دیده‌بانی</span><small>نظامی</small></div><p>نظامی · هزینهٔ ۱ طلا · ۱ امتیاز</p></div></template><template id="cz-%DA%A9%D8%A7%D8%B1%D9%88%D8%A7%D9%86%D8%B3%D8%B1%D8%A7"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">کاروانسرا</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۱ طلا · ۱ امتیاز</p></div></template><template id="cz-%DA%A9%D9%84%DB%8C%D8%B3%D8%A7"><div class="ct3-zoom"><div class="ct3-card ct3-card--blue ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">کلیسا</span><small>مذهبی</small></div><p>مذهبی · هزینهٔ ۲ طلا · ۲ امتیاز</p></div></template><template id="cz-%D8%B2%D9%86%D8%AF%D8%A7%D9%86"><div class="ct3-zoom"><div class="ct3-card ct3-card--red ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">زندان</span><small>نظامی</small></div><p>نظامی · هزینهٔ ۲ طلا · ۲ امتیاز</p></div></template><template id="cz-%D8%AA%DB%8C%D9%85%DA%86%D9%87"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">تیمچه</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۲ طلا · ۲ امتیاز</p></div></template><template id="cz-%D8%A8%D9%86%D8%AF%D8%B1"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۴</b><span class="ct3-name">بندر</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۴ طلا · ۴ امتیاز</p></div></template><template id="cz-%D8%B9%D9%85%D8%A7%D8%B1%D8%AA"><div class="ct3-zoom"><div class="ct3-card ct3-card--yellow ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">عمارت</span><small>اشرافی</small></div><p>اشرافی · هزینهٔ ۳ طلا · ۳ امتیاز</p></div></template><template id="cz-%D9%85%D8%B9%D8%A8%D8%AF"><div class="ct3-zoom"><div class="ct3-card ct3-card--blue ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">معبد</span><small>مذهبی</small></div><p>مذهبی · هزینهٔ ۱ طلا · ۱ امتیاز</p></div></template><template id="cz-%DA%A9%D8%A7%D8%B1%D9%88%D8%A7%D9%86%D8%B3%D8%B1%D8%A7"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۱</b><span class="ct3-name">کاروانسرا</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۱ طلا · ۱ امتیاز</p></div></template><template id="cz-%D9%85%DB%8C%D8%AF%D8%A7%D9%86%20%D9%86%D8%A8%D8%B1%D8%AF"><div class="ct3-zoom"><div class="ct3-card ct3-card--red ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">میدان نبرد</span><small>نظامی</small></div><p>نظامی · هزینهٔ ۳ طلا · ۳ امتیاز</p></div></template><template id="cz-%D8%AF%DA%98"><div class="ct3-zoom"><div class="ct3-card ct3-card--red ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-red.webp)"></span><b class="ct3-cost">۵</b><span class="ct3-name">دژ</span><small>نظامی</small></div><p>نظامی · هزینهٔ ۵ طلا · ۵ امتیاز</p></div></template><template id="cz-%DA%A9%D9%84%DB%8C%D8%B3%D8%A7"><div class="ct3-zoom"><div class="ct3-card ct3-card--blue ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-blue.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">کلیسا</span><small>مذهبی</small></div><p>مذهبی · هزینهٔ ۲ طلا · ۲ امتیاز</p></div></template><template id="cz-%D8%A7%D8%B3%DA%A9%D9%84%D9%87"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">اسکله</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۳ طلا · ۳ امتیاز</p></div></template><template id="cz-%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87"><div class="ct3-zoom"><div class="ct3-card ct3-card--green ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-green.webp)"></span><b class="ct3-cost">۲</b><span class="ct3-name">بازارچه</span><small>تجاری</small></div><p>تجاری · هزینهٔ ۲ طلا · ۲ امتیاز</p></div></template><template id="cz-%D8%B9%D9%85%D8%A7%D8%B1%D8%AA"><div class="ct3-zoom"><div class="ct3-card ct3-card--yellow ct3-card--big" ><span class="ct3-art" style="background-image:url(../assets/games/citadels/d-yellow.webp)"></span><b class="ct3-cost">۳</b><span class="ct3-name">عمارت</span><small>اشرافی</small></div><p>اشرافی · هزینهٔ ۳ طلا · ۳ امتیاز</p></div></template></div>
+<script src="hover-place.js"></script>
+<script>
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>.5)el.style.left=(want-dx)+'px';};
+(function(){
+ var rail=document.querySelector('.gd-rail'),top=document.querySelector('.gd-top');
+ function sticky(){if(!rail)return;rail.classList.remove('is-sticky');var fits=rail.getBoundingClientRect().height<=innerHeight-24;rail.classList.toggle('is-sticky',fits);}
+ sticky();addEventListener('resize',sticky);addEventListener('load',sticky);document.fonts&&document.fonts.ready.then(sticky);
+ document.querySelectorAll('.gd-tut button').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.gd-tut');t.classList.toggle('is-open');b.textContent=t.classList.contains('is-open')?'کمتر ▴':'بیشتر ▾';sticky();});});
+ var layer=null,cur=null,ro=null;
+ function hide(){if(layer)layer.remove();if(ro)ro.disconnect();layer=null;cur=null;}
+ function place(){if(!layer||!cur)return;layer.style.translate='none';layer.style.transform='none';var r=bgvPlaceLayer(layer,cur,{prefer:['top','inline-end','inline-start','bottom']});__fixLeft(layer,Math.round(r.x));}
+ document.addEventListener('pointerover',function(e){var t=e.target.closest('[data-zoom]');if(!t||t===cur)return;hide();cur=t;if(!t.id)t.id='z'+Math.random().toString(36).slice(2,8);
+  layer=document.createElement('div');layer.className='gd-pop';layer.setAttribute('role','tooltip');layer.innerHTML=document.getElementById(t.dataset.zoom).innerHTML;document.body.appendChild(layer);
+  place();layer.querySelectorAll('img').forEach(function(i){i.addEventListener('load',place);});ro=new ResizeObserver(place);ro.observe(layer);});
+ document.addEventListener('pointerout',function(e){if(cur&&!cur.contains(e.relatedTarget))hide();});
+ addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+})();
+</script>
+</body>
+</html>

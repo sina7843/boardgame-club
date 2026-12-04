@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catan v2 390x844 map</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&amp;display=swap">
+<style>
+html,body{margin:0}
+body{background:var(--bg);font-family:var(--font-fa)}
+.gd{--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;gap:var(--g);align-items:start;direction:ltr}
+.gd *{box-sizing:border-box}
+/* ---- ONE merged top bar ---- */
+.gd-top{grid-column:1/-1;grid-row:1;direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;padding-inline:8px 10px;
+ border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;font-size:14.5px;color:var(--text)}
+.gd-top__game{display:grid;line-height:1.25;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-size:12px;color:var(--text-muted)}
+.gd-top__status{display:inline-flex;align-items:center;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+.gd-top__status b{font-weight:900;color:var(--heading)}
+.gd-top__dot{inline-size:10px;block-size:10px;border-radius:50%;background:var(--pc,#E8A642);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#E8A642) 30%,transparent)}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__acts .bgv-btn{gap:6px;padding-inline:10px}
+.gd-top__go{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.gd-top__tools{display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-clock{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:15px}
+.gd-clock i{inline-size:16px;block-size:16px;border-radius:50%;border:2px solid var(--clock-calm,#3C8D5A);border-inline-start-color:transparent}
+/* ---- game column ---- */
+.gd-game{grid-column:1;grid-row:2;min-inline-size:0;container-type:inline-size;display:flex;flex-direction:column;gap:var(--g)}
+/* ---- rail 240 (BGA #right-side) ---- */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;display:flex;flex-direction:column;gap:8px;min-inline-size:0}
+.gd-rail.is-sticky{position:sticky;top:var(--g)}
+.gd-tut{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px;font-size:13px;color:var(--text)}
+.gd-tut__h{display:flex;align-items:center;gap:6px}
+.gd-tut__h b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h button{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#8D581A;cursor:pointer;padding:2px 4px}
+.gd-tut__body{display:none;margin-block-start:6px;line-height:1.7;max-block-size:33vh}
+.gd-tut.is-open .gd-tut__body{display:block}
+.gd-panel{--pc:#999;position:relative;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px 8px 8px;font-size:13px;color:var(--text);
+ border-inline-start:5px solid var(--pc)}
+.gd-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--primary)}
+.gd-panel.is-me{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.gd-panel__id{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.gd-panel__av{inline-size:30px;block-size:30px;border-radius:50%;flex:none;background:var(--pc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.gd-panel__av.is-light{color:#3A2E1E}
+.gd-panel__name{display:grid;line-height:1.3;min-inline-size:0}
+.gd-panel__name b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-panel__name small{color:var(--text-muted);font-size:11.5px}
+.gd-panel__vp{margin-inline-start:auto;display:grid;justify-items:center;line-height:1.1}
+.gd-panel__vp b{font-size:20px;font-weight:900;color:var(--heading)}
+.gd-panel__vp small{font-size:11px;color:var(--text-muted)}
+.gd-panel__turn{position:absolute;inset-block-start:-7px;inset-inline-end:10px;background:var(--primary);color:#3A2410;font-size:11px;font-weight:900;border-radius:999px;padding:0 8px;line-height:16px}
+.gd-log{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;min-block-size:0}
+.gd-log h3{margin:0;padding:8px 10px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:6px 10px;block-size:var(--log-h,360px);overflow-y:auto;font-size:12.5px;line-height:1.7;color:var(--text)}
+.gd-log li{padding-block:3px;border-block-end:1px dashed var(--line)}
+.gd-log li b{color:var(--heading)}
+.gd-log li.is-turn{color:var(--text-muted);font-weight:700;text-align:center}
+
+/* ===== tablet + phone (< 1140, BGA's mobile threshold): own layout, tabs; the header (bar + tabs) stays visible ===== */
+.gm{box-sizing:border-box;inline-size:100%;min-block-size:100vh;direction:rtl;background:var(--bg);color:var(--text);padding:0 var(--mg,8px) 16px;font-size:14px}
+.gm *{box-sizing:border-box}
+.gm-head{position:sticky;top:0;z-index:20;margin-inline:calc(var(--mg,8px) * -1);padding:6px var(--mg,8px) 0;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+.gm-top{display:flex;align-items:center;gap:6px;min-block-size:48px;padding:4px 6px;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.gm-top__game{display:grid;line-height:1.25;flex:none}
+.gm-top__game b{font-size:15px;font-weight:900;color:var(--heading)}
+.gm-top__status{flex:1;min-inline-size:0;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4}
+.gm-top__status b{font-weight:900;color:var(--heading)}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 2px 0}
+.gm-acts .bgv-btn{gap:5px;padding-inline:9px}
+.gm-acts__go{display:inline-flex;gap:6px;margin-inline-start:auto}
+.gm-tabs{display:flex;gap:4px;margin-block-start:6px;border-block-end:1px solid var(--line)}
+.gm-tabs a{flex:1;text-align:center;padding:9px 4px 8px;font-size:14px;font-weight:900;color:var(--text-muted);text-decoration:none;border-block-end:3px solid transparent;white-space:nowrap}
+.gm-tabs a.is-on{color:var(--heading);border-block-end-color:var(--primary)}
+.gm-tabs a small{font-weight:700;font-size:12px}
+.gm-strip{display:grid;grid-template-columns:repeat(var(--strip-cols,2),minmax(0,1fr));gap:6px;margin-block:8px}
+.gm-chip{--pc:#999;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:4px solid var(--pc);font-size:13px;min-inline-size:0}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--primary)}
+.gm-chip b{font-weight:900;color:var(--heading)}
+.gm-chip span{min-inline-size:0;overflow-wrap:anywhere}
+.gm-chip em{margin-inline-start:auto;font-style:normal;font-weight:900;color:var(--heading)}
+.gm-pane{display:flex;flex-direction:column;gap:10px;min-inline-size:0}
+.gm-panels{display:grid;grid-template-columns:repeat(var(--panel-cols,1),minmax(0,1fr));gap:8px}
+.gm .gd-log ol{block-size:auto;max-block-size:none;overflow:visible}
+/* ---- hover portal ---- */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);pointer-events:none;translate:none;transform:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+
+.ct2-pc{display:inline-block;vertical-align:middle}
+/* ===== map surface (BGA #map_container): one sea surface, the island centred, helpers on the sea, never over hexes ===== */
+.ct2-map{--hex:146px;direction:ltr;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;
+ gap:10px 16px;padding:14px 16px 16px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 46%,#3AA3DF 0,#2386C9 46%,#1A6DAB 100%);box-shadow:var(--shadow-card);color:#1d2a33}
+/* wide (column >= 1300): BGA places deck/zoom top-left, dice top-right, costs bottom-right, all on the sea beside the island */
+.ct2-X{display:contents}
+.ct2-zoom{grid-area:1/1;justify-self:start}
+.ct2-deckcard{grid-area:2/1;justify-self:start}
+.ct2-bankp{grid-area:3/1;justify-self:start;align-self:start}
+.ct2-trade{grid-area:4/1;justify-self:start;align-self:start}
+.ct2-dice{grid-area:1/3;justify-self:end}
+.ct2-awards{grid-area:2/3;justify-self:end}
+.ct2-stock{grid-area:3/3;justify-self:end;align-self:start}
+.ct2-costs{grid-area:4/3;justify-self:end;align-self:end}
+.ct2-isl{grid-area:1/2/5/3;align-self:start}
+.ct2-zoom,.ct2-deckcard,.ct2-bankp,.ct2-trade,.ct2-dice,.ct2-awards,.ct2-stock,.ct2-costs,.ct2-hand{direction:rtl}
+/* narrow (1440): island moves left as on BGA; zoom+deck left of it, dice+stock right; bank, trade, awards, costs in a strip under it */
+@container (max-width:1300px){
+ .ct2-map{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto}
+ .ct2-isl{grid-area:1/2/4/3}
+ .ct2-zoom{grid-area:1/1}.ct2-deckcard{grid-area:2/1;align-self:start}
+ .ct2-dice{grid-area:1/3;justify-self:start}.ct2-stock{grid-area:2/3;justify-self:start}
+ .ct2-X{grid-area:4/1/5/4;display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 16px;direction:ltr}
+ .ct2-X>.ct2-costs{margin-inline-start:auto}
+ .ct2-awards{grid-template-columns:auto auto;justify-items:start}
+ .ct2-hand{grid-area:5/1/6/4}
+}
+.ct2-island{display:block;inline-size:calc(var(--hex) * 6.24);block-size:auto;aspect-ratio:624/586}
+.ct2-shore polygon{fill:#E7CF92;stroke:#D9BC74;stroke-width:1}
+.ct2-harbor line{stroke:#7A5532;stroke-width:3.2;stroke-linecap:round}
+.ct2-rolled{fill:none;stroke:#FFE07A;stroke-width:3.5;filter:drop-shadow(0 0 3px rgba(0,0,0,.45))}
+.ct2-legal{fill:rgba(255,236,150,.35);stroke:#FFE07A;stroke-width:3;stroke-dasharray:5 3}
+.ct2-legal__dot{fill:#FFE07A}
+.ct2-plate{background:rgba(250,245,236,.94);border-radius:var(--radius-md);box-shadow:0 2px 0 rgba(0,0,0,.18),0 8px 18px -10px rgba(0,0,0,.5);padding:10px 12px;color:#1d2a33}
+.ct2-plate h3{margin:0 0 8px;font-size:14px;font-weight:900;color:#142B3B;display:flex;align-items:baseline;gap:8px}
+.ct2-plate h3 small{font-size:12px;font-weight:700;color:#59666B}
+.ct2-zoom{display:flex;gap:4px;direction:ltr}
+.ct2-zoom .bgv-btn{background:rgba(250,245,236,.94)}
+/* deck + bank (BGA #cat_devcards_draw 132x90 at 1920) */
+.ct2-deck{display:flex;align-items:center;gap:12px;direction:ltr}.ct2-deck>*{direction:rtl}
+.ct2-deck__card{position:relative;inline-size:96px;block-size:149px;flex:none;border-radius:8px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.25);background:#fff}
+.ct2-deck__card img{inline-size:100%;block-size:100%;object-fit:cover;display:block}
+.ct2-badge{position:absolute;inset-block-start:4px;inset-inline-start:4px;min-inline-size:26px;block-size:26px;padding-inline:5px;border-radius:13px;background:#142B3B;color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.ct2-deck__info{display:grid;gap:6px;font-size:13px}
+.ct2-deck__info b{font-size:14px;font-weight:900}
+.ct2-bank{display:grid;grid-template-columns:repeat(3,auto);gap:4px 8px;align-items:center;font-size:13px;font-weight:700}
+.ct2-bank span{display:inline-flex;align-items:center;gap:3px}
+.ct2-chip{display:inline-block;inline-size:20px;block-size:20px;border-radius:5px;background-size:190% auto;background-position:50% 42%;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 1px 2px rgba(0,0,0,.4);vertical-align:middle;flex:none}
+.ct2-cost{display:inline-flex;align-items:center;gap:3px}
+.ct2-cost small{font-size:11.5px;font-weight:900;margin-inline-start:-1px}
+/* own resources (BGA #cat_pv_playerboard: 5 counters, 70 px icons at 1080) -> 5 cards 80x124 */
+.ct2-res{display:grid;grid-template-columns:repeat(3,80px);gap:10px}
+.ct2-rc{position:relative;inline-size:80px;block-size:124px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.4);cursor:zoom-in}
+.ct2-rc img{inline-size:100%;block-size:100%;display:block;object-fit:cover}
+.ct2-rc .ct2-badge{inset-inline-start:auto;inset-inline-end:4px}
+.ct2-rc em{position:absolute;inset-inline:0;inset-block-end:0;background:rgba(20,43,59,.82);color:#fff;font-style:normal;font-size:12.5px;font-weight:700;text-align:center;padding:2px 0}
+.ct2-rc.is-zero{opacity:.45}
+/* trade (BGA #cat_trade_v4, top-left over the sea) */
+.ct2-trade{inline-size:100%;max-inline-size:360px}
+.ct2-trade__row{display:grid;grid-template-columns:62px repeat(5,minmax(0,1fr));gap:5px;align-items:center;margin-block-end:6px;font-size:13px;font-weight:700}
+.ct2-step{display:grid;justify-items:center;gap:2px;padding:4px 0;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px #E4DDD1}
+.ct2-step .ct2-chip{inline-size:26px;block-size:26px}
+.ct2-step b{font-size:13px;font-weight:900;line-height:1}
+.ct2-step.is-on{box-shadow:inset 0 0 0 2px #E8A642;background:#FFF6E3}
+.ct2-trade__go{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:4px}
+/* right column: dice, awards, own stock, costs */
+.ct2-dice{display:flex;align-items:center;gap:8px;direction:ltr}
+.ct2-dice img{inline-size:56px;block-size:56px;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.ct2-dice b{direction:rtl;font-size:13px;font-weight:700;color:#fff;background:rgba(20,43,59,.7);border-radius:999px;padding:2px 10px}
+.ct2-awards{display:grid;gap:8px;justify-items:end}
+.ct2-award{display:flex;align-items:center;gap:8px;direction:rtl}
+.ct2-award img{inline-size:150px;block-size:99px;border-radius:7px;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.ct2-award span{display:grid;font-size:12.5px;line-height:1.5;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ct2-award b{font-size:13.5px}
+.ct2-stock{display:grid;gap:6px}
+.ct2-stock div{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+.ct2-stock div span{inline-size:36px;display:inline-grid;place-items:center}
+.ct2-stock b{font-weight:900;font-size:15px;min-inline-size:20px}
+.ct2-costs{inline-size:360px;max-inline-size:100%}
+.ct2-ctab{inline-size:100%;border-collapse:collapse;font-size:14px}
+.ct2-ctab td{padding:7px 4px;border-block-end:1px solid #E4DDD1;vertical-align:middle}
+.ct2-ctab tr:last-child td{border:0}
+.ct2-ctab td:first-child{font-weight:900;white-space:nowrap}
+.ct2-ctab td:last-child{text-align:end;color:#59666B;font-size:12.5px;white-space:nowrap}
+.ct2-ctab .ct2-chip{inline-size:26px;block-size:26px}
+.ct2-ctab .ct2-cost{gap:4px;flex-wrap:wrap}
+.ct2-rates{display:flex;flex-wrap:wrap;gap:6px 12px;margin-block-start:8px;font-size:13px;font-weight:700}
+.ct2-rates span{display:inline-flex;align-items:center;gap:4px}
+/* dev-card hand (BGA #cat_playerhand: bottom-left, cards 12vh x 18vh x .97 = 126x189 at 1080) -> 130x200, no overlap */
+.ct2-hand{grid-area:5/1/6/4;justify-self:start;direction:rtl;display:flex;flex-direction:column;gap:6px}
+.ct2-hand h3{margin:0;font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);display:flex;gap:8px;align-items:baseline}
+.ct2-hand h3 small{font-size:12.5px;font-weight:700;color:#E6F1F8}
+.ct2-hand ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px;direction:ltr}
+.ct2-hand__grp>ul{display:flex;flex-wrap:wrap;gap:12px}
+.ct2-hand>ul{column-gap:28px}
+.ct2-dev.is-zero .ct2-dev__card{opacity:.45}
+.ct2-dev{display:grid;gap:5px;inline-size:130px;direction:rtl}
+.ct2-dev__card{position:relative;inline-size:130px;block-size:200px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 3px 6px rgba(0,0,0,.45);cursor:zoom-in}
+.ct2-dev__card img{inline-size:100%;block-size:100%;display:block;object-fit:cover}
+.ct2-dev.is-play .ct2-dev__card{box-shadow:0 0 0 3px #FFE07A,0 0 14px rgba(255,224,122,.8)}
+.ct2-dev__card .ct2-badge{inset-inline-start:auto;inset-inline-end:5px}
+.ct2-new{position:absolute;inset-block-start:6px;inset-inline-start:6px;background:#E8A642;color:#3A2410;font-size:11px;font-weight:900;border-radius:999px;padding:1px 7px}
+.ct2-dev__foot{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ct2-dev__foot .bgv-btn{text-shadow:none}
+.ct2-dev__foot small{font-weight:700;font-size:12px}
+@media (max-width:1700px){.gd-top .ct2-cost{display:none}.gd-top__game small{display:none}}
+/* 2560: BGA grows its cards with the window (12vh): hand 141x212, deck 148x101, costs 292x380 -> ours larger */
+.ct2-map.is-xl .ct2-dev{inline-size:148px}.ct2-map.is-xl .ct2-dev__card{inline-size:148px;block-size:228px}
+.ct2-map.is-xl .ct2-deck__card{inline-size:106px;block-size:164px}
+.ct2-map.is-xl .ct2-costs{inline-size:400px}.ct2-map.is-xl .ct2-ctab{font-size:15.5px}.ct2-map.is-xl .ct2-ctab .ct2-chip{inline-size:30px;block-size:30px}.ct2-map.is-xl .ct2-ctab td{padding:10px 4px}
+.ct2-map.is-xl .ct2-dice img{inline-size:64px;block-size:64px}.ct2-map.is-xl .ct2-award img{inline-size:170px;block-size:112px}
+/* ---- tablet / phone ---- */
+.gm .ct2-map--m{display:block;padding:6px 2px;margin-inline:calc(var(--mg) * -1 + 4px)}
+.gm .ct2-mtop{display:flex;align-items:center;justify-content:space-between;gap:8px;direction:ltr;margin-block-end:6px}
+.gm .ct2-mtop .ct2-deck__card{inline-size:62px;block-size:96px}
+.gm .ct2-mtop .ct2-dice img{inline-size:44px;block-size:44px}
+.gm .ct2-island{inline-size:100%}
+.gm .ct2-plate{inline-size:100%;max-inline-size:none;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.gm .ct2-awards{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch}
+.gm .ct2-award{flex-direction:column;align-items:flex-start}
+.gm .ct2-award img{inline-size:100%;max-inline-size:200px;block-size:auto}
+.gm .ct2-award span{color:var(--text);text-shadow:none}
+.gm .ct2-hand{background:#1F7DBE;border-radius:var(--radius-md);padding:10px}
+.gm .ct2-hand>ul{flex-direction:column;gap:12px}
+.gm.is-phone .ct2-dev{inline-size:108px}.gm.is-phone .ct2-dev__card{inline-size:108px;block-size:166px}
+.gm .ct2-hand__grp>ul{gap:10px}
+.gm .ct2-trade__row{grid-template-columns:58px repeat(5,minmax(0,1fr))}
+.gm .ct2-stock{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.gm .ct2-stock h3{inline-size:100%;margin:0}
+.gm .ct2-costs{inline-size:100%}
+.gm.is-phone .ct2-ctab .ct2-chip{inline-size:22px;block-size:22px}
+/* hover zoom (portal) */
+.ct2-zoomcard{display:grid;gap:8px;inline-size:260px;padding:10px;border-radius:12px;background:#FAF5EC;color:#142B3B;font-family:var(--font-fa);direction:rtl}
+.ct2-zoomcard img{inline-size:240px;block-size:auto;border-radius:10px;display:block}
+.ct2-zoomcard b{font-size:15px;font-weight:900}
+.ct2-zoomcard p{margin:0;font-size:13px;line-height:1.7}
+/* rail panel body */
+.ct2-pstat{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 6px;margin-block-start:8px;font-size:12px;color:var(--text-muted)}
+.ct2-pstat span{display:grid;justify-items:center;line-height:1.25}
+.ct2-pstat b{font-size:15px;font-weight:900;color:var(--heading)}
+.ct2-ppcs{display:flex;align-items:center;gap:10px;margin-block-start:6px;font-size:12.5px;font-weight:700}
+.ct2-ppcs span{display:inline-flex;align-items:center;gap:3px}
+.ct2-pawards{display:flex;flex-wrap:wrap;gap:4px;margin-block-start:6px}
+.ct2-pawards span{font-size:11.5px;font-weight:700;background:#FFF0D2;color:#7A4A0E;border-radius:999px;padding:1px 8px}
+</style>
+</head>
+<body>
+<div class="gm gd--catan is-phone" style="--mg:8px">
+ <header class="gm-head">
+  <div class="gm-top">
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon bgv-btn--sm" aria-label="بازگشت به لابی">→</button>
+   <span class="gm-top__game"><b>کاتان</b></span>
+   <span class="gm-top__status" style="--pc:#c8323c"><i class="gd-top__dot"></i><span><b>نوبت شما · ساختن</b></span></span>
+   <span class="gd-clock" aria-label="زمان شما"><i></i>۱:۴۲</span>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon bgv-btn--sm" aria-label="منو">⋮</button>
+  </div>
+  <div class="gm-acts"><button class="bgv-btn bgv-btn--sm" aria-pressed="false">جاده</button><button class="bgv-btn bgv-btn--sm bgv-btn--primary" aria-pressed="true">آبادی</button><button class="bgv-btn bgv-btn--sm" aria-pressed="false">شهر</button><button class="bgv-btn bgv-btn--sm" aria-pressed="false">کارت توسعه</button><span class="gm-acts__go"><button class="bgv-btn bgv-btn--sm bgv-btn--ghost">انصراف</button><button class="bgv-btn bgv-btn--sm">پایان نوبت</button></span></div>
+  <nav class="gm-tabs" role="tablist"><a role="tab" href="#" class="is-on" aria-selected="true">نقشه</a><a role="tab" href="#" class="" aria-selected="false">دست من <small>(۱۷)</small></a><a role="tab" href="#" class="" aria-selected="false">بازیکنان</a></nav>
+ </header>
+ <p style="margin:8px 2px 0;font-size:13px;color:var(--text-muted)">جای آبادی را روی نقشه انتخاب کنید</p>
+ <div class="gm-strip" style="--strip-cols:2"><div class="gm-chip is-turn" style="--pc:#c8323c"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">س</span><span><b>سارا</b> · ۱۱ کارت</span><em>۶</em></div><div class="gm-chip" style="--pc:#2f62c9"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">آ</span><span><b>آرش</b> · ۶ کارت</span><em>۴</em></div><div class="gm-chip" style="--pc:#f1ece0"><span class="gd-panel__av is-light" style="inline-size:24px;block-size:24px;font-size:11px">ن</span><span><b>نگار</b> · ۳ کارت</span><em>۲</em></div><div class="gm-chip" style="--pc:#e0861a"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">ب</span><span><b>بهرام</b> · ۸ کارت</span><em>۵</em></div></div>
+ <section class="gd-tut" style="margin-block-end:8px"><div class="gd-tut__h"><span aria-hidden="true">🎓</span><b>آموزش · گام ۵ از ۹</b><button type="button">بیشتر ▾</button></div><div class="gd-tut__body">آبادی را روی یکی از دو جای برجسته بگذارید. آبادی باید به جاده‌تان وصل باشد و دست‌کم دو تقاطع با هر آبادی دیگر فاصله داشته باشد.</div></section>
+ <main class="gm-pane" data-tab="map"><section class="ct2-map ct2-map--m" aria-label="میز کاتان"><div class="ct2-mtop"><div class="ct2-deck__card ct2-deckcard" aria-label="دستهٔ کارت توسعه: ۱۳"><img src="../assets/games/catan/backs/development-back.png" alt=""><span class="ct2-badge">۱۳</span></div><div class="ct2-dice" aria-label="تاس: ۴ و ۵، جمع ۹"><img src="../assets/games/catan/dice/die-4.png" alt=""><img src="../assets/games/catan/dice/die-5.png" alt=""><b>جمع ۹</b></div><div class="ct2-zoom"><button class="bgv-btn bgv-btn--sm bgv-btn--icon" aria-label="کوچک‌نمایی">−</button><button class="bgv-btn bgv-btn--sm bgv-btn--icon" aria-label="بزرگ‌نمایی">+</button><button class="bgv-btn bgv-btn--sm">کل نقشه</button></div></div><div class="ct2-isl"><svg class="ct2-island" viewBox="-312 -293 624 586" role="group" aria-label="نقشهٔ جزیرهٔ کاتان" style="direction:ltr"><g class="ct2-shore"><polygon points="-100.0,-240.2 -42.0,-206.7 -42.0,-139.7 -100.0,-106.2 -158.0,-139.7 -158.0,-206.7"/><polygon points="0.0,-240.2 58.0,-206.7 58.0,-139.7 0.0,-106.2 -58.0,-139.7 -58.0,-206.7"/><polygon points="100.0,-240.2 158.0,-206.7 158.0,-139.7 100.0,-106.2 42.0,-139.7 42.0,-206.7"/><polygon points="-150.0,-153.6 -92.0,-120.1 -92.0,-53.1 -150.0,-19.6 -208.0,-53.1 -208.0,-120.1"/><polygon points="-50.0,-153.6 8.0,-120.1 8.0,-53.1 -50.0,-19.6 -108.0,-53.1 -108.0,-120.1"/><polygon points="50.0,-153.6 108.0,-120.1 108.0,-53.1 50.0,-19.6 -8.0,-53.1 -8.0,-120.1"/><polygon points="150.0,-153.6 208.0,-120.1 208.0,-53.1 150.0,-19.6 92.0,-53.1 92.0,-120.1"/><polygon points="-200.0,-67.0 -142.0,-33.5 -142.0,33.5 -200.0,67.0 -258.0,33.5 -258.0,-33.5"/><polygon points="-100.0,-67.0 -42.0,-33.5 -42.0,33.5 -100.0,67.0 -158.0,33.5 -158.0,-33.5"/><polygon points="0.0,-67.0 58.0,-33.5 58.0,33.5 0.0,67.0 -58.0,33.5 -58.0,-33.5"/><polygon points="100.0,-67.0 158.0,-33.5 158.0,33.5 100.0,67.0 42.0,33.5 42.0,-33.5"/><polygon points="200.0,-67.0 258.0,-33.5 258.0,33.5 200.0,67.0 142.0,33.5 142.0,-33.5"/><polygon points="-150.0,19.6 -92.0,53.1 -92.0,120.1 -150.0,153.6 -208.0,120.1 -208.0,53.1"/><polygon points="-50.0,19.6 8.0,53.1 8.0,120.1 -50.0,153.6 -108.0,120.1 -108.0,53.1"/><polygon points="50.0,19.6 108.0,53.1 108.0,120.1 50.0,153.6 -8.0,120.1 -8.0,53.1"/><polygon points="150.0,19.6 208.0,53.1 208.0,120.1 150.0,153.6 92.0,120.1 92.0,53.1"/><polygon points="-100.0,106.2 -42.0,139.7 -42.0,206.7 -100.0,240.2 -158.0,206.7 -158.0,139.7"/><polygon points="0.0,106.2 58.0,139.7 58.0,206.7 0.0,240.2 -58.0,206.7 -58.0,139.7"/><polygon points="100.0,106.2 158.0,139.7 158.0,206.7 100.0,240.2 42.0,206.7 42.0,139.7"/></g><g class="ct2-harbor"><line x1="0.0" y1="-230.9" x2="29.6" y2="-256.2"/><line x1="50.0" y1="-202.1" x2="29.6" y2="-256.2"/><image href="../assets/games/catan/harbors/harbor-5.png" x="3.6" y="-282.2" width="52" height="52"/></g><g class="ct2-harbor"><line x1="150.0" y1="-202.1" x2="176.2" y2="-203.4"/><line x1="150.0" y1="-144.3" x2="176.2" y2="-203.4"/><image href="../assets/games/catan/harbors/harbor-0.png" x="150.2" y="-229.4" width="52" height="52"/></g><g class="ct2-harbor"><line x1="250.0" y1="-28.9" x2="290.0" y2="0.0"/><line x1="250.0" y1="28.9" x2="290.0" y2="0.0"/><image href="../assets/games/catan/harbors/harbor-5.png" x="264.0" y="-26.0" width="52" height="52"/></g><g class="ct2-harbor"><line x1="200.0" y1="115.5" x2="207.1" y2="153.7"/><line x1="150.0" y1="144.3" x2="207.1" y2="153.7"/><image href="../assets/games/catan/harbors/harbor-5.png" x="181.1" y="127.7" width="52" height="52"/></g><g class="ct2-harbor"><line x1="100.0" y1="230.9" x2="88.1" y2="254.3"/><line x1="50.0" y1="202.1" x2="88.1" y2="254.3"/><image href="../assets/games/catan/harbors/harbor-2.png" x="62.1" y="228.3" width="52" height="52"/></g><g class="ct2-harbor"><line x1="-100.0" y1="230.9" x2="-145.0" y2="251.1"/><line x1="-150.0" y1="202.1" x2="-145.0" y2="251.1"/><image href="../assets/games/catan/harbors/harbor-3.png" x="-171.0" y="225.1" width="52" height="52"/></g><g class="ct2-harbor"><line x1="-200.0" y1="115.5" x2="-236.7" y2="102.5"/><line x1="-200.0" y1="57.7" x2="-236.7" y2="102.5"/><image href="../assets/games/catan/harbors/harbor-5.png" x="-262.7" y="76.5" width="52" height="52"/></g><g class="ct2-harbor"><line x1="-250.0" y1="-28.9" x2="-264.3" y2="-50.9"/><line x1="-200.0" y1="-57.7" x2="-264.3" y2="-50.9"/><image href="../assets/games/catan/harbors/harbor-1.png" x="-290.3" y="-76.9" width="52" height="52"/></g><g class="ct2-harbor"><line x1="-150.0" y1="-202.1" x2="-145.0" y2="-251.1"/><line x1="-100.0" y1="-230.9" x2="-145.0" y2="-251.1"/><image href="../assets/games/catan/harbors/harbor-4.png" x="-171.0" y="-277.1" width="52" height="52"/></g><image href="../assets/games/catan/terrain-tiles/mountain-variant-1.png" x="-150.0" y="-230.9" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-10.png" x="-118.0" y="-191.2" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/pasture-variant-1.png" x="-50.0" y="-230.9" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-2.png" x="-18.0" y="-191.2" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/forest-variant-1.png" x="50.0" y="-230.9" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-9.png" x="82.0" y="-191.2" width="36" height="36"/><circle cx="100.0" cy="-173.2" r="21" class="ct2-rolled"/><image href="../assets/games/catan/terrain-tiles/field-variant-1.png" x="-200.0" y="-144.3" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-12.png" x="-168.0" y="-104.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/hills-variant-1.png" x="-100.0" y="-144.3" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-6.png" x="-68.0" y="-104.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/pasture-variant-2.png" x="0.0" y="-144.3" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-4.png" x="32.0" y="-104.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/hills-variant-2.png" x="100.0" y="-144.3" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-10.png" x="132.0" y="-104.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/field-variant-2.png" x="-250.0" y="-57.7" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-9.png" x="-218.0" y="-18.0" width="36" height="36"/><circle cx="-200.0" cy="0.0" r="21" class="ct2-rolled"/><image href="../assets/games/catan/terrain-tiles/forest-variant-2.png" x="-150.0" y="-57.7" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-11.png" x="-118.0" y="-18.0" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/desert-variant-1.png" x="-50.0" y="-57.7" width="100" height="115.47"/><image href="../assets/games/catan/terrain-tiles/forest-variant-3.png" x="50.0" y="-57.7" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-3.png" x="82.0" y="-18.0" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/mountain-variant-2.png" x="150.0" y="-57.7" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-8.png" x="182.0" y="-18.0" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/forest-variant-4.png" x="-200.0" y="28.9" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-8.png" x="-168.0" y="68.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/mountain-variant-3.png" x="-100.0" y="28.9" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-3.png" x="-68.0" y="68.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/field-variant-3.png" x="0.0" y="28.9" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-4.png" x="32.0" y="68.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/pasture-variant-3.png" x="100.0" y="28.9" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-5.png" x="132.0" y="68.6" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/hills-variant-3.png" x="-150.0" y="115.5" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-5.png" x="-118.0" y="155.2" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/field-variant-4.png" x="-50.0" y="115.5" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-6.png" x="-18.0" y="155.2" width="36" height="36"/><image href="../assets/games/catan/terrain-tiles/pasture-variant-4.png" x="50.0" y="115.5" width="100" height="115.47"/><image href="../assets/games/catan/number-tokens/number-11.png" x="82.0" y="155.2" width="36" height="36"/><image href="../assets/games/catan/robber/robber.png" x="-15.0" y="-30.0" width="30" height="49"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-75.0 -43.3) rotate(30.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-50.0 -0.0) rotate(90.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-25.0 43.3) rotate(30.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(0.0 86.6) rotate(90.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-100.0 -86.6) rotate(-90.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-125.0 -129.9) rotate(-150.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-25.0 129.9) rotate(150.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-50.0 173.2) rotate(90.0)" fill="#c8323c" stroke="#7a1820" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(25.0 -129.9) rotate(150.0)" fill="#2f62c9" stroke="#17336f" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(0.0 -86.6) rotate(90.0)" fill="#2f62c9" stroke="#17336f" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(25.0 -43.3) rotate(30.0)" fill="#2f62c9" stroke="#17336f" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-125.0 43.3) rotate(30.0)" fill="#2f62c9" stroke="#17336f" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-150.0 -0.0) rotate(-90.0)" fill="#2f62c9" stroke="#17336f" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-50.0 -173.2) rotate(-90.0)" fill="#f1ece0" stroke="#6d6450" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-100.0 86.6) rotate(-90.0)" fill="#f1ece0" stroke="#6d6450" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(-125.0 129.9) rotate(150.0)" fill="#f1ece0" stroke="#6d6450" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(150.0 -0.0) rotate(90.0)" fill="#e0861a" stroke="#7b4508" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(125.0 43.3) rotate(150.0)" fill="#e0861a" stroke="#7b4508" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(100.0 86.6) rotate(90.0)" fill="#e0861a" stroke="#7b4508" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(125.0 -43.3) rotate(-150.0)" fill="#e0861a" stroke="#7b4508" stroke-width="1.6"/><rect x="-18" y="-4.6" width="36" height="9.2" rx="2" transform="translate(175.0 -43.3) rotate(-30.0)" fill="#e0861a" stroke="#7b4508" stroke-width="1.6"/><g transform="translate(-150.0 -144.3)"><circle r="13" class="ct2-legal"/><circle r="5" class="ct2-legal__dot"/></g><g transform="translate(-50.0 202.1)"><circle r="13" class="ct2-legal"/><circle r="5" class="ct2-legal__dot"/></g><g transform="translate(-100.0 -55.7) scale(1.25)"><path d="M-13.5 8 V-1 H-4 V8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/><path d="M-15 -1 L-8.7 -7 L-2.5 -1Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/><path d="M-4 8 V-8 H13 V8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/><path d="M-5.6 -8 L4.5 -17 L14.6 -8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(-50.0 30.9) scale(1.25)"><path d="M-8 8 V-1 H8 V8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(0.0 117.5) scale(1.25)"><path d="M-8 8 V-1 H8 V8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(50.0 -142.3) scale(1.25)"><path d="M-8 8 V-1 H8 V8Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(50.0 -26.9) scale(1.25)"><path d="M-13.5 8 V-1 H-4 V8Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-15 -1 L-8.7 -7 L-2.5 -1Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-4 8 V-8 H13 V8Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-5.6 -8 L4.5 -17 L14.6 -8Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(-150.0 30.9) scale(1.25)"><path d="M-8 8 V-1 H8 V8Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#2f62c9" stroke="#17336f" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(-50.0 -142.3) scale(1.25)"><path d="M-8 8 V-1 H8 V8Z" fill="#f1ece0" stroke="#6d6450" stroke-width="1.3" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#f1ece0" stroke="#6d6450" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(-100.0 117.5) scale(1.25)"><path d="M-8 8 V-1 H8 V8Z" fill="#f1ece0" stroke="#6d6450" stroke-width="1.3" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#f1ece0" stroke="#6d6450" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(150.0 -26.9) scale(1.25)"><path d="M-13.5 8 V-1 H-4 V8Z" fill="#e0861a" stroke="#7b4508" stroke-width="1.3" stroke-linejoin="round"/><path d="M-15 -1 L-8.7 -7 L-2.5 -1Z" fill="#e0861a" stroke="#7b4508" stroke-width="1.3" stroke-linejoin="round"/><path d="M-4 8 V-8 H13 V8Z" fill="#e0861a" stroke="#7b4508" stroke-width="1.3" stroke-linejoin="round"/><path d="M-5.6 -8 L4.5 -17 L14.6 -8Z" fill="#e0861a" stroke="#7b4508" stroke-width="1.3" stroke-linejoin="round"/></g><g transform="translate(100.0 117.5) scale(1.25)"><path d="M-8 8 V-1 H8 V8Z" fill="#e0861a" stroke="#7b4508" stroke-width="1.3" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#e0861a" stroke="#7b4508" stroke-width="1.3" stroke-linejoin="round"/></g></svg></div></section><div class="ct2-plate ct2-deck__info ct2-bankp"><b>کارت توسعه: ۱۳ مانده</b><span>بانک منابع</span><div class="ct2-bank"><span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/brick.png)" title="آجر" aria-label="آجر"></span>۱۳</span><span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/wood.png)" title="چوب" aria-label="چوب"></span>۱۱</span><span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/wool.png)" title="پشم" aria-label="پشم"></span>۱۴</span><span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/grain.png)" title="گندم" aria-label="گندم"></span>۱۲</span><span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/ore.png)" title="سنگ" aria-label="سنگ"></span>۱۰</span></div></div><div class="ct2-plate ct2-costs"><h3>هزینهٔ ساخت</h3><table class="ct2-ctab"><tbody><tr><td><svg class="ct2-pc" viewBox="-16 -6 32 12" width="26" height="9.75" aria-hidden="true"><rect x="-14" y="-3.5" width="28" height="7" rx="1.5" fill="#c8323c" stroke="#7a1820" stroke-width="1.4"/></svg> جاده</td><td><span class="ct2-cost"><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/wood.png)" title="چوب" aria-label="چوب"></span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/brick.png)" title="آجر" aria-label="آجر"></span></span></td><td>۰ امتیاز</td></tr><tr><td><svg class="ct2-pc" viewBox="-17 -19 34 29" width="20" height="17" aria-hidden="true"><path d="M-8 8 V-1 H8 V8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.4" stroke-linejoin="round"/><path d="M-10.5 -1 L0 -11 L10.5 -1Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.4" stroke-linejoin="round"/></svg> آبادی</td><td><span class="ct2-cost"><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/wood.png)" title="چوب" aria-label="چوب"></span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/brick.png)" title="آجر" aria-label="آجر"></span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/wool.png)" title="پشم" aria-label="پشم"></span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/grain.png)" title="گندم" aria-label="گندم"></span></span></td><td>۱ امتیاز</td></tr><tr><td><svg class="ct2-pc" viewBox="-17 -19 34 29" width="24" height="20.4" aria-hidden="true"><path d="M-13.5 8 V-1 H-4 V8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.4" stroke-linejoin="round"/><path d="M-15 -1 L-8.7 -7 L-2.5 -1Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.4" stroke-linejoin="round"/><path d="M-4 8 V-8 H13 V8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.4" stroke-linejoin="round"/><path d="M-5.6 -8 L4.5 -17 L14.6 -8Z" fill="#c8323c" stroke="#7a1820" stroke-width="1.4" stroke-linejoin="round"/></svg> شهر</td><td><span class="ct2-cost"><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/grain.png)" title="گندم" aria-label="گندم"></span><small>×۲</small><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/ore.png)" title="سنگ" aria-label="سنگ"></span><small>×۳</small></span></td><td>۲ امتیاز</td></tr><tr><td> کارت توسعه</td><td><span class="ct2-cost"><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/wool.png)" title="پشم" aria-label="پشم"></span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/grain.png)" title="گندم" aria-label="گندم"></span><span class="ct2-chip" style="background-image:url(../assets/games/catan/resource-cards/ore.png)" title="سنگ" aria-label="سنگ"></span></span></td><td>؟ امتیاز</td></tr></tbody></table>
+    <div class="ct2-rates"><span>نرخ شما:</span><span>بانک ۴:۱</span><span>بندر ۳:۱ ✓</span></div></div><div class="ct2-awards">
+    <div class="ct2-award"><img src="../assets/games/catan/awards/award-30.png" alt="طولانی‌ترین جاده"><span><b>طولانی‌ترین جاده</b>سارا · ۸ جاده</span></div>
+    <div class="ct2-award"><img src="../assets/games/catan/awards/award-31.png" alt="بزرگ‌ترین ارتش"><span><b>بزرگ‌ترین ارتش</b>بهرام · ۳ شوالیه</span></div></div></main>
+</div>
+<div hidden><template id="zr-brick"><div class="ct2-zoomcard"><img src="../assets/games/catan/resource-cards/brick.png" alt=""><b>آجر · ۲ کارت</b></div></template><template id="zr-lumber"><div class="ct2-zoomcard"><img src="../assets/games/catan/resource-cards/wood.png" alt=""><b>چوب · ۳ کارت</b></div></template><template id="zr-wool"><div class="ct2-zoomcard"><img src="../assets/games/catan/resource-cards/wool.png" alt=""><b>پشم · ۱ کارت</b></div></template><template id="zr-grain"><div class="ct2-zoomcard"><img src="../assets/games/catan/resource-cards/grain.png" alt=""><b>گندم · ۲ کارت</b></div></template><template id="zr-ore"><div class="ct2-zoomcard"><img src="../assets/games/catan/resource-cards/ore.png" alt=""><b>سنگ · ۳ کارت</b></div></template><template id="zd-10"><div class="ct2-zoomcard"><img src="../assets/games/catan/development-cards/development-10.png" alt=""><b>شوالیه</b><p>دزد را جابه‌جا کنید و از یکی از بازیکنانِ کنار آن خانه یک کارت بدزدید.</p></div></template><template id="zd-21"><div class="ct2-zoomcard"><img src="../assets/games/catan/development-cards/development-21.png" alt=""><b>جاده‌سازی</b><p>دو جادهٔ رایگان بسازید.</p></div></template><template id="zd-20"><div class="ct2-zoomcard"><img src="../assets/games/catan/development-cards/development-20.png" alt=""><b>سال فراوانی</b><p>دو منبع دلخواه از بانک بگیرید.</p></div></template><template id="zd-22"><div class="ct2-zoomcard"><img src="../assets/games/catan/development-cards/development-22.png" alt=""><b>انحصار</b><p>یک منبع را نام ببرید؛ همهٔ بازیکنان همهٔ کارت‌های آن منبع را به شما می‌دهند.</p></div></template><template id="zd-11"><div class="ct2-zoomcard"><img src="../assets/games/catan/development-cards/development-11.png" alt=""><b>دانشگاه</b><p>یک امتیاز پیروزی. تا پایان بازی پنهان می‌ماند.</p></div></template></div>
+<script src="hover-place.js"></script>
+<script>
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>.5)el.style.left=(want-dx)+'px';};
+(function(){
+ var rail=document.querySelector('.gd-rail'),top=document.querySelector('.gd-top');
+ function sticky(){if(!rail)return;rail.classList.remove('is-sticky');var fits=rail.getBoundingClientRect().height<=innerHeight-24;rail.classList.toggle('is-sticky',fits);}
+ sticky();addEventListener('resize',sticky);addEventListener('load',sticky);document.fonts&&document.fonts.ready.then(sticky);
+ document.querySelectorAll('.gd-tut button').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.gd-tut');t.classList.toggle('is-open');b.textContent=t.classList.contains('is-open')?'کمتر ▴':'بیشتر ▾';sticky();});});
+ var layer=null,cur=null,ro=null;
+ function hide(){if(layer)layer.remove();if(ro)ro.disconnect();layer=null;cur=null;}
+ function place(){if(!layer||!cur)return;layer.style.translate='none';layer.style.transform='none';var r=bgvPlaceLayer(layer,cur,{prefer:['top','inline-end','inline-start','bottom']});__fixLeft(layer,Math.round(r.x));}
+ document.addEventListener('pointerover',function(e){var t=e.target.closest('[data-zoom]');if(!t||t===cur)return;hide();cur=t;if(!t.id)t.id='z'+Math.random().toString(36).slice(2,8);
+  layer=document.createElement('div');layer.className='gd-pop';layer.setAttribute('role','tooltip');layer.innerHTML=document.getElementById(t.dataset.zoom).innerHTML;document.body.appendChild(layer);
+  place();layer.querySelectorAll('img').forEach(function(i){i.addEventListener('load',place);});ro=new ResizeObserver(place);ro.observe(layer);});
+ document.addEventListener('pointerout',function(e){if(cur&&!cur.contains(e.relatedTarget))hide();});
+ addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+})();
+</script>
+</body>
+</html>

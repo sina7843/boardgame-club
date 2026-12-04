@@ -1,0 +1,58 @@
+/* Azul v2 on the live DOM (BGA Azul zones, CP2): factory area on the left (bag + round, factories in rows of 3, centre
+ * pool plate under them), the player boards stacked on the right at one size (804 px = 63 px wall tiles; CP2 754/63, BGA
+ * 62), your own first with the turn line above it. 1440: factories above the boards, as BGA. Score track hidden (the
+ * score is in each board's header strip and in the rail). */
+.fp-azul .az { box-sizing: border-box; padding: 16px; gap: 14px 24px; border-radius: var(--radius-md); text-align: center;
+  background: linear-gradient(rgb(240 246 250 / .82), rgb(240 246 250 / .82)), repeating-conic-gradient(from 45deg, #cfe3ee 0 25%, #f6efe2 0 50%) 0 0 / 120px 120px; color: #142B3B; }
+.fp-azul .az > .turn { margin: 0; min-block-size: 0; padding: 8px 14px; border-radius: var(--radius-md); background: #FFF6DE; color: #142B3B; box-shadow: inset 0 0 0 1px #E8C779; font-size: 14px; font-weight: 800; animation: none; white-space: normal; }
+.fp-azul .az > .turn svg { color: #8D581A; }
+.fp-azul .az__round { justify-self: start; padding: 8px 12px; border-radius: var(--radius-md); background: rgb(255 255 255 / .9); color: #142B3B; font-size: 14px; font-weight: 800; }
+.fp-azul .az__gains { color: #fff; }
+/* factories: a grid of discs (the ring's inline left/top no longer apply once the discs are static) */
+.fp-azul .az__mkt { inline-size: 100%; }
+.fp-azul .az__market { display: grid; grid-template-columns: repeat(3, var(--fp-az-fac)); justify-content: center; gap: 14px; aspect-ratio: auto; padding: 0; background: none; box-shadow: none; container-type: normal; --fp-az-fac: 212px; --fp-az-ft: 68px; }
+.fp-azul .az-factory { position: static; transform: none; inline-size: var(--fp-az-fac); block-size: var(--fp-az-fac); grid-template-columns: repeat(2, var(--fp-az-ft)); place-content: center; gap: 12px; }
+.fp-azul .az-factory .az-tile--md { inline-size: var(--fp-az-ft); block-size: var(--fp-az-ft); }
+.fp-azul .az-center { position: relative; inset: auto; grid-column: 1 / -1; transform: none; inline-size: auto; max-block-size: none; overflow: visible; min-block-size: 80px; padding: 34px 14px 14px; gap: 8px;
+  border-radius: var(--radius-md); background: rgb(255 255 255 / .85); box-shadow: 0 2px 6px rgb(0 0 0 / .15); color: #142B3B; }
+.fp-azul .az-center::before { content: 'وسط میز'; position: absolute; inset-block-start: 8px; inset-inline: 0; font-size: 14px; font-weight: 900; color: #142B3B; }
+.fp-azul .az-center .az-tile--md { inline-size: 46px; block-size: 46px; }
+.fp-azul .az-center__empty { color: #59666B; }
+/* boards: one size for every player, header = name strip with the score */
+.fp-azul .az__boards { display: contents; }
+.fp-azul .az-board, .fp-azul .az-board--me, .fp-azul .az-board--opp { inline-size: min(100%, var(--fp-az-board, 804px)); box-sizing: border-box; padding: 0; gap: 8px; background: none; box-shadow: none; justify-self: center; }
+.fp-azul .az-board__head { justify-self: stretch; justify-content: flex-start; padding: 6px 14px; border-radius: 6px; background: rgb(255 255 255 / .92); color: #142B3B; box-shadow: inset -4px 0 0 #2f62c9; font-size: 15px; }
+.fp-azul .az-board--me .az-board__head { box-shadow: inset -4px 0 0 #c8323c; }
+.fp-azul .az-board__score { margin-inline-start: auto; background: none; box-shadow: none; font-size: 16px; }
+.fp-azul .az-board--turn .az-pb { box-shadow: 0 0 0 3px #E8A642; }
+.fp-azul .az-track { display: none; }
+.fp-azul .az-board__foot { justify-content: flex-start; }
+@media (min-width: 900px) {
+  .fp-azul .az { direction: ltr; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--fp-az-board, 804px)); grid-auto-rows: auto; align-items: start; }
+  .fp-azul .az > * { direction: rtl; }
+  .fp-azul .az__round { grid-column: 1; grid-row: 1; }
+  .fp-azul .az__mkt { grid-column: 1; grid-row: 2 / span 6; }
+  .fp-azul .az__gains { grid-column: 1; grid-row: 8; }
+  .fp-azul .az > .turn { grid-column: 2; grid-row: 1; justify-self: stretch; text-align: start; }
+  .fp-azul .az-board { grid-column: 2; }
+  @container (min-width: 2150px) { .fp-azul .az__market { --fp-az-fac: 272px; --fp-az-ft: 89px; } }
+  /* 1440 (column < 1400): factories in one row above the boards */
+  @container (max-width: 1400px) {
+    .fp-azul .az { grid-template-columns: minmax(0, 1fr); }
+    .fp-azul .az__round, .fp-azul .az__mkt, .fp-azul .az__gains, .fp-azul .az > .turn, .fp-azul .az-board { grid-column: 1; grid-row: auto; }
+    .fp-azul .az__market { grid-template-columns: repeat(auto-fit, var(--fp-az-fac)); --fp-az-fac: 240px; --fp-az-ft: 78px; }
+    .fp-azul .az > .turn { justify-self: center; inline-size: min(100%, var(--fp-az-board, 804px)); box-sizing: border-box; order: 1; }
+    .fp-azul .az-board { order: 2; }
+  }
+}
+/* tablet / phone: «کارخانه‌ها» (round, factories, centre) · «صفحهٔ من» (turn line + your board) · «حریفان» (their boards) */
+@media (max-width: 899px) {
+  .fp-azul .az { padding: 8px; gap: 10px; }
+  .fp-azul .az__market { grid-template-columns: repeat(auto-fit, var(--fp-az-fac)); --fp-az-fac: min(160px, calc((100vw - 60px) / 2)); --fp-az-ft: calc(var(--fp-az-fac) * .3); gap: 10px; }
+  .fp-azul .az-board, .fp-azul .az-board--me, .fp-azul .az-board--opp { --fp-az-board: 100%; }
+  @media (max-width: 600px) { .fp-azul .az-board .az-pb { inline-size: calc(100% + 36px); justify-self: start; margin-inline: -18px; border-radius: 0; } /* live: 100vw counted the scrollbar (8 px sideways overflow); 18 px = .az 8 + felt 4 + screen 6 */ } /* phone: the board bleeds to the screen edges (CP2: tiles 31) */
+  .fp-azul[data-fp-tab="factories"] .az__boards, .fp-azul[data-fp-tab="factories"] .az > .turn { display: none; }
+  .fp-azul[data-fp-tab="mine"] .az__mkt, .fp-azul[data-fp-tab="mine"] .az__round, .fp-azul[data-fp-tab="mine"] .az__gains, .fp-azul[data-fp-tab="mine"] .az-board--opp { display: none; }
+  .fp-azul[data-fp-tab="others"] .az__mkt, .fp-azul[data-fp-tab="others"] .az__round, .fp-azul[data-fp-tab="others"] .az__gains,
+  .fp-azul[data-fp-tab="others"] .az > .turn, .fp-azul[data-fp-tab="others"] .az-board--me { display: none; }
+}

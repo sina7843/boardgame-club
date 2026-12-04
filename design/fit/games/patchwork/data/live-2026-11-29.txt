@@ -1,0 +1,7 @@
+# Patchwork, live CP3 run 2026-11-29 (tutorial /tables/709cd5cd-...). Columns as in ticket-to-ride/data. BGA: quilts 462 (9x9, cell 42), time board 446.
+before-2560 / 1920 / 1440 | patch 6@69x111, my quilt 280 (cell 25), opp quilt 184, time track 416 | rail 296 | FAIL boardWhole
+after-2560x1215 | page 1215 | patch 7@152x129 (art 162x120), my quilt 462 (cell 42), opp quilt 462, time track 462 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | patch 152x129, quilts 462 + 462, track 462 (all three side by side) | rail 240 sticky | pop inline-end (rect 931,137 316x113) | inner 0 | PASS
+after-1440x900  | page 1890 | patch 152x129, quilts 462, track 462 (opponent's quilt wraps below, as BGA at <=1920) | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [تکه‌ها و زمان] patch 152x129, track 462 / [لحاف‌ها] quilts 462 + 462 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [تکه‌ها و زمان] patch 111x102, track 342 / [لحاف‌ها] my quilt 342 (BGA phone 243x286); opponent's quilt not rendered at this width by the live renderer / [بازیکنان] | tabs visible | inner 0 | PASS x3

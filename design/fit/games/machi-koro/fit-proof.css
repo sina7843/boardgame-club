@@ -1,0 +1,49 @@
+/* Machi Koro v2 fit proof (CP1+CP2 passed). Not on BGA: closest BGA structure = Splendor (ONE fixed market board:
+   card rows + a side column) with RftG's one band per player for the cities. Our artboard: market 5 x 3 cards 124x136
+   (art 92x101 upscaled) | dice tray 200 (dice 80); under it one city band per player, own city first, landmarks 90 tall,
+   city cards 124x136 at every desktop size (no >=2400 / <=1599 variants in the artboard).
+   Live DOM (games/machi-koro/src/renderer.tsx:154-213, tutorial = !framed):
+   .mk > [.turn] section.mk__dice, [.mk__bar roll/tv/swap], .mk__top > section.mk__supply > button.mk-buy*15
+   (> span.mk-card > img, i.mk-buy__left, span.mk-buy__cost), [.mk__bar landmarks], ul.mk__players > li.mk-pl
+   (.mk-pl__head, .mk-pl__lms > .mk-lm > img, .mk-pl__cards > .mk-card). The bars are DockSlot buttons, inline here. */
+.fp-machi-koro .mk-buy__cost { display: none; } /* tutorial-only cost line (tsx:194); the cost is printed on the art */
+@media (min-width: 900px) {
+  .fp-machi-koro .mk { direction: ltr; grid-template-columns: auto 200px; grid-template-rows: auto auto 1fr auto; justify-content: center; align-items: start; gap: 18px 36px; padding: 18px 24px 0; isolation: isolate; }
+  .fp-machi-koro .mk > * { direction: rtl; justify-self: auto; }
+  /* the board: one felt panel behind market + dice tray (Splendor's main board) */
+  .fp-machi-koro .mk::before { content: ""; grid-column: 1 / -1; grid-row: 1 / 4; margin: -18px -24px; border-radius: var(--radius-md); background: var(--felt); box-shadow: var(--shadow-felt, var(--shadow-card)); z-index: -1; }
+  .fp-machi-koro .mk__top { display: contents; }
+  .fp-machi-koro .mk__supply { grid-column: 1; grid-row: 1 / 4; direction: rtl; grid-template-columns: repeat(5, 124px); gap: 18px 14px; }
+  .fp-machi-koro .mk-buy .mk-card { inline-size: 124px; }
+  .fp-machi-koro .mk-buy__left, .fp-machi-koro .mk-card__count { inset-block-start: -9px; inset-inline-end: -9px; min-inline-size: 28px; block-size: 28px; padding: 0 6px; display: grid; place-items: center; border-radius: 14px; font-size: 15px; font-weight: 900; }
+  /* dice tray: fixed size so the board does not jump when the dice land; the roll / TV / swap / landmark bars under it */
+  .fp-machi-koro .mk .mk__dice { grid-column: 2; grid-row: 1; inline-size: 200px; min-block-size: 96px; box-sizing: border-box; border: 2px dashed var(--felt-line); border-radius: 14px; }
+  .fp-machi-koro .mk-die { inline-size: 80px; block-size: 80px; }
+  .fp-machi-koro .mk > .mk__bar { grid-column: 2; grid-row: 2; flex-direction: column; align-items: stretch; }
+  .fp-machi-koro .mk__swap select { inline-size: 100%; }
+  /* cities: one band per player (RftG tableau), own city first */
+  .fp-machi-koro .mk > .mk__players { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; grid-template-columns: minmax(0, 1fr); margin-block-start: 24px; }
+  .fp-machi-koro .mk-pl--me { order: -1; }
+  .fp-machi-koro .mk-pl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 32px; padding: 10px 16px 16px; text-align: start; }
+  .fp-machi-koro .mk-pl__head { flex: 1 0 100%; justify-content: flex-start; font-size: 14.5px; }
+  .fp-machi-koro .mk-pl__lms, .fp-machi-koro .mk-pl__cards { gap: 16px 12px; justify-content: flex-start; }
+  .fp-machi-koro .mk-pl__cards { direction: rtl; min-block-size: 0; }
+  .fp-machi-koro .mk-pl__cards .mk-card { inline-size: 124px; }
+  .fp-machi-koro .mk-lm img { block-size: 90px; }
+}
+/* phone + tablet tabs «بازار | شهرها | بازیکنان»: market 5 across (3 at <=600) at the tab width, dice in a row, bands centred */
+@media (max-width: 899px) {
+  .fp-machi-koro .mk__supply { padding: 12px 10px; } /* room for the stock badges (-9px), so none sticks out of the grid */
+  .fp-machi-koro .mk__top { display: block; }
+  .fp-machi-koro .mk__supply { direction: rtl; grid-template-columns: repeat(5, minmax(0, 124px)); gap: 12px 6px; }
+  .fp-machi-koro .mk-buy, .fp-machi-koro .mk-buy .mk-card { inline-size: 100%; }
+  .fp-machi-koro .mk__players { grid-template-columns: minmax(0, 1fr); }
+  .fp-machi-koro .mk-pl { padding: 10px; }
+  .fp-machi-koro .mk-pl__cards { direction: rtl; min-block-size: 0; }
+  .fp-machi-koro .mk-pl__cards .mk-card { inline-size: 124px; }
+  .fp-machi-koro .mk-lm img { block-size: 90px; }
+}
+@media (max-width: 600px) {
+  .fp-machi-koro .mk__supply { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .fp-machi-koro .mk-lm img { block-size: 64px; }
+}

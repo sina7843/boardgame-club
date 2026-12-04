@@ -1,0 +1,14 @@
+# The Crew: Mission Deep Sea, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/e6cefc83-..., harness on robots.txt; group B's shell fixes applied)
+# columns: key | page height | cards | rail | rule 2. Tutorial step 0: 2 seats, hand of 4; the trick is still empty (trick rule CSS-only); no communications yet
+before-2560x1215 | page 1215 | task 3@96x40, hand 4@46x66 | rail static | FAIL boardWhole,noOverlap
+before-1920x1080 | page 1080 | the same | rail static | FAIL boardWhole,noOverlap
+before-1440x900  | page 924  | the same | rail static | FAIL boardWhole,noOverlap
+after-2560x1215 | page 1215 | task 4@86x135, hand 4@96x151 (BGA 86x134) | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 912  | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [میز] | page 1024 | task 3@86x135 | inner 0 | PASS
+after-768x1024 [دست من] | page 1024 | hand 4@96x151 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [میز] | page 1196 | task 3@86x135 | inner 0 | PASS
+after-390x844 [دست من] | page 844 | hand 4@96x151 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS

@@ -1,0 +1,68 @@
+/* 6 nimmt! v2 fit proof (CP1 + CP2 passed). BGA (954509921): ONE fixed row board top-left of the column, 4 rows x
+   (5 slots + the red bull 6th slot), cards 66x102 at every desktop size; the hand + played-card board to its RIGHT.
+   Our artboard: row cards 92x142 (80 below 1800, 112 at >=2400), hand 104x161 (92 / 124); bull total on the 6th slot;
+   "this turn" panel (who has chosen) under the hand. Phone: rows stay one line (5 cards + narrow bull slot), hand 4 per row.
+   Live DOM (games/six-nimmt/src/renderer.tsx:69-129, tutorial = !framed):
+   .sn > [.turn] ul.sn__scores > li.sn-score, .sn__rows > .sn-row (.sn-card--small | img.sn-slot, img.sn-slot--danger,
+   span.sn-row__heads, [img.sn-row__pick]), [.sn__reveal > .sn-rev], .sn__hand > .sn-card (button), p.sn__meta.
+   Cards: a printed face (img.sn-card__img) or the BGA sprite as a background (66x102 cells). */
+@media (min-width: 900px) {
+  .fp-six-nimmt .sn { --cw: 92px; --hw: 104px; display: grid; direction: ltr; grid-template-columns: max-content minmax(0, 1fr); grid-auto-rows: auto; justify-content: start; align-items: start; gap: 12px; text-align: start; }
+  .fp-six-nimmt .sn > * { justify-self: stretch !important; }
+  /* row board (BGA game board), column 1 */
+  .fp-six-nimmt .sn__rows { grid-column: 1; grid-row: 1 / span 5; gap: 8px; padding: 10px; border-radius: var(--radius-md); background: var(--felt); box-shadow: var(--shadow-card); }
+  .fp-six-nimmt .sn-row { position: relative; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(0,0,0,.18); box-shadow: inset 0 0 0 1px var(--felt-line); }
+  .fp-six-nimmt .sn-row .sn-card, .fp-six-nimmt .sn-row .sn-slot { inline-size: var(--cw); block-size: auto; aspect-ratio: 66 / 102; padding: 0; border-radius: 7px; }
+  .fp-six-nimmt .sn-row .sn-card--img > .sn-card__img { border-radius: 7px; }
+  /* the row's bull total sits on the red 6th slot (artboard), not after it */
+  .fp-six-nimmt .sn-row__heads { position: absolute; inset-inline-end: 16px; inset-block-end: 14px; inline-size: calc(var(--cw) - 12px); box-sizing: border-box; justify-content: center; margin: 0; padding: 2px 4px; border-radius: var(--radius-pill, 999px); background: var(--surface); color: var(--heading); font-size: 15px; line-height: 1.3; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .fp-six-nimmt .sn-row__heads .sn-bull { inline-size: 20px; block-size: 20px; }
+  .fp-six-nimmt .sn-row__pick { position: absolute; inset-inline-start: 2px; inset-block-start: 2px; }
+  /* hand (BGA #player_card_board), right of the rows */
+  .fp-six-nimmt .sn__hand { grid-column: 2; grid-row: 1; direction: ltr; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px; inline-size: auto; padding: 24px 14px 14px; border-radius: var(--radius-md); background: var(--felt); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); }
+  .fp-six-nimmt .sn__hand > .sn-card { inline-size: var(--hw); block-size: auto; aspect-ratio: 66 / 102; padding: 0; border-radius: 7px; }
+  .fp-six-nimmt .sn__hand > .sn-card + .sn-card { margin-inline-start: 0; }
+  /* "this turn": who has chosen (BGA played-card board), then the revealed cards */
+  .fp-six-nimmt .sn__scores { grid-column: 2; grid-row: 2; direction: rtl; justify-content: flex-start; gap: 10px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-six-nimmt .sn-score { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 14px; color: var(--text); background: var(--surface-sunken); }
+  .fp-six-nimmt .sn-score__n .sn-bull { inline-size: 20px; block-size: 20px; }
+  .fp-six-nimmt .sn__reveal { grid-column: 2; grid-row: 3; direction: rtl; justify-content: flex-start; gap: 12px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-six-nimmt .sn-rev { font-size: 13px; color: var(--text); }
+  .fp-six-nimmt .sn-rev > .sn-card { inline-size: var(--cw); block-size: auto; aspect-ratio: 66 / 102; padding: 0; }
+  .fp-six-nimmt .sn-rev__took { flex-wrap: wrap; gap: 4px; }
+  .fp-six-nimmt .sn-rev__took .sn-card--small { inline-size: 48px; block-size: auto; aspect-ratio: 66 / 102; }
+  .fp-six-nimmt .sn__meta { grid-column: 2; grid-row: 4; justify-self: start !important; direction: rtl; padding: 4px 12px; border-radius: var(--radius-sm); background: var(--surface); font-size: 13px; color: var(--text-muted); }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-six-nimmt .sn { --cw: 80px; --hw: 92px; } }
+@media (min-width: 2400px) { .fp-six-nimmt .sn { --cw: 112px; --hw: 124px; } }
+/* hover preview: the cloned card on <body> keeps the sprite position (inline style) and needs the card shape */
+.fp-six-nimmt .gd-pop__c.sn-card { block-size: auto; aspect-ratio: 66 / 102; padding: 0; border-radius: 12px; }
+.fp-six-nimmt .gd-pop__c.sn-card > .sn-card__img { inline-size: 100%; block-size: 100%; border-radius: 12px; }
+/* phone + tablet tab «ردیف‌ها و دست»: board edge to edge, each row one line (5 cards + narrow bull slot); hand 4 per row */
+@media (max-width: 899px) {
+  .fp-six-nimmt .sn { display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: start; }
+  .fp-six-nimmt .sn__rows { order: 1; margin-inline: -10px; gap: 3px; padding: 2px 1px; background: var(--felt); }
+  .fp-six-nimmt .sn-row { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 24px; gap: 2px; padding: 2px 1px; align-items: stretch; }
+  .fp-six-nimmt .sn-row .sn-card, .fp-six-nimmt .sn-row .sn-slot { inline-size: 100%; block-size: auto; aspect-ratio: 66 / 102; padding: 0; border-radius: 6px; }
+  .fp-six-nimmt .sn-row .sn-slot--danger { inline-size: 24px; block-size: 100%; aspect-ratio: auto; object-fit: fill; }
+  .fp-six-nimmt .sn-row__heads { position: absolute; inset-inline-end: 1px; inset-block-end: 6px; inline-size: 24px; flex-direction: column; gap: 0; margin: 0; padding: 3px 0; border-radius: 8px; background: var(--surface); color: var(--heading); font-size: 12px; line-height: 1.2; }
+  .fp-six-nimmt .sn-row__heads .sn-bull { inline-size: 16px; block-size: 16px; }
+  .fp-six-nimmt .sn-row__pick { position: absolute; inset-inline-start: 1px; inset-block-start: 1px; }
+  .fp-six-nimmt .sn__hand { order: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 22px 10px 10px; border-radius: var(--radius-md); background: var(--felt); box-shadow: inset 0 0 0 2px var(--seat-1); }
+  .fp-six-nimmt .sn__hand > .sn-card { inline-size: 100%; block-size: auto; aspect-ratio: 66 / 102; padding: 0; }
+  .fp-six-nimmt .sn__hand > .sn-card + .sn-card { margin-inline-start: 0; }
+  .fp-six-nimmt .sn__reveal { order: 3; direction: rtl; }
+  .fp-six-nimmt .sn-rev > .sn-card { inline-size: 64px; block-size: auto; aspect-ratio: 66 / 102; padding: 0; }
+  .fp-six-nimmt .sn__scores { order: 4; direction: rtl; padding: 8px; border-radius: var(--radius-md); background: var(--surface); }
+  .fp-six-nimmt .sn-score { color: var(--text); }
+  .fp-six-nimmt .sn__meta { order: 5; align-self: flex-start; direction: rtl; padding: 4px 12px; border-radius: var(--radius-sm); background: var(--surface); }
+}
+/* tablet: the board at a fixed card size (100), not edge to edge */
+@media (min-width: 600px) and (max-width: 899px) {
+  .fp-six-nimmt .sn__rows { margin-inline: 0; align-self: flex-start; padding: 10px; gap: 8px; border-radius: var(--radius-md); }
+  .fp-six-nimmt .sn-row { grid-template-columns: repeat(6, 100px); gap: 8px; padding: 8px 10px; }
+  .fp-six-nimmt .sn-row .sn-slot--danger { inline-size: 100px; block-size: auto; aspect-ratio: 66 / 102; }
+  .fp-six-nimmt .sn-row__heads { inset-inline-end: 16px; inset-block-end: 14px; inline-size: 88px; flex-direction: row; gap: 3px; padding: 2px 4px; font-size: 15px; }
+  .fp-six-nimmt .sn__hand { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fp-six-nimmt .sn__hand > .sn-card { inline-size: 92px; }
+}

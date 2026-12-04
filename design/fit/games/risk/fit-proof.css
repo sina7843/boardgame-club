@@ -1,0 +1,57 @@
+/* Risk v2 fit proof (CP1 + CP2 passed). Not on BGA (only «Risk: The Abyss»); substitute = BGA Small World (ref/bga-capture/
+   smallworld): a market block centred on top, then the MAP at the full column width, scaling with the window (1673 @1920,
+   2313 @2560, 1193 @1440), pan/zoom tools on the map's west margin; rail 240. Ours: the top block = .rk__meta chips, then the turn
+   panel, your cards and the last battle in one row; the map = .rk-board-wrap .zb at 100 % of the felt column. Leader: page and rail
+   gutters trimmed to 2 px on Risk only, so the felt column is 100vw - 15 (scrollbar) - 2 x 2 - 240 - 2 = 100vw - 261px:
+   1659 @1920, 2299 @2560, 1179 @1440 (BGA - 14..18 px: the classic scrollbar; REPORT §7).
+   Live DOM (games/risk/src/renderer.tsx:460-669, tutorial = !framed):
+   .rk (container-type:inline-size, renderer.css:6) > p.visually-hidden, .rk__meta (:485), .rk-main (:493) >
+   .rk-board-wrap (:494) > .zb (ZoomBoard :495) > .zb__viewport > .zb__content > svg.rk-map (:180, viewBox 1032x598) + section.rk-tray
+   (DiceTray :320, only after a battle) ; .rk-side (:501) > .turn (:502), section.rk-panel[--decide] (Panel :259; one per phase),
+   section.rk-hand (:598) > ul.rk-cards > li > button.rk-card, ul.rk-players (:634), details.rk-log (:663).
+   .rk-board-wrap and .rk-side are display:contents here, so their children are placed on one .rk-main grid.
+   FREEZE GUARD: no container query or size containment added; .rk's own inline-size container stays and its @container rule
+   (renderer.css:17) is overridden with !important. The map is width-led (100 % of the column), no viewport-height cap. */
+.fp-risk .rk-players, .fp-risk .rk-log { display: none; } /* repeat the rail cards and .tbl-moves */
+.fp-risk .rk-board-wrap, .fp-risk .rk-side { display: contents; }
+.fp-risk .rk { gap: 12px; }
+/* cards in a row that wraps, no fan (leader: Small World shows none) */
+.fp-risk .rk-cards { gap: 12px; padding: 16px 4px 4px; }
+.fp-risk .rk-cards li { margin-inline-start: 0; transform: none; }
+.fp-risk .rk-card { inline-size: 128px; }
+.fp-risk .rk-card__img { inline-size: 100%; }
+.fp-risk .rk-card__art { inline-size: 104px; block-size: 84px; }
+.fp-risk .rk-card__kind, .fp-risk .rk-card__terr { font-size: 0.8rem; }
+/* hover preview: the card cloned into the portal on <body>, outside .rk, so .rk's vars (renderer.css:5) are redeclared */
+.fp-risk .gd-pop { --rk-ink: #3a2a16; --rk-ivory: #f6efdc; --rk-gold: #d9a62e; }
+.fp-risk .gd-pop .rk-card { inline-size: 100%; transform: none; }
+.fp-risk .gd-pop .rk-card__art { inline-size: 80%; block-size: auto; aspect-ratio: 62 / 50; }
+@media (min-width: 900px) {
+  /* 2 px gutters on Risk only (shell default 12 + app 32): rail | 2 | felt, page edge 2 */
+  .fp-risk { --fp-g: 2px; }
+  .fp-risk .bgv-app__main { padding-inline: 2px; }
+  .fp-risk .tbl-screen { padding: 2px 0; row-gap: 12px; } /* live run: 2 px row gap let the sticky bar overhang the felt and rail by 4 px (noOverlap); keep 12 between rows, 2 between columns */
+  /* one felt surface: the top block on top, the map edge to edge under it */
+  .fp-risk .rk { padding-block-start: 12px; border-radius: var(--radius-md); background: var(--felt); }
+  .fp-risk .rk__meta { justify-content: center; padding-inline: 12px; }
+  .fp-risk .rk-main { display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr) !important; column-gap: 12px; row-gap: 12px; align-items: stretch; }
+  .fp-risk .rk-side > .rk-panel { grid-column: 2; grid-row: 1; max-inline-size: 400px; }
+  .fp-risk .rk-side > .rk-hand { grid-column: 3; grid-row: 1; max-inline-size: 600px; }
+  .fp-risk .rk-board-wrap > .rk-tray { grid-column: 4; grid-row: 1; max-inline-size: 360px; }
+  .fp-risk .rk-board-wrap > .zb { grid-column: 1 / -1; grid-row: 2; inline-size: 100%; }
+  .fp-risk .rk-map { inline-size: 100%; block-size: auto; }
+  /* zoom tools on the west ocean (GLOBAL-SPEC §0.11): map x < 22, y 103..208 of 1032x598 at 1440 = open Pacific, south of
+     the Alaska peninsula (lowest land there y 87, geometry.ts:50) and west of the coast (x 118 at that latitude) */
+  .fp-risk .rk-board-wrap > .zb > .zb__controls { position: absolute; left: 0.6%; top: 20%; z-index: 1; flex-direction: column; }
+}
+/* phone + tablet tabs «نقشه | کارت و نبرد | بازیکنان»: the whole map at the tab width, the turn panel under it; cards (grid that
+   wraps), last battle and the chips in the second tab */
+@media (max-width: 899px) {
+  .fp-risk .rk-main { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
+  .fp-risk .rk-board-wrap > .zb { order: 1; } .fp-risk .rk-side > .rk-panel { order: 2; } .fp-risk .rk-side > .rk-hand { order: 3; } .fp-risk .rk-board-wrap > .rk-tray { order: 4; }
+  .fp-risk .rk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(128px, 30%), 1fr)); }
+  .fp-risk .rk-card { inline-size: 100%; }
+  .fp-risk .rk-card__art { inline-size: 80%; block-size: auto; aspect-ratio: 62 / 50; }
+}
+/* live run 2026-11-29: phone map edge to edge over the 8 + 4 px gutters (was 349 at 390, Small World 388) */
+@media (max-width: 600px) { .fp-risk .rk-board-wrap > .zb { inline-size: calc(100% + 24px); max-inline-size: none; margin-inline: -12px; } }

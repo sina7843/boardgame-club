@@ -1,0 +1,9 @@
+# The Mind, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/84ea1d2a-...). Columns as in sushi-go/data. Pile empty at step 0 (CSS-only).
+before-2560x1215 | page 1215 | hand 5@84x113, teammates' backs 4@18x25 | rail 296 | FAIL boardWhole
+before-1920x1080 | page 1080 | same | rail 296 | FAIL boardWhole
+before-1440x900 | page 980 | same | rail 296 | FAIL boardWhole
+after-2560x1215 | page 1215 | hand 5@176x236, backs 4@96x134 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | hand 5@150x201 (ref Hanabi 81x232), backs 4@84x118 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1440x900 | page 900 | hand 5@128x171, backs 4@76x106 | rail 240 sticky | pop: not captured by the runner (scroll timing) | inner 0 | PASS
+after-768x1024 [میز | کارت‌های من | بازیکنان] | backs 4@60x84 / hand 5@150x201 | tabs visible | PASS x3
+after-390x844 [میز | کارت‌های من | بازیکنان] | backs 4@34x48 / hand 5@97x129 | tabs visible | PASS x3

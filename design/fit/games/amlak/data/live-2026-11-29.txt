@@ -1,0 +1,16 @@
+# Amlak, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/1057563d-ee90-44f3-beee-5219df6b4968 (active), harness on robots.txt)
+# key | page | board (svg.amb rect; vis once scrolled to) | side column (.am-side) | cards | rail | tabs | rule 2
+before-2560x1215 | page 1215 | board 660 at 1531,259 vis 1 | PASS (rule 2), board 660 < Ludo ref 700
+before-1920x1080 | page 1203 | board 660 at 891,136 vis 1 | PASS (rule 2), board 660 < 700
+before-1440x900 | page 1203 | board 660 at 411,72 vis 1 | PASS (rule 2), board 660 < 700
+after-2560x1215 | page 1276 | board 1109x1109 vis 1 | side 300x379 | decide 1@300x85, panel 2@300x162 | rail 240 sticky | PASS
+after-1920x1080 | page 1141 | board 974x974 vis 1 | side 300x379 | rail 240 sticky | PASS
+after-1440x900 | page 900 | board 705x705 vis 1 | side 271x379 | rail 240 sticky | PASS
+after-768x1024 [صفحه] | page 1266 | board 727 vis 1 | tabs visible | PASS
+after-768x1024 [سندها] | page 1024 | panels | tabs visible | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | PASS
+after-390x844 [صفحه] | page 916 | decide panel above, board 373 vis 1 | tabs visible | PASS
+after-390x844 [سندها] | page 844 | panel 2@364x162 | tabs visible | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | PASS
+# fixes during the run: shared tab rule (see Ludo); phone board bled over the 8 + 4 px gutters (was 349 at 390, now 373; fit-proof.css end).
+# no deed on screen in this tutorial step, so the hover preview (.am-deed) had no trigger; deeds row (A3) is a code item.

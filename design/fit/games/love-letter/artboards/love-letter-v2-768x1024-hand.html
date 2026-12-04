@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love Letter v2 768x1024 hand</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.gm{direction:rtl;box-sizing:border-box;inline-size:100%;min-block-size:100vh;display:flex;flex-direction:column;gap:10px;padding:0 10px 14px;background:var(--bg);font-family:var(--font-fa);color:var(--text);container-type:inline-size;container-name:col}
+.gm-sticky{position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);display:grid;gap:6px;margin-inline:-10px;padding:0 10px 6px;background:var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.gm-top{display:flex;align-items:center;gap:8px;min-block-size:56px;margin-inline:-10px;padding:6px 10px;box-sizing:border-box;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.gm-top__t{display:grid;flex:1;min-inline-size:0;line-height:1.35;font-size:13.5px}
+.gm-top__t b{font-weight:900;color:var(--heading);font-size:14.5px}
+.gm-top__t small{color:var(--text-muted);font-size:12px}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gm-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@container col (max-width:600px){.gm-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gm-chip{--pc:var(--seat-1);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 6px;padding:5px 7px;border-radius:var(--radius-sm);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),inset -3px 0 0 var(--pc);font-size:12.5px;line-height:1.3}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--pc),inset -3px 0 0 var(--pc)}
+.gm-chip img{grid-row:span 2;inline-size:30px;block-size:30px;border-radius:50%;object-fit:cover}
+.gm-chip b{font-weight:900;color:var(--heading);white-space:nowrap}
+.gm-chip span{color:var(--text-muted);white-space:nowrap}
+.gm-chip strong{grid-row:span 2;font-size:17px;font-weight:900;color:var(--heading)}
+.gm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--surface-sunken);border-radius:var(--radius-md);background:var(--surface-sunken)}
+.gm-tabs button{min-block-size:44px;border:0;border-radius:var(--radius-sm);background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--text-muted)}
+.gm-tabs button[aria-selected="true"]{background:var(--selected);color:var(--on-selected);font-weight:900}
+.gm .gd-rail{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.gm .gd-tut,.gm .gd-log{grid-column:1/-1}
+
+.gd--love-letter{--big:145px;--hc:116px;--dc:81px}
+.ll2{direction:ltr;display:grid;justify-items:center;gap:18px;padding:18px 16px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 40%,#6b2a3a,#3e1823 75%);color:#fff}
+.ll2-opps{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.ll2-box{direction:rtl;--pc:var(--seat-1);display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,248,236,.96);color:var(--heading);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pc) 70%,transparent),0 4px 12px rgba(0,0,0,.35)}
+.ll2-box.is-target{box-shadow:inset 0 0 0 3px var(--felt-gold),0 0 0 3px rgba(232,166,66,.35)}
+.ll2-box.is-turn{box-shadow:inset 0 0 0 3px var(--pc),0 4px 12px rgba(0,0,0,.35)}
+.ll2-box h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900}
+.ll2-box h3 .ll2-tok{margin-inline-start:auto}
+.ll2-tok{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:800;color:var(--text-muted)}
+.ll2-tok img{inline-size:22px;block-size:22px}.ll2-tok img.off{opacity:.25;filter:grayscale(1)}
+.ll2-note{justify-self:start;padding:1px 8px;border-radius:9px;background:var(--success-soft);color:var(--success);font-size:12px;font-weight:800}
+.ll2-in{direction:ltr;display:flex;gap:12px;align-items:flex-start}
+.ll2-dis{display:grid;grid-template-columns:repeat(2,var(--dc));gap:6px;align-content:start}
+.ll2-dis small{grid-column:1/-1;font-size:11.5px;color:var(--text-muted)}
+.ll2-c{display:block;border-radius:8px;background:center/100% 100% no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.35);aspect-ratio:139/187}
+.ll2-c--back{background-image:url(../assets/love-letter/love-letter-back.png);aspect-ratio:127/175}
+.ll2-c--big{inline-size:var(--big)}.ll2-c--hand{inline-size:var(--hc)}.ll2-c--dis{inline-size:var(--dc)}
+.ll2-centre{display:flex;align-items:center;gap:22px}
+.ll2-aside{display:grid;justify-items:center;gap:4px;font-size:12px;color:#f3d9de}
+.ll2-aside .ll2-c{inline-size:67px;display:grid;place-items:center;font-size:20px}
+.ll2-deck{position:relative;display:grid;justify-items:center;gap:6px}
+.ll2-deck b{position:absolute;inset-block-end:34px;padding:2px 10px;border-radius:12px;background:rgba(0,0,0,.6);font-size:16px;font-weight:900;font-family:var(--font-fa)}
+.ll2-cap{font-size:12.5px;color:#f3d9de;font-weight:700;direction:rtl}
+.ll2-me .ll2-hc{padding:0;border:0;background:none;cursor:pointer;border-radius:9px}
+.ll2-me .ll2-hc.is-sel{outline:3px solid var(--felt-gold);outline-offset:3px;translate:0 -6px}
+.ll2-left{direction:rtl;display:grid;justify-items:center;gap:8px}
+.ll2-left h3{margin:0;font-size:14px;font-weight:900;color:#fff}
+.ll2-nums{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-inline-size:min(100%,1000px)}
+.ll2-nums span{display:inline-grid;place-items:center;inline-size:50px;block-size:50px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#a8344c,#6b1d2e);box-shadow:inset 0 0 0 3px #d9a95b,0 2px 4px rgba(0,0,0,.4);font-size:22px;font-weight:900;color:#fff;font-family:var(--font-fa)}
+.ll2-nums span.off{opacity:.28;filter:grayscale(.6)}
+.ll2-guess{display:inline-flex;align-items:center;gap:4px}
+.ll2-guess > span{font-weight:800;color:var(--heading)}
+.ll2-guess button{padding:0;border:0;background:none;cursor:pointer;border-radius:50%;inline-size:36px;block-size:36px}
+.ll2-guess img{inline-size:36px;block-size:36px}
+
+.gm .ll2{padding:12px 8px;grid-template-columns:minmax(0,1fr)}
+.gm .ll2-centre{flex-wrap:wrap;justify-content:center}
+.gm .ll2-opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));inline-size:100%}
+.gm .ll2-opps{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+@container col (max-width:600px){.gm .ll2-in{flex-wrap:wrap}.gm .ll2-dis{grid-template-columns:repeat(3,var(--dc))}.gm .ll2-box{min-inline-size:0;box-sizing:border-box;inline-size:100%}.gm .ll2-centre{gap:10px}.gm .ll2-nums span{inline-size:40px;block-size:40px;font-size:18px}}
+.gm .ll2-guess{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));inline-size:100%}
+.gm .ll2-guess > span{grid-column:1/-1}
+.gm .ll2-guess button{inline-size:44px;block-size:44px}.gm .ll2-guess img{inline-size:44px;block-size:44px}
+
+</style>
+</head>
+<body>
+<div class="bgv gm gd--love-letter" data-theme="light" data-vp="768x1024" data-tab="hand">
+<div class="gm-sticky"><header class="gm-top"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button><span class="gm-top__t"><b>نوبت شما: حدس کارت رضا</b><small>نامه عاشقانه</small></span><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></header>
+<div class="gm-tabs" role="tablist"><button type="button" role="tab" aria-selected="false">میز</button><button type="button" role="tab" aria-selected="true">دست من</button><button type="button" role="tab" aria-selected="false">بازیکنان</button></div></div>
+<div class="gm-acts"><span class="ll2-guess" role="group" aria-label="حدس کارت رضا"><span>نگهبان روی رضا، حدس:</span><button type="button" aria-label="کشیش" title="کشیش"><img src="../assets/love-letter/love-letter-guess-2.png" alt=""></button><button type="button" aria-label="بارون" title="بارون"><img src="../assets/love-letter/love-letter-guess-3.png" alt=""></button><button type="button" aria-label="ندیمه" title="ندیمه"><img src="../assets/love-letter/love-letter-guess-4.png" alt=""></button><button type="button" aria-label="شاهزاده" title="شاهزاده"><img src="../assets/love-letter/love-letter-guess-5.png" alt=""></button><button type="button" aria-label="شاه" title="شاه"><img src="../assets/love-letter/love-letter-guess-6.png" alt=""></button><button type="button" aria-label="کنتس" title="کنتس"><img src="../assets/love-letter/love-letter-guess-7.png" alt=""></button><button type="button" aria-label="شاهزاده‌خانم" title="شاهزاده‌خانم"><img src="../assets/love-letter/love-letter-guess-8.png" alt=""></button></span><button class="bgv-btn bgv-btn--ghost bgv-btn--sm" type="button">لغو</button><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.7" role="timer" aria-label="زمان شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۰:۴۵</span></span></div>
+<div class="gm-strip" role="list" aria-label="بازیکنان"><span class="gm-chip is-turn" role="listitem" style="--pc:var(--seat-1)"><span class="gd-pl__av gd-pl__ini gm-ini">م</span><b>مینا</b><strong>۱</strong><span>نوبت شما</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-2)"><span class="gd-pl__av gd-pl__ini gm-ini">ن</span><b>نیلوفر</b><strong>۱</strong><span>در امان</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-6)"><span class="gd-pl__av gd-pl__ini gm-ini">ر</span><b>رضا</b><strong>۰</strong><span>در دور</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-4)"><span class="gd-pl__av gd-pl__ini gm-ini">س</span><b>سارا</b><strong>۲</strong><span>در دور</span></span></div>
+<div class="ll2"><section class="ll2-box ll2-me is-turn" style="--pc:var(--seat-1)" data-zone="me" data-zl="my box: 2 cards face up (player view) + discards" aria-label="دست شما"><h3>شما (مینا)<span class="ll2-tok" aria-label="۱ از ۴ نشان"><img src="../assets/love-letter/love-letter-token.png" alt="" class=""><img src="../assets/love-letter/love-letter-token.png" alt="" class="off"><img src="../assets/love-letter/love-letter-token.png" alt="" class="off"><img src="../assets/love-letter/love-letter-token.png" alt="" class="off">۱/۴</span></h3><div class="ll2-in"><button class="ll2-hc is-sel" type="button" data-zoom="240" data-zoom-cap="نگهبان: کارت یک نفر را حدس بزنید"><span class="ll2-c ll2-c--hand" data-card="hand" data-zoom-src style="background-image:url(../assets/love-letter/love-letter-role-1.png)" aria-label="نگهبان (۱)"></span></button><button class="ll2-hc" type="button" data-zoom="240" data-zoom-cap="شاه: دست‌تان را عوض کنید"><span class="ll2-c ll2-c--hand" data-card="hand" data-zoom-src style="background-image:url(../assets/love-letter/love-letter-role-6.png)" aria-label="شاه (۶)"></span></button><span class="ll2-dis"><small>بازی‌شده</small><span data-zoom="200" data-zoom-cap="شاهزاده: یک نفر کارتش را عوض کند"><span class="ll2-c ll2-c--dis" data-card="discard" data-zoom-src style="background-image:url(../assets/love-letter/love-letter-role-5.png)" aria-label="شاهزاده (۵)"></span></span></span></div></section><section class="ll2-left" data-zone="left" data-zl="cards not revealed (16 tokens)" aria-label="کارت‌های رو نشده"><h3>کارت‌های رو نشده</h3><div class="ll2-nums"><span class="off" aria-label="نگهبان دیده شده">۱</span><span class="off" aria-label="نگهبان دیده شده">۱</span><span class="off" aria-label="نگهبان دیده شده">۱</span><span aria-label="نگهبان">۱</span><span aria-label="نگهبان">۱</span><span class="off" aria-label="کشیش دیده شده">۲</span><span aria-label="کشیش">۲</span><span class="off" aria-label="بارون دیده شده">۳</span><span aria-label="بارون">۳</span><span class="off" aria-label="ندیمه دیده شده">۴</span><span aria-label="ندیمه">۴</span><span class="off" aria-label="شاهزاده دیده شده">۵</span><span aria-label="شاهزاده">۵</span><span class="off" aria-label="شاه دیده شده">۶</span><span aria-label="کنتس">۷</span><span aria-label="شاهزاده‌خانم">۸</span></div></section></div>
+</div>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

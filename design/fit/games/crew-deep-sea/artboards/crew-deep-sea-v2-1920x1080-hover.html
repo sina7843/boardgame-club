@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Crew: Mission Deep Sea v2 1920x1080 hover</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.gd--crew-deep-sea{--cw:96px;--tw:86px}
+.cr2{direction:ltr;display:grid;gap:10px;padding:12px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 20%,#2f7fa6,#0e2f45 70%);color:#fff}
+.cr2 [dir],.cr2-mission,.cr2-row h3,.cr2-grid h3,.cr2-hand__t{direction:rtl}
+.cr2-mission{display:flex;align-items:center;gap:14px;block-size:44px;padding-inline:14px;border-radius:10px;background:rgba(0,0,0,.35);font-size:14px}
+.cr2-mission b{font-size:16px;font-weight:900}
+.cr2-mission span{color:#bfe3f3}
+.cr2-table{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"tl . tr" "mat mat mat" "bl . br";row-gap:8px}
+.cr2-row{--pc:var(--seat-1);display:grid;grid-template-columns:96px auto auto auto;gap:10px;align-items:center;inline-size:max-content;min-inline-size:402px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 4px 0 0 var(--pc);box-sizing:border-box}
+.cr2-row.is-you{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px var(--pc),inset 4px 0 0 var(--pc)}
+.cr2-row h3{color:#fff;margin:0;display:grid;justify-items:start;gap:4px;font-size:13.5px;font-weight:900;line-height:1.3}
+.cr2-row h3 small{font-weight:600;color:#bfe3f3}
+.cr2-cap{padding:0 6px;border-radius:8px;background:#e8a642;color:#3b2205;font-size:11px;font-weight:900}
+.cr2-tl{grid-area:tl}.cr2-tr{grid-area:tr;justify-self:end}.cr2-bl{grid-area:bl}.cr2-br{grid-area:br;justify-self:end}
+.cr2-tasks{display:flex;gap:8px;min-inline-size:var(--tw)}
+.cr2-task{position:relative;display:grid;justify-items:center;inline-size:var(--tw);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in}
+.cr2-task .cr2-t{inline-size:var(--tw)}
+.cr2-task small{position:absolute;inset-inline:3px;inset-block-end:4px;padding:2px 3px;border-radius:5px;background:rgba(10,30,45,.85);font-size:11px;line-height:1.3;text-align:center;direction:rtl;pointer-events:none}
+.cr2-task.is-done .cr2-t{box-shadow:0 0 0 3px #4fd17a}
+.cr2-t{display:block;aspect-ratio:255/400;border-radius:7px;background:center/100% 100% no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.cr2-none{display:grid;place-items:center;inline-size:var(--tw);aspect-ratio:255/400;border-radius:7px;border:2px dashed rgba(255,255,255,.25);font-size:11.5px;color:#bfe3f3;text-align:center;direction:rtl}
+.cr2-comm{position:relative;display:grid;justify-items:center;gap:4px;inline-size:101px;font-size:11.5px;color:#bfe3f3;direction:rtl;text-align:center}
+.cr2-comm .cr2-c{inline-size:64px}
+.cr2-radio{inline-size:34px;block-size:34px}
+.cr2-comm .cr2-c + .cr2-radio,.cr2-comm .cr2-radio--on{position:absolute;inset-block-start:-6px;inset-inline-end:2px}
+.cr2-comm--free{padding-block-start:4px}
+.cr2-back{display:grid;justify-items:center;gap:4px;font-size:12px;color:#bfe3f3;direction:rtl}
+.cr2-back span{display:grid;place-items:center;inline-size:56px;aspect-ratio:159/250;border-radius:6px;background:url(../assets/crew-deep-sea/crew-deep-sea-back.png) center/100% 100% no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.4);font-weight:900;font-size:17px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;font-family:var(--font-fa)}
+.cr2-c{display:block;inline-size:var(--cw);aspect-ratio:159/250;border-radius:7px;background:center/100% 100% no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+/* trick mat 2×2, one slot per corner player */
+.cr2-mat{grid-area:mat;justify-self:center;display:grid;grid-template-columns:repeat(2,calc(var(--cw) + 104px));gap:4px 8px;padding:6px 10px;border-radius:14px;background:rgba(0,20,35,.45);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.cr2-slot{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;padding:0 8px;font-size:12.5px;color:#bfe3f3;direction:rtl}
+.cr2-slot--tr,.cr2-slot--br{direction:ltr}
+.cr2-slot .cr2-c,.cr2-slot .cr2-empty{grid-row:1}
+.cr2-empty{inline-size:var(--cw);aspect-ratio:159/250;border-radius:7px;border:2px dashed rgba(232,166,66,.7);display:grid;place-items:center;color:#e8a642;font-weight:800;font-size:12px}
+.cr2-hand{direction:rtl;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.3);box-shadow:inset -4px 0 0 var(--seat-1)}
+.cr2-hand__t{display:grid;gap:2px;font-size:13px;min-inline-size:120px}.cr2-hand__t b{font-size:15px}.cr2-hand__t small{color:#bfe3f3}
+.cr2-hrow{direction:ltr;display:flex;flex-wrap:wrap;gap:10px;flex:1;justify-content:center}
+.cr2-hc{padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+.cr2-hc:not(.is-ok) .cr2-c{filter:saturate(.45) brightness(.7)}
+.cr2-hc.is-ok{outline:3px solid #e8a642;outline-offset:3px}
+.cr2-grid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 18px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.3)}
+.cr2-grid h3{color:#fff;margin:0;font-size:13px;font-weight:900;inline-size:100%;text-align:center}
+.cr2-suit{display:flex;gap:4px}
+.cr2-suit b{display:grid;place-items:center;inline-size:30px;block-size:30px;border-radius:6px;background:var(--c);color:#fff;font-size:15px;font-weight:900;font-family:var(--font-fa)}
+.cr2-suit b.off{opacity:.25}
+
+</style>
+</head>
+<body data-hover="1">
+<div class="bgv gd gd--crew-deep-sea" data-theme="light" data-vp="1920x1080">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>کرو: اعماق دریا</b><small>The Crew: Mission Deep Sea</small></span>
+ <span class="gd-top__status"><b>نوبت شماست.</b><span class="gd-top__long">یک کارت صورتی بدهید</span></span>
+ <span class="gd-top__acts"><button class="bgv-btn bgv-btn--primary bgv-btn--sm" type="button">بازی صورتی ۸</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">پیام رادیویی</button><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.6" role="timer" aria-label="زمان شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۰:۵۵</span></span></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین کرو: اعماق دریا"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="کرو: اعماق دریا">
+<div class="cr2"><div class="cr2-mission" data-zone="mission" data-zl="mission strip"><b>مأموریت ۷</b><span>سختی مأموریت‌ها: ۶ از ۶</span><span>دست ۳ از ۱۰</span><span>پیام‌ها: ۲ از ۴ استفاده شده</span></div><div class="cr2-table"><section class="cr2-row cr2-tl" style="--pc:var(--seat-2)" data-zone="row-tl" data-zl="نیلوفر's row: tasks + communication + hand" aria-label="نیلوفر"><h3>نیلوفر<span class="cr2-cap">فرمانده</span><small>۱ دست برده</small></h3><div class="cr2-tasks"><button class="cr2-task is-done" type="button" data-zoom="220" data-zoom-cap="دست اول را ببرید (انجام شد)"><span class="cr2-t" data-card="task" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-task-21.png)"></span><small>دست اول را ببرید</small></button></div><span class="cr2-comm" data-zoom="180" data-zoom-cap="پیام: سبز ۹، بالاترین"><span class="cr2-c" data-card="comm" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-g9.png)" aria-label="سبز ۹"></span><img class="cr2-radio" src="../assets/crew-deep-sea/crew-deep-sea-radio-used.png" alt="">بالاترین</span><span class="cr2-back"><span>۸</span>در دست</span></section><section class="cr2-row cr2-tr" style="--pc:var(--seat-6)" data-zone="row-tr" data-zl="رضا's row: tasks + communication + hand" aria-label="رضا"><h3>رضا<small>۰ دست برده</small></h3><div class="cr2-tasks"><button class="cr2-task" type="button" data-zoom="220" data-zoom-cap="هیچ ۹ نبرید"><span class="cr2-t" data-card="task" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-task-14.png)"></span><small>هیچ ۹ نبرید</small></button></div><span class="cr2-comm cr2-comm--free"><img class="cr2-radio" src="../assets/crew-deep-sea/crew-deep-sea-radio-available.png" alt="">پیام آزاد</span><span class="cr2-back"><span>۸</span>در دست</span></section><section class="cr2-row cr2-bl is-you" style="--pc:var(--seat-1)" data-zone="row-bl" data-zl="مینا's row: tasks + communication + hand" aria-label="مینا"><h3>شما (مینا)<small>۱ دست برده</small></h3><div class="cr2-tasks"><button class="cr2-task" type="button" data-zoom="220" data-zoom-cap="دقیقاً ۱ دست ببرید"><span class="cr2-t" data-card="task" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-task-28.png)"></span><small>دقیقاً ۱ دست ببرید</small></button><button class="cr2-task" type="button" data-zoom="220" data-zoom-cap="دست آخر را ببرید"><span class="cr2-t" data-card="task" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-task-24.png)"></span><small>دست آخر را ببرید</small></button></div><span class="cr2-comm cr2-comm--free"><img class="cr2-radio" src="../assets/crew-deep-sea/crew-deep-sea-radio-available.png" alt="">پیام آزاد</span><span class="cr2-back"><span>۸</span>در دست</span></section><section class="cr2-row cr2-br" style="--pc:var(--seat-4)" data-zone="row-br" data-zl="سارا's row: tasks + communication + hand" aria-label="سارا"><h3>سارا<small>۰ دست برده</small></h3><div class="cr2-tasks"><span class="cr2-none">بدون مأموریت</span></div><span class="cr2-comm" data-zoom="180" data-zoom-cap="پیام: آبی ۱، تنها کارت"><span class="cr2-c" data-card="comm" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-b1.png)" aria-label="آبی ۱"></span><img class="cr2-radio" src="../assets/crew-deep-sea/crew-deep-sea-radio-used.png" alt="">تنها کارت</span><span class="cr2-back"><span>۸</span>در دست</span></section><section class="cr2-mat" data-zone="mat" data-zl="trick mat (2×2, one slot per corner)" aria-label="دست جاری"><span class="cr2-slot cr2-slot--tl"><span class="cr2-c" data-card="trick" style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-p2.png)" aria-label="صورتی ۲"></span><span>نیلوفر<br>شروع کرد</span></span><span class="cr2-slot cr2-slot--tr"><span class="cr2-c" data-card="trick" style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-y4.png)" aria-label="زرد ۴"></span><span>رضا</span></span><span class="cr2-slot cr2-slot--bl"><span class="cr2-empty" data-card="trick">نوبت شما</span><span>مینا</span></span><span class="cr2-slot cr2-slot--br"><span class="cr2-c" data-card="trick" style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-r2.png)" aria-label="زیردریایی ۲"></span><span>سارا</span></span></section></div><section class="cr2-hand" data-zone="hand" data-zl="my hand (player view)" aria-label="دست شما"><span class="cr2-hand__t"><b>دست شما</b>۸ کارت<small>باید صورتی بدهید: فقط صورتی ۸</small></span><div class="cr2-hrow"><button class="cr2-hc" type="button" data-zoom="200" data-zoom-cap="آبی ۱"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-b1.png)" aria-label="آبی ۱"></span></button><button class="cr2-hc" type="button" data-zoom="200" data-zoom-cap="آبی ۶"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-b6.png)" aria-label="آبی ۶"></span></button><button class="cr2-hc" type="button" data-zoom="200" data-zoom-cap="سبز ۵"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-g5.png)" aria-label="سبز ۵"></span></button><button class="cr2-hc" type="button" data-zoom="200" data-zoom-cap="سبز ۹"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-g9.png)" aria-label="سبز ۹"></span></button><button class="cr2-hc is-ok" type="button" data-zoom="200" data-zoom-cap="صورتی ۸"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-p8.png)" aria-label="صورتی ۸"></span></button><button class="cr2-hc" type="button" data-zoom="200" data-zoom-cap="زرد ۳"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-y3.png)" aria-label="زرد ۳"></span></button><button class="cr2-hc" type="button" data-zoom="200" data-zoom-cap="زرد ۷"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-y7.png)" aria-label="زرد ۷"></span></button><button class="cr2-hc" type="button" data-zoom="200" data-zoom-cap="زرد ۹"><span class="cr2-c" data-card="hand" data-zoom-src style="background-image:url(../assets/crew-deep-sea/crew-deep-sea-y9.png)" aria-label="زرد ۹"></span></button></div></section><section class="cr2-grid" data-zone="grid" data-zl="played cards grid (1–9 by suit + submarines)" aria-label="کارت‌های بازی‌شده"><h3>کارت‌های بازی‌شده</h3><span class="cr2-suit" style="--c:#2f6fd6" aria-label="آبی"><b class="">۱</b><b class="off">۲</b><b class="">۳</b><b class="off">۴</b><b class="">۵</b><b class="">۶</b><b class="">۷</b><b class="">۸</b><b class="">۹</b></span><span class="cr2-suit" style="--c:#5bbf3a" aria-label="سبز"><b class="">۱</b><b class="off">۲</b><b class="off">۳</b><b class="">۴</b><b class="">۵</b><b class="">۶</b><b class="">۷</b><b class="">۸</b><b class="">۹</b></span><span class="cr2-suit" style="--c:#ec5aa6" aria-label="صورتی"><b class="off">۱</b><b class="">۲</b><b class="off">۳</b><b class="">۴</b><b class="">۵</b><b class="">۶</b><b class="">۷</b><b class="">۸</b><b class="">۹</b></span><span class="cr2-suit" style="--c:#e3b324" aria-label="زرد"><b class="off">۱</b><b class="">۲</b><b class="">۳</b><b class="">۴</b><b class="">۵</b><b class="">۶</b><b class="">۷</b><b class="">۸</b><b class="">۹</b></span><span class="cr2-suit" style="--c:#141414" aria-label="زیردریایی"><b class="off">۱</b><b class="">۲</b><b class="">۳</b><b class="">۴</b></span></section></div>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-pl is-turn" style="--pc:var(--seat-1)" aria-label="مینا، شما">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">م</span><span class="gd-pl__id"><b>مینا <small class="gd-you">شما</small></b><small>نوبت شما</small></span><span class="gd-pl__score">۱<small>دست</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۸<small>کارت</small></span><span class="gd-stat">۲<small>مأموریت</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-2)" aria-label="نیلوفر">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ن</span><span class="gd-pl__id"><b>نیلوفر</b><small>فرمانده</small></span><span class="gd-pl__score">۱<small>دست</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۸<small>کارت</small></span><span class="gd-stat">۱<small>مأموریت</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-6)" aria-label="رضا">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ر</span><span class="gd-pl__id"><b>رضا</b><small>منتظر</small></span><span class="gd-pl__score">۰<small>دست</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۸<small>کارت</small></span><span class="gd-stat">۱<small>مأموریت</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-4)" aria-label="سارا">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">س</span><span class="gd-pl__id"><b>سارا</b><small>منتظر</small></span><span class="gd-pl__score">۰<small>دست</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۸<small>کارت</small></span><span class="gd-stat">۰<small>مأموریت</small></span></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:var(--seat-4)">سارا</b> زیردریایی ۲ را بازی کرد</li><li><b style="--pc:var(--seat-6)">رضا</b> زرد ۴ را بازی کرد</li><li><b style="--pc:var(--seat-2)">نیلوفر</b> صورتی ۲ را شروع کرد</li><li><b style="--pc:var(--seat-2)">نیلوفر</b> دست ۲ را برد: مأموریت «دست اول» انجام شد</li><li><b style="--pc:var(--seat-4)">سارا</b> پیام داد: آبی ۱ تنها کارت آبی اوست</li></ol></section>
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش کرو: اعماق دریا</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

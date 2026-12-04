@@ -1,0 +1,59 @@
+/* The Crew: Mission Deep Sea («کرو: اعماق دریا») v2 fit proof (CP1+CP2 passed). BGA (table 954509407): mission strip;
+   player rows in the corners (402×147: tasks, communication, name, hand); the trick mat 422×300 in the middle (cards
+   86×134); the played-cards grid under the table. Ours: cards 96×151, task cards 86×135, the hand under the table.
+   Live DOM: the renderer is the shared Crew console (games/the-crew/src/renderer.tsx:95-161, CrewTable, theme "sea"):
+   .cw.cw--sea > [.turn] section.cw-tasks(.cw-task) ul.cw-crew(li.cw-mate) section.cw-trick section.cw-me(.cw-hand).
+   Step 0 = task draft: 3 open tasks, the trick is empty, own hand p9, g2, b8, r4 (all sprite cards). */
+/* tasks: the draft pool as a strip on top (our choice for the draft step: the BGA capture shows only the in-trick and final states) */
+.fp-crew-deep-sea .cw { gap: 10px; padding: 12px; }
+.fp-crew-deep-sea .cw-tasks { gap: 12px; padding: 10px 14px; border-radius: 10px; background: rgb(0 0 0 / 0.35); }
+.fp-crew-deep-sea .cw-task { min-inline-size: 0; max-inline-size: none; inline-size: 106px; box-sizing: border-box; padding: 8px 10px; gap: 4px; }
+.fp-crew-deep-sea .cw-task__img { inline-size: 86px; }
+.fp-crew-deep-sea .cw-task__what { display: grid; place-items: center; inline-size: 86px; min-block-size: 135px; box-sizing: border-box; padding: 8px 6px; border-radius: 7px; border: 2px dashed rgb(255 255 255 / 0.35); font-size: 13px; line-height: 1.5; }
+.fp-crew-deep-sea .cw-task__who, .fp-crew-deep-sea .cw-task__diff { font-size: 12px; }
+/* player rows (BGA corner rows, 402 wide): name, cards in hand + tricks won, communication card or radio token */
+.fp-crew-deep-sea .cw-crew { display: contents; }
+.fp-crew-deep-sea .cw-mate { min-inline-size: 402px; box-sizing: border-box; gap: 8px 12px; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18); font-size: 13.5px; direction: rtl; justify-content: flex-start; }
+.fp-crew-deep-sea .cw-mate--me { background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 2px var(--accent); }
+.fp-crew-deep-sea .cw-mate--now { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--accent); }
+.fp-crew-deep-sea .cw-mate__name { font-size: 13.5px; font-weight: 900; }
+.fp-crew-deep-sea .cw-mate small { font-size: 12.5px; }
+.fp-crew-deep-sea .cw-radio { inline-size: 34px; block-size: 34px; }
+.fp-crew-deep-sea .cw-comm .cw-card--sm { inline-size: 64px; block-size: 101px; }
+.fp-crew-deep-sea .cw-comm small { font-size: 12px; }
+/* trick mat (BGA 422 wide): one slot per card played, cards 96×151 */
+.fp-crew-deep-sea .cw-trick { justify-self: center; min-inline-size: 422px; min-block-size: 200px; box-sizing: border-box; gap: 16px; padding: 10px 14px; border-radius: 14px; background: rgb(0 20 35 / 0.45); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.15); }
+.fp-crew-deep-sea .cw-trick .cw-card--md, .fp-crew-deep-sea .cw-hand .cw-card--md { inline-size: 96px; block-size: 151px; }
+.fp-crew-deep-sea .cw-trick .cw-card--sm { inline-size: 64px; block-size: 101px; }
+.fp-crew-deep-sea .cw-play, .fp-crew-deep-sea .cw-last, .fp-crew-deep-sea .cw-empty, .fp-crew-deep-sea .cw-aside { font-size: 12.5px; }
+.fp-crew-deep-sea .cw-card b { font-size: 1.6rem; }
+/* own hand under the table (player view): a flat row of 96×151, 10 px apart, wrapping; no overlap */
+.fp-crew-deep-sea .cw-me { gap: 10px; padding: 10px 14px; border: 0; border-radius: 10px; background: rgb(0 0 0 / 0.3); }
+.fp-crew-deep-sea .cw-hand { flex-wrap: wrap; gap: 10px; padding: 0; }
+.fp-crew-deep-sea .cw-hand > .cw-pick + .cw-pick { margin-inline-start: 0; }
+/* hover preview: tasks only (a task's img, or the text task cloned whole); the sprite cards need the theme class (code item) */
+.fp-crew-deep-sea .gd-pop .cw-task { inline-size: var(--zoom-w); color: var(--text); background: var(--surface-sunken); }
+.fp-crew-deep-sea .gd-pop .cw-task__what { inline-size: auto; border-color: var(--line); }
+.fp-crew-deep-sea .gd-pop .cw-task__who, .fp-crew-deep-sea .gd-pop .cw-task__diff { color: var(--text-muted); }
+@media (min-width: 900px) {
+  /* BGA order: tasks strip / rival row (top-left) / trick mat / own row (bottom-left) / own hand */
+  .fp-crew-deep-sea .cw { direction: ltr; grid-template-columns: minmax(0, 1fr); }
+  .fp-crew-deep-sea .cw > * { direction: rtl; }
+  .fp-crew-deep-sea .cw > .cw-tasks { order: 1; direction: ltr; }
+  .fp-crew-deep-sea .cw-task { direction: rtl; }
+  .fp-crew-deep-sea .cw-mate { order: 2; justify-self: start; }
+  .fp-crew-deep-sea .cw > .cw-trick { order: 3; direction: ltr; }
+  .fp-crew-deep-sea .cw-mate--me { order: 4; }
+  .fp-crew-deep-sea .cw > .cw-me { order: 5; }
+  .fp-crew-deep-sea .cw-hand { direction: ltr; }
+}
+/* phone + tablet tabs «میز | دست من | بازیکنان»: rows and the mat span the column; cards keep 96×151 and wrap */
+@media (max-width: 899px) {
+  .fp-crew-deep-sea .cw { padding: 8px; }
+  .fp-crew-deep-sea .cw > .cw-tasks { order: 1; }
+  .fp-crew-deep-sea .cw-mate { order: 2; min-inline-size: 0; justify-self: stretch; }
+  .fp-crew-deep-sea .cw > .cw-trick { order: 3; min-inline-size: 0; justify-self: stretch; }
+  .fp-crew-deep-sea .cw-mate--me { order: 4; }
+  .fp-crew-deep-sea .cw > .cw-me { order: 5; }
+  .fp-crew-deep-sea .cw-task { min-inline-size: 0; }
+}

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scout v2 768x1024 hand</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.gm{direction:rtl;box-sizing:border-box;inline-size:100%;min-block-size:100vh;display:flex;flex-direction:column;gap:10px;padding:0 10px 14px;background:var(--bg);font-family:var(--font-fa);color:var(--text);container-type:inline-size;container-name:col}
+.gm-sticky{position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);display:grid;gap:6px;margin-inline:-10px;padding:0 10px 6px;background:var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.gm-top{display:flex;align-items:center;gap:8px;min-block-size:56px;margin-inline:-10px;padding:6px 10px;box-sizing:border-box;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.gm-top__t{display:grid;flex:1;min-inline-size:0;line-height:1.35;font-size:13.5px}
+.gm-top__t b{font-weight:900;color:var(--heading);font-size:14.5px}
+.gm-top__t small{color:var(--text-muted);font-size:12px}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gm-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@container col (max-width:600px){.gm-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gm-chip{--pc:var(--seat-1);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 6px;padding:5px 7px;border-radius:var(--radius-sm);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),inset -3px 0 0 var(--pc);font-size:12.5px;line-height:1.3}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--pc),inset -3px 0 0 var(--pc)}
+.gm-chip img{grid-row:span 2;inline-size:30px;block-size:30px;border-radius:50%;object-fit:cover}
+.gm-chip b{font-weight:900;color:var(--heading);white-space:nowrap}
+.gm-chip span{color:var(--text-muted);white-space:nowrap}
+.gm-chip strong{grid-row:span 2;font-size:17px;font-weight:900;color:var(--heading)}
+.gm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--surface-sunken);border-radius:var(--radius-md);background:var(--surface-sunken)}
+.gm-tabs button{min-block-size:44px;border:0;border-radius:var(--radius-sm);background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--text-muted)}
+.gm-tabs button[aria-selected="true"]{background:var(--selected);color:var(--on-selected);font-weight:900}
+.gm .gd-rail{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.gm .gd-tut,.gm .gd-log{grid-column:1/-1}
+
+/* ---- Scout on BGA The Crew's compass table: corners / [round book | show mat] / corners / hand strip ---- */
+.sc2{--cw:112px;--bw:100px;direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@container col (max-width:1300px){.sc2{--cw:96px}}
+@container col (min-width:2100px){.sc2{--cw:136px}}
+/* the number card, as the live renderer draws it (.sc-card--ph): colour by number, big top number, the other one upside down */
+.sc2-card{container-type:inline-size;position:relative;flex:none;display:grid;grid-template-rows:minmax(0,1fr) auto;inline-size:var(--cw);aspect-ratio:54/78;box-sizing:border-box;border-radius:9px;clip-path:inset(0 round 9px);background:var(--ct);color:#1a1410;box-shadow:inset 0 0 0 2px #1a1410,inset 0 0 0 5px #fff8,0 2px 0 rgba(0,0,0,.3),0 8px 14px -8px rgba(0,0,0,.6);font-family:var(--font-fa);direction:ltr}
+.sc2-card--img{display:block;background:none;clip-path:none;box-shadow:0 2px 0 rgba(0,0,0,.3),0 8px 14px -8px rgba(0,0,0,.6)}
+.sc2-card--img > img{display:block;inline-size:100%;block-size:100%;border-radius:9px}
+.sc2-card b{align-self:start;justify-self:start;padding:4cqi 10cqi;font-size:44cqi;font-weight:900;line-height:1.05}
+.sc2-card i{position:absolute;inset-block-start:8cqi;inset-inline-end:10cqi;font-style:normal;font-size:16cqi;font-weight:800;opacity:.75}
+.sc2-card small{display:block;padding-block:5cqi 6cqi;background:var(--cb);text-align:center;font-size:26cqi;font-weight:900;line-height:1.1;box-shadow:inset 0 2px 0 #1a1410}
+.sc2-card small em{font-style:normal;font-size:15cqi;font-weight:700;opacity:.7;margin-inline-end:4cqi}
+/* corner seat areas (BGA 402x147: hidden hand back at the outer edge, name bar, the player's cards) */
+.sc2-seat{--pc:var(--seat-1);direction:rtl;display:flex;gap:10px;inline-size:min(560px,100%);box-sizing:border-box;padding:8px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc)}
+.sc2-seat.is-l{justify-self:start;flex-direction:row-reverse}.sc2-seat.is-r{justify-self:end}
+.sc2-seat.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.sc2-back{flex:none;display:grid;justify-items:center;align-content:start;gap:4px;text-align:center}
+.sc2-back img{display:block;inline-size:var(--bw);aspect-ratio:54/78;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.3),0 6px 10px -6px rgba(0,0,0,.6)}
+.sc2-back b{font-size:15px;font-weight:900;color:var(--heading);line-height:1.2}
+.sc2-back small{font-size:12px;color:var(--text-muted)}
+.sc2-handcount{display:grid;place-items:center;align-content:center;inline-size:var(--bw);block-size:calc(var(--bw) * 78 / 54 + 48px);box-sizing:border-box;border-radius:8px;background:var(--surface-sunken);box-shadow:inset 0 0 0 1px var(--line);text-align:center;line-height:1.3}
+.sc2-handcount b{font-size:30px;font-weight:900;color:var(--heading)}
+.sc2-handcount small{font-size:12px;color:var(--text-muted)}
+.sc2-seat__m{flex:1;min-inline-size:0;display:grid;align-content:start;gap:8px}
+.sc2-seat__h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-size:13.5px}
+.sc2-seat__h b{font-size:15px;font-weight:900;color:var(--heading)}
+.sc2-seat__h .sc2-tag{font-size:12px;font-weight:800;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--pc) 25%,transparent);color:var(--heading)}
+.sc2-seat__h .sc2-pts{margin-inline-start:auto;font-size:13px;color:var(--text-muted)}
+.sc2-seat__h .sc2-pts strong{font-size:17px;font-weight:900;color:var(--heading)}
+.sc2-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sc2-tile{display:grid;justify-items:center;align-content:center;gap:2px;min-block-size:76px;padding:6px 4px;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--line);text-align:center;line-height:1.3}
+.sc2-tile b{display:flex;align-items:center;gap:5px;font-size:22px;font-weight:900;color:var(--heading)}
+.sc2-tile b img{inline-size:26px;block-size:26px}
+.sc2-tile small{font-size:12px;color:var(--text-muted)}
+.sc2-tile .sc2-ss{inline-size:56px;block-size:40px}
+.sc2-tile.is-used .sc2-ss{filter:grayscale(1);opacity:.4}
+/* middle row (BGA mission book 482x318 + trick mat 422x318, centred) */
+.sc2-mid{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px}
+.sc2-book{direction:rtl;display:grid;align-content:start;gap:10px;inline-size:520px;box-sizing:border-box;padding:12px 16px 14px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line)}
+.sc2-book__h{display:flex;align-items:baseline;gap:10px}
+.sc2-book__h b{font-size:20px;font-weight:900;color:var(--heading)}
+.sc2-book__h small{font-size:13px;color:var(--text-muted)}
+.sc2-book table{inline-size:100%;border-collapse:collapse;font-size:13.5px;text-align:center}
+.sc2-book th,.sc2-book td{padding:5px 6px;border-block-end:1px solid var(--line)}
+.sc2-book thead th{font-weight:900;color:var(--heading);font-size:13px}
+.sc2-book tbody th{font-weight:700;color:var(--text-muted);text-align:start}
+.sc2-book tfoot td,.sc2-book tfoot th{font-weight:900;color:var(--heading);border:0}
+.sc2-book ol{margin:0;padding-inline-start:20px;font-size:13px;line-height:1.7;color:var(--text)}
+.sc2-book ol b{color:var(--heading)}
+.sc2-show{direction:rtl;display:grid;align-content:start;gap:10px;min-inline-size:500px;box-sizing:border-box;padding:12px 16px 14px;border-radius:var(--radius-md);background:linear-gradient(rgba(28,10,8,.55),rgba(28,10,8,.78)),url(../assets/scout/scout-ring.webp) center/cover #2a1210;color:#fbf1e3;box-shadow:var(--shadow-card)}
+.sc2-show__h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:14px}
+.sc2-show__h b{font-size:16px;font-weight:900;color:#fff}
+.sc2-show__h small{font-size:13px;color:#f3dcc0}
+.sc2-show__cards{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px;padding:6px 4px}
+.sc2-end{display:grid;justify-items:center;gap:6px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.sc2-end > span:last-child{direction:rtl;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:10px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.sc2-end:hover .sc2-card,.sc2-end:focus-visible .sc2-card{outline:3px solid var(--focus);outline-offset:3px}
+.sc2-mid-card{display:grid;justify-items:center;gap:6px}
+.sc2-mid-card > span[aria-hidden]{font-size:12.5px;color:transparent;padding:2px 0;user-select:none}
+.sc2-show__note{margin:0;font-size:13px;color:#f3dcc0;text-align:center}
+/* hand strip: the full-width row under the table (BGA token grid's place; player-only as on Sushi Go) */
+.sc2-hand{grid-column:1/-1;direction:rtl;display:grid;gap:8px;padding:10px 14px 12px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 2px var(--seat-1)}
+.sc2-hand__h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14.5px}
+.sc2-hand__h b{font-weight:900;color:var(--heading)}
+.sc2-hand__h small{font-size:13px;color:var(--text-muted)}
+.sc2-hand__acts{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:8px}
+.sc2-belt{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:12px 10px;border-radius:var(--radius-sm);background:var(--felt)}
+.sc2-pick{display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.sc2-pick > em{font-style:normal;font-size:12px;font-weight:700;color:var(--felt-muted)}
+.sc2-pick.is-on .sc2-card{outline:4px solid var(--felt-gold);outline-offset:2px}
+.sc2-pick.is-on > em{color:var(--felt-gold);font-weight:900}
+.sc2-pick:focus-visible .sc2-card{outline:3px solid var(--focus);outline-offset:3px}
+
+.gm .sc2{display:flex;flex-direction:column;align-items:stretch;gap:10px;--bw:64px;--cw:min(112px,calc((100cqi - 20px - 16px - 24px - 4px) / 4))}
+@container col (min-width:600px){.gm .sc2{--cw:104px;--bw:80px}}
+.gm .sc2-seat,.gm .sc2-seat.is-l{inline-size:100%;flex-direction:row}
+.gm .sc2-tile{min-block-size:64px}
+.gm .sc2-tile b{font-size:19px}
+.gm .sc2-mid{display:contents}
+.gm .sc2-book,.gm .sc2-show{inline-size:100%;min-inline-size:0;padding:10px 12px}
+.gm .sc2-show__cards{gap:8px}
+.gm .sc2-hand{padding:8px 10px 10px}
+.gm .sc2-belt{gap:8px;padding:10px 8px}
+.gm .sc2-hand__acts{margin-inline-start:0}
+
+</style>
+</head>
+<body>
+<div class="bgv gm gd--scout" data-theme="light" data-vp="768x1024" data-tab="hand">
+<div class="gm-sticky"><header class="gm-top"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button><span class="gm-top__t"><b>نوبت شما: نمایش یا دیدبانی</b><small>اسکات</small></span><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></header>
+<div class="gm-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">دست من</button><button type="button" role="tab" aria-selected="false">میز</button><button type="button" role="tab" aria-selected="false">بازیکنان</button></div></div>
+<div class="gm-acts"><span class="bgv-badge">دست ۲ از ۴</span><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.8" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۰:۵۸</span></span></div>
+<div class="gm-strip" role="list" aria-label="بازیکنان"><span class="gm-chip is-turn" role="listitem" style="--pc:var(--seat-1)"><span class="gd-pl__av gd-pl__ini gm-ini">م</span><b>مینا</b><strong>۶</strong><span>۹ کارت</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-2)"><span class="gd-pl__av gd-pl__ini gm-ini">ن</span><b>نیلوفر</b><strong>۴</strong><span>۶ کارت</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-6)"><span class="gd-pl__av gd-pl__ini gm-ini">ر</span><b>رضا</b><strong>−۱</strong><span>۱۰ کارت</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-4)"><span class="gd-pl__av gd-pl__ini gm-ini">س</span><b>سارا</b><strong>۳</strong><span>۸ کارت</span></span></div>
+<div class="sc2"><section class="sc2-show" data-zone="show" data-zl="centre show (the trick mat's place)" aria-label="نمایش وسط">
+ <div class="sc2-show__h"><b>نمایش نیلوفر</b><small>ردیف پشت‌سرهم، ۳ کارت (۵ تا ۷)</small></div>
+ <div class="sc2-show__cards"><button class="sc2-end" type="button" data-zoom="300" data-zoom-cap="کارت ۵؛ عدد پایین (۹) فقط وقتی حساب می‌شود که کارت را برگردانید. برای دیدبانی بزنید؛ می‌توانید وارونه‌اش کنید و هر جای دستتان بگذارید." aria-label="دیدبانی کارت اول"><span class="sc2-card sc2-card--img" data-card="show" data-zoom-src role="img" aria-label="۵، پشتش ۹"><img src="../assets/scout/scout-5-9-up5.png" alt="" data-zoom-src></span><span>دیدبانی</span></button><span class="sc2-mid-card" data-zoom="300" data-zoom-cap="کارت ۶؛ عدد پایین (۲) فقط وقتی حساب می‌شود که کارت را برگردانید. فقط کارت‌های دو سر نمایش را می‌شود دیدبانی کرد."><span class="sc2-card sc2-card--img" data-card="show" data-zoom-src role="img" aria-label="۶، پشتش ۲"><img src="../assets/scout/scout-2-6-up6.png" alt="" data-zoom-src></span><span aria-hidden="true">.</span></span><button class="sc2-end" type="button" data-zoom="300" data-zoom-cap="کارت ۷؛ عدد پایین (۴) فقط وقتی حساب می‌شود که کارت را برگردانید. برای دیدبانی بزنید؛ می‌توانید وارونه‌اش کنید و هر جای دستتان بگذارید." aria-label="دیدبانی کارت آخر"><span class="sc2-card sc2-card--img" data-card="show" data-zoom-src role="img" aria-label="۷، پشتش ۴"><img src="../assets/scout/scout-4-7-up7.png" alt="" data-zoom-src></span><span>دیدبانی</span></button></div>
+ <p class="sc2-show__note">برای بردن این نمایش: ۴ کارت، یا ۳ کارت هم‌عدد، یا ردیف ۳ کارتی بالاتر</p>
+</section><section class="sc2-hand" data-zone="hand" data-zl="your hand strip (order fixed; the token grid's row)" aria-label="دست شما">
+ <div class="sc2-hand__h"><b>دست شما: ۹ کارت</b><small>ترتیب کارت‌ها عوض نمی‌شود. اولین و آخرین کارتِ کارت‌های کنار هم را بزنید.</small><span class="sc2-hand__acts"><button class="bgv-btn bgv-btn--primary bgv-btn--sm" type="button">نمایش ۳ کارت</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">دیدبانی و نمایش</button></span></div>
+ <div class="sc2-belt" role="group" aria-label="کارت‌های دست"><button class="sc2-pick" type="button" aria-pressed="false" data-zoom="300" data-zoom-cap="کارت ۴؛ عدد پایین (۹) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۴، پشتش ۹"><img src="../assets/scout/scout-4-9-up4.png" alt="" data-zoom-src></span><em>۱</em></button><button class="sc2-pick is-on" type="button" aria-pressed="true" data-zoom="300" data-zoom-cap="کارت ۶؛ عدد پایین (۱) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۶، پشتش ۱"><img src="../assets/scout/scout-1-6-up6.png" alt="" data-zoom-src></span><em>انتخاب شد</em></button><button class="sc2-pick is-on" type="button" aria-pressed="true" data-zoom="300" data-zoom-cap="کارت ۶؛ عدد پایین (۳) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۶، پشتش ۳"><img src="../assets/scout/scout-3-6-up6.png" alt="" data-zoom-src></span><em>انتخاب شد</em></button><button class="sc2-pick is-on" type="button" aria-pressed="true" data-zoom="300" data-zoom-cap="کارت ۶؛ عدد پایین (۱۰) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۶، پشتش ۱۰"><img src="../assets/scout/scout-6-10-up6.png" alt="" data-zoom-src></span><em>انتخاب شد</em></button><button class="sc2-pick" type="button" aria-pressed="false" data-zoom="300" data-zoom-cap="کارت ۲؛ عدد پایین (۸) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۲، پشتش ۸"><img src="../assets/scout/scout-2-8-up2.png" alt="" data-zoom-src></span><em>۵</em></button><button class="sc2-pick" type="button" aria-pressed="false" data-zoom="300" data-zoom-cap="کارت ۷؛ عدد پایین (۳) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۷، پشتش ۳"><img src="../assets/scout/scout-3-7-up7.png" alt="" data-zoom-src></span><em>۶</em></button><button class="sc2-pick" type="button" aria-pressed="false" data-zoom="300" data-zoom-cap="کارت ۸؛ عدد پایین (۵) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۸، پشتش ۵"><img src="../assets/scout/scout-5-8-up8.png" alt="" data-zoom-src></span><em>۷</em></button><button class="sc2-pick" type="button" aria-pressed="false" data-zoom="300" data-zoom-cap="کارت ۱؛ عدد پایین (۵) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۱، پشتش ۵"><img src="../assets/scout/scout-1-5-up1.png" alt="" data-zoom-src></span><em>۸</em></button><button class="sc2-pick" type="button" aria-pressed="false" data-zoom="300" data-zoom-cap="کارت ۱۰؛ عدد پایین (۲) فقط وقتی حساب می‌شود که کارت را برگردانید."><span class="sc2-card sc2-card--img" data-card="hand" data-zoom-src role="img" aria-label="۱۰، پشتش ۲"><img src="../assets/scout/scout-2-10-up10.png" alt="" data-zoom-src></span><em>۹</em></button></div>
+</section><article class="sc2-seat is-r is-turn" style="--pc:var(--seat-1)" data-zone="seat-mina" data-zl="your area (bottom-right corner)" aria-label="شما"><span class="sc2-handcount" aria-label="۹ کارت در دست شما"><b>۹</b><small>کارت در<br>دست شما</small></span><div class="sc2-seat__m"><div class="sc2-seat__h"><b>شما</b><span class="sc2-tag">نوبت شما</span><span class="sc2-pts">امتیاز: <strong>۶</strong></span></div><div class="sc2-tiles"><span class="sc2-tile"><b>۳</b><small>کارت برده<br>در این دست</small></span><span class="sc2-tile"><b><img src="../assets/scout/scout-score-1.png" alt="">×۱</b><small>ژتون امتیاز</small></span><span class="sc2-tile"><img class="sc2-ss" src="../assets/scout/scout-chip.png" alt=""><small>دیدبانی و نمایش:<br>مانده</small></span></div></div></article></div>
+</div>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

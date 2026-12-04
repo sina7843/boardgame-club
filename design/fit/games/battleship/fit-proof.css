@@ -1,0 +1,66 @@
+/* Battleship v2 fit proof (CP1 + CP2 passed). BGA «Battleships Pencil & Paper» (table 953758480): ONE paper sheet 752x852,
+   fixed and centred: own (small) grid top-left, both FLEET lists top-right, target (big) grid bottom-right, offset
+   diagonally; rail 240. Ours (leader CP1 answer 4): the same sheet and places, contain-fit to the first screen, never below
+   752x852 (big grid >= 441, small >= 288); last-shot report bottom-left.
+   Live DOM (games/battleship/src/renderer.tsx:158-222, tutorial = !framed):
+   .bs[data-phase] > .turn (TurnIndicator, :166), p.bs-report (:167-172; a visibility:hidden aria-hidden placeholder before
+   the first shot), .bs-seas (:174) > (section.bs-chart--enemy (:176, fire phase only), div (no class, :179) >
+   section.bs-chart--mine (:180)), section.bs-tray (:186, placement only; its buttons are a DockSlot, inline in tutorials),
+   ul.bs-fleets (:212, fire phase only) > 2 x li > b + 5 x span. Each chart (:63-91): header.bs-chart__head + .bs-chart__frame
+   (aspect 532/527, parchment art) > .bs-sea > svg.bs-sea__art + .bs-cells (100 cells; buttons on the target sea).
+   The tutorial starts in the FIRE phase (rules.ts:106-120: both fleets placed, phase 'fire'; every step is a shot), so the
+   sheet layout below is the one that runs; a placement layout is included for real tables.
+   renderer.css:12 caps .bs-seas at 64rem and :89-92 cap the charts with 100cqb; this proof sizes from 100vw/100vh only and
+   adds no container query or size containment (freeze guard). The shell strips the felt, so the sheet is painted here
+   (paper, dark ink) and the live light-on-felt colours are reset. */
+.fp-battleship .bs { color: #22303b; }
+.fp-battleship .bs-seas, .fp-battleship .bs-seas > div { display: contents; }
+.fp-battleship .bs .bs-chart { --bs-w: none; max-inline-size: none; inline-size: 100%; }
+.fp-battleship .bs-chart__head small { color: #5c6b76; }
+.fp-battleship .bs-chart--enemy .bs-chart__head b { color: #b43c2e; }
+.fp-battleship .bs-chart--mine .bs-chart__head b { color: #1c4f8a; }
+.fp-battleship .bs-report[aria-hidden="true"] { display: none; } /* empty placeholder before the first shot */
+.fp-battleship .bs-report { margin: 0; border-radius: 6px; background: #eef3f7; box-shadow: inset 0 0 0 1px #c9d6e0; color: #22303b; text-align: start; line-height: 1.6; }
+.fp-battleship .bs-report.is-hit { background: #fde3cf; box-shadow: inset 0 0 0 1px var(--flame); }
+.fp-battleship .bs-report.is-sunk { background: #b8322a; color: #fff; }
+.fp-battleship .bs-fleets b { color: #22303b; }
+.fp-battleship .bs-fleets span { background: rgb(34 48 59 / 0.08); color: #22303b; }
+.fp-battleship .bs-fleets span.is-sunk { color: #b43c2e; background: rgb(184 50 42 / 0.12); }
+.fp-battleship .bs-tray { background: #eef3f7; box-shadow: inset 0 0 0 1px #c9d6e0; color: #22303b; }
+.fp-battleship .bs-tray__ship { background: #fff; color: #22303b; box-shadow: inset 0 0 0 1px #c9d6e0; }
+@media (min-width: 900px) {
+  /* felt column = 100vw - 355 (live gutter, TTR run); 110 = bar + gaps above the sheet on the first screen */
+  .fp-battleship { --fp-sw: max(752px, min(calc((100vh - 110px) * 0.8826), calc(100vw - 355px))); --fp-pw: max(441px, min(calc(100vh - 170px), calc(100vw - 355px - 320px))); }
+  .fp-battleship .bs { margin-inline: auto; border-radius: 6px; background: #fdfbf6 linear-gradient(#e4ecf3 1px, transparent 1px) 0 0 / 18px 18px; box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  /* FIRE: the sheet, places as BGA's (percent of the sheet: left/right of its width, top/bottom of its height) */
+  .fp-battleship .bs[data-phase="fire"] { display: block; position: relative; inline-size: var(--fp-sw); aspect-ratio: 752 / 852; }
+  .fp-battleship .bs[data-phase="fire"] .bs-chart { position: absolute; }
+  .fp-battleship .bs[data-phase="fire"] .bs-chart--mine { left: 3.5%; top: 1.6%; inline-size: 38.4%; }
+  .fp-battleship .bs[data-phase="fire"] .bs-chart--enemy { right: 5.2%; top: 41%; inline-size: 58.8%; }
+  .fp-battleship .bs[data-phase="fire"] > .bs-fleets { position: absolute; right: 4%; top: 3.4%; inline-size: 50%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; font-size: 14px; }
+  .fp-battleship .bs[data-phase="fire"] > .bs-report { position: absolute; left: 3.5%; bottom: 3%; inline-size: 30%; padding: 10px 14px; font-size: 14px; }
+  .fp-battleship .bs-fleets > li { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; }
+  .fp-battleship .bs-fleets b { font-size: 15px; text-align: start; }
+  .fp-battleship .bs-fleets span { padding: 3px 10px; border-radius: 6px; text-align: start; }
+  .fp-battleship .bs-chart__head b { font-size: 17px; }
+  .fp-battleship .bs-chart__head small { font-size: 13px; }
+  /* PLACEMENT (real tables; not in the tutorial): own chart large, ship tray as a column beside it */
+  .fp-battleship .bs[data-phase="place"] { inline-size: fit-content; grid-template-columns: var(--fp-pw) 260px; justify-content: center; align-items: start; column-gap: 20px; padding: 16px; }
+  .fp-battleship .bs[data-phase="place"] .bs-chart--mine { grid-column: 1; grid-row: 1; inline-size: var(--fp-pw); }
+  .fp-battleship .bs[data-phase="place"] > .bs-tray { grid-column: 2; grid-row: 1; }
+  .fp-battleship .bs[data-phase="place"] .bs-tray__ships { flex-direction: column; flex-wrap: nowrap; overflow: visible; align-items: stretch; }
+}
+/* phone + tablet tabs «دریای حریف | دریای من | بازیکنان»: one sea per tab, whole at the tab width; the report under the
+   target sea, the fleets under my sea; each block on its own paper card */
+@media (max-width: 899px) {
+  .fp-battleship .bs { display: flex; flex-direction: column; gap: 10px; }
+  .fp-battleship .bs-chart, .fp-battleship .bs-fleets { box-sizing: border-box; padding: 10px; border-radius: var(--radius-md); background: #fdfbf6; box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-battleship .bs-chart--enemy { order: 1; }
+  .fp-battleship .bs-report { order: 2; align-self: stretch; padding: 8px 12px; font-size: 13.5px; }
+  .fp-battleship .bs-chart--mine { order: 3; }
+  .fp-battleship .bs-fleets { order: 4; font-size: 13.5px; }
+  .fp-battleship .bs-tray { order: 5; }
+}
+@media (max-width: 600px) {
+  .fp-battleship .bs-chart, .fp-battleship .bs-fleets { padding: 6px; }
+}

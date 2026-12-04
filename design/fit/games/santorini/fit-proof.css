@@ -1,0 +1,19 @@
+/* Santorini v2 fit proof (CP2 passed). BGA (captured 954242040): the whole game column is ONE sea scene, island ≈660×510 at
+   1920 inside it; god cards only in the rail panels (our live game has no god powers). Ours: a sea stage (CSS gradient,
+   leader-approved) across the column, the island art (712×742) by the board rule, centred.
+   Live DOM (games/santorini/src/renderer.tsx:87-158, tutorial = !framed): .sto > .turn, .sto__bar (two .sto-side pills),
+   .sto__supply (block counts), .zb > svg.sto-board, .sto__actions («انتخاب دوباره»), .sto__end.
+   Config moves: .sto__supply then .sto__bar -> top of the rail (BGA panels), .sto__actions -> the dock (merged bar). */
+.fp-santorini { --fp-bga: 660px; --fp-ar: 0.95957; }
+.fp-santorini .sto-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+@media (min-width: 900px) {
+  .fp-santorini .sto > .zb { padding-inline: 12px; border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 45%, #5fb3d9 0%, #2f86b8 45%, #155a85 100%); }
+}
+/* workers and block supply moved into the rail, on the light rail surface */
+.fp-santorini .tbl-rail .sto__bar, .fp-santorini .tbl-rail .sto__supply { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); font-size: 13px; }
+.fp-santorini .tbl-rail .sto-side { background: var(--surface-sunken); color: var(--text); }
+.fp-santorini .tbl-dock .sto__actions { min-block-size: 0; }
+@media (max-width: 899px) {
+  .fp-santorini .sto-board { inline-size: 100%; }
+  .fp-santorini .sto > .zb { background: radial-gradient(ellipse at 50% 45%, #5fb3d9 0%, #2f86b8 45%, #155a85 100%); border-radius: 6px; }
+}

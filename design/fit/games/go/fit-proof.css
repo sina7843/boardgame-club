@@ -1,0 +1,9 @@
+/* go v2 fit proof (CP1 + CP2 passed; board centred). Go: Classic Go had no live BGA table; closest captured = Reversi (fixed square board, centred, counts in the panels).
+   Live DOM (games/go/src/renderer.tsx:63-145): .go > .turn, .go__bar (.go-side x2: name, captures, komi, score), .zb > svg.go-board, .go__actions (pass / accept / resume), .go__end.
+   Today: .go-board max-inline-size min(760px, var(--gf-b)) (renderer.css:16). */
+.fp-go { --fp-bga: 520px; --fp-ar: 1; }
+.fp-go .go-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+.fp-go .tbl-rail .go__bar { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); }
+.fp-go .tbl-dock .go__actions { display: flex; gap: 6px; flex: none; }
+.fp-go .tbl-dock .go__actions .bgv-btn { inline-size: auto; }
+@media (max-width: 899px) { .fp-go .go-board { inline-size: 100%; } }

@@ -1,0 +1,15 @@
+# Ludo, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/986e3068-934e-4071-9a54-fe81bc47b3b7 (active), harness on robots.txt)
+# key | page | cards (count@w x h) | board (svg rect; vis = visible fraction once scrolled to; obs = covered) | rail | tabs visible at the bottom | inner scrollers (log excluded) | rule 2
+before-2560x1215 | page 1215 | piece 8@36, die 72 | board 560x560 | rail 296 static | inner 0 | PASS (rule 2), but board 560 < BGA 700
+before-1920x1080 | page 1080 | piece 8@36, die 72 | board 560x560 at 991,259 | rail 296 static | inner 0 | PASS (rule 2), board 560 < BGA 700
+before-1440x900 | page 1103 | piece 8@36, die 72 | board 560x560 at 511,72 | rail 296 static | inner 0 | PASS (rule 2), board 560 < BGA 700
+after-2560x1215 | page 1215 | piece 8@70, die 84 | board 1095x1095 vis 1 obs 0 | rail 240 sticky | inner 0 | PASS
+after-1920x1080 | page 1080 | piece 8@61, die 84 | board 960x960 vis 1 obs 0 (side 236 at x 1342) | rail 240 sticky | inner 0 | PASS
+after-1440x900 | page 900 | piece 8@47, die 84 | board 741x741 vis 1 obs 0 | rail 240 sticky | inner 0 | PASS
+after-768x1024 [صفحه] | page 1202 | piece 8@47, die 64 | board 727x727 vis 1 obs 0 | tabs visible | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | board hidden (tab) | tabs visible | inner 0 | PASS
+after-390x844 [صفحه] | page 848 | piece 8@24, die 64 | board 373x373 vis 1 obs 0 | tabs visible | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | board hidden (tab) | tabs visible | inner 0 | PASS
+# fix during the run (shared): the shell's tab rule `.fp-gd .fp-tab-off` lost to the game proof's `display:flex !important` on .ld-main, so the board also showed in the players tab (page 1367 / 1013). Now `html.fp-gd body .fp-tab-off.fp-tab-off` (shared/gd-shell.css:50); tablet and phone re-run: PASS, players tab page 1024 / 844.
+# note: phone board 373 (BGA 385 on a real phone): the harness iframe has a 15 px classic scrollbar (page width 375). Real phones have an overlay scrollbar, so the board is 388-390 there.
+# hover: the live renderer has no piece preview (REPORT L5); hoverOnTop is vacuous.

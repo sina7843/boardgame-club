@@ -1,0 +1,16 @@
+# Camel Up, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/928e4230-1b76-48eb-b2b8-fde9ff3c0229 (active), harness on robots.txt). Reference: BGA Ludo frame (Downforce not captured).
+# key | page | board (.cu__track; vis once scrolled to) | bets row | cards (leg tiles, camels) | rail | hover | rule 2
+before-2560x1215 | page 1215 | track not tagged whole | leg 5@45x64, camel 5@61 | FAIL boardWhole, noOverlap (live today)
+before-1920x1080 | page 1080 | same | FAIL boardWhole, noOverlap
+before-1440x900 | page 1114 | same | FAIL boardWhole, noOverlap
+after-2560x1215 | page 1265 | track 1594x923 vis 1 | bets 2181x161 | leg 5@120x131, camel 7@120 | rail 240 sticky | pop inline-end, translate none, on body | PASS
+after-1920x1080 | page 1080 | track 1249x723 vis 1 | bets 1556x161 at y 880 (first screen) | leg 5@120x131, camel 7@94 | rail 240 sticky | pop inline-end | PASS
+after-1440x900 | page 900 | track 772x447 vis 1 (= art floor) | bets 1076x161 at y 604 | leg 5@120x131, camel 7@61 | rail 240 sticky | pop inline-end | PASS
+after-768x1024 [مسیر] | page 1024 | track 742x430 vis 1 | camel 5@61 | tabs visible | PASS
+after-768x1024 [شرط‌ها] | page 1056 | leg 5@104x117 | tabs visible | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | PASS
+after-390x844 [مسیر] | page 866 | track 373x216 vis 1 | tabs visible | PASS
+after-390x844 [شرط‌ها] | page 1060 | leg 5@109x117 | tabs visible | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | PASS
+# fixes during the run: shared tab rule (see Ludo); phone track bled over the 8 + 4 px gutters (was 349 at 390, now 373; fit-proof.css end).
+# the camel stack overlap is inside the tagged board (leader: allowed).

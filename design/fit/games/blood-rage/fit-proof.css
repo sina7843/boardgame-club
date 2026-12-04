@@ -1,0 +1,116 @@
+/* Blood Rage v2 fit proof (REDESIGN-BGA.md, CP1+CP2 passed 2026-11-27), injected into the live tutorial table.
+   BGA structure: ONE top row (GameBar + status, D1) -> map box 80dvh -> ONE card row (draft pick + hand, 150x230) ->
+   clan sheets (BGA #br_clansheets, 150x230) ; sticky rail (players, then the log feed; the tutorial card at its foot).
+   The PAGE scrolls like BGA; no component scrolls inside itself (rule 2). fit-proof.js sets --fp-* from measurements. */
+@media (min-width: 900px) {
+  .tbl-screen--blood-rage { min-block-size: 0; align-items: start; }
+  .tbl-screen--blood-rage > .tbl-top { position: sticky; inset-block-start: 0; z-index: 30; }
+  /* rail: sticky like BGA; player cards, then the log as a feed; the tutorial card is pinned under it by fit-proof.js */
+  .tbl-screen--blood-rage > .tbl-rail { position: sticky; inset-block-start: calc(var(--gamebar-h) + 12px); align-self: start;
+    max-block-size: calc(100dvh - var(--gamebar-h) - 24px - var(--fp-dock, 0px)); overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+  .tbl-screen--blood-rage > .tbl-rail > * { flex: none; }
+  .tbl-screen--blood-rage > .tbl-rail > .tbl-moves { flex: 1 1 auto; min-block-size: 0; block-size: auto !important; max-block-size: none !important; overflow-y: auto; overscroll-behavior: contain; }
+  .tbl-screen--blood-rage > .tbl-dock { position: fixed; z-index: 29; margin: 0; }
+  .tbl-screen--blood-rage > .tbl-dock .bgv-btn { inline-size: auto; flex: 0 0 auto; }
+  /* tutorial card (leader rule 2026-11-28, as Ark Nova): collapsed = step title + «بیشتر ▾» (fit-proof.js adds the toggle);
+     expanded = the step text, at most a third of the viewport; it may scroll there (guidance, like the log). The prompt
+     «حرکت با شماست» is dropped: the status bar says it */
+  .tbl-screen--blood-rage > .tbl-dock { padding: 8px 10px; gap: 6px; }
+  .tbl-screen--blood-rage > .tbl-dock .bgv-actiondock__prompt { display: none; }
+  .tbl-screen--blood-rage > .tbl-dock .tbl-tutorial { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .tbl-screen--blood-rage > .tbl-dock .tbl-tutorial > p { flex-basis: 100%; margin: 0; }
+  .tbl-screen--blood-rage > .tbl-dock .tbl-tutorial:not(.fp-open) > p { display: none; }
+  .tbl-screen--blood-rage > .tbl-dock .tbl-tutorial.fp-open { max-block-size: 33dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .tbl-screen--blood-rage > .tbl-dock .fp-more { margin-inline-start: auto; }
+  /* D1: the status bar sits in the GameBar row, between the title and the table buttons (fit-proof.js measures the gap) */
+  .tbl-screen--blood-rage .bdr-top { display: none; }
+  .tbl-screen--blood-rage .bdr-bar { position: fixed; z-index: 31; inset-block-start: var(--fp-bar-top, 12px); left: var(--fp-bar-l, 400px); inline-size: var(--fp-bar-w, 1200px);
+    block-size: var(--gamebar-h); margin: 0; padding: 0 8px; background: none; box-shadow: none; border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
+  .tbl-screen--blood-rage .bdr-bar__row { flex-wrap: nowrap; justify-content: center; gap: 8px; min-inline-size: 0; }
+  .tbl-screen--blood-rage .bdr-bar__text { flex: 0 1 auto; min-inline-size: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .tbl-screen--blood-rage .bdr-bar__row > .bgv-btn { flex: none; white-space: nowrap; }
+  .tbl-screen--blood-rage .bdr-bar__row > .bdr-bar__clock { flex: none; }
+  /* the cost/effect note (and the tutorial nudge) hangs under the top row as a plate over the map's sea */
+  .tbl-screen--blood-rage .bdr-bar__note { position: absolute; inset-block-start: calc(100% + 18px); left: 50%; transform: translateX(-50%); inline-size: max-content;
+    max-inline-size: min(880px, 100%); margin: 0; padding: 3px 12px; border-radius: var(--radius-pill); background: rgba(10, 12, 16, .82); color: #FFFFFF; font-size: 13px; line-height: 1.7; text-align: center; }
+  /* game column: map box, then ONE card row (draft zone + hand zone side by side), then the clan sheets */
+  .tbl-screen--blood-rage .bdr-main { flex-direction: row; flex-wrap: wrap; gap: 26px 8px; align-items: stretch; }
+  .tbl-screen--blood-rage .bdr-main > * { flex: 1 0 100%; min-inline-size: 0; }
+  /* MAP BOX = BGA #o-map (80vh there; 82dvh here so the board can fill the box exactly, no overflow: island = 0.9325 x 82 = 76.5% of the viewport height, BGA ~76.7%) */
+  .tbl-screen--blood-rage .bdr-mapbox { --mh: 82dvh; }
+  .tbl-screen--blood-rage .bdr-mapbox:not(.is-zoomed) .bdr-map { inline-size: min(100%, 82dvh); top: 50%; transform: translate(-50%, -50%); }
+  .tbl-screen--blood-rage .bdr-mapbox.is-zoomed .bdr-map { inline-size: calc(min(100%, 82dvh) * var(--zoom, 1)); }
+  .tbl-screen--blood-rage .bdr-mapbox__logo { inline-size: clamp(110px, 7vw, 180px); }
+  /* CARD ROW: BGA #o-draft + #o-hand in one row, cards 150x230; the zone titles become legends on the row's top edge */
+  .tbl-screen--blood-rage .bdr-main > .bdr-draftzone,
+  .tbl-screen--blood-rage .bdr-main > .bdr-handzone { flex: 0 1 auto; position: relative; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; padding: 16px 10px 10px; margin-block-start: -18px; }
+  .tbl-screen--blood-rage .bdr-main > .bdr-handzone { flex-grow: 1; }
+  .tbl-screen--blood-rage .bdr-draftzone > .bdr-ztitle,
+  .tbl-screen--blood-rage .bdr-handzone > .bdr-ztitle { position: absolute; inset-block-start: 0; inset-inline-start: 10px; transform: translateY(-50%); margin: 0; padding: 1px 10px;
+    border-radius: var(--radius-pill); background: rgba(10, 12, 16, .82); color: #FFFFFF; font-size: 12.5px; line-height: 1.6; white-space: nowrap; z-index: 2; }
+  .tbl-screen--blood-rage .bdr-draftzone > .bdr-zsub { display: none; }
+  .tbl-screen--blood-rage .bdr-handzone > .bdr-zsub { align-self: center; margin: 0; writing-mode: vertical-rl; font-size: 12px; }
+  .tbl-screen--blood-rage .bdr-draftzone .bdr-hand,
+  .tbl-screen--blood-rage .bdr-handzone .bdr-hand { flex-wrap: wrap; gap: 6px; padding: 0; justify-content: flex-start; }
+  .tbl-screen--blood-rage .bdr-hand .bdr-card { --cw: 150px !important; }
+  /* CLAN SHEETS (BGA): already 150x230, 9 per row from 1360 px of column (renderer.css @container), else 5 + 4 */
+  .tbl-screen--blood-rage .bdr-sheetszone { overflow: visible; }
+  /* hover tips: the in-place tip is replaced by a portal clone placed with bgvPlaceLayer (fit-proof.js) */
+  .tbl-screen--blood-rage .bdr-tip { display: none !important; }
+}
+/* L / M tier (900-1799), D2: BGA's 240 rail; compact player cards so the log keeps room */
+@media (min-width: 900px) and (max-width: 1799px) {
+  .tbl-screen--blood-rage { --rail-w: 240px; }
+  .tbl-screen--blood-rage .bdr-mapbox__logo { display: none; }
+  .tbl-screen--blood-rage .bdr-bar__text { font-size: 14px; }
+  /* live 1440: the status text lacked 150 px; the GameBar meta line (table type, timer, connection) and the Latin name move to the ⋮ menu */
+  .tbl-screen--blood-rage .bgv-gamebar__meta, .tbl-screen--blood-rage .bgv-gamebar__latin { display: none; }
+}
+/* phones / tablet (< 900): the renderer's tabs (map / hand / my clan / players, rule 5); the map tab fits above the fixed
+   dock. F4 (re-check 2026-11-29): the tab bar must stay; only the language toggle leaves .bdr-top (it moves to the GameBar ⋮) */
+@media (max-width: 899px) {
+  .tbl-screen--blood-rage .bdr-top .bdr-lang { display: none; }
+  .tbl-screen--blood-rage .bdr-top .bdr-tabs { flex: 1 1 100%; }
+  .tbl-screen--blood-rage .bdr-chip small { white-space: normal; overflow: visible; text-overflow: clip; }
+  .tbl-screen--blood-rage .bdr-mapbox { aspect-ratio: auto; block-size: auto; margin-inline: auto;
+    inline-size: min(100%, calc(100dvh - var(--fit-above, 200px) - var(--fit-dock-h, 112px) - 8px + 64px)); }
+  .tbl-screen--blood-rage .bdr-mapbox { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px; padding: 8px; }
+  .tbl-screen--blood-rage .bdr-mapbox > *:not(.bdr-map) { position: static; transform: none; inset: auto; }
+  .tbl-screen--blood-rage .bdr-mapbox__tools { order: 1; display: flex; gap: 6px; }
+  .tbl-screen--blood-rage .bdr-mapbox__tools .bdr-mapbtn:first-child { display: inline-flex; }
+  .tbl-screen--blood-rage .bdr-mapbox__bottom { order: 2; }
+  .tbl-screen--blood-rage .bdr-pager { order: 4; display: flex; margin-inline-start: auto; }
+  .tbl-screen--blood-rage .bdr-mapbox::after { content: ""; order: 5; flex-basis: 100%; block-size: 0; }
+  .tbl-screen--blood-rage .bdr-mapbox .bdr-map { order: 6; position: relative; left: auto; top: auto; transform: none; margin-inline: auto;
+    inline-size: min(100% - 0px, calc(100dvh - var(--fit-above, 200px) - var(--fit-dock-h, 112px) - 8px - 64px)); }
+  /* rule 2: a long tab (hand, clan) lets the page scroll; no zone scrolls inside itself */
+  .tbl-screen--blood-rage .bdr-sheetszone, .tbl-screen--blood-rage .bdr-handzone { overflow: visible; max-block-size: none; }
+  /* tab cards as large as the tab allows: zones lose 6 px of side padding; clan-sheet slots fill their columns */
+  .tbl-screen--blood-rage .bdr-handzone, .tbl-screen--blood-rage .bdr-draftzone, .tbl-screen--blood-rage .bdr-sheetszone { padding-inline: 8px; }
+  .tbl-screen--blood-rage .bdr-sheetszone .bdr-slot { inline-size: 100%; }
+  .tbl-screen--blood-rage .bdr-sheetszone .bdr-slot.is-void { display: none; }
+  /* the renderer's action bar is fixed at the bottom on phone/tablet: reserve its height so the tutorial card's buttons
+     can scroll clear of it (live 768: «از اول / رد کردن آموزش» were covered) */
+  .tbl-screen--blood-rage { padding-block-end: calc(var(--fit-dock-h, 128px) + 8px); }
+}
+/* phone (< 600): 8 px page gutters; hand / draft in 3 full-width columns (was 3 x 104 max), clan sheet 3 columns */
+@media (max-width: 599px) {
+  .tbl-screen--blood-rage { padding: 8px; }
+  .tbl-screen--blood-rage .tbl-felt { padding: 0; }
+  .tbl-screen--blood-rage .bdr-hand { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tbl-screen--blood-rage .bdr-sheetszone .bdr-slots { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px; }
+  /* live 390: the app <main> kept 16 px gutters on each side; the table uses the full width (GLOBAL-SPEC §2: 8 px) */
+  main:has(.tbl-screen--blood-rage) { padding-inline: 0; }
+  .tbl-screen--blood-rage .bdr-sheetszone, .tbl-screen--blood-rage .bdr-sheetszone .bdr-sheet { padding-inline: 4px; }
+  .tbl-screen--blood-rage .bdr-handzone, .tbl-screen--blood-rage .bdr-draftzone { padding-inline: 6px; }
+  .tbl-screen--blood-rage .bdr-hand { gap: 8px 6px; }
+}
+/* tablet (600-899): keep the renderer column at most 700 px wide so its @container (max-width: 700px) tab layout holds
+   (F4: narrower gutters pushed it past 700 and the tabs vanished); BGA-size cards: hand 4 x 150, clan sheet 5 + 4 */
+@media (min-width: 600px) and (max-width: 899px) {
+  .tbl-screen--blood-rage .bdr-wrap { max-inline-size: 700px; margin-inline: auto; }
+  .tbl-screen--blood-rage .bdr-hand { grid-template-columns: repeat(4, minmax(0, 150px)); }
+  .tbl-screen--blood-rage .bdr-sheetszone .bdr-slots { grid-template-columns: repeat(5, minmax(0, 150px)) !important; justify-content: center; }
+}
+@media (max-width: 899px) and (min-width: 600px) { .tbl-screen--blood-rage { --fit-above: 210px; --fit-dock-h: 128px; } }
+@media (max-width: 599px) { .tbl-screen--blood-rage { --fit-above: 250px; --fit-dock-h: 110px; } }

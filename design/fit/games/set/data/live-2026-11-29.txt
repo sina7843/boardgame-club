@@ -1,0 +1,9 @@
+# Set, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/aa698f1e-...). Columns as in sushi-go/data. No sets found yet at step 0 (found null: CSS-only).
+before-2560x1215 | page 1215 | table 12@124x154 | rail 296 | PASS (rule 2 already holds live; layout not BGA-like, rail 296)
+before-1920x1080 | page 1159 | table 12@124x154 | rail 296 | PASS
+before-1440x900 | page 1210 | table 12@124x154 | rail 296 | PASS
+after-2560x1215 | page 1273 | table 12@176x218 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1144 | table 12@150x186 (ref Point Salad 100x140) | rail 240 sticky | pop closed by a scroll event before the measure (same runner timing as Scout) | inner 0 | PASS
+after-1440x900 | page 975 | table 12@116x144 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-768x1024 [میز | ست‌ها | بازیکنان] | table 12@150x186 | tabs visible | PASS x3
+after-390x844 [میز | ست‌ها | بازیکنان] | table 12@99x123 | tabs visible | PASS x3

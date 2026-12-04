@@ -1,0 +1,24 @@
+/* Hive v2 fit proof (CP2 passed). No BGA capture; v1 note (BGA spectator 953550088): the play surface fills the game column
+   and each player's reserve sits in their rail panel. Ours (leader-approved at CP2): a full-column play surface (aspect 1.6,
+   as large as the first screen allows, never below 900), both reserves at the top of the rail; on phone the reserves sit
+   right under the board.
+   Live DOM (games/hive/src/renderer.tsx:139-201, tutorial = !framed): .hv > .turn, .hv-reserve.hv-reserve--small (the
+   opponent's, before the board), .zb > svg.hv-board (viewBox fitted to the hive, :104-111), .hv-reserve (yours, buttons,
+   after the board), .hv__note, .hv__end.
+   Config moves: your reserve, then the opponent's -> top of the rail (yours first).
+   The svg letterboxes its fitted viewBox inside the 1.6 box; a young hive therefore shows large tiles. Capping a hex at
+   ≈98 px needs a minimum viewBox width in code (HV3), not CSS. */
+.fp-hive { --fp-bga: 900px; --fp-ar: 1.6; }
+.fp-hive .hv-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; aspect-ratio: 1.6; min-block-size: 0; max-block-size: none; border-radius: 10px; background: var(--felt, #234156); }
+/* reserves in the rail: a heading from the group's own aria-label, 36 px items (32 for the opponent's) */
+.fp-hive .tbl-rail .hv-reserve { justify-content: flex-start; gap: 8px; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); }
+.fp-hive .tbl-rail .hv-reserve::before { content: attr(aria-label); flex-basis: 100%; font-size: 13px; font-weight: 800; color: var(--heading); text-align: start; }
+.fp-hive .tbl-rail .hv-reserve__item { inline-size: 36px; block-size: 36px; background: var(--surface-sunken); }
+.fp-hive .tbl-rail .hv-reserve--small .hv-reserve__item { inline-size: 32px; block-size: 32px; }
+.fp-hive .tbl-rail button.hv-reserve__item[aria-pressed="true"] { box-shadow: none; outline: 3px solid var(--selected); outline-offset: 2px; }
+.fp-hive .gd-pop .hv-reserve__item { inline-size: 120px; block-size: 120px; }
+.fp-hive .gd-pop .hv-reserve__n { display: none; }
+@media (max-width: 899px) {
+  .fp-hive .hv-board { inline-size: 100%; aspect-ratio: 1; }
+  .fp-hive .tbl-rail .hv-reserve:not(.hv-reserve--small) .hv-reserve__item { inline-size: 54px; block-size: 54px; }
+}

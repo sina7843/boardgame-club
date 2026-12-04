@@ -1,0 +1,80 @@
+/* Century v2 on the live DOM (structural ref: Splendor; CP2 passed): ONE sand market board (order row + merchant row,
+ * cards 124×172, Splendor 124×164) and, UNDER it, the own zone on a white card (caravan 2×5, stats, hand + played).
+ * The two surfaces are .ct::before/::after on the grid (live has no wrapper). Opponents and the in-felt turn pill are hidden
+ * (rail and merged bar). Card interiors are sized in em so the hover clone scales. */
+.fp-century .ct-card, .fp-century .ct-order { box-sizing: border-box; font-size: 16px; gap: .35em; padding: .5em; border-radius: 10px; }
+.fp-century .ct-card small { font-size: .95em; font-weight: 900; }
+.fp-century .ct-card .ct-spice, .fp-century .ct-order .ct-spice { inline-size: 1.75em; block-size: 1.75em; }
+.fp-century .ct-card .ct-cube { inline-size: 1.75em; block-size: 1.75em; }
+.fp-century .ct-card .ct-cubes { gap: .15em; max-inline-size: 6.8em; }
+.fp-century .ct-card .ct-trade b { font-size: 1.2em; line-height: 1; }
+.fp-century .ct-card .ct-up { font-size: 1.5em; }
+.fp-century .ct-order__pts { font-size: 2.1em; line-height: 1; }
+.fp-century .ct > .turn { display: none; }
+.fp-century .ct-pl:not(.ct-pl--me), .fp-century .ct-pl--me > .ct-pl__head { display: none; }
+.fp-century .ct-slot { inline-size: var(--fp-cw, 124px); flex: none; align-content: start; row-gap: 6px; }
+.fp-century .ct-slot > .ct-card, .fp-century .ct-slot > .ct-order { inline-size: var(--fp-cw, 124px); block-size: var(--fp-ch, 172px); min-block-size: 0; }
+.fp-century .ct-slot .ct-coin { inset-block-start: 4px; inset-inline-end: 4px; min-inline-size: 34px; block-size: 34px; font-size: 13px; }
+.fp-century .ct-slot .ct-coin--silver { inset-inline-end: auto; inset-inline-start: 4px; }
+.fp-century .ct-on { justify-self: center; padding: 2px 4px; background: rgb(90 58 18 / .18); }
+.fp-century .ct-on .ct-cube { inline-size: 20px; block-size: 20px; }
+.fp-century .ct-cost { font-size: 13px; font-weight: 800; color: #5A3A12; }
+/* rows: LTR like the board (first, free merchant on the left), labels as ::before */
+.fp-century .ct__orders, .fp-century .ct__market { direction: ltr; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px 14px; box-sizing: border-box; inline-size: 100%; max-inline-size: none; }
+.fp-century .ct__orders > *, .fp-century .ct__market > * { direction: rtl; }
+.fp-century .ct__orders::before, .fp-century .ct__market::before { flex-basis: 100%; direction: rtl; font-size: 13.5px; font-weight: 900; color: #5A3A12; text-align: start; }
+.fp-century .ct__orders::before { content: 'کارت‌های سفارش (امتیاز)'; }
+.fp-century .ct__market::before { content: 'کارت‌های تاجر · برای کارت دوم به بعد، روی هر کارتِ قبلی یک ادویه بگذارید'; }
+/* own zone */
+.fp-century .ct__players { display: contents; }
+.fp-century .ct-pl--me { grid-column: 1; background: none; box-shadow: none; padding: 0; color: #3A2410; }
+.fp-century .ct-pl--me .ct-pl__board { justify-content: flex-start; align-items: flex-start; gap: 20px; }
+.fp-century .ct-pl--me .ct-pl__card { padding: 10px 12px 12px; }
+.fp-century .ct-pl--me .ct-pl__cap { font-size: 14px; }
+.fp-century .ct-pl--me .ct-cv { grid-template-columns: repeat(5, 44px); gap: 6px; }
+.fp-century .ct-pl--me .ct-cv__slot { inline-size: 44px; block-size: 44px; border-radius: 8px; }
+.fp-century .ct-pl--me .ct-cv__slot .ct-spice { inline-size: 36px; block-size: 36px; }
+.fp-century .ct-pl--me .ct-pl__side { align-self: center; justify-items: start; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #FFF4D6; box-shadow: inset 0 0 0 2px #B58B3A; color: #3A2410; font-size: 14px; }
+.fp-century .ct-pl--me .ct-pl__side b, .fp-century .ct-pl--me .ct-pl__coins small, .fp-century .ct-pl--me .ct-pl__cards { color: #3A2410; }
+.fp-century .ct-pl--me .ct-pl__coins .ct-coin { min-inline-size: 30px; block-size: 30px; }
+.fp-century .ct__me { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: 14px; border: 0; padding: 0; color: #3A2410; }
+.fp-century .ct__me::before { content: 'دست شما'; flex-basis: 100%; font-size: 15px; font-weight: 900; color: #2A1A08; text-align: start; }
+.fp-century .ct__hand { display: contents; }
+.fp-century .ct__tool, .fp-century .ct__actions { flex-basis: 100%; justify-content: flex-start; }
+.fp-century .ct__tool { order: 1; background: #F4EAD6; color: #3A2410; }
+.fp-century .ct__actions { order: 2; }
+.fp-century .ct__actions:empty { display: none; }
+.fp-century .ct__played { display: contents; opacity: 1; }
+.fp-century .ct__played > small { display: none; }
+.fp-century .ct__played > span { flex: none; opacity: .5; }
+.fp-century .ct__played .ct-card { inline-size: var(--fp-cw, 124px); block-size: var(--fp-ch, 172px); min-block-size: 0; }
+@media (min-width: 900px) {
+  .fp-century .ct { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); row-gap: 0; text-align: center; }
+  .fp-century .ct::before, .fp-century .ct::after { content: ''; grid-column: 1; z-index: -1; border-radius: var(--radius-md); }
+  .fp-century .ct::before { grid-row: 1 / 3; background: radial-gradient(ellipse at 50% 30%, #F3E3C2 0, #E4C99A 70%, #D6B582 100%); box-shadow: var(--shadow-card); }
+  .fp-century .ct::after { grid-row: 3 / 5; margin-block-start: 16px; background: #FFFDF8; box-shadow: var(--shadow-card), inset 0 0 0 1px rgb(90 58 18 / .18); }
+  .fp-century .ct__orders, .fp-century .ct__market, .fp-century .ct__me { grid-column: 1; }
+  .fp-century .ct__orders { grid-row: 1; padding: 24px 24px 8px; }
+  .fp-century .ct__market { grid-row: 2; padding: 8px 24px 28px; }
+  .fp-century .ct-pl--me { grid-row: 3; margin-block-start: 16px; padding: 18px 20px 6px; }
+  .fp-century .ct__me { grid-row: 4; padding: 10px 20px 20px; }
+}
+/* tablet / phone: «بازار» (both rows) · «کاروان و دست» (caravan, stats, hand) */
+@media (max-width: 899px) {
+  .fp-century .ct { color: #3A2410; }
+  .fp-century .ct__orders, .fp-century .ct__market { padding: 12px 8px; border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 30%, #F3E3C2 0, #E4C99A 70%, #D6B582 100%); }
+  .fp-century .ct-pl--me, .fp-century .ct__me { padding: 10px; border-radius: var(--radius-md); background: #FFFDF8; box-shadow: inset 0 0 0 1px rgb(90 58 18 / .18); }
+  .fp-century[data-fp-tab="market"] .ct__players, .fp-century[data-fp-tab="market"] .ct__me { display: none; }
+  .fp-century[data-fp-tab="mine"] .ct__orders, .fp-century[data-fp-tab="mine"] .ct__market { display: none; }
+  .fp-century .ct__me { justify-content: center; gap: 12px 10px; }
+}
+@media (max-width: 599px) {
+  .fp-century .ct { --fp-cw: 108px; --fp-ch: 150px; }
+  .fp-century .tbl-felt { padding: 2px; }
+  .fp-century .ct__orders, .fp-century .ct__market { gap: 10px 6px; padding-inline: 4px; }
+  .fp-century .ct__me { gap: 10px 6px; padding-inline: 4px; }
+  .fp-century .ct-card, .fp-century .ct-order { font-size: 14px; }
+  .fp-century .ct-pl--me .ct-cv { grid-template-columns: repeat(5, 40px); }
+  .fp-century .ct-pl--me .ct-cv__slot { inline-size: 40px; block-size: 40px; }
+  .fp-century .ct-pl--me .ct-cv__slot .ct-spice { inline-size: 32px; block-size: 32px; }
+}

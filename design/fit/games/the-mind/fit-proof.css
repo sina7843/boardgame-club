@@ -1,0 +1,66 @@
+/* The Mind v2 fit proof (CP1 + CP2 passed). Not on BGA; stand-in BGA «Hanabi» (teammates' hands top / left / right,
+   clue-token box top-right, central table, discard bottom-left, own hand bottom centre; hand cards 81x232).
+   Our artboard: teammates' face-down hands on 3 sides (backs 84x118, a column on the sides), lives + stars box top-right,
+   centre = level + this level's pile, cards out bottom-left, your hand bottom centre; hand + top card 150x201 (176 at
+   >=2400, 128 below 1800).
+   Live DOM (games/the-mind/src/renderer.tsx:58-107, tutorial = !framed): .tmd > [.turn] section.tmd__center(.tmd__hud(level,
+   lives, stars) + .tmd__pile(top .tmd-card--lg + .tmd__under) + [p.tmd__note]) ul.tmd__team(li.tmd-mate: name, backs, vote)
+   section.tmd__me(.tmd__hand(.tmd-card md + sm) + .tmd__actions). .tmd__center and .tmd__team are display:contents on
+   desktop, so hud / pile / note / mates sit in one 3-column grid [side | centre | side] (LTR). One teammate = top; two =
+   left + right; three = left, top, right (artboard 4p). Every hand card is the tier size (live: first 84, others 64).
+   Tutorial step 0 (2p): level 1 of 1, your hand 9 47 50 80 85, teammate 4 backs, 2 lives, 1 star, empty pile. */
+.fp-the-mind .gd-pop .tmd-card { inline-size: var(--zoom-w); }
+@media (min-width: 900px) {
+  .fp-the-mind .tmd { --tw: 150px; --bw: 84px; direction: ltr; grid-template-columns: minmax(0, 1fr) fit-content(860px) minmax(0, 1fr); align-items: start; gap: 12px; padding: 0; border-radius: 0; color: var(--text); text-align: start; }
+  .fp-the-mind .tmd > * { justify-self: stretch !important; }
+  .fp-the-mind .tmd__center, .fp-the-mind .tmd__team { display: contents; }
+  /* lives + stars box, top-right (BGA clue-token box), with the level */
+  .fp-the-mind .tmd__hud { grid-column: 3; grid-row: 1; justify-self: end !important; direction: rtl; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; inline-size: min(400px, 100%); box-sizing: border-box; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); font-size: 14px; }
+  .fp-the-mind .tmd__level { display: flex; align-items: baseline; gap: 6px; }
+  .fp-the-mind .tmd__level b { font-size: 30px; font-weight: 900; }
+  .fp-the-mind .tmd__hud small { color: var(--text-muted); font-size: 13px; }
+  .fp-the-mind .tmd__hud .tmd-ico { inline-size: 36px; block-size: 36px; }
+  /* centre (BGA central table): this level's pile */
+  .fp-the-mind .tmd__pile { grid-column: 2; grid-row: 2; align-content: center; justify-items: center; gap: 8px; min-block-size: calc(var(--tw) * 1.34 + 64px); box-sizing: border-box; padding: 14px; border-radius: var(--radius-md); background: var(--felt); box-shadow: var(--shadow-card); }
+  .fp-the-mind .tmd__under, .fp-the-mind .tmd__empty { color: var(--felt-ink); font-size: 14px; }
+  /* cards out this level (BGA discard zone, bottom-left) */
+  .fp-the-mind .tmd__note { grid-column: 1; grid-row: 3; align-self: end; justify-self: start !important; max-inline-size: 100%; box-sizing: border-box; direction: rtl; font-size: 14px; }
+  /* teammates (BGA hands top / left / right): face-down backs, a row on top and a column at the sides */
+  .fp-the-mind .tmd-mate { direction: rtl; gap: 6px; min-inline-size: 0; box-sizing: border-box; padding: 10px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-the-mind .tmd-mate:only-child { grid-column: 2; grid-row: 1; justify-self: center !important; }
+  .fp-the-mind .tmd-mate:nth-child(1):not(:only-child) { grid-column: 1; grid-row: 2; justify-self: start !important; }
+  .fp-the-mind .tmd-mate:nth-child(2):not(:last-child) { grid-column: 2; grid-row: 1; justify-self: center !important; }
+  .fp-the-mind .tmd-mate:nth-child(2):last-child, .fp-the-mind .tmd-mate:nth-child(3) { grid-column: 3; grid-row: 2; justify-self: end !important; }
+  .fp-the-mind .tmd-mate__name { color: var(--heading); font-size: 15px; font-weight: 900; }
+  .fp-the-mind .tmd-mate__cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; color: var(--text-muted); font-size: 13px; }
+  .fp-the-mind .tmd-mate:nth-child(1):not(:only-child) .tmd-mate__cards, .fp-the-mind .tmd-mate:nth-child(2):last-child .tmd-mate__cards, .fp-the-mind .tmd-mate:nth-child(3) .tmd-mate__cards { flex-direction: column; }
+  .fp-the-mind .tmd-mate__cards img { inline-size: var(--bw); border-radius: 6px; }
+  .fp-the-mind .tmd-mate__vote { font-size: 13px; color: var(--text-muted); }
+  /* your hand, bottom centre */
+  .fp-the-mind .tmd__me { grid-column: 2; grid-row: 3; direction: rtl; justify-items: stretch; gap: 10px; padding: 10px 14px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); }
+  .fp-the-mind .tmd__hand { direction: ltr; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--felt); }
+  .fp-the-mind .tmd .tmd-card--lg, .fp-the-mind .tmd__hand .tmd-card { inline-size: var(--tw); }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-the-mind .tmd { --tw: 128px; --bw: 76px; } }
+@media (min-width: 2400px) { .fp-the-mind .tmd { --tw: 176px; --bw: 96px; grid-template-columns: minmax(0, 1fr) fit-content(1000px) minmax(0, 1fr); } }
+/* phone + tablet tabs «میز | کارت‌های من | بازیکنان»: teammates + lives/stars + pile / hand + lives/stars + cards out / rail.
+   Hand 3 per row on phone (≈97 at 390), 150 on tablet; backs 34 (count only), 60 on tablet */
+@media (max-width: 899px) {
+  .fp-the-mind .tmd { --tw: min(120px, calc((100vw - 100px) / 3)); --bw: 34px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 0; border-radius: 0; color: var(--text); text-align: start; }
+  .fp-the-mind .tmd__team { order: -2; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .fp-the-mind .tmd-mate { direction: rtl; gap: 6px; padding: 8px; background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-the-mind .tmd-mate__name { color: var(--heading); font-size: 14.5px; font-weight: 900; }
+  .fp-the-mind .tmd-mate__cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; color: var(--text-muted); font-size: 13px; }
+  .fp-the-mind .tmd-mate__cards img { inline-size: var(--bw); border-radius: 4px; }
+  .fp-the-mind .tmd__me { order: -1; direction: rtl; justify-items: stretch; gap: 8px; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 2px var(--seat-1); }
+  .fp-the-mind .tmd__hand { direction: ltr; gap: 8px; padding: 10px; border-radius: var(--radius-sm); background: var(--felt); }
+  .fp-the-mind .tmd .tmd-card--lg, .fp-the-mind .tmd__hand .tmd-card { inline-size: var(--tw); }
+  .fp-the-mind .tmd__center { align-items: stretch; gap: 10px; }
+  .fp-the-mind .tmd__hud { direction: rtl; display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 8px 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); }
+  .fp-the-mind .tmd__level { display: flex; align-items: baseline; gap: 6px; }
+  .fp-the-mind .tmd__hud small { color: var(--text-muted); font-size: 12.5px; }
+  .fp-the-mind .tmd__pile { flex: 1 1 100%; min-block-size: 0; padding: 10px; border-radius: var(--radius-md); background: var(--felt); }
+  .fp-the-mind .tmd__under, .fp-the-mind .tmd__empty { color: var(--felt-ink); }
+  .fp-the-mind .tmd__note { direction: rtl; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .fp-the-mind .tmd { --tw: 150px; --bw: 60px; } }

@@ -1,0 +1,14 @@
+# Sealed Bids, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/aa089e22-..., harness on robots.txt). Columns as in sushi-go/data.
+# tutorial step 0: round 1 bid; no reveal yet (chip null: CSS-only)
+before-2560x1215 | page 1215 | tokens 5@60x60 | rail 296 | FAIL boardWhole
+before-1920x1080 | page 1080 | tokens 5@60x60 | rail 296 | FAIL boardWhole
+before-1440x900 | page 900 | tokens 5@60x60 | rail 296 | FAIL boardWhole
+after-2560x1215 | page 1215 | tokens 5@96x96 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | tokens 5@88x88 (ref For Sale coins 60) | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1440x900 | page 900 | tokens 5@88x88 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-768x1024 [مزایده] | page 1024 | tabs visible | inner 0 | PASS
+after-768x1024 [ژتون‌های من] | page 1024 | tokens 5@96x96 | tabs visible | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | inner 0 | PASS
+after-390x844 [مزایده] | page 844 | tabs visible | inner 0 | PASS
+after-390x844 [ژتون‌های من] | page 844 | tokens 5@93x93 | tabs visible | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | inner 0 | PASS

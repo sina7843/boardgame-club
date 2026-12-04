@@ -1,0 +1,38 @@
+/* Kingdomino v2 fit proof (CP1+CP2 passed). BGA (table 954739655): every kingdom side by side at ONE fixed size
+   (wrapping, never shrinking) | a 440 column = pick board «این دور | دور بعد» (dominoes 200x100 with kings) + info.
+   Ours: cells 100 (BGA 80) for every kingdom, own kingdom first; dominoes 200x100; same at every desktop size
+   (1920: kingdoms side by side, 1440: one per row; the artboard has no >=2400 / <=1599 variants).
+   Live DOM (games/kingdomino/src/renderer.tsx:199-240, tutorial = !framed):
+   .kd > [.turn] section.kd__lines > (.kd-line--cur, .kd-line--next > .kd-line__label + .kd-pick > .kd-dom[.kd-dom--img] + i.kd-king),
+   span.kd__deck; [.kd__tools > .kd__mine + 2 Buttons]; .kd__realm > section.kd-player--me, .kd__others > section.kd-player
+   (each .kd-player__head, .kd-kingdom > .kd-slot > .kd-sq, ul.kd-tally). */
+.fp-kingdomino .kd-tally { display: none; } /* tutorial-only tally (tsx:263-266); score stays in the head, crowns on the map */
+.fp-kingdomino .kd-kingdom .kd-sq { inline-size: var(--kd-c, 100px); block-size: var(--kd-c, 100px); border-radius: 3px; }
+.fp-kingdomino .kd-kingdom .kd-crowns { inset: 5px auto auto 5px; gap: 3px; }
+.fp-kingdomino .kd-kingdom .kd-crowns i { inline-size: 20px; block-size: 16px; }
+.fp-kingdomino .kd-player { padding: 10px; gap: 6px; }
+.fp-kingdomino .kd-player__head { font-size: 14.5px; }
+.fp-kingdomino .kd-player__head .kd-king { inline-size: 30px; block-size: 30px; }
+/* dominoes: 200x100 in the pick board and as «my domino» */
+.fp-kingdomino .kd-line .kd-dom--img img, .fp-kingdomino .kd__mine .kd-dom--img img { inline-size: var(--kd-d, 200px); }
+.fp-kingdomino .kd-dom.kd-dom--md .kd-sq.kd-sq--md { inline-size: calc(var(--kd-d, 200px) / 2); block-size: calc(var(--kd-d, 200px) / 2); }
+.fp-kingdomino .kd-line .kd-dom .kd-dom__n { position: absolute; inset: -8px -8px auto auto; translate: none; order: 0; margin: 0; display: grid; place-items: center; min-inline-size: 26px; block-size: 26px; border-radius: 13px; background: var(--surface); color: var(--heading); font-size: 13px; font-weight: 900; }
+.fp-kingdomino .kd-line i.kd-king { inset: auto; left: 50%; top: 50%; translate: -50% -50%; inline-size: 40px; block-size: 40px; border-width: 3px; }
+.fp-kingdomino .kd__lines { direction: rtl; display: grid; grid-template-columns: repeat(2, minmax(0, var(--kd-d, 200px))); justify-content: center; align-items: start; gap: 10px 16px; padding: 12px; border-radius: var(--radius-md); background: #3B2F22; }
+.fp-kingdomino .kd-line { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 12px; padding: 0; background: none; }
+.fp-kingdomino .kd-line__label { text-align: start; font-size: 13.5px; font-weight: 900; color: #F4ECDD; }
+.fp-kingdomino .kd-pick { padding: 0; }
+.fp-kingdomino .kd__deck { grid-column: 1 / -1; padding-block-start: 8px; border-block-start: 1px solid rgb(255 255 255 / 0.15); font-size: 13px; color: #CDBFA6; }
+@media (min-width: 900px) {
+  .fp-kingdomino .kd { direction: ltr; grid-template-columns: minmax(0, 1fr) 440px; grid-template-rows: auto auto 1fr; align-items: start; gap: 16px; }
+  .fp-kingdomino .kd > * { direction: rtl; justify-self: stretch; }
+  .fp-kingdomino .kd__realm { grid-column: 1; grid-row: 1 / 4; gap: 16px; }
+  .fp-kingdomino .kd__others { display: contents; }
+  .fp-kingdomino .kd__lines { grid-column: 2; grid-row: 1; box-sizing: border-box; inline-size: 440px; }
+  .fp-kingdomino .kd__tools { grid-column: 2; grid-row: 2; }
+}
+/* phone + tablet tabs «قلمروها | دومینوها | بازیکنان»: a 5-cell kingdom fits the tab width; pick board 2 columns */
+@media (max-width: 899px) {
+  .fp-kingdomino { --kd-c: min(100px, calc((100vw - 64px) / 5)); --kd-d: min(200px, calc((100vw - 64px) / 2)); }
+  .fp-kingdomino .kd__realm, .fp-kingdomino .kd__others { flex-direction: column; align-items: center; }
+}

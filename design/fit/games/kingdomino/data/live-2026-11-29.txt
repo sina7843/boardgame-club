@@ -1,0 +1,7 @@
+# Kingdomino, live CP3 run 2026-11-29 (tutorial /tables/c1d636ff-..., 2 players). Columns as in ticket-to-ride/data. BGA: kingdom cells 80, pick dominoes 200x100, 440 pick column.
+before-2560 / 1920 / 1440 | pick 8@120x46, my domino 88x46, my cells 32, rival cells 15 | rail 296 | FAIL boardWhole (and everything < BGA)
+after-2560x1215 | page 1215 | pick 8@200x102, my domino 204x104, cells 100 (mine and rival's) | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | pick 8@200x102, my domino 204x104, cells 100 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 1305 | pick 8@200x102, my domino 204x104, cells 100 (kingdoms stack, as BGA wraps) | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [قلمروها] page 1692, cells 100, my domino 204x104 / [دومینوها] pick 200x102 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [قلمروها] page 988, cells 65 (kingdom 325 vs BGA phone 295), my domino 167x86 / [دومینوها] pick 163x84 (BGA phone 110x55) / [بازیکنان] | tabs visible | inner 0 | PASS x3

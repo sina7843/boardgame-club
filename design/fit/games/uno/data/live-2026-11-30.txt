@@ -1,0 +1,14 @@
+# Uno, live CP3 run 2026-11-29T22:07:07Z (built-in browser pane, M3tiow, fresh tutorial /tables/0e4c0909-6e27-421b-9f4f-253ed17329ea, harness on robots.txt). Columns as in sushi-go/data.
+01:37:07 tutorial started (POST /api/tutorials/uno/start {restart:false} -> 200)
+01:39:24 harness loaded in the pane (one paste + decode + eval)
+01:40:12 before-2560x1215 | page 1215 | hand 5@74x110, top 122x169, draw 108x160, opponent box 72x56 | rail 296 | FAIL boardWhole, noOverlap
+01:40:12 after-2560x1215 | page 1215 | hand 5@150x209, top 190x251, draw 170x237, opponent box 300x76 | rail 240 sticky | pop inline-end | inner 0 | PASS
+01:40:33 before-1920x1080 | page 1218 | hand 5@74x110, top 122x169, draw 108x160 | rail 296 | FAIL boardWhole, noOverlap
+01:40:33 after-1920x1080 | page 1080 | hand 5@132x184 (ref Lost Cities 113x177), top 168x221, draw 150x209, opponent box 300x76 | rail 240 sticky | pop inline-end | inner 0 | PASS
+01:40:54 before-1440x900 | page 1218 | hand 5@74x110 | rail 296 | FAIL boardWhole, noOverlap
+01:40:54 after-1440x900 | page 900 | hand 5@120x167, top 148x195, draw 132x184 | rail 240 sticky | pop inline-end | inner 0 | PASS
+01:41:12 after-768x1024 [میز و دست] | page 1068 | hand 5@120x167, top 168x221, draw 150x209, opponent box 237x56 | tabs visible | inner 0 | PASS
+01:41:12 after-768x1024 [بازیکنان] | page 1024 | tabs visible | inner 0 | PASS
+01:41:38 after-390x844 [میز و دست] | page 1085 | hand 5@77x108, top 133x176, draw 119x166, opponent box 171x56 | tabs visible | inner 0 | PASS
+01:41:38 after-390x844 [بازیکنان] | page 844 | tabs visible | inner 0 | PASS
+01:41:38 tab closed. Tutorial is 2 players, so the 10-player wrap is artboard-proven (uno-10p).

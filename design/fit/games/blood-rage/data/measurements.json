@@ -1,0 +1,643 @@
+{
+ "_about": "Live tutorial /tables/be012954-f9e3-4a89-9c4b-4e1a65f7429c (Age 3, action, 2 players), Claude in Chrome as Metiow, 2026-11-27. Exact-size same-origin iframe harness (audit/inject.js, audit v2.1). Rects [x, y(page), w, h]. 'after' = fit-proof.css + fit-proof.js (map box 82dvh, board = box height). passV21: noPageScroll is n/a (rule 2), noInnerScroll = no component other than the log feed scrolls. The Chrome renderer froze while reading the remaining 'before' records; those rows use the v1 live measurements of the same build (workers/blood-rage/REPORT-blood-rage.md §2, main 665b380), which match this run at 2560x1215.",
+ "2560x1215-before": {
+  "source": "this run",
+  "docH": 2201,
+  "box": [
+   59,
+   208,
+   2145,
+   720
+  ],
+  "map": 700,
+  "island": 653,
+  "card": [
+   150,
+   230
+  ],
+  "hand": [
+   59,
+   942,
+   2145,
+   305
+  ],
+  "slot": [
+   150,
+   230
+  ],
+  "bar": [
+   59,
+   130,
+   2145,
+   64
+  ],
+  "rail": [
+   2216,
+   80,
+   300,
+   2109
+  ],
+  "dock": [
+   59,
+   1972,
+   2145,
+   217
+  ],
+  "rows_above_map": "GameBar 56 + .bdr-top 36 + .bdr-bar 64"
+ },
+ "2560x1440-before": {
+  "source": "v1 live",
+  "box": [
+   null,
+   null,
+   2145,
+   720
+  ],
+  "map": 700,
+  "island": 653,
+  "pageScroll": 761
+ },
+ "1920x1080-before": {
+  "source": "v1 live",
+  "box": [
+   null,
+   null,
+   1505,
+   720
+  ],
+  "map": 700,
+  "island": 653,
+  "pageScroll": 1121,
+  "docH": 2201
+ },
+ "1440x900-before": {
+  "source": "v1 live",
+  "box": [
+   null,
+   null,
+   1025,
+   720
+  ],
+  "map": 700,
+  "island": 653,
+  "pageScroll": 1806,
+  "docH": 2706,
+  "note": "map bottom at 918, 18 px below the window; Valhalla/discard/archive half cut"
+ },
+ "768x1024-before": {
+  "source": "v1 live",
+  "box": [
+   null,
+   null,
+   697,
+   697
+  ],
+  "map": 685,
+  "pageScroll": 434,
+  "note": "fixed bar over the bottom 37 px of the map"
+ },
+ "390x844-before": {
+  "source": "v1 live",
+  "box": [
+   null,
+   null,
+   334,
+   334
+  ],
+  "map": 322,
+  "pageScroll": 336
+ },
+ "2560x1215-after": {
+  "ready": true,
+  "docH": 2091,
+  "box": [
+   59,
+   80,
+   2145,
+   996
+  ],
+  "map": 996,
+  "island": 929,
+  "card": [
+   150,
+   230
+  ],
+  "slot": [
+   150,
+   230
+  ],
+  "bar": [
+   356,
+   12,
+   1827,
+   56
+  ],
+  "rail": [
+   2216,
+   80,
+   300,
+   506
+  ],
+  "dock": [
+   2216,
+   782,
+   300,
+   421
+  ],
+  "tip": {
+   "rect": [
+    1767,
+    839,
+    420,
+    254
+   ],
+   "side": "top",
+   "z": 55
+  },
+  "passV21_fails": [],
+  "inner_non_log": []
+ },
+ "2560x1440-after": {
+  "ready": true,
+  "docH": 2275,
+  "box": [
+   59,
+   80,
+   2145,
+   1181
+  ],
+  "map": 1181,
+  "island": 1101,
+  "card": [
+   150,
+   230
+  ],
+  "slot": [
+   150,
+   230
+  ],
+  "bar": [
+   356,
+   12,
+   1827,
+   56
+  ],
+  "rail": [
+   2216,
+   80,
+   300,
+   506
+  ],
+  "dock": [
+   2216,
+   1007,
+   300,
+   421
+  ],
+  "tip": {
+   "rect": [
+    1767,
+    1024,
+    420,
+    254
+   ],
+   "side": "top",
+   "z": 55
+  },
+  "passV21_fails": [],
+  "inner_non_log": []
+ },
+ "1920x1080-after": {
+  "ready": true,
+  "docH": 1980,
+  "box": [
+   59,
+   80,
+   1505,
+   886
+  ],
+  "map": 886,
+  "island": 826,
+  "card": [
+   150,
+   230
+  ],
+  "slot": [
+   150,
+   230
+  ],
+  "bar": [
+   356,
+   12,
+   1187,
+   56
+  ],
+  "rail": [
+   1576,
+   80,
+   300,
+   506
+  ],
+  "dock": [
+   1576,
+   647,
+   300,
+   421
+  ],
+  "tip": {
+   "rect": [
+    1127,
+    729,
+    420,
+    254
+   ],
+   "side": "top",
+   "z": 55
+  },
+  "passV21_fails": [],
+  "inner_non_log": []
+ },
+ "1440x900-after": {
+  "ready": true,
+  "docH": 2312,
+  "box": [
+   59,
+   80,
+   1085,
+   738
+  ],
+  "map": 738,
+  "island": 688,
+  "card": [
+   150,
+   230
+  ],
+  "slot": [
+   150,
+   230
+  ],
+  "bar": [
+   356,
+   12,
+   707,
+   56
+  ],
+  "rail": [
+   1156,
+   80,
+   240,
+   293
+  ],
+  "dock": [
+   1156,
+   369,
+   240,
+   519
+  ],
+  "tip": {
+   "rect": [
+    707,
+    581,
+    420,
+    254
+   ],
+   "side": "top",
+   "z": 55
+  },
+  "passV21_fails": [
+   "noClipped"
+  ],
+  "clipped": [
+   [
+    "p.bdr-bar__text",
+    150,
+    0,
+    "ellipsis"
+   ]
+  ],
+  "inner_non_log": [],
+  "fixed_after_run": "GameBar meta (≈270 px) + Latin name hidden at L (+≈176 px for the status text, 150 needed); tutorial card pinned under the rail only when it fits (here it squeezed the rail to 293 px), else it stays at the page bottom. Not re-measured: the Chrome renderer froze.",
+  "superseded_by": "1440x900-after-rerun"
+ },
+ "768x1024-after": {
+  "ready": true,
+  "docH": 3366,
+  "box": [
+   39,
+   201,
+   705,
+   814
+  ],
+  "map": 614,
+  "island": 573,
+  "bar": [
+   39,
+   76,
+   705,
+   111
+  ],
+  "dock": [
+   39,
+   3078,
+   705,
+   268
+  ],
+  "tip": {
+   "rect": [
+    297,
+    762,
+    420,
+    254
+   ],
+   "side": "top",
+   "z": 55
+  },
+  "passV21_fails": [],
+  "inner_non_log": []
+ },
+ "390x844-after": {
+  "ready": true,
+  "docH": 1260,
+  "box": [
+   39,
+   205,
+   327,
+   503
+  ],
+  "map": 311,
+  "island": 290,
+  "bar": [
+   15,
+   739,
+   375,
+   105
+  ],
+  "dock": [
+   39,
+   870,
+   327,
+   370
+  ],
+  "tip": {
+   "rect": [
+    23,
+    8,
+    351,
+    254
+   ],
+   "side": "inline-start",
+   "z": 55
+  },
+  "passV21_fails": [],
+  "inner_non_log": []
+ },
+ "bga_island": {
+  "2560x1215": 934,
+  "2560x1440": 1107,
+  "1920x1080": 830,
+  "1440x900": 692
+ },
+ "1440x900-after-rerun": {
+  "date": "2026-11-28",
+  "ready": true,
+  "box": [
+   59,
+   80,
+   1085,
+   738
+  ],
+  "island": 688,
+  "card": [
+   150,
+   230
+  ],
+  "slot": [
+   150,
+   230
+  ],
+  "bar": [
+   340,
+   12,
+   883,
+   56
+  ],
+  "barTextClip": 0,
+  "rail": [
+   1156,
+   80,
+   240,
+   506
+  ],
+  "pcards_h": [
+   224,
+   212
+  ],
+  "dock_collapsed": [
+   1156,
+   715,
+   240,
+   173
+  ],
+  "dock_pos": "fixed",
+  "tip": {
+   "rect": [
+    692,
+    581,
+    420,
+    254
+   ],
+   "side": "top"
+  },
+  "docH": 2312,
+  "passV21_fails": [],
+  "inner_non_log": [],
+  "tutorial_expanded": {
+   "dock": [
+    1156,
+    548,
+    240,
+    340
+   ],
+   "text": [
+    1167,
+    557,
+    218,
+    230
+   ],
+   "text_scroll": 173,
+   "rail": [
+    1156,
+    80,
+    240,
+    472
+   ],
+   "pos": "fixed"
+  }
+ },
+ "1920x1080-after-rerun": {
+  "date": "2026-11-28",
+  "ready": true,
+  "box": [
+   59,
+   80,
+   1505,
+   886
+  ],
+  "island": 826,
+  "card": [
+   150,
+   230
+  ],
+  "slot": [
+   150,
+   230
+  ],
+  "bar": [
+   340,
+   12,
+   1187,
+   56
+  ],
+  "barTextClip": 0,
+  "rail": [
+   1576,
+   80,
+   300,
+   506
+  ],
+  "pcards_h": [
+   224,
+   212
+  ],
+  "dock_collapsed": [
+   1576,
+   942,
+   300,
+   126
+  ],
+  "dock_pos": "fixed",
+  "tip": {
+   "rect": [
+    1112,
+    729,
+    420,
+    254
+   ],
+   "side": "top"
+  },
+  "docH": 1980,
+  "passV21_fails": [],
+  "inner_non_log": [],
+  "tutorial_expanded": {
+   "dock": [
+    1576,
+    679,
+    300,
+    389
+   ],
+   "text": [
+    1587,
+    688,
+    278,
+    326
+   ],
+   "text_scroll": 0,
+   "pos": "fixed"
+  }
+ },
+ "F4-live-2026-11-29": {
+  "note": "tab bar kept; per tab after the F4 fix + the two live tweaks (main gutters at <600, bottom reserve for the fixed bar). iframe harness has a 15 px classic scrollbar (real phones: overlay, +15 px)",
+  "768x1024": {
+   "wrapW": 697,
+   "tabs": [
+    43,
+    137,
+    697,
+    52
+   ],
+   "map": {
+    "map": [
+     43,
+     203,
+     697,
+     694
+    ],
+    "fails": []
+   },
+   "hand": {
+    "card": [
+     150,
+     230
+    ],
+    "n": 4,
+    "fails": [],
+    "note": "first try: noCovered x2 (tutorial buttons under the fixed bar) -> fixed by the bottom reserve"
+   },
+   "clan": {
+    "slot": [
+     124,
+     190
+    ],
+    "fails": []
+   },
+   "players": {
+    "panel": [
+     697,
+     233
+    ],
+    "fails": []
+   },
+   "inner_non_log": []
+  },
+  "390x844": {
+   "wrapW": 359,
+   "tabs": [
+    23,
+    191,
+    359,
+    52
+   ],
+   "map": {
+    "map": [
+     23,
+     257,
+     359,
+     479
+    ],
+    "fails": []
+   },
+   "hand": {
+    "card": [
+     111,
+     170
+    ],
+    "n": 4,
+    "fails": [],
+    "first_try": [
+     98,
+     150
+    ]
+   },
+   "clan": {
+    "slot": [
+     110,
+     168
+    ],
+    "fails": [],
+    "first_try": [
+     90,
+     137
+    ]
+   },
+   "players": {
+    "panel": [
+     327,
+     233
+    ],
+    "fails": []
+   },
+   "inner_non_log": [],
+   "offX": 0
+  }
+ }
+}

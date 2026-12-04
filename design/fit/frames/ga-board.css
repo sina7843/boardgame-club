@@ -1,0 +1,18 @@
+/* Group A v2: board part of the fit proof, shared by the 11 board games (added after gd-shell.css, before the game CSS).
+   BGA/CP2 rule: ONE centred play group = zoom column | board | optional side column; the board is
+   max(BGA board, min(free column, (100vh − bar − gaps) × aspect)), never shrunk below BGA, whole once scrolled to.
+   Live ZoomBoard (packages/ui/src/zoom.tsx:104-116, zoom.css:2-8): .zb (flex column) > .zb__controls (order −1, a row
+   ABOVE the board) + .zb__viewport > .zb__content > the renderer's board. Here the controls become a column at the
+   board's left edge (BGA), and the game CSS sizes its board element with var(--fp-board).
+   Per game: --fp-bga (px), --fp-ar (w/h), --fp-side (side column + gap, 0 if none). */
+.fp-gd { --fp-side: 0px; --fp-colw: calc(100vw - 355px - 56px - var(--fp-side)); --fp-hmax: calc(100vh - var(--gamebar-h, 60px) - 48px);
+  --fp-board: max(var(--fp-bga, 520px), min(var(--fp-colw), calc(var(--fp-hmax) * var(--fp-ar, 1)))); }
+@media (min-width: 900px) {
+  .fp-gd .zb { display: grid; grid-template-columns: auto auto; direction: ltr; justify-content: center; align-items: start; gap: 12px; inline-size: 100%; }
+  .fp-gd .zb__controls { order: -1; flex-direction: column; align-self: start; }
+  .fp-gd .zb__viewport { justify-self: center; }
+}
+@media (max-width: 899px) {
+  .fp-gd { --fp-board: 100%; }
+  .fp-gd .tbl-stage { padding-inline: 0; }
+}

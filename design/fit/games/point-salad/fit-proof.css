@@ -1,0 +1,70 @@
+/* Point Salad v2 fit proof (CP1 + CP2 passed). BGA (954539342): a fixed 680 px player column (per player: point-card row
+   over the veggie row) + a 330 px MARKET column at its right (3 point piles, 2 veggies under each); cards 100x140.
+   Our artboard: cards 120x163 at 1920 (108 below 1800, 140 at >=2400), own area at the bottom (seated BGA view).
+   Live DOM (games/point-salad/src/renderer.tsx:97-160, tutorial = !framed):
+   .ps > [.turn] section.ps__market > .ps-crate{contents} (button.ps-pile > .ps-rule | span.ps-pile--empty,
+   .ps-crate__veg{contents} > button.ps-slot > span > img.ps-vegcard), [.ps__bar], ul.ps__players > li.ps-pl
+   (.ps-pl__head, .ps-pl__veg > span > img.ps-veg + b, [.ps-pl__rules > .ps-rule | button.ps-flip > .ps-rule]).
+   Point cards: 6 printed faces (img.ps-vegcard in .ps-rule--art), the rest an HTML card with veg icons. */
+@media (min-width: 900px) {
+  .fp-point-salad .ps { --cw: 120px; display: grid; direction: ltr; grid-template-columns: minmax(0, 820px) max-content; justify-content: center; align-items: start; gap: 12px 16px; text-align: start; }
+  .fp-point-salad .ps > * { justify-self: stretch !important; }
+  /* player column (BGA #main-column): one area per player, own at the bottom as BGA does for a seated player */
+  .fp-point-salad .ps__players { grid-column: 1; grid-row: 1 / span 2; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fp-point-salad .ps-pl--me { order: 9; }
+  .fp-point-salad .ps-pl { direction: rtl; gap: 10px; padding: 10px 14px 14px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-point-salad .ps-pl--me { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); }
+  .fp-point-salad .ps-pl--turn { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--felt-gold); }
+  .fp-point-salad .ps-pl__head { justify-content: flex-start; font-size: 15px; }
+  .fp-point-salad .ps-pl__rules { direction: ltr; justify-content: flex-start; gap: 12px 10px; min-block-size: calc(var(--cw) * 152 / 112); }
+  .fp-point-salad .ps-pl__veg { direction: ltr; justify-content: flex-start; gap: 10px; font-size: 18px; }
+  .fp-point-salad .ps-pl__veg > span { gap: 6px; padding: 4px 10px 4px 6px; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+  .fp-point-salad .ps-pl__veg .ps-veg { inline-size: 40px !important; block-size: 40px !important; }
+  /* market column (BGA #table-right): 3 piles, 2 veggies under each */
+  .fp-point-salad .ps__market { grid-column: 2; grid-row: 1; direction: ltr; gap: 10px; padding: 12px 14px 14px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--success); }
+  .fp-point-salad .ps-pile small { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+  .fp-point-salad .ps__bar { grid-column: 2; grid-row: 2; direction: rtl; }
+  /* every card at the BGA size or more (120x163; 108 / 140) */
+  .fp-point-salad .ps .ps-vegcard, .fp-point-salad .ps .ps-slot--empty, .fp-point-salad .ps .ps-pile--empty { inline-size: var(--cw); block-size: auto; aspect-ratio: 112 / 152; border-radius: 8px; }
+  .fp-point-salad .ps .ps-rule:not(.ps-rule--art) { inline-size: var(--cw); min-inline-size: 0; min-block-size: 0; aspect-ratio: 112 / 152; box-sizing: border-box; padding: 8px; border-radius: 8px; background: #86c440; box-shadow: inset 0 0 0 3px #6aa52c; color: #2b4a12; font-size: 13px; }
+  .fp-point-salad .ps .ps-rule:not(.ps-rule--art) .ps-rule__t { padding: 8px 6px; border-radius: 12px; background: #fff; }
+  .fp-point-salad .ps .ps-rule__t .ps-veg { inline-size: 24px !important; block-size: 24px !important; }
+  .fp-point-salad .ps-rule__pts { inset-block-start: -8px; inset-inline-end: -8px; min-inline-size: 26px; padding: 1px 6px; font-size: 14px; line-height: 1.5; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-point-salad .ps { --cw: 108px; } }
+@media (min-width: 2400px) { .fp-point-salad .ps { --cw: 140px; grid-template-columns: minmax(0, 960px) max-content; } }
+/* hover preview: a market veggie or a printed point card is cloned as an <img>; an HTML point card is cloned whole */
+.fp-point-salad .gd-pop .gd-pop__c.ps-vegcard { inline-size: var(--zoom-w); block-size: auto; aspect-ratio: 112 / 152; }
+.fp-point-salad .gd-pop .gd-pop__c.ps-rule { inline-size: var(--zoom-w); min-inline-size: 0; aspect-ratio: 112 / 152; box-sizing: border-box; padding: 24px; background: #86c440; box-shadow: inset 0 0 0 6px #6aa52c; color: #2b4a12; font-size: 24px; }
+.fp-point-salad .gd-pop .gd-pop__c.ps-rule--art { padding: 0; background: none; box-shadow: none; }
+.fp-point-salad .gd-pop .gd-pop__c .ps-vegcard { inline-size: 100%; }
+.fp-point-salad .gd-pop .gd-pop__c .ps-rule__t { padding: 16px 10px; border-radius: 24px; background: #fff; }
+.fp-point-salad .gd-pop .gd-pop__c .ps-veg { inline-size: 48px !important; block-size: 48px !important; }
+/* phone + tablet tabs «بازار | حریف | بازیکنان»: market 3 across (≈105 at 390, 110 on tablet), own area under it */
+@media (max-width: 899px) {
+  .fp-point-salad .ps { display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: start; }
+  .fp-point-salad .ps__market { order: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; direction: ltr; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 2px var(--success); }
+  .fp-point-salad .ps__market .ps-vegcard, .fp-point-salad .ps__market .ps-slot, .fp-point-salad .ps__market .ps-pile, .fp-point-salad .ps__market .ps-slot--empty, .fp-point-salad .ps__market .ps-pile--empty { inline-size: 100%; block-size: auto; }
+  .fp-point-salad .ps .ps-vegcard, .fp-point-salad .ps .ps-slot--empty, .fp-point-salad .ps .ps-pile--empty { aspect-ratio: 112 / 152; }
+  .fp-point-salad .ps-pile small { color: var(--text-muted); }
+  .fp-point-salad .ps__market .ps-pile { justify-items: stretch; }
+  .fp-point-salad .ps__market .ps-rule { inline-size: 100%; }
+  .fp-point-salad .ps__bar { order: 2; }
+  .fp-point-salad .ps__players { order: 3; grid-template-columns: minmax(0, 1fr); }
+  .fp-point-salad .ps-pl--me { order: -1; }
+  .fp-point-salad .ps-pl { display: grid; justify-content: stretch; direction: rtl; gap: 8px; padding: 8px; background: var(--surface); color: var(--text); }
+  .fp-point-salad .ps-pl__head { justify-content: flex-start; }
+  .fp-point-salad .ps-pl__veg { direction: ltr; justify-content: flex-start; gap: 6px; font-size: 16px; }
+  .fp-point-salad .ps-pl__veg > span { padding: 2px 8px 2px 4px; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+  .fp-point-salad .ps-pl__veg .ps-veg { inline-size: 32px !important; block-size: 32px !important; }
+  .fp-point-salad .ps-pl__rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; direction: ltr; }
+  .fp-point-salad .ps-pl__rules .ps-rule, .fp-point-salad .ps-pl__rules .ps-flip { inline-size: 100%; }
+  .fp-point-salad .ps .ps-rule:not(.ps-rule--art) { min-inline-size: 0; aspect-ratio: 112 / 152; box-sizing: border-box; padding: 6px; background: #86c440; box-shadow: inset 0 0 0 3px #6aa52c; color: #2b4a12; }
+  .fp-point-salad .ps .ps-rule:not(.ps-rule--art) .ps-rule__t { padding: 6px 4px; border-radius: 10px; background: #fff; }
+  .fp-point-salad .ps .ps-rule__t .ps-veg { inline-size: 20px !important; block-size: 20px !important; }
+  .fp-point-salad .ps .ps-rule--art .ps-vegcard { inline-size: 100%; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .fp-point-salad .ps__market { grid-template-columns: repeat(3, 110px); justify-content: start; align-self: flex-start; }
+  .fp-point-salad .ps-pl__rules { grid-template-columns: repeat(auto-fill, 110px); }
+}

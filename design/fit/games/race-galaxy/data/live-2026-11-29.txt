@@ -1,0 +1,8 @@
+# Race for the Galaxy, live CP3 run 2026-11-29 (tutorial /tables/757a4a47-...). Columns as in ticket-to-ride/data. BGA tableau cards 197 / 155 / 112 wide at 2560 / 1920 / 1440.
+before-2560 / 1920 / 1440 | hand 5@80x90, tableau 10@59x41 | rail 296 | FAIL boardWhole (and cards < BGA)
+after-2560x1215 | page 1215 | hand 5@200x281, tableau 10@200x281 (BGA 197x280), phases 5@430x56 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1287 | hand 5@158x222, tableau 10@158x222 (BGA 155x220) | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 1088 | hand 5@120x168, tableau 10@120x168 (BGA 112x160) | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [مرحله و دست] hand 158x222 / [میزها] tableau 158x222, my row whole / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [مرحله و دست] hand 112x157 / [میزها] tableau 112x157 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+# board = my tableau row (.rg-empire.is-me), checked whole at desktop; on phone the row wraps 2 per line at 112 (881 tall), so the whole-row check is desktop-only (config boardDesk). BGA's own phone page is 648 px wide (zoomed out), not comparable.

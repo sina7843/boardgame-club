@@ -1,0 +1,14 @@
+# Cockroach Poker, live CP3 run 2026-11-30 (Claude app built-in browser pane, M3tiow, fresh tutorial /tables/42fa4335-..., harness on robots.txt; group B's shell fixes)
+# reference: Sea Salt & Paper (not on BGA). columns: key | page height | cards | rail | rule 2
+before-1920x1080 | page 1080 | passed 1@90x117, penalty 2@29x38, hand 7@56x74 | rail static | FAIL boardWhole,noOverlap   [01:32]
+after-1920x1080 | page 1080 | passed 1@150x197, penalty 2@114x149, hand 7@114x149 | rail 240 sticky | pop inline-end | inner 0 | PASS   [01:32]
+before-2560x1215 | page 1215 | passed 1@90x117, penalty 2@29x38, hand 7@56x74 | rail static | FAIL boardWhole,noOverlap   [01:33]
+after-2560x1215 | page 1215 | passed 1@150x197, penalty 2@114x149, hand 7@114x149 | rail 240 sticky | pop inline-end | inner 0 | PASS   [01:33]
+before-1440x900 | page 946 | the same | rail static | FAIL boardWhole,noOverlap   [01:33]
+after-1440x900 | page 900 | passed 1@150x197, penalty 2@114x149, hand 7@114x149 | rail 240 sticky | pop inline-end | inner 0 | PASS   [01:33]
+after-768x1024 [میز] | page 1024 | passed 1@150x197, penalty 2@114x149 | inner 0 | PASS   [01:34]
+after-768x1024 [میز من] | page 1024 | hand 7@114x149 | inner 0 | PASS   [01:34]
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS   [01:34]
+after-390x844 [میز] | page 862 | passed 1@150x197, penalty 2@114x149 | inner 0 | PASS   [01:34]
+after-390x844 [میز من] | page 1143 | hand 7@114x149 | inner 0 | PASS   [01:34]
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS   [01:34]

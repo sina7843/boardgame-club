@@ -1,0 +1,15 @@
+# Love Letter, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/a0dbe7d5-..., harness on robots.txt; group B's shell fixes applied)
+# columns: key | page height | cards | rail | rule 2. Tutorial step 0: 2 seats, your 2 cards; no discards yet (discard rule CSS-only)
+before-2560x1215 | page 1215 | hand 2@120x161, faceup 3@51x69, deck 1@51x69 | rail static | FAIL boardWhole
+before-1920x1080 | page 1080 | the same | rail static | FAIL boardWhole
+before-1440x900  | page 900  | the same | rail static | FAIL boardWhole
+after-2560x1215 | page 1215 | hand 2@120x161 (BGA 114x156), faceup 3@81x109 (80x109), deck 1@145x195 (143x195) | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 900  | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [میز] | page 1024 | faceup 3@81x109, deck 1@145x195 | inner 0 | PASS
+after-768x1024 [دست من] | page 1024 | hand 2@120x161 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [میز] | page 844 | faceup 3@81x109, deck 1@145x195 | inner 0 | PASS
+after-390x844 [دست من] | page 844 | hand 2@120x161 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | tabs visible | inner 0 | PASS
+# fix during the run: the first after-1920 run showed the hand at 116x156, smaller than the live 120x161; the proof now keeps 120 (never below the live size)

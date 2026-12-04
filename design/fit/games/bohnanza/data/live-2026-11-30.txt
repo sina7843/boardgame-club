@@ -1,0 +1,15 @@
+# Bohnanza, live CP3 run 2026-11-30 01:28 (Claude app built-in browser pane, M3tiow, fresh tutorial /tables/2ec66bd9-..., harness on robots.txt; group B's shell fixes)
+# columns: key | page height | cards | rail | rule 2. Tutorial step 0: 2 seats (fresh tutorial for M3tiow)
+before-1920x1080 | page 1159 | hand 3@67x94, field 4@46x66, plot 2@48x62, deck 1@51x67 | rail static | FAIL boardWhole,noOverlap   [01:29]
+after-1920x1080 | page 1080 | hand 3@113x159, field 4@110x155, plot 2@110x155, deck 1@113x141 | rail 240 sticky | pop inline-end | inner 0 | PASS   [01:29]
+before-2560x1215 | page 1215 | hand 3@67x94, field 4@46x66 | rail static | FAIL boardWhole,noOverlap   [01:30]
+after-2560x1215 | page 1215 | hand 3@113x159, field 4@110x155, plot 2@110x155, deck 1@113x141 | rail 240 sticky | pop inline-end | inner 0 | PASS   [01:30]
+before-1440x900 | page 1184 | hand 3@67x94, field 4@46x66 | rail static | FAIL boardWhole,noOverlap   [01:30]
+after-1440x900 | page 975 | hand 3@113x159, field 4@110x155, plot 2@110x155, deck 1@113x141 | rail 240 sticky | pop inline-end | inner 0 | PASS   [01:30]
+after-768x1024 [میز] | page 1024 | field 2@110x155, plot 1@110x155, deck 1@113x141 | inner 0 | PASS   [01:31]
+after-768x1024 [مزرعه‌های من] | page 1024 | hand 3@113x159, field 2@110x155, plot 1@110x155 | inner 0 | PASS   [01:31]
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS   [01:31]
+after-390x844 [میز] | page 1144 | field 2@110x155, plot 1@110x155, deck 1@113x141 | inner 0 | PASS   [01:31]
+after-390x844 [مزرعه‌های من] | page 1630 | hand 3@113x159, field 2@110x155, plot 1@110x155 | inner 0 | PASS   [01:31]
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS   [01:31]
+# no trade cards face up and no discard at step 0 (CSS only); bean cards 113x159 (Lost Cities width; Sea Salt & Paper's 149x208 is above the art, leader OK)

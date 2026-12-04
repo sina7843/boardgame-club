@@ -1,0 +1,169 @@
+/* Gaia Project v2 — BGA structure on the live DOM (proof of the developer's target). 2026-11-27.
+   Scroll rule = BGA's: the page may scroll; no component scrolls inside itself (map pans only after zoom; log = feed).
+   Desktop (≥900): ONE merged top bar (the action bar moves into the gamebar row, conversions in «تبدیل‌ها ▾»),
+   rail 240 (BGA), BGA's 3 tabs: [map] research | map + read-only round strip · [factions] all faction boards, 2 per row,
+   own first, page scrolls · [scoring] scoring board + boosters + federation supply.
+   Phone/tablet (<900): the site's tabs stay; the map box shows the whole map (no inner scroll at fit).
+   Goes with fit-proof.js (tabs, strip, merged bar, «تبدیل‌ها ▾», map ratio, tip placement). Code changes: REPORT.md §6.2. */
+
+:root { --z-pop: 55; }
+
+@media (min-width: 900px) {
+  /* rail 240 like BGA (table.css:81 says 300) and trimmed gutters so two faction boards reach BGA's width */
+  .tbl-screen.tbl-screen--gaia-project { --rail-w: 240px; padding: 8px; gap: 8px; }
+  .tbl-screen--gaia-project > .tbl-rail { position: sticky; inset-block-start: 8px; align-self: start; }
+  .tbl-screen--gaia-project .tbl-felt { padding: 0; }
+  /* main's 32 px side padding off on the Gaia table (GLOBAL-SPEC S21; live 1920: faction board 704 < BGA 736 with it) */
+  .bgv-app__main:has(.tbl-screen--gaia-project) { padding-inline: 0; }
+  /* 240 px log: the player name on its own line (live: inline name + 2-line action overlapped, 77×20) */
+  .tbl-screen--gaia-project .tbl-moves span > b { display: block; }
+  .tbl-screen--gaia-project .tbl-rail .bgv-league { font-size: 0; gap: 0; } /* 240 px: league as its shield; text stays for SR */
+  /* 240 px rail: the name column is ~72 px; names wrap (2 lines max) at 13 px instead of an ellipsis (live: «Metiow» −32 px) */
+  .tbl-screen--gaia-project .tbl-rail .bgv-pcard__name b { flex-wrap: wrap; white-space: normal; overflow: visible; text-overflow: clip; font-size: 13px; line-height: 1.3; }
+
+  /* ---- merged top bar: gamebar + action bar in one row (fit-proof.js moves .gp-actbar into .bgv-gamebar) ---- */
+  .bgv-gamebar.gp2-merged { flex-wrap: nowrap; gap: 8px; }
+  .bgv-gamebar.gp2-merged .bgv-gamebar__title { flex: none; } /* the game name never shrinks; the instruction sentence does */
+  .bgv-gamebar.gp2-merged .bgv-gamebar__meta { display: none; }
+  .bgv-gamebar > .gp-actbar { position: static; flex: 1 1 auto; min-inline-size: 0; box-shadow: none; background: none; padding: 0 4px;
+    flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; z-index: auto; will-change: auto; contain: none; }
+  .bgv-gamebar > .gp-actbar .gp-actbar__row1 { flex: 1 1 auto; flex-wrap: nowrap; min-inline-size: 0; }
+  .bgv-gamebar > .gp-actbar .gp-actbar__say { flex: 1 1 0; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bgv-gamebar > .gp-actbar .gp-actbar__rows { flex-direction: row; align-items: center; gap: 8px; flex: none; }
+  .bgv-gamebar > .gp-actbar .gp-main { flex-wrap: nowrap; }
+  .bgv-gamebar > .gp-actbar .gp-hintline, .bgv-gamebar > .gp-actbar .gp-reason { display: none; } /* → (i) tooltip in code */
+  .bgv-gamebar > .gp-actbar .bgv-btn { white-space: nowrap; }
+  /* free conversions behind «تبدیل‌ها ▾» (button added by fit-proof.js) */
+  .gp-actbar .gp-free { display: none; }
+  .gp-actbar.gp2-convopen .gp-free { display: flex; flex-wrap: wrap; position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: var(--z-pop);
+    inline-size: min(560px, 90vw); padding: 10px; gap: 6px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .gp-actbar { position: relative; }
+  .gp2-convbtn { white-space: nowrap; }
+  .gp > .gp-bottom:empty { display: none; }
+
+  /* ---- BGA tabs (desktop): one group of zones at a time ---- */
+  .gp[data-gp2-tab] { gap: 8px; }
+  .gp[data-gp2-tab] > .gp-tabs { display: none; }
+  .gp2-tabs { display: flex; gap: 2px; padding: 3px; align-self: flex-start; border-radius: var(--radius-md); background: var(--felt-plate, var(--surface-sunken)); }
+  .gp2-tabs button { block-size: 34px; padding-inline: 16px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--felt-muted, var(--text-muted));
+    font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .gp2-tabs button[aria-selected="true"] { background: var(--felt-control, var(--surface)); color: var(--brand-ink, var(--heading)); }
+  .gp[data-gp2-tab="map"] > :is(section[data-zone="board"], section[data-zone="scoring"]),
+  .gp[data-gp2-tab="factions"] > :is(section.gp-top, section[data-zone="scoring"], .gp2-strip),
+  .gp[data-gp2-tab="scoring"] > :is(section.gp-top, section[data-zone="board"], .gp2-strip) { display: none !important; } /* !important: the zone rules below set display (live 768: scoring showed in every tab) */
+
+  /* ---- tab 1: research | map at one height; row fits the first screen when it can, never under BGA's row ---- */
+  .gp-zone.gp-top { margin-inline: auto; inline-size: 100%;
+    max-inline-size: max(calc((100vw - 247px) * 0.376 * var(--gp2-rowratio, 2.2) + 42px), calc((100dvh - var(--gp2-top, 230px) - 36px) * var(--gp2-rowratio, 2.2) + 42px)); } /* 36 = row padding 28 + 8 */
+  /* map box = the map at fit (no inner scroll); it pans only after the player zooms in */
+  .gp-mapscroll { max-block-size: none; aspect-ratio: var(--board-ratio, 1.293); overflow: hidden; }
+  .gp-mapscroll:has(> .gp-map:not([style*="width: 100%"])) { overflow: auto; } /* zoomed in → pan (code: overflow follows zoom > 1) */
+  /* at fit: 1.5 % room on each side so edge pieces are not cut (live: one piece 12 px over the map edge) */
+  .gp-mapscroll:has(> .gp-map[style*="width: 100%"]) { display: grid; place-items: center; }
+  .gp-mapscroll > .gp-map[style*="width: 100%"] { inline-size: 97% !important; margin: 0; }
+  .gp-zoom { inset-inline-end: auto; left: 8px; display: flex; } /* BGA: zoom control top-left of the map */
+
+  /* round strip (read-only summary; tab 3 has the full version) */
+  .gp2-strip { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: flex-end; gap: 28px; padding: 8px 16px;
+    border-radius: var(--radius-md); background: var(--felt-plate, var(--surface-sunken)); color: var(--felt-ink, var(--text)); }
+  .gp2-strip__grp { display: grid; gap: 4px; justify-items: start; min-inline-size: 0; }
+  .gp2-strip__grp > b { font-size: 13px; font-weight: 700; line-height: 18px; color: var(--felt-muted, var(--text-muted)); }
+  .gp2-strip__imgs { display: flex; gap: 10px; align-items: flex-end; }
+  .gp2-strip figure { margin: 0; position: relative; }
+  .gp2-strip img { display: block; block-size: clamp(110px, 12vw, 152px); inline-size: auto; border-radius: 6px; }
+  .gp2-strip .is-now img { box-shadow: 0 0 0 3px var(--pick); }
+  .gp2-strip .is-now figcaption { position: absolute; inset-block-start: -9px; inset-inline-start: 50%; translate: 50% 0; padding: 0 6px; border-radius: var(--radius-pill);
+    background: var(--pick); color: #1b1206; font-size: 11px; font-weight: 900; line-height: 18px; white-space: nowrap; }
+
+  /* ---- tab 2: BGA wrap, 2 per row (own first is the renderer's order), booster column 10 % ---- */
+  .gp[data-gp2-tab] .gp-pboards { gap: 16px 8px; }
+  .gp[data-gp2-tab] .gp-fboard-grid { grid-template-columns: minmax(0, 1fr) 9%; gap: 6px; }
+  .gp[data-gp2-tab] section[data-zone="board"], .gp[data-gp2-tab] section[data-zone="scoring"] { padding: 8px; }
+  .gp-owned img { block-size: 98px; } /* BGA tech tile 130×98 */
+
+  /* ---- tab 3: scoring board ≥ BGA's round board; boosters: free first ---- */
+  section.gp-zone[data-zone="scoring"].gp-split--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* boosters at BGA's width (≈ 0.0705 × BGA game area): 163 at 2560, 118 at 1920, 84 at 1440 — live 2560: 4 × 1fr made
+     them ~265 px wide and the scoring tab 2,224 px tall */
+  .gp-boosters { grid-template-columns: repeat(4, minmax(0, calc((100vw - 247px) * 0.0705))); justify-content: start; gap: 14px 10px; }
+  .gp-boosters > :not(.is-taken) { order: -1; }
+  .gp-fedsupply img { max-inline-size: 80px; }
+  .gp-cnt { inline-size: max(5.4%, 26px) !important; }
+}
+
+/* merged bar under 1800: the Latin subtitle goes (live 1440: «GAIA PROJECT» cut by 56 px); the Persian name stays */
+@media (min-width: 900px) and (max-width: 1799px) { .bgv-gamebar.gp2-merged .bgv-gamebar__latin { display: none; } }
+
+/* F6 (re-check 2026-11-28): two boards per row reach BGA's width only from ~1874 px (board = 0.455·vw − 137 vs BGA
+   0.44·vw − 109); below that, one board per row, capped at 760 px (board ≈ 686 at 1440, BGA 525) */
+@media (min-width: 900px) and (max-width: 1879px) {
+  .gp[data-gp2-tab] .gp-pboards { grid-template-columns: minmax(0, 760px); justify-content: center; }
+}
+
+/* ---- phone + tablet (< 900): BGA mobile order — players on top (2 columns), then the tabs, then one column ---- */
+@media (max-width: 899px) {
+  /* BGA's mobile table is edge to edge (research 766 at 768, 388 at 390): no side gutters around the game zones */
+  .bgv-app__main:has(.tbl-screen) { padding-inline: 0; }
+  .tbl-screen { padding-inline: 0; }
+  .tbl-screen--gaia-project .tbl-felt { padding-inline: 0; border-radius: 0; }
+  .gp-zone { padding-inline: 0; border-radius: 0; }
+  .gp-actbar__say { white-space: normal; overflow: visible; text-overflow: clip; }
+  /* map box = the whole map at fit; pans only after zoom (fit-proof.js taps ⤢ once: the renderer opens phones at 200 %) */
+  .gp-mapscroll { max-block-size: none; aspect-ratio: var(--board-ratio, 1.293); overflow: hidden; }
+  .gp-mapscroll:has(> .gp-map:not([style*="width: 100%"])) { overflow: auto; }
+  .gp-mapscroll:has(> .gp-map[style*="width: 100%"]) { display: grid; place-items: center; }
+  .gp-mapscroll > .gp-map[style*="width: 100%"] { inline-size: 97% !important; margin: 0; }
+}
+
+/* tablet (761–899; the renderer is in desktop mode here and shows every zone stacked, research and map side by side,
+   and the shell hides the rail under 900): BGA 768 = players on top in 2 columns · tab bar · MAP full width · research
+   full width under it · one faction board per row · round board full width, then boosters */
+@media (min-width: 761px) and (max-width: 899px) {
+  .tbl-screen.tbl-screen--gaia-project { display: flex; flex-direction: column; gap: 8px; }
+  .tbl-screen--gaia-project > .tbl-top { order: 0; } /* the gamebar sits in .tbl-top (live) */
+  .tbl-screen.tbl-screen--bga.tbl-screen--gaia-project > .tbl-rail { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    position: static; overflow: visible; max-block-size: none; inline-size: auto; }
+  .tbl-screen--gaia-project > .tbl-rail .bgv-pcard__name b { white-space: normal; overflow: visible; text-overflow: clip; }
+  .tbl-screen--gaia-project > .tbl-felt { order: 2; padding: 0; }
+  .tbl-screen--gaia-project > :not(.tbl-top, .tbl-rail, .tbl-felt) { order: 3; }
+  .tbl-screen--gaia-project .gp-actbar { position: static; }
+  .gp[data-gp2-tab] { gap: 8px; }
+  .gp2-tabs { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--felt-plate, var(--surface-sunken)); }
+  .gp2-tabs button { flex: 1 1 0; block-size: 40px; padding-inline: 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--felt-muted, var(--text-muted));
+    font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .gp2-tabs button[aria-selected="true"] { background: var(--felt-control, var(--surface)); color: var(--brand-ink, var(--heading)); }
+  .gp[data-gp2-tab="map"] > :is(section[data-zone="board"], section[data-zone="scoring"]),
+  .gp[data-gp2-tab="factions"] > :is(section.gp-top, section[data-zone="scoring"], .gp2-strip),
+  .gp[data-gp2-tab="scoring"] > :is(section.gp-top, section[data-zone="board"], .gp2-strip) { display: none !important; } /* !important: the zone rules below set display (live 768: scoring showed in every tab) */
+  .gp-zone.gp-top { display: flex; flex-direction: column; gap: 8px; }
+  .gp-top > [data-zone="map"] { order: -1; }
+  .gp-top > [data-zone] { inline-size: 100%; }
+  .gp-zoom { inset-inline-end: auto; left: 8px; display: flex; }
+  .gp-pboards { grid-template-columns: minmax(0, 1fr); }
+  .gp-owned img { block-size: 90px; }
+  section.gp-zone[data-zone="scoring"].gp-split--even { display: flex; flex-direction: column; gap: 10px; }
+  .gp-boosters { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .gp-boosters > :not(.is-taken) { order: -1; }
+  .gp-fedsupply img { max-inline-size: 80px; }
+  .gp2-strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding: 8px 12px; border-radius: var(--radius-md);
+    background: var(--felt-plate, var(--surface-sunken)); color: var(--felt-ink, var(--text)); }
+  .gp2-strip__grp { display: grid; gap: 4px; justify-items: start; }
+  .gp2-strip__grp > b { font-size: 12.5px; font-weight: 700; line-height: 18px; color: var(--felt-muted, var(--text-muted)); }
+  .gp2-strip__imgs { display: flex; gap: 8px; align-items: flex-end; }
+  .gp2-strip figure { margin: 0; position: relative; }
+  .gp2-strip img { display: block; block-size: 120px; inline-size: auto; border-radius: 6px; }
+  .gp2-strip .is-now img { box-shadow: 0 0 0 3px var(--pick); }
+  .gp2-strip .is-now figcaption { position: absolute; inset-block-start: -9px; inset-inline-start: 50%; translate: 50% 0; padding: 0 6px; border-radius: var(--radius-pill);
+    background: var(--pick); color: #1b1206; font-size: 11px; font-weight: 900; line-height: 18px; white-space: nowrap; }
+}
+
+/* phone (≤ 760, the renderer's phone mode: its own tabs, chips and bottom dock) */
+@media (max-width: 760px) {
+  /* players: 2-column grid like BGA's mobile rail (was a sideways strip whose negative margins overflowed the page by 8 px) */
+  .gp-pchips.bgv-hscroll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .gp-pchips > * { inline-size: auto; max-inline-size: none; min-inline-size: 0; }
+  /* the dock (zoom dock + action bar) is fixed to the bottom; the page reserves its height (fit-proof.js writes --gp2-dock-h)
+     — as a sticky in-flow block it sat over the map / scoring zone (re-check: 359×35, 359×69) */
+  .gp-bottom { position: fixed; inset-inline: 8px; inset-block-end: 8px; order: 0; }
+  .gp { padding-block-end: calc(var(--gp2-dock-h, 72px) + 16px); }
+}

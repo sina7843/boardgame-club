@@ -1,0 +1,9 @@
+# Unmatched, live CP3 run 2026-11-29 (tutorial /tables/558a4ffb-...). Columns as in ticket-to-ride/data. Reference Memoir '44 (not on BGA): battlefield fixed 900x594, cards 80x128.
+before-2560 / 1920 / 1440 | hand 5@171x319 (fan, cards overlap 47-59 px), hero panels above the map | rail 296 | FAIL noOverlap (and the hand scrolls sideways at 390 per v1)
+after-2560x1215 | page 1667 | map 1533x993 vis 1 | hand 5@190x301 (wrap, no overlap), hero column 2@340 | rail 240 sticky | pop - (no hover source at the live run; added offline afterwards, REPORT §5) | inner 0 | PASS
+after-1920x1080 | page 1449 | map 933x604 vis 1 (BGA 900x594) | hand 5@170x290, hero column 2@300 | rail 240 sticky | inner 0 | PASS
+after-1440x900  | page 1871 | map 1085x703 vis 1 | hand 5@150x297, heroes under the hand 354 | rail 240 sticky | inner 0 | PASS
+after-768x1024 [میدان] map 727x471 vis 1 / [دست و قهرمان‌ها] hand 150x297, heroes 358 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [میدان] map 349x226 vis 1 / [دست و قهرمان‌ها] hand 162x262 (2 per row), heroes 349 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+# fixes during the run: column = 100vw - 355 (was the 51 px estimate); hand gap 26 px; the runner measures the resting layout (animations paused: the tutorial hint card pulses)
+# both renderer inner scrolls are removed (.um-choices--compact, .um-cards--hand): measured inner 0 at every size

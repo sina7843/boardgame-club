@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battleship v2 390x844 mine</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.gm{direction:rtl;box-sizing:border-box;inline-size:100%;min-block-size:100vh;display:flex;flex-direction:column;gap:10px;padding:0 10px 14px;background:var(--bg);font-family:var(--font-fa);color:var(--text);container-type:inline-size;container-name:col}
+.gm-sticky{position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);display:grid;gap:6px;margin-inline:-10px;padding:0 10px 6px;background:var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.gm-top{display:flex;align-items:center;gap:8px;min-block-size:56px;margin-inline:-10px;padding:6px 10px;box-sizing:border-box;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.gm-top__t{display:grid;flex:1;min-inline-size:0;line-height:1.35;font-size:13.5px}
+.gm-top__t b{font-weight:900;color:var(--heading);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-top__t small{color:var(--text-muted);font-size:12px}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gm-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@container col (max-width:600px){.gm-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gm-chip{--pc:var(--seat-1);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 6px;padding:5px 7px;border-radius:var(--radius-sm);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),inset -3px 0 0 var(--pc);font-size:12.5px;line-height:1.3}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--pc),inset -3px 0 0 var(--pc)}
+.gm-chip img{grid-row:span 2;inline-size:30px;block-size:30px;border-radius:50%;object-fit:cover}
+.gm-chip b{font-weight:900;color:var(--heading);white-space:nowrap}
+.gm-chip span{color:var(--text-muted);white-space:nowrap}
+.gm-chip strong{grid-row:span 2;font-size:17px;font-weight:900;color:var(--heading)}
+.gm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--surface-sunken);border-radius:var(--radius-md);background:var(--surface-sunken)}
+.gm-tabs button{min-block-size:44px;border:0;border-radius:var(--radius-sm);background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--text-muted)}
+.gm-tabs button[aria-selected="true"]{background:var(--selected);color:var(--on-selected);font-weight:900}
+.gm .gd-rail{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.gm .gd-tut,.gm .gd-log{grid-column:1/-1}
+/* group B: boards are edge to edge under 900 (GLOBAL-SPEC 5): a zone in .gm-bleed spans the full viewport width */
+.gm-bleed{margin-inline:-10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+
+/* ---- Battleship: one paper sheet (BGA 752×852), contain-fit to the first screen; grids placed as on BGA ---- */
+.bs2-wrap{display:flex;justify-content:center}
+.bs2-sheet{--sw:max(752px, min(calc((100vh - 84px) * 0.8826), calc(100cqi - 0px)));position:relative;inline-size:var(--sw);aspect-ratio:752/852;container-type:inline-size;direction:rtl;border-radius:6px;background:#FDFBF6;background-image:linear-gradient(#E4ECF3 1px,transparent 1px),linear-gradient(90deg,#E4ECF3 1px,transparent 1px);background-size:2.4cqi 2.4cqi;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);color:#22303B}
+.bs2-grid{position:absolute;direction:ltr;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);aspect-ratio:1}
+.bs2-grid--mine{left:3.5%;top:5.6%;inline-size:38.4%}
+.bs2-grid--enemy{right:5.2%;top:41%;inline-size:58.8%}
+.bs2-name{position:absolute;margin:0;font-weight:900;font-size:2.2cqi;line-height:1.2;color:var(--pc)}
+.bs2-name small{font-weight:700;font-size:1.7cqi;color:#5C6B76;margin-inline-start:.8cqi}
+.bs2-name--mine{left:3.5%;top:1.6%;inline-size:38.4%;text-align:right}
+.bs2-name--enemy{right:5.2%;top:37%;inline-size:58.8%;text-align:right}
+.bs2-lab{display:grid;place-items:center;font-weight:800;color:#3A4A56;background:#EEF3F7;border:1px solid #9FB3C2;margin:-1px 0 0 -1px}
+.bs2-grid--mine .bs2-lab{font-size:1.7cqi}.bs2-grid--enemy .bs2-lab{font-size:2.3cqi}
+.bs2-cell{position:relative;display:block;padding:0;margin:-1px 0 0 -1px;border:1px solid #9FB3C2;background:#CFE6F2;border-radius:0}
+.bs2-grid--enemy .bs2-cell{cursor:crosshair}
+.bs2-grid--enemy button.bs2-cell:hover,.bs2-cell.is-aim{background:#A9D4EA;box-shadow:inset 0 0 0 3px var(--focus)}
+.bs2-cell.is-shot{cursor:default}
+.bs2-fx{position:absolute;z-index:2;inset:8%;inline-size:84%;block-size:84%;pointer-events:none}
+.bs2-area{position:absolute;z-index:1;left:calc(100% / 11);top:calc(100% / 11);inline-size:calc(1000% / 11);block-size:calc(1000% / 11);pointer-events:none}
+.bs2-ship{position:absolute;block-size:10%;object-fit:fill;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.bs2-ship.is-v{rotate:90deg;transform-origin:0 0}
+/* fleets (BGA «FLEET», top-right): the opponent's fleet to sink, then yours */
+.bs2-fleets{position:absolute;right:4%;top:3.4%;inline-size:50%;display:grid;grid-template-columns:1fr 1fr;gap:1cqi 2.4cqi}
+.bs2-fleet h3{margin:0 0 .6cqi;font-size:1.9cqi;font-weight:900;color:#22303B}
+.bs2-fleet ul{list-style:none;margin:0;padding:0;display:grid;gap:.5cqi}
+.bs2-fleet li{display:grid;grid-template-columns:11.5cqi minmax(0,1fr);align-items:center;gap:1cqi;font-size:max(12px,1.65cqi);font-weight:700;line-height:1.3}
+.bs2-fleet li img{display:block;block-size:2.6cqi;inline-size:calc(var(--len) * 2.3cqi);max-inline-size:100%;object-fit:fill;justify-self:end}
+.bs2-fleet li small{display:block;font-weight:600;color:#5C6B76;font-size:max(11px,1.4cqi)}
+.bs2-fleet li.is-sunk{color:#B43C2E}.bs2-fleet li.is-sunk span{text-decoration:line-through}
+.bs2-report{position:absolute;left:3.5%;bottom:3%;inline-size:30%;margin:0;padding:1cqi 1.4cqi;border-radius:6px;background:#EEF3F7;font-size:1.75cqi;line-height:1.6;color:#22303B}
+.bs2-report b{font-weight:900}
+.gd-pop .bs2-fleet-pop{display:block}
+
+/* phone/tablet: one sea per tab, the grid whole at the tab width (BGA scales the whole sheet to 396 at 390: big cells ≈ 21) */
+.gm .bs2-msea{position:relative;container-type:inline-size;direction:rtl;padding:10px;border-radius:var(--radius-md);background:#FDFBF6;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);color:#22303B}
+.gm .bs2-msea .bs2-grid{position:relative;left:auto;right:auto;top:auto;inline-size:100%}
+.gm .bs2-msea .bs2-name{position:static;inline-size:auto;margin-block-end:6px;font-size:16px}
+.gm .bs2-msea .bs2-name small{font-size:13px}
+.gm .bs2-msea .bs2-lab{font-size:clamp(11px,3.2cqi,18px)}
+.gm .bs2-mfleet{direction:rtl;padding:10px;border-radius:var(--radius-md);background:#FDFBF6;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);color:#22303B;container-type:inline-size}
+.gm .bs2-fleets{position:static;inline-size:auto;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.gm .bs2-fleet h3{font-size:15px}
+.gm .bs2-fleet li{grid-template-columns:96px minmax(0,1fr);font-size:13.5px;gap:8px}
+.gm .bs2-fleet li img{block-size:22px;inline-size:calc(var(--len) * 19px)}
+.gm .bs2-fleet li small{font-size:12px}
+.gm .bs2-report{position:static;inline-size:auto;font-size:13.5px;margin:0}
+
+</style>
+</head>
+<body>
+<div class="bgv gm gd--battleship" data-theme="light" data-vp="390x844" data-tab="mine">
+<div class="gm-sticky"><header class="gm-top"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button><span class="gm-top__t"><b data-clip-ok title="نوبت شما: شلیک کنید">نوبت شما: شلیک کنید</b><small>نبرد دریایی</small></span><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></header>
+<div class="gm-tabs" role="tablist"><button type="button" role="tab" aria-selected="false">دریای حریف</button><button type="button" role="tab" aria-selected="true">دریای من</button><button type="button" role="tab" aria-selected="false">بازیکنان</button></div></div>
+<div class="gm-acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.7" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۰:۲۲</span></span></div>
+<div class="gm-strip" role="list" aria-label="بازیکنان"><span class="gm-chip is-turn" role="listitem" style="--pc:var(--seat-1)"><span class="gd-pl__av gd-pl__ini gm-ini">م</span><b>مینا (شما)</b><strong>۱</strong><span>غرق‌شده از ۵</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-3)"><span class="gd-pl__av gd-pl__ini gm-ini">ن</span><b>نیلوفر</b><strong>۰</strong><span>غرق‌شده از ۵</span></span></div>
+<section class="bs2-msea"><p class="bs2-name bs2-name--mine" style="--pc:var(--seat-1)">دریای شما<small>۵ ناو شناور</small></p><div class="bs2-grid bs2-grid--mine" data-zone="own" data-zl="your sea (small grid)" role="group" aria-label="دریای شما"><span class="bs2-lab"></span><span class="bs2-lab">۱</span><span class="bs2-lab">۲</span><span class="bs2-lab">۳</span><span class="bs2-lab">۴</span><span class="bs2-lab">۵</span><span class="bs2-lab">۶</span><span class="bs2-lab">۷</span><span class="bs2-lab">۸</span><span class="bs2-lab">۹</span><span class="bs2-lab">۱۰</span><span class="bs2-lab">الف</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="الف۹"></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="الف۱۰، آب"><img class="bs2-fx" src="../assets/battleship/fx-miss.png" alt=""></span><span class="bs2-lab">ب</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۱"></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="ب۲، اصابت"><img class="bs2-fx" src="../assets/battleship/fx-hit.png" alt=""></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="ب۳، اصابت"><img class="bs2-fx" src="../assets/battleship/fx-hit.png" alt=""></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ب۱۰"></span><span class="bs2-lab">پ</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="پ۱۰"></span><span class="bs2-lab">ت</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۴"></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="ت۵، آب"><img class="bs2-fx" src="../assets/battleship/fx-miss.png" alt=""></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ت۱۰"></span><span class="bs2-lab">ث</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۶"></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="ث۷، آب"><img class="bs2-fx" src="../assets/battleship/fx-miss.png" alt=""></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ث۱۰"></span><span class="bs2-lab">ج</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۳"></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="ج۴، آب"><img class="bs2-fx" src="../assets/battleship/fx-miss.png" alt=""></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ج۱۰"></span><span class="bs2-lab">چ</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="چ۱۰"></span><span class="bs2-lab">ح</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۷"></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="ح۸، آب"><img class="bs2-fx" src="../assets/battleship/fx-miss.png" alt=""></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="ح۱۰"></span><span class="bs2-lab">خ</span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="خ۱، آب"><img class="bs2-fx" src="../assets/battleship/fx-miss.png" alt=""></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۸"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۹"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="خ۱۰"></span><span class="bs2-lab">د</span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۱"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۲"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۳"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۴"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۵"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۶"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۷"></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۸"></span><span class="bs2-cell is-shot" data-card="cell-mine" role="img" aria-label="د۹، اصابت"><img class="bs2-fx" src="../assets/battleship/fx-hit.png" alt=""></span><span class="bs2-cell" data-card="cell-mine" role="img" aria-label="د۱۰"></span><span class="bs2-area" aria-hidden="true"><img class="bs2-ship" src="../assets/battleship/ship-0.png" alt="" style="left:10%;top:10%;inline-size:50%"><img class="bs2-ship is-v" src="../assets/battleship/ship-1.png" alt="" style="left:90%;top:20%;inline-size:40%"><img class="bs2-ship" src="../assets/battleship/ship-2.png" alt="" style="left:20%;top:60%;inline-size:30%"><img class="bs2-ship is-v" src="../assets/battleship/ship-3.png" alt="" style="left:60%;top:70%;inline-size:30%"><img class="bs2-ship" src="../assets/battleship/ship-4.png" alt="" style="left:70%;top:90%;inline-size:20%"></span></div></section><div class="bs2-mfleet"><div class="bs2-fleets" data-zone="fleet" data-zl="fleets (BGA FLEET list)"><div class="bs2-fleet"><h3>ناوگان نیلوفر</h3><ul><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="ناو هواپیمابر، ۵ خانه." style="--len:5"><img data-zoom-src src="../assets/battleship/ship-0.png" alt=""><span>ناو هواپیمابر<small>۵ خانه</small></span></li><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="رزمناو، ۴ خانه." style="--len:4"><img data-zoom-src src="../assets/battleship/ship-1.png" alt=""><span>رزمناو<small>۴ خانه</small></span></li><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="ناوشکن، ۳ خانه." style="--len:3"><img data-zoom-src src="../assets/battleship/ship-2.png" alt=""><span>ناوشکن<small>۳ خانه</small></span></li><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="زیردریایی، ۳ خانه." style="--len:3"><img data-zoom-src src="../assets/battleship/ship-3.png" alt=""><span>زیردریایی<small>۳ خانه</small></span></li><li class="is-sunk" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="قایق گشتی، ۲ خانه؛ غرق شده." style="--len:2"><img data-zoom-src src="../assets/battleship/ship-4-sunk.png" alt=""><span>قایق گشتی<small>۲ خانه، غرق شد</small></span></li></ul></div><div class="bs2-fleet"><h3>ناوگان شما</h3><ul><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="ناو هواپیمابر، ۵ خانه." style="--len:5"><img data-zoom-src src="../assets/battleship/ship-0.png" alt=""><span>ناو هواپیمابر<small>۵ خانه</small></span></li><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="رزمناو، ۴ خانه." style="--len:4"><img data-zoom-src src="../assets/battleship/ship-1.png" alt=""><span>رزمناو<small>۴ خانه</small></span></li><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="ناوشکن، ۳ خانه." style="--len:3"><img data-zoom-src src="../assets/battleship/ship-2.png" alt=""><span>ناوشکن<small>۳ خانه</small></span></li><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="زیردریایی، ۳ خانه." style="--len:3"><img data-zoom-src src="../assets/battleship/ship-3.png" alt=""><span>زیردریایی<small>۳ خانه</small></span></li><li class="" data-card="fleet" tabindex="0" data-zoom="300" data-zoom-cap="قایق گشتی، ۲ خانه." style="--len:2"><img data-zoom-src src="../assets/battleship/ship-4.png" alt=""><span>قایق گشتی<small>۲ خانه</small></span></li></ul></div></div></div>
+</div>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

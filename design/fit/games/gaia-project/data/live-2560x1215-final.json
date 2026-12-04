@@ -1,0 +1,260 @@
+{
+ "_note": "Live run 2026-11-28, owner's Chrome (Metiow), harness on /robots.txt, one iframe pass, tutorial table 3e303f5b-9e63-4eb7-8954-c28c62b9e49b (2 players, map ratio 1.011). Audit v2.1 (TM's chunked copy) + BGA verdict: page scroll allowed, any component scrolling inside itself = FAIL. Rects [x, y(page), w, h].",
+ "run_a2560": {
+  "map": {
+   "pass": false,
+   "fail": [
+    "noOverlap"
+   ],
+   "pageV": 437,
+   "docH": 1652,
+   "zones": {
+    "section.gp-top": [
+     180,
+     176,
+     1968,
+     1019
+    ],
+    "[data-gp-board=research]": [
+     194,
+     190,
+     924,
+     991
+    ],
+    ".gp-mapscroll": [
+     1131,
+     190,
+     1002,
+     991
+    ],
+    ".gp-map": [
+     1146,
+     205,
+     972,
+     961
+    ],
+    ".gp2-strip": [
+     55,
+     1203,
+     2217,
+     190
+    ],
+    ".tbl-rail": [
+     2280,
+     72,
+     240,
+     624
+    ],
+    ".bgv-gamebar": [
+     55,
+     8,
+     2465,
+     56
+    ],
+    ".gp-actbar": [
+     333,
+     17,
+     1907,
+     39
+    ]
+   },
+   "boards": [
+    [
+     "div.gp-map",
+     [
+      1146,
+      205,
+      972,
+      961
+     ],
+     1,
+     0,
+     null
+    ]
+   ],
+   "overlap": [
+    {
+     "a": "b",
+     "b": "bdi",
+     "px": [
+      77,
+      20
+     ],
+     "where": "move log (.bgv-log.tbl-moves): inline name + 2-line action at 240 px"
+    }
+   ],
+   "layersTested": 0,
+   "why_0": "portaled tips had no trigger id → audit used body as trigger (off screen with page scroll)"
+  },
+  "factions": {
+   "pass": false,
+   "fail": [
+    "noOverlap"
+   ],
+   "pageV": 0,
+   "docH": 1215,
+   "zones": {
+    ".gp-pboards": [
+     48,
+     184,
+     2216,
+     673
+    ],
+    "[data-gp-board=faction]": [
+     159,
+     217,
+     993,
+     566
+    ]
+   }
+  }
+ },
+ "run_b2560": {
+  "fixes": [
+   "log name on its own line",
+   "trigger ids for portaled tips"
+  ],
+  "map": {
+   "pass": true,
+   "fail": [],
+   "inner": [],
+   "pageV": 437,
+   "docH": 1652,
+   "layersTested": 25,
+   "layerBad": [],
+   "boards": [
+    [
+     "div.gp-map",
+     [
+      1146,
+      205,
+      972,
+      961
+     ],
+     1
+    ]
+   ]
+  },
+  "factions": {
+   "pass": true,
+   "fail": [],
+   "inner": [],
+   "pageV": 0,
+   "docH": 1215,
+   "layersTested": 2,
+   "layerBad": [],
+   "boards": [
+    [
+     "div.gp-pboards",
+     [
+      48,
+      184,
+      2216,
+      673
+     ],
+     1
+    ]
+   ]
+  },
+  "scoring": {
+   "pass": false,
+   "fail": [
+    "boardFits"
+   ],
+   "inner": [],
+   "pageV": 1009,
+   "docH": 2224,
+   "layersTested": 12,
+   "layerBad": [],
+   "boards": [
+    [
+     "div.gp-board (scoring)",
+     [
+      63,
+      184,
+      1093,
+      1081
+     ],
+     0.954
+    ]
+   ],
+   "note": "scoring board = BGA's round-board size (BGA ≈1065 at 2560) and BGA's own tab 3 scrolls; 50 px below the fold. Page 2,224 because boosters were 4 × 1fr (~265 px) → capped to BGA width (163) in the CSS after this run."
+  }
+ },
+ "c2560_final": {
+  "after": "booster cap at BGA width, main padding 0 on Gaia, booster column 9 %, log name on its own line, trigger ids, title flex:none",
+  "map": {
+   "pass": true,
+   "fail": [],
+   "componentScroll": 0,
+   "pageV": 411,
+   "docH": 1626,
+   "tipsTested": 25,
+   "tipsBad": 0,
+   "research": [
+    194,
+    190,
+    924,
+    991
+   ],
+   "mapbox": [
+    1131,
+    190,
+    1002,
+    991
+   ],
+   "board": [
+    "div.gp-map",
+    [
+     1146,
+     205,
+     972,
+     961
+    ],
+    1
+   ]
+  },
+  "factions": {
+   "pass": true,
+   "fail": [],
+   "componentScroll": 0,
+   "pageV": 0,
+   "docH": 1215,
+   "tipsTested": 2,
+   "tipsBad": 0,
+   "faction_board": [
+    124,
+    217,
+    1028,
+    586
+   ],
+   "bga_faction_board_w": 1018,
+   "pct": 101
+  },
+  "scoring": {
+   "pass": false,
+   "fail": [
+    "boardFits"
+   ],
+   "componentScroll": 0,
+   "pageV": 384,
+   "docH": 1599,
+   "tipsTested": 13,
+   "tipsBad": 0,
+   "scoring_board": [
+    31,
+    184,
+    1125,
+    1112
+   ],
+   "visible": 0.927,
+   "boosters": [
+    1172,
+    184,
+    1125,
+    967
+   ],
+   "why": "scoring board ≥ BGA round board (≈1065 at 2560); BGA tab 3 itself scrolls and its round board is not fully visible (zones.json); page scroll allowed by rule 2 — kept at size, not shrunk"
+  }
+ }
+}

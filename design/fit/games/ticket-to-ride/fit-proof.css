@@ -1,0 +1,46 @@
+/* Ticket to Ride v2 fit proof (CP1+CP2 passed). BGA: zoom | MAP (scales: 1269 @1920, 1744 @2560, 905 @1440) | strip
+   (deck, 5 face-up cards stacked, tickets); a seated player's hand + tickets UNDER the map; rail 240.
+   Live DOM (games/ticket-to-ride/src/renderer.tsx:399-640, tutorial = !framed):
+   .ttr > .ttr__meta, .ttr-main > (.ttr-board-wrap > .zb > svg.ttr-map) + .ttr-side > (.turn, .ttr-panel--decide, .ttr-panel,
+   section.ttr-market > ul.ttr-cards + .row, .ttr-duo, .ttr-final, ul.ttr-players, details.ttr-log, p.ttr-legend).
+   FREEZE GUARD (v1: renderer froze under container-type:size): nothing here adds a container query or size containment;
+   the map is sized from viewport math only (100vw / 100vh), so ZoomBoard never re-lays out in a loop. */
+.fp-ticket-to-ride .ttr__meta, .fp-ticket-to-ride .ttr-players, .fp-ticket-to-ride .ttr-log, .fp-ticket-to-ride .ttr-board-wrap > .ttr-help { display: none; } /* duplicates of the shell (rail cards, .tbl-moves, the bar's status) */
+.fp-ticket-to-ride .gd-pop .ttr-card, .fp-ticket-to-ride .gd-pop .ttr-cardart { inline-size: 100%; max-inline-size: none; } /* hover preview: the cloned li keeps .ttr-card; uncap the 84px art */
+@media (min-width: 900px) {
+  .fp-ticket-to-ride { --fp-col: calc(100vw - 355px); --fp-sw: 196px; --fp-cw: 172px; } /* live: stage x 59..1624 at 1920, rail 1636..1876 */
+  .fp-ticket-to-ride .ttr-main { display: grid !important; direction: ltr; grid-template-columns: auto var(--fp-sw) !important; justify-content: center; align-items: start; gap: 12px; }
+  .fp-ticket-to-ride .ttr-board-wrap { grid-column: 1; grid-row: 1; inline-size: auto; min-inline-size: 0; }
+  /* the tutorial's Iran board is ~1.03:1 (live 1421x1380 at full width): height-led so the whole map shows once scrolled to;
+     height 984 @1080 / 1105 @1215 / 790 @900 vs BGA's Europe map 819 / 1125 / 584 tall */
+  .fp-ticket-to-ride .ttr-map { block-size: calc(100vh - 110px); inline-size: auto; max-inline-size: calc(var(--fp-col) - var(--fp-sw) - 12px); min-inline-size: 0; }
+  .fp-ticket-to-ride .ttr-side { display: contents; }
+  .fp-ticket-to-ride .ttr-side > * { grid-column: 1 / -1; direction: rtl; }
+  /* strip beside the map: deck + the 5 face-up cards stacked vertically, then «کشیدن ۳ بلیت مقصد» (BGA's ticket deck) */
+  .fp-ticket-to-ride .ttr-side > .ttr-market { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px 0; }
+  .fp-ticket-to-ride .ttr-market > h3 { margin: 0; text-align: center; font-size: 12.5px; }
+  .fp-ticket-to-ride .ttr-cards { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: 10px 8px 14px; }
+  .fp-ticket-to-ride .ttr-cards > li:last-child { order: -1; }                              /* the closed deck first, as BGA */
+  .fp-ticket-to-ride .ttr-card { inline-size: var(--fp-cw); }
+  .fp-ticket-to-ride .ttr-cards .ttr-cardart, .fp-ticket-to-ride .ttr-deck { inline-size: var(--fp-cw); max-inline-size: none; }
+  .fp-ticket-to-ride .ttr-market > .row { flex-direction: column; align-items: stretch; gap: 6px; padding-inline: 8px; }
+  /* hand + tickets under the map (player view, as BGA); one card per colour at strip size, the count badge kept */
+  .fp-ticket-to-ride .ttr-duo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .fp-ticket-to-ride .ttr-handcards { gap: 16px 14px; }
+  .fp-ticket-to-ride .ttr-handcard { inline-size: var(--fp-cw); block-size: calc(var(--fp-cw) * 16 / 25 + 26px); }
+  .fp-ticket-to-ride .ttr-handcard__layer { inline-size: var(--fp-cw); }
+  .fp-ticket-to-ride .ttr-tickets { grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); }
+  .fp-ticket-to-ride .ttr-ticket { min-block-size: 92px; font-size: 1rem; }
+  .fp-ticket-to-ride .ttr-mini { inline-size: 80px; }
+}
+@media (min-width: 2400px) { .fp-ticket-to-ride { --fp-sw: 262px; --fp-cw: 238px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .fp-ticket-to-ride { --fp-sw: 152px; --fp-cw: 136px; } }
+/* phone + tablet tabs «نقشه | دست من | بازیکنان»: the whole map at the tab width, the strip as a row grid under it */
+@media (max-width: 899px) {
+  .fp-ticket-to-ride .ttr-board-wrap { margin-inline: 0; }
+  .fp-ticket-to-ride .ttr-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fp-ticket-to-ride .ttr-cardart, .fp-ticket-to-ride .ttr-deck { max-inline-size: none; }
+  .fp-ticket-to-ride .ttr-handcard { inline-size: 104px; block-size: 94px; }
+  .fp-ticket-to-ride .ttr-handcard__layer { inline-size: 104px; }
+  .fp-ticket-to-ride .ttr-tickets { grid-template-columns: minmax(0, 1fr); }
+}

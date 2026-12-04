@@ -1,0 +1,10 @@
+{"source":"live tutorial c3129c9b, Metiow, Claude in Chrome, harness on /robots.txt, exact-size iframe, fit-proof.css+js (incl. phone fixes S11/S14/S21 + section menu), 2026-11-27. Note: desktop Chrome iframe reserves a 15 px scrollbar, phones use overlay scrollbars.",
+"768x1024":{
+ "hand":{"pass":true,"page":[753,1098],"cards":{"hand":163},"rule2":{"noInnerScroll":true,"noCovered":true,"noClipped":true,"noOverlap":true,"noHorizontal":true,"hoverOnTop":true,"noOffBoard":true},"note":"board is in the Mars tab"},
+ "mars":{"pass":true,"page":[753,1591],"cards":{"board":677},"boardScrolled":{"rect":[53,60,677,570],"vis":1,"obstructed":0}},
+ "players":{"pass":true,"page":[753,1529],"cards":{"played":170,"corp":300}}},
+"390x844":{
+ "hand":{"pass":true,"page":[375,1333],"cards":{"hand":166},"fixed":"players strip 6 px horizontal scroll and the game-name ellipsis (S14/S21) fixed by fit-proof.css"},
+ "mars":{"pass":true,"cards":{"board":339},"boardScrolled":{"rect":[33,60,339,285],"vis":1,"obstructed":0}},
+ "players":{"pass":true,"page":[375,1825],"cards":{"played":160,"corp":300},"fixed":"section «≡» covered by its title in 160 px columns; end-of-page under the fixed dock (S11)","note":"board check n/a in this tab"}},
+"gaps":["board on tablet is 677 wide and on phone 339 (the renderer's ZoomBoard keeps its paddings); BGA main-board box is 766 / 388 incl. margins: edge-to-edge board in the Mars tab is a code change (REPORT C9)"]}

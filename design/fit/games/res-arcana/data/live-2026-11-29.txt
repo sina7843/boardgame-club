@@ -1,0 +1,8 @@
+# Res Arcana, live CP3 run 2026-11-29 (tutorial /tables/63a1e81d-...). Columns as in ticket-to-ride/data. BGA (fixed): played 126x176, places 150x211, monuments 126x176.
+before-2560 / 1920 / 1440 | places 5@102x86, monuments 2@102x86, my table 1@102x86, hand 3@102x86, rival 74x33 | rail 296 | FAIL boardWhole (and all < BGA)
+after-2560x1215 | page 1275 | places 5@160x224, monuments 2@140x196, my table 140x196, hand 3@140x196, rival 140x196 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1275 | same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 1487 | same sizes (bands wrap) | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [بازار و حریف‌ها] places 160x224, monuments 140x196, rival 140x196 / [میز و دست من] table + hand 140x196 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [بازار و حریف‌ها] places 150x210, monuments 126x176, rival 126x176 / [میز و دست من] table + hand 126x176 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+# plates are text cards enlarged with CSS zoom in the proof (code: real sizes, REPORT P1); no magic-item cards exist in the engine

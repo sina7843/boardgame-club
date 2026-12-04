@@ -1,0 +1,17 @@
+# Sushi Go, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/084562ad-..., harness on robots.txt)
+# columns: key | page height | cards (count@w x h) | board (.sg__players rect; vis = visible fraction once scrolled to) | rail | hover portal | tab bar visible after scrolling to the bottom | inner scrollers (log excluded) | rule 2
+# tutorial step 0: hand of 7, every table still empty (tableau null), so the 110x159 tableau rule is CSS-only (not seen live)
+before-2560x1215 | page 1215 | hand 7@72x104 | board - | rail 296 | pop - | inner 0 | FAIL boardWhole
+before-1920x1080 | page 1080 | hand 7@72x104 | board - | rail 296 | pop - | inner 0 | FAIL boardWhole
+before-1440x900 | page 900 | hand 7@72x104 | board - | rail 296 | pop - | inner 0 | FAIL boardWhole
+after-2560x1215 | page 1215 | hand 7@144x209 | board 608,425 1236x457 vis 1 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | hand 7@124x180 | board 360,397 1092x405 vis 1 obs 0 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1440x900 | page 978 | hand 7@112x162 | board 203,501 941x387 vis 1 | rail 240 sticky | pop inline-start, translate none, on body | inner 0 | PASS
+after-768x1024 [دست من] | page 1024 | hand 7@130x188 | tabs visible | inner 0 | PASS
+after-768x1024 [بشقاب‌ها] | page 1024 | (tables empty at step 0) | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail cards wrap | inner 0 | PASS
+after-390x844 [دست من] | page 1038 | hand 7@94x137 | inner 0 | PASS
+after-390x844 [بشقاب‌ها] | page 844 | (tables empty at step 0) | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail cards wrap | inner 0 | PASS
+# zones at 1920 after: top 44,12 1832x62; dock over the bar 326..1529; hand 360,135 1092x252; round box 216,397 132x69; players 360,397 1092x405; rail 1636,80 240x298
+# fix during the run: the players tab still showed the empty .sg__players container (boardWhole FAIL at 768); .sg__players is now listed in the hand and table tabs (config.js)

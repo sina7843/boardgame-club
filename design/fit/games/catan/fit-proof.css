@@ -1,0 +1,64 @@
+/* Catan v2 on the live DOM (BGA CATAN zones, CP1/CP2 passed): ONE sea surface (.ct), island centred, helpers on its sides,
+ * hand row (resource + development cards, 130×200, BGA 126×189) UNDER the island, page scroll. Nothing over the island. */
+@media (min-width: 900px) {
+  .fp-catan .ct { --fp-hex: 120px; box-sizing: border-box; direction: ltr; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-auto-flow: row dense; align-items: start;
+    gap: 12px 16px; padding: 14px 16px 16px; border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 40%, #3AA3DF 0, #2386C9 46%, #1A6DAB 100%); }
+  @container (min-width: 1500px) { .fp-catan .ct { --fp-hex: 146px; } }
+  @container (min-width: 2150px) { .fp-catan .ct { --fp-hex: 166px; } }
+  .fp-catan .ct > *, .fp-catan .ct-side > *, .fp-catan .ct__meta > * { direction: rtl; }
+  .fp-catan .ct-main, .fp-catan .ct-side, .fp-catan .ct__meta, .fp-catan .ct-players, .fp-catan .ct-player--me { display: contents; }
+  /* island (BGA: centred on the map surface; hex 146 at 1920 = 104 % of BGA's 140) */
+  .fp-catan .ct-dice, .fp-catan .ct__meta > span:first-child, .fp-catan .ct-deck, .fp-catan .ct-bank { order: -1; }
+  .fp-catan .ct-side > .ct-log { display: none; } /* duplicate of the rail log */
+  .fp-catan .ct-board-wrap { grid-column: 2; grid-row: 1 / span 9; inline-size: calc(var(--fp-hex) * 6.154); }
+  .fp-catan .ct-board { max-inline-size: none !important; inline-size: 100%; }
+  .fp-catan .ct-board-wrap .zb { inline-size: 100%; }
+  /* left side (BGA: deck top-left, trade box): turn no., deck, bank, the action panels */
+  .fp-catan .ct__meta > span:first-child, .fp-catan .ct-deck, .fp-catan .ct-bank, .fp-catan .ct-side > * { grid-column: 1; }
+  .fp-catan .ct-deck, .fp-catan .ct-bank, .fp-catan .ct__meta > span:first-child { justify-self: start; padding: 6px 10px; border-radius: var(--radius-md); background: rgb(250 245 236 / .94); color: #1d2a33; }
+  .fp-catan .ct-bank { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .fp-catan .ct-side > .ct-panel, .fp-catan .ct-side > .bgv-btn, .fp-catan .ct-side > button { inline-size: 100%; max-inline-size: 420px; justify-self: start; }
+  /* right side (BGA: dice top-right, own stock, costs card bottom-right) */
+  .fp-catan .ct-dice { grid-column: 3; justify-self: end; }
+  .fp-catan .ct-player--me > * { display: none; }
+  .fp-catan .ct-player--me > .ct-costcard { order: 2; display: block; grid-column: 3; justify-self: end; inline-size: min(100%, 360px); block-size: auto; border-radius: 8px; }
+  .fp-catan .ct-player--me > .ct-supply { display: flex; grid-column: 3; justify-self: end; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: var(--radius-md); background: rgb(250 245 236 / .94); color: #1d2a33; }
+  .fp-catan .ct-players > .ct-player:not(.ct-player--me) { display: none; }
+  /* hand row under the island: one card per resource and per development type, 130×200, wraps, no overlap */
+  .fp-catan .ct-side > .ct-hand { grid-column: 1 / -1; grid-row: 10; max-inline-size: none; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 28px; }
+  .fp-catan .ct-hand > h3 { flex-basis: 100%; color: #fff; }
+  .fp-catan .ct-hand .ct-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+  .fp-catan .ct-hand .ct-card { inline-size: 130px; block-size: 200px; grid-template-rows: 1fr auto auto; align-content: start; }
+  .fp-catan .ct-hand .ct-card__icon { block-size: 132px; }
+  .fp-catan .ct-hand .ct-card .ct-ico { inline-size: auto; block-size: 120px; }
+  .fp-catan .ct-hand .ct-card__name { font-size: 14px; }
+  .fp-catan .ct-hand .ct-devs { display: flex; flex-wrap: wrap; gap: 12px; }
+  .fp-catan .ct-hand .ct-dev { inline-size: 130px; min-block-size: 200px; grid-template-columns: 1fr; align-content: start; justify-items: center; text-align: center; padding: 6px; }
+  .fp-catan .ct-hand .ct-dev__art { grid-row: auto; inline-size: 118px; block-size: 150px; object-fit: cover; border-radius: 6px; }
+  .fp-catan .ct-hand .ct-dev { block-size: 200px; }
+  .fp-catan .ct-hand .ct-dev .ct-help { display: none; } /* the help text shows in the hover zoom (live: a 130×293 card otherwise) */
+  .fp-catan .ct-hand .ct-dev__art { block-size: 120px; }
+  /* 2560 (column >= 2150): BGA grows its cards with the window (12vh = 141×212), so ours grow to 148×228 */
+  @container (min-width: 2100px) { .fp-catan .ct-hand .ct-card, .fp-catan .ct-hand .ct-dev { inline-size: 148px; block-size: 228px; } .fp-catan .ct-hand .ct-card__icon { block-size: 152px; } .fp-catan .ct-hand .ct-card .ct-ico { block-size: 140px; } .fp-catan .ct-hand .ct-dev__art { inline-size: 136px; block-size: 140px; } }
+  /* 1440 (column < 1300): island moves left as on BGA; all helpers stack in one column on its right */
+  @container (max-width: 1299px) {
+    .fp-catan .ct { grid-template-columns: auto minmax(0, 1fr); }
+    .fp-catan .ct-board-wrap { grid-column: 1; }
+    .fp-catan .ct__meta > span:first-child, .fp-catan .ct-deck, .fp-catan .ct-bank, .fp-catan .ct-side > *, .fp-catan .ct-dice,
+    .fp-catan .ct-player--me > .ct-costcard, .fp-catan .ct-player--me > .ct-supply { grid-column: 2; justify-self: stretch; }
+    .fp-catan .ct-dice { justify-self: start; }
+  }
+}
+/* tablet / phone: tabs «نقشه» (island whole at the tab width + deck, dice, costs) · «دست من» (hand, trade, build) · «بازیکنان» */
+@media (max-width: 899px) {
+  .fp-catan .ct-board { max-inline-size: none !important; inline-size: 100%; }
+  .fp-catan .ct-players > .ct-player:not(.ct-player--me) { display: none; }
+  .fp-catan[data-fp-tab="map"] .ct-side, .fp-catan[data-fp-tab="map"] .ct-player--me > :not(.ct-costcard) { display: none; }
+  .fp-catan[data-fp-tab="map"] .ct-player--me { display: block; background: none; box-shadow: none; padding: 0; }
+  .fp-catan[data-fp-tab="map"] .ct-costcard { inline-size: 100%; block-size: auto; }
+  .fp-catan[data-fp-tab="hand"] .ct-board-wrap, .fp-catan[data-fp-tab="hand"] .ct__meta, .fp-catan[data-fp-tab="hand"] .ct-players { display: none; }
+  .fp-catan[data-fp-tab="hand"] .ct-cards { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .fp-catan[data-fp-tab="hand"] .ct-card { inline-size: 108px; block-size: 166px; }
+  .fp-catan[data-fp-tab="hand"] .ct-card .ct-ico { inline-size: auto; block-size: 96px; }
+  .fp-catan[data-fp-tab="hand"] .ct-devs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+}
