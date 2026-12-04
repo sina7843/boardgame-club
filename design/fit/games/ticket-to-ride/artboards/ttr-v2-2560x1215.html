@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket to Ride v2 2560x1215</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---- Ticket to Ride: BGA #map-zoom-wrapper = zoom | map | train-car strip, centred as one group ---- */
+.gd--ticket-to-ride{--zc:44px;--sw:196px;--cw:172px;--ch:110px;--bga-map:1269px}
+@media (min-width:2400px){.gd--ticket-to-ride{--sw:262px;--cw:238px;--ch:152px;--bga-map:1744px}}
+@media (max-width:1599px){.gd--ticket-to-ride{--sw:152px;--cw:136px;--ch:87px;--bga-map:905px}}
+.ttr2-table{direction:ltr;display:flex;justify-content:center;align-items:stretch;gap:var(--g)}
+.ttr2-zoom{inline-size:var(--zc);display:flex;flex-direction:column;gap:6px}
+.ttr2-board{flex:none;inline-size:max(var(--bga-map),min(calc(100cqi - var(--zc) - var(--sw) - 2 * var(--g)),calc((100vh - 96px) * 1.4632)));aspect-ratio:1.4632;border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-card)}
+.ttr2-board img{display:block;inline-size:100%;block-size:100%}
+.ttr2-strip{direction:rtl;inline-size:var(--sw);display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-radius:var(--radius-md);background:var(--felt);box-shadow:var(--shadow-felt,var(--shadow-card))}
+.ttr2-faceup{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ttr2-card{position:relative;display:block;inline-size:var(--cw);block-size:var(--ch);padding:0;border:0;border-radius:8px;background:none;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ttr2-card>img{display:block;inline-size:100%;block-size:100%;border-radius:8px}
+.ttr2-card:hover,.ttr2-card:focus-visible{outline:3px solid var(--focus-on-felt,#FFD36B);outline-offset:2px}
+.ttr2-pile{position:relative;display:grid;place-items:center;inline-size:var(--cw);block-size:var(--ch);padding:0;border:0;border-radius:8px;cursor:pointer;color:#fff;font:inherit;background:#1d2a33 url(../assets/ttr/ttr-back.png) center/cover;box-shadow:0 2px 0 #0d151b,0 4px 0 #0d151b,0 6px 8px rgba(0,0,0,.45);overflow:hidden}
+.ttr2-pile__back{position:absolute;inline-size:var(--ch);block-size:var(--cw);rotate:90deg}
+.ttr2-pile--tix{background:#C9A86A url(../assets/ttr/ticket.webp) center/cover;color:#3B2A12}
+.ttr2-pile__cap{direction:rtl;position:relative;display:grid;justify-items:center;gap:0;padding:4px 10px;border-radius:var(--radius-sm);background:rgba(0,0,0,.62);color:#fff;line-height:1.3;font-size:13px;font-weight:700}
+.ttr2-pile__cap b{font-size:18px;font-weight:900}
+.ttr2-strip h3{margin:0;font-size:12.5px;font-weight:800;color:var(--felt-muted)}
+/* hand + tickets under the map (BGA player area; page scroll, never inner scroll) */
+.ttr2-hand{direction:rtl;display:flex;flex-direction:column;gap:10px;padding:10px 16px 16px;border-radius:var(--radius-md);background:var(--felt);color:var(--felt-ink)}
+.ttr2-hand__h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:14.5px}
+.ttr2-hand__h b{font-weight:900}
+.ttr2-hand__h small{color:var(--felt-muted);font-size:12.5px}
+.ttr2-pts{margin-inline-start:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--felt-muted)}
+.ttr2-pts span{display:grid;justify-items:center;min-inline-size:44px;padding:2px 6px;border-radius:var(--radius-sm);background:rgba(255,255,255,.08);line-height:1.25}
+.ttr2-pts b{font-size:14px;color:var(--felt-ink)}
+.ttr2-hand__rows{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 28px}
+.ttr2-cards,.ttr2-tix{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px 12px}
+.ttr2-hcard{position:relative;isolation:isolate;inline-size:var(--cw);block-size:var(--ch);border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ttr2-hcard>img{display:block;inline-size:100%;block-size:100%;border-radius:8px}
+.ttr2-hcard[data-n]:not([data-n="1"])::before{content:"";position:absolute;inset:0;translate:4px -4px;border-radius:8px;background:rgba(255,255,255,.55);z-index:-1;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ttr2-hcard__n{position:absolute;inset-block-start:-9px;inset-inline-start:-9px;display:grid;place-items:center;min-inline-size:28px;block-size:28px;padding-inline:4px;border-radius:14px;background:var(--surface);color:var(--heading);font-weight:900;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ttr2-ticket{position:relative;display:block;inline-size:calc(var(--cw) * 1.5);aspect-ratio:3/2;block-size:auto;box-sizing:border-box;border-radius:6px;background:url(../assets/ttr/ttr-ticket.png) center/100% 100% no-repeat;color:#3B2A12;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+/* owner's ticket template (600x400): two name plates + a points circle along the top; RTL = points, origin, destination */
+.ttr2-ticket__a,.ttr2-ticket__b{position:absolute;top:11.75%;inline-size:34.7%;block-size:12%;display:grid;place-items:center;font-weight:900;font-size:calc(var(--cw) * 0.085);line-height:1.1;white-space:nowrap}
+.ttr2-ticket__a{left:43.3%}.ttr2-ticket__b{left:5.8%}
+
+
+.ttr2-ticket__pts{position:absolute;left:81.2%;top:8.5%;inline-size:12.5%;block-size:18.75%;display:grid;place-items:center;font-weight:900;font-size:calc(var(--cw) * 0.13);line-height:1;color:#5A3E1B}
+
+.ttr2-ticket.is-done{box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 0 0 3px #2E9A4B}
+.ttr2-ticket__stamp{position:absolute;inset-block-end:24%;left:50%;translate:-50% 0;padding:1px 10px;border-radius:4px;background:#2E9A4B;color:#fff;font-size:calc(var(--cw) * 0.075);font-weight:800}
+
+</style>
+</head>
+<body>
+<div class="bgv gd gd--ticket-to-ride" data-theme="light" data-vp="2560x1215">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>تیکت تو راید</b><small>Ticket to Ride</small></span>
+ <span class="gd-top__status"><b>نوبت شماست:</b><span>دو کارت بکشید، یک مسیر بسازید <span class="gd-top__long">یا سه بلیت مقصد بکشید</span></span></span>
+ <span class="gd-top__acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.8" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۱:۲۰</span></span><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">کشیدن ۳ بلیت</button></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین تیکت تو راید"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="تیکت تو راید">
+<section class="ttr2-table" aria-label="نقشه و کارت‌ها">
+ <div class="ttr2-zoom" role="group" aria-label="بزرگ‌نمایی نقشه"><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm" type="button" aria-label="بزرگ‌تر"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm" type="button" aria-label="کوچک‌تر"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm" type="button" aria-label="کل نقشه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button></div>
+ <div class="ttr2-board" data-zone="map" data-zl="map (≥ BGA width)"><img src="../assets/ttr/ttr-map.png" alt="نقشهٔ آمریکای شمالی"></div>
+ <div class="ttr2-strip" data-zone="strip" data-zl="strip: deck, 5 face-up, tickets">
+  <button class="ttr2-pile" type="button" aria-label="کشیدن از دستهٔ بسته، ۵۴ کارت"><span class="ttr2-pile__cap">دستهٔ بسته<b>۵۴</b></span></button>
+  <ul class="ttr2-faceup" aria-label="کارت‌های رو"><li><button class="ttr2-card" data-card="faceup" type="button" data-zoom="300" data-zoom-cap="سبز" aria-label="برداشتن کارت سبز" data-slot="0"><img src="../assets/ttr/ttr-card-8.png" alt=""></button></li><li><button class="ttr2-card" data-card="faceup" type="button" data-zoom="300" data-zoom-cap="لوکوموتیو، جای هر رنگی را می‌گیرد؛ اگر از کارت‌های رو بردارید، کارت دوم نمی‌کشید" aria-label="برداشتن کارت لوکوموتیو (جای دو کارت)" data-slot="1"><img src="../assets/ttr/ttr-card-0.png" alt=""></button></li><li><button class="ttr2-card" data-card="faceup" type="button" data-zoom="300" data-zoom-cap="آبی" aria-label="برداشتن کارت آبی" data-slot="2"><img src="../assets/ttr/ttr-card-3.png" alt=""></button></li><li><button class="ttr2-card" data-card="faceup" type="button" data-zoom="300" data-zoom-cap="نارنجی" aria-label="برداشتن کارت نارنجی" data-slot="3"><img src="../assets/ttr/ttr-card-5.png" alt=""></button></li><li><button class="ttr2-card" data-card="faceup" type="button" data-zoom="300" data-zoom-cap="سفید" aria-label="برداشتن کارت سفید" data-slot="4"><img src="../assets/ttr/ttr-card-2.png" alt=""></button></li></ul>
+  <button class="ttr2-pile ttr2-pile--tix" type="button" aria-label="کشیدن ۳ بلیت مقصد، ۲۱ بلیت مانده"><span class="ttr2-pile__cap">بلیت مقصد<b>۲۱</b></span></button>
+ </div>
+</section>
+<section class="ttr2-hand" data-zone="hand" data-zl="hand + tickets under the map (page scroll)" aria-label="کارت‌ها و بلیت‌های شما">
+ <div class="ttr2-hand__h"><b>کارت‌های شما: ۱۲</b><small>واگن‌ها: ۳۱ از ۴۵</small><b>بلیت‌ها: ۳</b><small>۱ کامل</small>
+  <span class="ttr2-pts" aria-label="امتیاز مسیر به‌ازای طول">امتیاز مسیر:<span>۱ واگن<b>۱</b></span><span>۲ واگن<b>۲</b></span><span>۳ واگن<b>۴</b></span><span>۴ واگن<b>۷</b></span><span>۵ واگن<b>۱۰</b></span><span>۶ واگن<b>۱۵</b></span><span>بلندترین<b>+۱۰</b></span></span></div>
+ <div class="ttr2-hand__rows"><ul class="ttr2-cards" aria-label="کارت‌های قطار"><li class="ttr2-hcard" data-card="hand" data-n="1" role="img" aria-label="۱ کارت لوکوموتیو"><img src="../assets/ttr/ttr-card-0.png" alt=""><span class="ttr2-hcard__n">۱</span></li><li class="ttr2-hcard" data-card="hand" data-n="2" role="img" aria-label="۲ کارت صورتی"><img src="../assets/ttr/ttr-card-1.png" alt=""><span class="ttr2-hcard__n">۲</span></li><li class="ttr2-hcard" data-card="hand" data-n="1" role="img" aria-label="۱ کارت سفید"><img src="../assets/ttr/ttr-card-2.png" alt=""><span class="ttr2-hcard__n">۱</span></li><li class="ttr2-hcard" data-card="hand" data-n="3" role="img" aria-label="۳ کارت آبی"><img src="../assets/ttr/ttr-card-3.png" alt=""><span class="ttr2-hcard__n">۳</span></li><li class="ttr2-hcard" data-card="hand" data-n="2" role="img" aria-label="۲ کارت نارنجی"><img src="../assets/ttr/ttr-card-5.png" alt=""><span class="ttr2-hcard__n">۲</span></li><li class="ttr2-hcard" data-card="hand" data-n="1" role="img" aria-label="۱ کارت سیاه"><img src="../assets/ttr/ttr-card-6.png" alt=""><span class="ttr2-hcard__n">۱</span></li><li class="ttr2-hcard" data-card="hand" data-n="2" role="img" aria-label="۲ کارت سبز"><img src="../assets/ttr/ttr-card-8.png" alt=""><span class="ttr2-hcard__n">۲</span></li></ul><ul class="ttr2-tix" aria-label="بلیت‌های مقصد"><li data-card="ticket" class="ttr2-ticket" tabindex="0" data-zoom="400" data-zoom-cap="اگر تا پایان بازی سیاتل و نیویورک را با مسیرهای خودتان وصل نکنید، ۲۲ امتیاز کم می‌شود. روی نقشه، دو شهر برجسته می‌شوند." role="img" aria-label="بلیت سیاتل تا نیویورک، ۲۲ امتیاز"><span class="ttr2-ticket__a">سیاتل</span><span class="ttr2-ticket__b">نیویورک</span><span class="ttr2-ticket__pts">۲۲</span></li><li data-card="ticket" class="ttr2-ticket is-done" tabindex="0" data-zoom="400" data-zoom-cap="کامل شده: ۴ امتیاز به جمع شما اضافه می‌شود. روی نقشه، دو شهر برجسته می‌شوند." role="img" aria-label="بلیت دنور تا ال‌پاسو، ۴ امتیاز، کامل شده"><span class="ttr2-ticket__a">دنور</span><span class="ttr2-ticket__b">ال‌پاسو</span><span class="ttr2-ticket__pts">۴</span><span class="ttr2-ticket__stamp">کامل</span></li><li data-card="ticket" class="ttr2-ticket" tabindex="0" data-zoom="400" data-zoom-cap="اگر تا پایان بازی شیکاگو و نیواورلئان را با مسیرهای خودتان وصل نکنید، ۷ امتیاز کم می‌شود. روی نقشه، دو شهر برجسته می‌شوند." role="img" aria-label="بلیت شیکاگو تا نیواورلئان، ۷ امتیاز"><span class="ttr2-ticket__a">شیکاگو</span><span class="ttr2-ticket__b">نیواورلئان</span><span class="ttr2-ticket__pts">۷</span></li></ul></div>
+</section>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش تیکت تو راید</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+<section class="gd-pl is-turn" style="--pc:#2F6FD0" aria-label="شما">
+ <span class="gd-pl__head"><img class="gd-pl__av" src="../assets/ttr/train-blue.webp" alt=""><span class="gd-pl__id"><b>شما</b><small>آبی، نوبت، ۱:۲۰</small></span><span class="gd-pl__score">۲۴<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۳۱<small>واگن</small></span><span class="gd-stat">۱۲<small>کارت</small></span><span class="gd-stat">۳<small>بلیت</small></span><span class="gd-stat">۹<small>بلندترین</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:#2E9A4B" aria-label="نیلوفر">
+ <span class="gd-pl__head"><img class="gd-pl__av" src="../assets/ttr/train-green.webp" alt=""><span class="gd-pl__id"><b>نیلوفر</b><small>سبز، ۰:۵۵</small></span><span class="gd-pl__score">۳۱<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۲۸<small>واگن</small></span><span class="gd-stat">۹<small>کارت</small></span><span class="gd-stat">۲<small>بلیت</small></span><span class="gd-stat">۱۱<small>بلندترین</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:#D9A40F" aria-label="رضا">
+ <span class="gd-pl__head"><img class="gd-pl__av" src="../assets/ttr/train-yellow.webp" alt=""><span class="gd-pl__id"><b>رضا</b><small>زرد، ۱:۰۵</small></span><span class="gd-pl__score">۱۸<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۳۵<small>واگن</small></span><span class="gd-stat">۷<small>کارت</small></span><span class="gd-stat">۳<small>بلیت</small></span><span class="gd-stat">۶<small>بلندترین</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:#C8402F" aria-label="مینا">
+ <span class="gd-pl__head"><img class="gd-pl__av" src="../assets/ttr/train-red.webp" alt=""><span class="gd-pl__id"><b>مینا</b><small>قرمز، ۰:۴۰</small></span><span class="gd-pl__score">۲۷<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۳۰<small>واگن</small></span><span class="gd-stat">۱۰<small>کارت</small></span><span class="gd-stat">۲<small>بلیت</small></span><span class="gd-stat">۸<small>بلندترین</small></span></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:#2E9A4B">نیلوفر</b> مسیر دنور به اوماها را با ۴ کارت صورتی ساخت و ۷ امتیاز گرفت</li><li><b style="--pc:#D9A40F">رضا</b> یک لوکوموتیو رو برداشت</li><li><b style="--pc:#C8402F">مینا</b> ۳ بلیت کشید و ۲ تا را نگه داشت</li><li>سه لوکوموتیو رو شد و پنج کارت رو عوض شد</li><li><b style="--pc:#2F6FD0">شما</b> ۲ کارت از دستهٔ بسته کشیدید</li><li><b style="--pc:#2E9A4B">نیلوفر</b> مسیر شیکاگو به پیتسبورگ را ساخت و ۴ امتیاز گرفت</li><li><b style="--pc:#D9A40F">رضا</b> ۲ کارت کشید</li></ol></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

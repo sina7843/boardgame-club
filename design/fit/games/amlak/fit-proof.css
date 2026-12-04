@@ -1,0 +1,43 @@
+/* Amlak v2 fit proof (CP1 + CP2 passed). Not on BGA; substitute = BGA Ludo: rules line, BOARD 700 fixed and centred,
+   dice column right of it, rail 240. Ours (leader: Amlak uses the Ludo structure): [ . | BOARD contain-fit | decision column 300 ],
+   board = max(700px, min(100vh - 106px, felt column - 380px)) (design: tools/games/amlak.js L.fit(700, 380, 106)); the live
+   felt column is 100vw - 355px (TTR live run), so 974 @1920x1080, 1109 @2560x1215, 705 @1440x900.
+   Live DOM (games/amlak/src/renderer.tsx:266-404, tutorial = !framed):
+   .am > p.visually-hidden, .turn (TurnIndicator :269), .am-main (:270) > .am-boardcol (:271) > .zb (ZoomBoard :272) > .zb__viewport >
+   .zb__content > svg.amb (board-art.tsx:205, viewBox 1156 square) [+ .am-sqcard :274 when a square is picked]
+   + .am-side (:277) > .am-cardface (:278, drawn card), section.am-panel.am-panel--decide (:281; roll button inline: DockSlot :295),
+   details.am-panel (:346/:355/:361: mortgage, «مدیریت املاک», «پیشنهاد معامله»), ul.am-wallets (:369), p.am-help (:396), details.am-log (:398).
+   The own-deeds row (.am-fan, :253) is framed-only: not faked here (REPORT §5, §6.2 A3).
+   FREEZE GUARD: no container query or size containment added; .am's own container-type:inline-size (renderer.css:8) is left as
+   it is and its @container rule (:10) is overridden with !important. Board sized from 100vw / 100vh only. */
+.fp-amlak .am-wallets, .fp-amlak .am-log { display: none; } /* repeat the rail cards and .tbl-moves */
+.fp-amlak .amb { inline-size: 100%; max-inline-size: none; } /* renderer.css:15 caps the board at min(100%, 660px) */
+/* hover preview: a deed cloned into the portal on <body>, outside .am, so .am's palette (renderer.css:7) is redeclared */
+.fp-amlak .gd-pop { --am-ink: #1f1a14; --am-turq: #0f7f86; --am-anar: #9b1c31; --am-saffron: #e2a53b; --am-paper: #fffaf0; }
+.fp-amlak .gd-pop .am-deed { max-inline-size: none; }
+@media (min-width: 900px) {
+  .fp-amlak { --fp-bd: max(700px, min(calc(100vh - 106px), calc(100vw - 355px - 380px))); }
+  /* felt panel (design .am2-felt: padding 12, so 300 + 2 x 28 + 24 = the 380 reserved above) */
+  .fp-amlak .am-main { display: grid !important; direction: ltr; grid-template-columns: minmax(44px, 1fr) var(--fp-bd) minmax(240px, 300px) !important;
+    column-gap: 28px; row-gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--radius-md); background: var(--felt); }
+  .fp-amlak .am-boardcol { grid-column: 2; grid-row: 1; inline-size: var(--fp-bd); direction: rtl; }
+  .fp-amlak .am-boardcol > .zb { inline-size: var(--fp-bd); max-inline-size: none; margin: 0; }
+  /* zoom buttons on the board's empty left margin (GLOBAL-SPEC §0.11), never over the board: the first track is >= 44
+     (at 1440x900 the column is 1061 inside the felt: 44 + 705 + 2 x 28, so the side column takes 256 instead of 300) */
+  .fp-amlak .am-boardcol > .zb > .zb__controls { position: absolute; right: calc(100% + 8px); top: 0; flex-direction: column; }
+  /* decision column (Ludo's dice column): drawn card, decision panel (roll / buy / auction / trade), manage + trade panels */
+  .fp-amlak .am-side { grid-column: 3; grid-row: 1; direction: rtl; justify-self: start; inline-size: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .fp-amlak .am-side .am-row .bgv-btn { flex: 1 1 auto; block-size: auto; min-block-size: 46px; white-space: normal; }
+  .fp-amlak .am-side .am-deed { max-inline-size: none; }
+}
+/* phone + tablet tabs «صفحه | سندها | بازیکنان»: decision panel ABOVE the board (BGA mobile), board whole at the tab width
+   (750 on tablet, the tab width on phone); manage / trade panels and the round line in «سندها» (the deeds row needs .am-fan) */
+@media (max-width: 899px) {
+  .fp-amlak .am-main { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
+  .fp-amlak .am-side { order: -1; display: flex; flex-direction: column; gap: 10px; }
+  .fp-amlak .am-side .am-row .bgv-btn { flex: 1 1 140px; block-size: auto; min-block-size: 44px; white-space: normal; }
+  .fp-amlak .am-boardcol > .zb { inline-size: min(750px, 100%); max-inline-size: none; margin-inline: auto; }
+  .fp-amlak .am-side .am-deed { max-inline-size: min(100%, 336px); justify-self: center; }
+}
+/* live run 2026-11-29: phone board edge to edge over the 8 + 4 px gutters (was 349 at 390, Ludo ref 385), as Snakes & Ladders */
+@media (max-width: 600px) { .fp-amlak .am-boardcol { inline-size: calc(100% + 24px); margin-inline: -12px; } }

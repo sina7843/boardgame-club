@@ -1,0 +1,10 @@
+/* othello v2 fit proof (CP1 + CP2 passed; board centred). Othello: BGA Reversi 954109120, board 520 fixed, centred; disc counts only in the rail panels.
+   Live DOM (games/othello/src/renderer.tsx:67-150, tutorial = !framed): .oth > .turn, .oth__score (.oth-side x2 + .oth__bar), .zb > svg.oth-board, .oth__note, .oth__end.
+   Today: .oth-board max-inline-size min(720px, var(--gf-b)) (renderer.css:14,51). */
+.fp-othello { --fp-bga: 520px; --fp-ar: 1; }
+.fp-othello .oth-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+/* re-check fix (2026-11-30): the renderer's 2-column score grid (renderer.css:4, 1fr 1fr + margin-inline:auto) let the white side
+   spill 61 px out of the 240 rail; in the rail the two sides stack, one per row, full rail width (as BGA's panels) */
+.fp-othello .tbl-rail .oth__score { grid-template-columns: minmax(0, 1fr); inline-size: auto; margin-inline: 0; display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); }
+.fp-othello .tbl-rail .oth-side { justify-content: flex-start; }
+@media (max-width: 899px) { .fp-othello .oth-board { inline-size: 100%; } }

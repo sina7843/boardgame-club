@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patchwork v2 1920x1080 hover</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.pw2-circle{direction:rtl;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 22px;padding:14px 18px;border-radius:var(--radius-md);background:#DCE7C6 repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 6px,transparent 6px 14px);color:#2E3A1F}
+.pw2-pc{position:relative;display:grid;justify-items:center;gap:2px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.pw2-pc img{display:block}
+.pw2-pc small{font-size:12.5px;font-weight:700}
+.pw2-pc.is-short{opacity:.55}.pw2-pc.is-short small{color:var(--danger)}
+.pw2-pc.is-sel img{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--success))}
+.pw2-pc.is-sel small{color:var(--success);font-weight:900}
+.pw2-pc.is-ch:not(.is-sel):not(.is-short) small{color:#1F5C2E}
+.pw2-pawn{block-size:92px}
+.pw2-left{font-weight:800;font-size:14px}
+.pw2-row{direction:rtl;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px}
+.pw2-q{--pc:var(--seat-1);display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 3px var(--pc)}
+.pw2-q__h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px;color:var(--text)}
+.pw2-q__h b{font-weight:900;color:var(--heading)}.pw2-q__h small{color:var(--text-muted);font-size:12.5px}
+.pw2-q__h img{inline-size:22px;block-size:22px;vertical-align:middle}
+.pw2-quilt{position:relative;inline-size:462px;block-size:462px;direction:ltr}
+.pw2-quilt>img:first-child{display:block;inline-size:100%;block-size:100%}
+.pw2-p{position:absolute}
+.pw2-ghost{opacity:.62}
+.pw2-ok{position:absolute;inline-size:42px;block-size:42px;box-sizing:border-box;border:3px solid var(--success);background:rgba(46,154,75,.25)}
+.pw2-time{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card)}
+.pw2-tb{position:relative;inline-size:462px;block-size:462px;direction:ltr}
+.pw2-tb>img:first-child{display:block;inline-size:100%;block-size:100%}
+.pw2-tb i{position:absolute}
+.pw2-tghost{position:absolute;box-sizing:border-box;border:3px dashed var(--seat-1);border-radius:4px}
+.pw2-sup{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:var(--text-muted)}
+.pw2-sup img{inline-size:26px;block-size:26px;vertical-align:middle}
+.pw2-sup .pw2-bonus{inline-size:58px;block-size:auto}
+
+</style>
+</head>
+<body data-hover="0">
+<div class="bgv gd gd--patchwork" data-theme="light" data-vp="1920x1080">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>پچ‌ورک</b><small>Patchwork</small></span>
+ <span class="gd-top__status"><b>نوبت شماست؛ شما عقب‌ترید.</b><span>تکهٔ سوم: ۳− دکمه، ۶ خانه جلو، ۲+ درآمد</span></span>
+ <span class="gd-top__acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.5" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۲:۱۰</span></span><button class="bgv-btn bgv-btn--ghost bgv-btn--sm" type="button">جلو رفتن</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">برعکس</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">چرخاندن</button><button class="bgv-btn bgv-btn--primary bgv-btn--sm" type="button">تأیید</button></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین پچ‌ورک"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="پچ‌ورک">
+<section class="pw2-circle" data-zone="circle" data-zl="circle of patches (native size), next 3 after the pawn" aria-label="دایرهٔ تکه‌ها">
+ <span class="pw2-pc"><img class="pw2-pawn" src="../assets/patchwork/patchwork-pawn.png" alt="مهرهٔ خنثی"><small>مهرهٔ خنثی</small></span>
+ <button class="pw2-pc is-ch is-short" data-card="patch" type="button" data-zoom="259" data-zoom-cap="۱۰ دکمه، ۴ زمان، ۳ دکمهٔ درآمد" aria-label="تکه: ۱۰ دکمه، ۴ زمان، ۳ درآمد، ۵ دکمه کم"><img class="" src="../assets/patchwork/patchwork-p20.png" alt="" width="162" height="162" style=""><small>۵ دکمه کم</small></button><button class="pw2-pc is-ch" data-card="patch" type="button" data-zoom="192" data-zoom-cap="۳ دکمه، ۱ زمان" aria-label="تکه: ۳ دکمه، ۱ زمان"><img class="" src="../assets/patchwork/patchwork-p2.png" alt="" width="120" height="120" style=""><small>۳ دکمه، ۱ زمان</small></button><button class="pw2-pc is-ch is-sel" data-card="patch" type="button" data-zoom="259" data-zoom-cap="۳ دکمه، ۶ زمان، ۲ دکمهٔ درآمد" aria-label="تکه: ۳ دکمه، ۶ زمان، ۲ درآمد"><img class="" src="../assets/patchwork/patchwork-p28.png" alt="" width="162" height="162" style=""><small>۳ دکمه، ۶ زمان</small></button><button class="pw2-pc" data-card="patch" type="button" data-zoom="394" data-zoom-cap="۷ دکمه، ۱ زمان، ۱ دکمهٔ درآمد" aria-label="تکه: ۷ دکمه، ۱ زمان، ۱ درآمد"><img class="" src="../assets/patchwork/patchwork-p14.png" alt="" width="246" height="78" style=""><small>۷ دکمه، ۱ زمان</small></button><button class="pw2-pc" data-card="patch" type="button" data-zoom="326" data-zoom-cap="۲ دکمه، ۳ زمان، ۱ دکمهٔ درآمد" aria-label="تکه: ۲ دکمه، ۳ زمان، ۱ درآمد"><img class="" src="../assets/patchwork/patchwork-p15.png" alt="" width="204" height="120" style=""><small>۲ دکمه، ۳ زمان</small></button><button class="pw2-pc" data-card="patch" type="button" data-zoom="259" data-zoom-cap="۵ دکمه، ۴ زمان، ۲ دکمهٔ درآمد" aria-label="تکه: ۵ دکمه، ۴ زمان، ۲ درآمد"><img class="" src="../assets/patchwork/patchwork-p18.png" alt="" width="162" height="162" style=""><small>۵ دکمه، ۴ زمان</small></button><button class="pw2-pc" data-card="patch" type="button" data-zoom="326" data-zoom-cap="۲ دکمه، ۱ زمان" aria-label="تکه: ۲ دکمه، ۱ زمان"><img class="" src="../assets/patchwork/patchwork-p21.png" alt="" width="204" height="162" style=""><small>۲ دکمه، ۱ زمان</small></button><button class="pw2-pc" data-card="patch" type="button" data-zoom="326" data-zoom-cap="۴ دکمه، ۲ زمان" aria-label="تکه: ۴ دکمه، ۲ زمان"><img class="" src="../assets/patchwork/patchwork-p22.png" alt="" width="204" height="120" style=""><small>۴ دکمه، ۲ زمان</small></button>
+ <span class="pw2-left">۲۵ تکهٔ دیگر</span>
+</section>
+<section class="pw2-row"><figure class="pw2-q" style="--pc:var(--seat-1);margin:0" data-zone="mine" data-zl="my quilt 462 (cell 42)" aria-label="لحاف مینا">
+ <figcaption class="pw2-q__h"><b>لحاف شما</b><small><img src="../assets/patchwork/patchwork-button.png" alt=""> ۵ دکمه</small><small>درآمد ۳</small><small>زمان ۱۸</small><small>خانهٔ خالی ۶۵</small></figcaption>
+ <div class="pw2-quilt"><img src="../assets/patchwork/patchwork-board-blue.png" alt=""><img class="pw2-p" src="../assets/patchwork/patchwork-p9.png" alt="" width="120" height="120" style="left:24px;top:24px"><img class="pw2-p" src="../assets/patchwork/patchwork-p6.png" alt="" width="162" height="120" style="left:108px;top:24px"><img class="pw2-p" src="../assets/patchwork/patchwork-p13.png" alt="" width="162" height="120" style="left:24px;top:108px"><img class="pw2-p" src="../assets/patchwork/patchwork-p3.png" alt="" width="162" height="78" style="left:192px;top:24px"><img class="pw2-p pw2-ghost" src="../assets/patchwork/patchwork-p28.png" alt="" width="162" height="162" style="left:192px;top:108px"><i class="pw2-ok" style="left:252px;top:126px"></i><i class="pw2-ok" style="left:210px;top:168px"></i><i class="pw2-ok" style="left:252px;top:168px"></i><i class="pw2-ok" style="left:294px;top:168px"></i><i class="pw2-ok" style="left:210px;top:210px"></i><i class="pw2-ok" style="left:294px;top:210px"></i></div></figure><figure class="pw2-time" style="margin:0" data-zone="time" data-zl="time board 462 (BGA 446)" aria-label="صفحهٔ زمان">
+ <figcaption class="pw2-q__h"><b>صفحهٔ زمان</b><small>شما ۱۸، نیلوفر ۲۱: شما بازی می‌کنید</small></figcaption>
+ <div class="pw2-tb"><img src="../assets/patchwork/patchwork-time.png" alt=""><img src="../assets/patchwork/patchwork-leather.png" alt="تکهٔ چرمی" style="position:absolute;left:80.6px;top:325.2px;inline-size:56.4px"><img src="../assets/patchwork/patchwork-leather.png" alt="تکهٔ چرمی" style="position:absolute;left:129.4px;top:80.6px;inline-size:56.4px"><img src="../assets/patchwork/patchwork-leather.png" alt="تکهٔ چرمی" style="position:absolute;left:325.2px;top:178.3px;inline-size:56.4px"><img src="../assets/patchwork/patchwork-leather.png" alt="تکهٔ چرمی" style="position:absolute;left:129.4px;top:276.3px;inline-size:56.4px">
+ <i class="pw2-tghost" style="left:182.0px;top:328.9px;inline-size:49.0px;block-size:49.0px" title="جای مهرهٔ شما بعد از ۶ خانه"></i>
+ <img src="../assets/patchwork/patchwork-marker-red.png" alt="نیلوفر، خانهٔ ۲۱" style="position:absolute;left:333.7px;top:333.7px;inline-size:39.2px"><img src="../assets/patchwork/patchwork-marker-blue.png" alt="شما، خانهٔ ۱۸" style="position:absolute;left:382.7px;top:235.8px;inline-size:39.2px"></div>
+ <div class="pw2-sup"><span><img src="../assets/patchwork/patchwork-button.png" alt=""> بانک دکمه</span><span><img class="pw2-bonus" src="../assets/patchwork/patchwork-bonus.png" alt=""> ۷+ برای اولین ۷×۷</span></div></figure><figure class="pw2-q" style="--pc:var(--seat-2);margin:0" data-zone="opp" data-zl="Nilufar's quilt 462" aria-label="لحاف نیلوفر">
+ <figcaption class="pw2-q__h"><b>لحاف نیلوفر</b><small><img src="../assets/patchwork/patchwork-button.png" alt=""> ۷ دکمه</small><small>درآمد ۳</small><small>زمان ۲۱</small></figcaption>
+ <div class="pw2-quilt"><img src="../assets/patchwork/patchwork-board-red.png" alt=""><img class="pw2-p" src="../assets/patchwork/patchwork-p12.png" alt="" width="120" height="162" style="left:24px;top:24px"><img class="pw2-p" src="../assets/patchwork/patchwork-p7.png" alt="" width="162" height="120" style="left:108px;top:24px"><img class="pw2-p" src="../assets/patchwork/patchwork-p10.png" alt="" width="162" height="120" style="left:24px;top:150px"><img class="pw2-p" src="../assets/patchwork/patchwork-p1.png" alt="" width="120" height="78" style="left:108px;top:66px"><img class="pw2-p" src="../assets/patchwork/patchwork-leather.png" alt="تکهٔ چرمی" width="78" height="78" style="left:108px;top:108px"></div></figure></section>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش پچ‌ورک</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+<section class="gd-pl is-turn" style="--pc:var(--seat-1)" aria-label="مینا، شما">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">م</span><span class="gd-pl__id"><b>مینا <small class="gd-you">شما</small></b><small>نوبت، ۲:۱۰</small></span><span class="gd-pl__score">۱۸<small>زمان</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat"><img src="../assets/patchwork/patchwork-button.png" alt="">۵<small>دکمه</small></span><span class="gd-stat">۳<small>درآمد</small></span><span class="gd-stat">۶۵<small>خالی</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-2)" aria-label="نیلوفر">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ن</span><span class="gd-pl__id"><b>نیلوفر</b><small>۱:۴۰</small></span><span class="gd-pl__score">۲۱<small>زمان</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat"><img src="../assets/patchwork/patchwork-button.png" alt="">۷<small>دکمه</small></span><span class="gd-stat">۳<small>درآمد</small></span><span class="gd-stat">۶۸<small>خالی</small></span></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:var(--seat-2)">نیلوفر</b> تکهٔ ۲ زمانی خرید و به ۲۱ رسید</li><li><b style="--pc:var(--seat-1)">مینا</b> یک خانه جلوتر رفتید و ۴ دکمه گرفتید</li><li><b style="--pc:var(--seat-2)">نیلوفر</b> درآمد گرفت: ۳ دکمه</li><li><b style="--pc:var(--seat-1)">مینا</b> نوبت شما: شما عقب‌ترید</li></ol></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

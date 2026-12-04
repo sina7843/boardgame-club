@@ -1,0 +1,13 @@
+/* Abalone v2 fit proof (CP2 passed). No live BGA Abalone table; closest captured: Reversi (954109120): one fixed board
+   (520) centred, counts only in the rail panels. Ours: board art 705×659 by the board rule (≥ 520), centred.
+   Live DOM (games/abalone/src/renderer.tsx:109-185, tutorial = !framed): .abl > .turn, .abl__bar (two .abl-side pills
+   with the pushed-off tray .abl-side__tray), .zb > svg.abl-board (move arrows .abl-arrow on it), .abl__actions, .abl__end.
+   Config moves: .abl__bar -> top of the rail, .abl__actions -> the dock. */
+.fp-abalone { --fp-bga: 520px; --fp-ar: 1.06980; }
+.fp-abalone .abl-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+.fp-abalone .tbl-rail .abl__bar { display: grid; gap: 6px; justify-content: stretch; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); font-size: 13px; }
+.fp-abalone .tbl-rail .abl-side { flex-wrap: wrap; justify-content: flex-start; background: var(--surface-sunken); border: 0; }
+.fp-abalone .tbl-rail .abl-side__tray { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.fp-abalone .tbl-rail .abl-side__tray i { background: var(--surface-sunken); }
+.fp-abalone .tbl-dock .abl__actions { min-block-size: 0; }
+@media (max-width: 899px) { .fp-abalone .abl-board { inline-size: 100%; } }

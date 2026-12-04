@@ -1,0 +1,26 @@
+/* Coup v2 fit proof (CP1+CP2 passed). Coup is on BGA but had no live table, so the reference is Love Letter (table
+   954528783: opponents' boxes on top / centre row / own box bottom centre / cards-left bar). Artboard: opponents' boxes
+   (name + coins, 2 influences 114x156) / court deck + treasury + the action on the table (claim 145x199) / own box (2
+   influences 114x156) / revealed influences; the action buttons in the merged top bar.
+   Live DOM (games/coup/src/renderer.tsx:95-193, tutorial = !framed):
+   .cp > .turn, [.cp-claim], ul.cp__court > li.cp-pl (.cp-pl__head, .cp-pl__cards), section.cp__me (.cp-me__head, [.cp-ex],
+   [.cp-resp], [.cp-acts], .cp-me__cards), ol.cp-log. The court deck and treasury (.cp-center) render only when framed. */
+.fp-coup .cp-log { display: none; } /* repeats the shell's move log (.tbl-moves) */
+.fp-coup .cp { gap: 18px; padding: 18px 16px; justify-items: center; }
+.fp-coup .cp > .cp__court { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.fp-coup .cp-pl { min-inline-size: min(260px, 100%); box-sizing: border-box; }
+.fp-coup .cp-pl__head, .fp-coup .cp-me__head { font-size: 14px; gap: 10px; }
+.fp-coup .cp-coin { inline-size: 22px; block-size: 22px; }
+.fp-coup .cp-coins { font-size: 15px; }
+.fp-coup .cp-pl__cards, .fp-coup .cp-me__cards { gap: 10px; }
+/* influences 114x156 (Love Letter's hand card 114x156), opponents' and own alike */
+.fp-coup .cp-card--sm .cp-card__img, .fp-coup .cp-card--md .cp-card__img { inline-size: 114px; block-size: auto; aspect-ratio: 102 / 140; }
+/* own box: influences first, then the answer buttons, then the actions (BGA: own box bottom centre) */
+.fp-coup .cp-me__head { order: 0; }
+.fp-coup .cp-me__cards { order: 1; }
+.fp-coup .cp-ex, .fp-coup .cp-resp { order: 2; }
+.fp-coup .cp-acts { order: 3; }
+.fp-coup .cp-ex__cards { gap: 10px; }
+@media (max-width: 899px) {
+  .fp-coup .cp { gap: 12px; padding: 10px 4px; }
+}

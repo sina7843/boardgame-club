@@ -1,0 +1,29 @@
+/* No Thanks! v2 fit proof (CP1+CP2 passed). No Thanks is on BGA but had no live table, so the reference is For Sale
+   (table 954599466: offer band + deck block on top, one box per player 3 per row; card heights fixed, widths follow the
+   column). Artboard: the card up for grabs 150x228 with its chips + the deck (102x155); one box per player, 3 per row,
+   cards in runs at 102x155, chips «؟» for others.
+   Live DOM (games/no-thanks/src/renderer.tsx:47-113, tutorial = !framed):
+   .nt > .turn, .nt__middle (.nt-deck, .nt-card--big with .nt-pot), [.nt__actions], ul.nt__players > li.nt-pl (own first:
+   .nt-pl__head, .nt-pl__runs > .nt-run > .nt-card--small), p.nt__last. */
+.fp-no-thanks .nt__last { display: none; } /* repeats the shell's move log (.tbl-moves) */
+.fp-no-thanks .nt { gap: 16px; padding: 14px 12px; }
+.fp-no-thanks .nt__middle { gap: 32px; padding-block: 8px 30px; }
+.fp-no-thanks .nt-deck { inline-size: 102px; block-size: 155px; }
+.fp-no-thanks .nt-deck__n { inset-block-end: -26px; font-size: 15px; font-weight: 900; }
+.fp-no-thanks .nt-card--big, .fp-no-thanks .nt-card--empty { inline-size: 150px; block-size: auto; aspect-ratio: 118 / 179; }
+.fp-no-thanks .nt-pot b { font-size: 15px; }
+/* one box per player, 3 per row (For Sale); cards in runs at 102x155, every card free (no overlap) */
+.fp-no-thanks .nt__players { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fp-no-thanks .nt-pl__head { font-size: 14px; }
+.fp-no-thanks .nt-pl__chips img { inline-size: 22px; }
+.fp-no-thanks .nt-pl__runs { gap: 8px 18px; }
+.fp-no-thanks .nt-run { flex-wrap: wrap; gap: 6px; align-items: flex-start; align-content: flex-start; } /* live run: wrapped runs stretched the cards to 102x236 */
+.fp-no-thanks .nt-run .nt-card + .nt-card { margin-inline-start: 0; }
+.fp-no-thanks .nt-card--small { align-self: flex-start; inline-size: 102px; block-size: auto; aspect-ratio: 118 / 179; font-size: 2rem; border-radius: 8px; }
+/* hover preview: the cloned card leaves its sized parent, so it gets its own width and card aspect */
+.fp-no-thanks .gd-pop .gd-pop__c { inline-size: var(--zoom-w); block-size: auto; aspect-ratio: 118 / 179; font-size: 3rem; }
+/* phone + tablet tabs «میز | بازیکنان»: the card in the middle, the buttons, then one box per row */
+@media (max-width: 899px) {
+  .fp-no-thanks .nt { gap: 12px; padding: 10px 4px; }
+  .fp-no-thanks .nt__players { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+}

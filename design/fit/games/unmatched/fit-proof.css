@@ -1,0 +1,51 @@
+/* Unmatched v2 fit proof (CP1+CP2 passed). Not on BGA; closest BGA structure = Memoir '44 (fixed board 900x594):
+   card column (hero cards + health) | battlefield | tool column; the hand of action cards UNDER the board.
+   Ours: battlefield = min(free column, (100vh - 96px) x 1.5437), never below 912 when the column allows it; hand cards
+   170 (1920) / 190 (>=2400) / 150 (<=1599) wide, wrapped, no fan overlap. The decision panel (.um-side) takes the
+   tool column beside the board at >=1900 and sits under the board below that (heroes then join the hand row, as the
+   artboard does at <1600, so the board keeps >= 912 at 1440).
+   Live DOM (games/unmatched/src/renderer.tsx:551-791, tutorial = !framed): .um[container-type:inline-size] >
+   .um__meta, ul.um-players (PlayerPanel), [.turn], .um-main > (.um-board-wrap > .zb > .zb__viewport > .zb__content >
+   svg.um-board, ul.um-zones) + .um-side (.um-panel--decide ...), section.um-hand > .um-cards--hand, details.um-discards,
+   details.um-log.
+   FREEZE GUARD (as TTR): nothing here adds a container query or size containment; the map is sized from viewport math
+   only (100vw / 100vh), so ZoomBoard never re-lays out in a loop. .um's own container-type stays as it is. */
+.fp-unmatched .um__meta, .fp-unmatched .um-log { display: none; } /* duplicates of the shell (bar, .tbl-moves) */
+/* no inner scroll at any width: the move list and the hand wrap instead (renderer.css:150, :231) */
+.fp-unmatched .um .um-choices--compact { max-block-size: none; overflow: visible; }
+.fp-unmatched .um .um-cards--hand { flex-wrap: wrap; overflow: visible; justify-content: flex-start; gap: 24px 26px; padding: 26px 0 8px; } /* row gap + top room > the 22 px lift of a selected card */
+.fp-unmatched .um .um-cards--hand > .um-card { --rot0: 0deg; --ty0: 0px; margin-inline-start: 0; inline-size: var(--fp-cw); }
+.fp-unmatched { --fp-cw: 170px; --fp-hw: 300px; --fp-col: calc(100vw - 355px); --fp-mw: var(--fp-col); }
+@media (min-width: 2400px) { .fp-unmatched { --fp-cw: 190px; --fp-hw: 340px; } }
+@media (max-width: 1599px) { .fp-unmatched { --fp-cw: 150px; } }
+@media (min-width: 900px) {
+  .fp-unmatched .um { --fp-map: max(min(912px, var(--fp-mw)), min(var(--fp-mw), calc((100vh - 96px) * 1.5437))); }
+  .fp-unmatched .um-main { grid-template-columns: var(--fp-map) !important; justify-content: center; align-items: start; }
+  .fp-unmatched .um-board-wrap { inline-size: var(--fp-map); }
+  .fp-unmatched .um-board { inline-size: 100%; block-size: auto; }
+  /* below 1900: board, decision panel under it, hand, then the hero cards in a row (artboard <1600) */
+  .fp-unmatched .um-hand { order: 1; }
+  .fp-unmatched .um-players { order: 2; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .fp-unmatched .um-discards { order: 3; }
+}
+/* >=1900: hero column (left, as Memoir '44's card column) | board | decision panel in the tool column (next to the rail) */
+@media (min-width: 1900px) {
+  .fp-unmatched { --fp-mw: calc(var(--fp-col) - var(--fp-hw) - 300px - 32px); }
+  .fp-unmatched .um { grid-template-columns: minmax(0, 1fr) var(--fp-hw); align-items: start; }
+  .fp-unmatched .um > * { grid-column: 1 / -1; }
+  .fp-unmatched .um > .um-main { grid-column: 1; grid-row: 1; grid-template-columns: 300px var(--fp-map) !important; justify-content: end; }
+  .fp-unmatched .um-main > .um-side { grid-column: 1; grid-row: 1; }
+  .fp-unmatched .um-main > .um-board-wrap { grid-column: 2; grid-row: 1; }
+  .fp-unmatched .um > .um-players { grid-column: 2; grid-row: 1; order: 0; grid-template-columns: minmax(0, 1fr); }
+}
+/* phone + tablet tabs «میدان | دست و قهرمان‌ها | بازیکنان»: the whole map at the tab width; two hand cards per row <=600 */
+@media (max-width: 899px) {
+  .fp-unmatched { --fp-cw: 150px; }
+  .fp-unmatched .um-main { grid-template-columns: minmax(0, 1fr) !important; }
+  .fp-unmatched .um-hand { order: -1; }
+}
+@media (max-width: 600px) { .fp-unmatched { --fp-cw: calc((100vw - 66px) / 2); } }
+/* hover preview (leader 2026-11-29): hand and hero cards cloned into the portal on <body>; the portal does not inherit .um's
+   palette vars (renderer.css:4-7), so they are redeclared on it; the fan offsets are reset on the clone */
+.fp-unmatched .gd-pop { --um-attack: #a93226; --um-defense: #1f559a; --um-versatile: #6b3591; --um-scheme: #8a5a0b; --um-board: #efe7d6; --um-ink: #2a2520; --um-paper: #f6efdc; --um-paper-2: #e8dcbc; --um-gold: #f2b705; }
+.fp-unmatched .gd-pop .um-card { --rot0: 0deg; --ty0: 0px; margin: 0; rotate: none; translate: none; }

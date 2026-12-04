@@ -1,0 +1,19 @@
+/* Tak v2 fit proof (CP2 passed). Not on BGA (README: Hex / Pente, not captured); closest captured: Quoridor (953584800):
+   board 628×603 fixed, centred, stock only in the rail panels. Ours: board art 652×652 by the board rule (≥ 628), centred;
+   stones and capstone left in the panels; the stone-kind choice in the merged top bar.
+   Live DOM (games/tak/src/renderer.tsx:137-207, tutorial = !framed): .tak > .turn, .tak__bar (two .tak-side pills with
+   stones / capstones left), .zb > svg.tak-board, .tak__tools (kind buttons .tak__kinds, lift count .tak__lift, cancel), .tak__end.
+   Config moves: .tak__bar -> top of the rail, .tak__tools -> the dock (merged bar). */
+.fp-tak { --fp-bga: 628px; --fp-ar: 1; }
+.fp-tak .tak-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+.fp-tak .tbl-rail .tak__bar { display: grid; gap: 6px; justify-content: stretch; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); }
+.fp-tak .tbl-rail .tak-side { flex-wrap: wrap; justify-content: flex-start; background: var(--surface-sunken); color: var(--text); }
+.fp-tak .tbl-rail .tak-side__stat { color: var(--text-muted); }
+/* stone kind / lift in the bar: compact buttons that keep a 36 px target on desktop */
+@media (min-width: 900px) {
+  .fp-tak .tbl-dock .tak__tools { flex-wrap: nowrap; min-block-size: 0; gap: 6px; }
+  .fp-tak .tbl-dock .tak__kinds button, .fp-tak .tbl-dock .tak__lift button { min-block-size: 36px; min-inline-size: 36px; padding-block: 2px; color: var(--text); }
+  .fp-tak .tbl-dock .tak__left { color: var(--text-muted); }
+  .fp-tak .tbl-dock .tak-kind { inline-size: 22px; block-size: 22px; }
+}
+@media (max-width: 899px) { .fp-tak .tak-board { inline-size: 100%; } .fp-tak .tbl-dock .tak__tools { justify-content: flex-start; } }

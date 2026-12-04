@@ -55,5 +55,5 @@ if (!existsSync('design/ds-baseline.json')) { execSync('node scripts/ds-check.mj
 else log('baseline already exists (kept)');
 
 mkdirSync('design/qa/app', { recursive: true });
-console.log('\nDone. Open Claude Code in this repo and start with:  /bgv-implement phase-0');
+console.log('\nDone. next: run /bgv-start');
 console.log('Note: /.claude/ and /CLAUDE.md are git-ignored in this repo — every developer runs `node design/install.mjs` once.');

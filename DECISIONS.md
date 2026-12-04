@@ -1695,3 +1695,10 @@ Previously participants only. Now anyone who may view the table (non-tutorial; p
 - Sounds: the owner-approved `chesslike` set, mp3 only (no ogg fallback bundled). The site theme picked in board settings is written to `bg.prefs` and PrefsProvider re-reads it on `bg:prefs`.
 - Move-list first/last buttons use single chevrons: the DS icon set has no double chevron.
 - `Server-Timing: exec, view` on POST /commands so the live 1.35 s move latency can be split into server and network time; the server part was not measured locally (short code path).
+
+## Developer handoff ALL-2026-11 (lean zip, 2026-12-04, branch feat/handoff-2026-11)
+- Merged `BGV-Developer-Handoff-2026-11/repo/` over the root: 2,157 new files added as-is (`design/fit/**` v3.2 specs, reports, artboard HTML and 1,101 new art files; `design/HANDOFF-ALL.md`; `design/live-fix/`; `design/games/ART-IN-REPO.json`; `e2e/fit.spec.ts`, `e2e/fit-audit.js`; new `/bgv-fit`, `/bgv-fit-qa`, `/bgv-live-site-fix` commands, local only since `.claude/` is git-ignored).
+- Kept the repo version of files the zip carries in an older state: `.github/workflows/design-system.yml` (`package-manager-cache: false`), `design/ds.config.json` (bgv.js and fonts excluded), `scripts/ds-qa-report.mjs` (Peyda allowed, lobby/phone-task exceptions), `scripts/qa-pages.mjs` (eslint globals) and `e2e/design-qa.spec.ts` (QA round 2 fixtures).
+- Dropped the "lean" rewrites the zip makes to existing docs (image paths → canvas links, `reference/dc` → `reference/html`, «در این زیپ نیست» notes): this repo still has the reference images and `reference/dc` sources, so the old paths stay correct. Taken from existing docs: the Jaipur discard-pile rules (S9, A13), the "Layout precedence → design/fit" notes in the package commands, the new `/bgv-start`, and the install.mjs end message.
+- `e2e/fit-audit.js` is excluded from eslint (browser code that must stay byte-identical to `design/fit/audit/fit-audit.js`).
+- `e2e/fit.spec.ts` is the QA gate of phases fit-shell/heavy/groups; it is not in CI and is expected to fail until those phases are built.

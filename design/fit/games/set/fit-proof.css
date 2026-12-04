@@ -1,0 +1,52 @@
+/* Set v2 fit proof (CP1 + CP2 passed). Not on BGA; stand-in BGA «Point Salad» (one block: #main-column = one area per
+   player stacked, own area at the bottom | #table-right MARKET = 3 columns of cards 100x140).
+   Our artboard: left = found sets per player (each set a group of 3 cards 114x141, own area at the bottom), right = the
+   table column 3 x 4 cards 150x186 (176 at >=2400, 116 below 1800) with the deck header and the claim bar.
+   Live DOM (games/set/src/renderer.tsx:75-152, tutorial = !framed): .set > svg.set__defs .set__status(.turn + .set__deck)
+   [p.set__last] .set__board(12 button.set-card) p.set__count .set__bar(2 buttons) .set__players(section.set-seat > header
+   .set-seat__head + .set-seat__meta + .set-seat__tray(.set-mini)). Grid placement only: .set = [players | market column];
+   the market column is fixed at 3 x card + 44 so the long last-set message cannot widen it.
+   Tutorial step 0 (2p): 12 cards on the table, deck 3, no sets found yet (empty trays). */
+.fp-set .set__bar { position: static; }
+.fp-set .gd-pop img.gd-pop__c { inline-size: var(--zoom-w); block-size: auto; scale: none; }
+.fp-set .gd-pop .set-card.gd-pop__c, .fp-set .gd-pop .set-mini.gd-pop__c { inline-size: var(--zoom-w); block-size: auto; transform: none; box-sizing: border-box; padding: 6%; border-radius: 12px; background: #fbfaf6; }
+@media (min-width: 900px) {
+  .fp-set .set { --tw: 150px; --fw: 114px; direction: ltr; grid-template-columns: minmax(0, 1fr) calc(3 * var(--tw) + 44px); align-items: start; gap: 12px; }
+  .fp-set .set > * { justify-self: stretch; }
+  /* right: the table column (BGA MARKET): deck header, 3 x 4 grid, count + claim bar, last set */
+  .fp-set .set__status { grid-column: 2; grid-row: 1; direction: rtl; justify-content: flex-start; gap: 8px 14px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); font-size: 14px; }
+  .fp-set .set__deck b { font-size: 16px; color: var(--heading); }
+  .fp-set .set__board { grid-column: 2; grid-row: 2; justify-self: stretch; inline-size: auto; direction: ltr; grid-template-columns: repeat(3, minmax(0, var(--tw))); justify-content: center; gap: 10px; padding: 12px; border-radius: var(--radius-sm); background: var(--felt); box-shadow: var(--shadow-card); }
+  .fp-set .set__count { grid-column: 2; grid-row: 3; direction: rtl; color: var(--heading); font-size: 13.5px; font-weight: 900; }
+  .fp-set .set__bar { grid-column: 2; grid-row: 4; direction: rtl; justify-content: center; gap: 8px 14px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-set .set__last { grid-column: 2; grid-row: 5; direction: rtl; font-size: 13.5px; }
+  /* left: one area per player, found sets as groups of 3 (BGA #main-column player areas), own area at the bottom */
+  .fp-set .set__players { grid-column: 1; grid-row: 1 / 7; direction: rtl; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fp-set .set-seat { gap: 6px; padding: 10px 12px 12px; border: 0; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-set .set-seat.set-seat--me { order: 9; box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1), inset -4px 0 0 var(--seat-1); }
+  .fp-set .set-seat__head { gap: 4px 12px; color: var(--heading); font-size: 15.5px; font-weight: 900; }
+  .fp-set .set-seat__score { font-size: 17px; font-weight: 900; }
+  .fp-set .set-seat__meta { font-size: 13px; }
+  .fp-set .set-seat__tray { direction: ltr; gap: 4px; padding: 4px 2px; }
+  .fp-set .set-seat__tray > .set-mini:nth-child(3n+4) { margin-inline-start: 10px; }
+  .fp-set .set-mini { inline-size: var(--fw); box-sizing: border-box; padding: 6%; border-radius: 10px; background: #fbfaf6; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 4px 8px rgba(0, 0, 0, 0.25); }
+  .fp-set .set-mini > img.set-card__face { border-radius: 8px; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-set .set { --tw: 116px; } }
+@media (min-width: 2400px) { .fp-set .set { --tw: 176px; --fw: 132px; } }
+/* phone + tablet tabs «میز | ست‌ها | بازیکنان»: deck + 3 x 4 grid (≈99 at 390, 150 on tablet) + claim bar / found sets,
+   yours first, one set per row on phone (≈104), two per row on tablet (104) / rail */
+@media (max-width: 899px) {
+  .fp-set .set { --tw: min(150px, calc((100vw - 93px) / 3)); --fw: min(114px, calc((100vw - 79px) / 3)); gap: 10px; }
+  .fp-set .set__status { direction: rtl; justify-content: flex-start; gap: 6px 12px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); }
+  .fp-set .set__board { justify-self: stretch; inline-size: auto; direction: ltr; grid-template-columns: repeat(3, minmax(0, var(--tw))); justify-content: center; gap: 10px; padding: 10px; border-radius: var(--radius-sm); background: var(--felt); }
+  .fp-set .set__count { direction: rtl; color: var(--heading); font-weight: 900; }
+  .fp-set .set__bar { direction: rtl; justify-content: center; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .fp-set .set__players { direction: rtl; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fp-set .set-seat { gap: 6px; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-set .set-seat.set-seat--me { order: -1; box-shadow: inset 0 0 0 2px var(--seat-1), inset -4px 0 0 var(--seat-1); }
+  .fp-set .set-seat__head { color: var(--heading); font-size: 15px; font-weight: 900; }
+  .fp-set .set-seat__tray { direction: ltr; gap: 4px; }
+  .fp-set .set-mini { inline-size: var(--fw); box-sizing: border-box; padding: 6%; border-radius: 10px; background: #fbfaf6; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .fp-set .set { --tw: 150px; --fw: 104px; } .fp-set .set-seat__tray > .set-mini:nth-child(3n+4) { margin-inline-start: 10px; } }

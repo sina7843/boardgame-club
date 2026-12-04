@@ -1,0 +1,71 @@
+/* Yahtzee v2 fit proof (CP1 + CP2 passed). BGA «yatzy» (table 954238080): DICE TABLE 730x150 FIXED and centred (dice 70),
+   then ONE SCORE SHEET at full column width (2247 @2560, 1620 @1920, 1150 @1440), rows fixed 45, label column then one
+   column per player, the active player's column with ghost values; rail 240. Ours: the roll / record buttons sit in a
+   column right of the tray (BGA has them in its status bar); leader: keep every sheet row, page scroll allowed; labels on
+   the right (RTL) OK.
+   Live DOM (games/yahtzee/src/renderer.tsx:83-230, tutorial = !framed):
+   .yz > .turn (TurnIndicator, :101), p.yz__live (:103), .yz__sheets (:110) > 2 x .yz__sheetwrap > table.yz__sheet (upper
+   :112-147, lower :150-185; each: caption.visually-hidden, colgroup, thead tr.yz-row--names, tbody tr.yz-row--section + rows,
+   tfoot), section.yz__tray (:191) > .yz__felt (dice: .yz-keep > .yz-die, or .yz__empty before the first roll) + .yz__roll
+   (img.yz__cup, button.yz-rollbtn, button.yz-submit; DockSlot renders inline in tutorials, :222), p.yz__joker (:226).
+   renderer.css:7-8 puts the tray art on .yz__tray; :28 gives each sheet overflow-x:auto (an inner scroller); :68 sets the two
+   sheets side by side. No container query or size containment is added (freeze guard). */
+.fp-yahtzee .yz__live { display: none; } /* repeats the bar (round) and the rail log (last write) */
+.fp-yahtzee .yz { padding: 0; gap: 12px; }
+.fp-yahtzee .yz__tray, .fp-yahtzee .yz__joker { order: -1; } /* BGA: the dice table first, then the sheet */
+/* tray band on felt (the shell strips the felt). The art moves from the tray box onto .yz__felt: the tray keeps the image
+   but draws it at size 0, the felt inherits the same image (its bundled URL is unknown to the proof) at 100% */
+.fp-yahtzee .yz__tray { background-color: var(--felt); background-size: 0 0; filter: none; border-radius: var(--radius-md); padding: 12px; color: var(--felt-ink); }
+.fp-yahtzee .yz__felt { direction: rtl; flex-wrap: nowrap; justify-content: center; gap: 12px; min-block-size: 0; padding: 0; box-sizing: border-box; border-radius: 6px; background-image: inherit; background-size: 100% 100%; background-repeat: no-repeat; background-position: center; filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.5)); }
+.fp-yahtzee .yz__felt .yz-die { inline-size: 70px; block-size: 70px; }
+.fp-yahtzee .yz__roll { direction: rtl; }
+.fp-yahtzee .yz__roll > button { white-space: normal; block-size: auto; min-block-size: 44px; line-height: 1.4; }
+.fp-yahtzee .yz__joker { color: #2a1c10; background: #f3dfae; }
+/* ONE sheet: the two tables stacked, the second header and both section bands hidden, the same column widths */
+.fp-yahtzee .yz__sheets { grid-template-columns: minmax(0, 1fr); gap: 0; border-radius: var(--radius-md); box-shadow: 0 4px 12px rgb(0 0 0 / 0.25); }
+.fp-yahtzee .yz__sheetwrap { overflow: visible; border-radius: 0; box-shadow: none; }
+.fp-yahtzee .yz__sheetwrap + .yz__sheetwrap thead, .fp-yahtzee .yz-row--section { display: none; }
+.fp-yahtzee .yz__sheetwrap + .yz__sheetwrap .yz__sheet { border-block-start: 2px solid #5a3218; }
+.fp-yahtzee .yz__sheet { table-layout: fixed; inline-size: 100%; }
+.fp-yahtzee .yz__sheet col:first-child { width: 32%; }
+.fp-yahtzee .yz__sheet thead .yz-row--names th { max-inline-size: none; overflow: visible; text-overflow: clip; }
+.fp-yahtzee .yz__sheet thead bdi { max-inline-size: none; overflow: visible; text-overflow: clip; }
+.fp-yahtzee .yz-opt { inline-size: 100%; min-block-size: 36px; font-size: inherit; }
+@media (min-width: 900px) {
+  /* page gutters trimmed to 2 px (BGA's; as Risk, CP2 open point 4) so the sheet reaches BGA's width:
+     column = 100vw - 15 (scrollbar) - 4 - 4 - 240 - 12 = 1645 @1920 (BGA 1620), 2285 @2560 (2247), 1165 @1440 (1150).
+     !important: bundle.css:753 sets 20 px at < 1200 with a 4-class selector */
+  .fp-yahtzee .bgv-app__main { padding-inline: 2px !important; }
+  .fp-yahtzee .tbl-screen { padding-inline: 2px; }
+  /* tray row: [free | dice 730x150 | roll column 236] (LTR grid, contents back to RTL) */
+  .fp-yahtzee .yz__tray { display: grid; direction: ltr; grid-template-columns: minmax(0, 1fr) 730px minmax(236px, 1fr); column-gap: 24px; align-items: center; justify-items: stretch; }
+  .fp-yahtzee .yz__felt { grid-column: 2; inline-size: 730px; block-size: 150px; }
+  .fp-yahtzee .yz__roll { grid-column: 3; justify-self: start; inline-size: 236px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+  .fp-yahtzee .yz__cup { inline-size: 58px; block-size: 58px; }
+  .fp-yahtzee .yz-submit { grid-column: 1 / -1; }
+  /* rows >= BGA's 45 */
+  .fp-yahtzee .yz__sheet { font-size: 17px; }
+  .fp-yahtzee .yz__sheet thead .yz-row--names th { block-size: 44px; font-size: 17px; font-weight: 900; }
+  .fp-yahtzee .yz__sheet tbody > tr > *, .fp-yahtzee .yz__sheet tfoot > tr > * { block-size: 46px; padding-block: 0; }
+  .fp-yahtzee .yz__sheet tbody th > span { font-weight: 800; }
+  .fp-yahtzee .yz__sheet tbody th > small { font-size: 12.5px; }
+  .fp-yahtzee .yz-row--total > * { font-size: 19px; }
+}
+/* phone + tablet tabs «تاس و جدول | بازیکنان»: tray then sheet (BGA mobile); the tray is 730 at 768 and scales to the
+   width on phone, the buttons wrap under it */
+@media (max-width: 899px) {
+  .fp-yahtzee .yz__tray { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; padding: 10px 0 12px; border-radius: 0; }
+  .fp-yahtzee .yz__felt { inline-size: min(730px, 100%); block-size: auto; aspect-ratio: 730 / 150; gap: min(12px, 1.6vw); }
+  .fp-yahtzee .yz__felt .yz-die { inline-size: min(70px, calc(100vw * 70 / 730)); block-size: min(70px, calc(100vw * 70 / 730)); }
+  .fp-yahtzee .yz__roll { justify-self: stretch; margin-inline: 10px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .fp-yahtzee .yz__roll > button { flex: 1 1 200px; max-inline-size: 100%; }
+  .fp-yahtzee .yz__sheet, .fp-yahtzee .yz__sheet thead .yz-row--names th { font-size: 14px; }
+  .fp-yahtzee .yz__sheet tbody > tr > *, .fp-yahtzee .yz__sheet tfoot > tr > * { block-size: 40px; padding-block: 0; }
+}
+/* phone: tray band and sheet bleed over the app gutters (8 + 4, shell) by margin, so a scrollbar can't widen the page */
+@media (max-width: 600px) {
+  .fp-yahtzee .yz__tray, .fp-yahtzee .yz__sheets { margin-inline: -12px; }
+  .fp-yahtzee .yz__sheet col:first-child { width: 26%; }
+  .fp-yahtzee .yz__sheet tbody > tr > *, .fp-yahtzee .yz__sheet tfoot > tr > * { padding-inline: 3px; }
+  .fp-yahtzee .yz-opt { min-block-size: 32px; }
+}

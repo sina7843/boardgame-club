@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kingdomino v2 1920x1080 hover</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.kd2-table{direction:ltr;display:flex;align-items:flex-start;gap:var(--g)}
+.kd2-kingdoms{direction:rtl;flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;min-inline-size:0}
+.kd2-k{--pc:var(--seat-1);display:grid;gap:6px;padding:10px;border-radius:var(--radius-md);background:#3B2F22;box-shadow:inset 0 0 0 4px var(--pc),var(--shadow-card);color:#F4ECDD}
+.kd2-k__h{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.kd2-k__h img{block-size:30px}
+.kd2-k__h b{font-weight:900}.kd2-k__h small{color:#CDBFA6;font-size:12.5px}
+.kd2-grid{position:relative;inline-size:500px;block-size:500px;background:repeating-linear-gradient(0deg,transparent 0 99px,rgba(255,255,255,.08) 99px 100px),repeating-linear-gradient(90deg,transparent 0 99px,rgba(255,255,255,.08) 99px 100px),#2A2118}
+.kd2-d{position:absolute;inline-size:200px;block-size:100px;display:block}
+.kd2-castle{position:absolute;inline-size:100px;block-size:100px}
+.kd2-ghost{opacity:.6;outline:3px solid var(--warning);outline-offset:-3px}
+.kd2-legal{position:absolute;inline-size:100px;block-size:100px;box-sizing:border-box;border:2px dashed rgba(255,214,107,.8);border-radius:6px}
+.kd2-pick{direction:rtl;flex:none;inline-size:440px;display:grid;gap:10px;padding:12px;box-sizing:border-box;border-radius:var(--radius-md);background:#3B2F22;color:#F4ECDD}
+.kd2-cols{display:grid;grid-template-columns:200px 200px;gap:16px}
+.kd2-col h3{margin:0 0 6px;font-size:13.5px;font-weight:900;color:inherit}.kd2-col h3 small{font-weight:600;color:#CDBFA6;margin-inline-start:6px}
+.kd2-slots{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.kd2-slot{position:relative;inline-size:200px;block-size:100px;border-radius:6px;background:#2A2118}
+.kd2-slot img.kd2-dm{display:block;inline-size:100%;block-size:100%;border-radius:6px}
+.kd2-slot .kd2-king{position:absolute;inset-block-start:15px;inset-inline-start:72px;block-size:70px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.kd2-slot b{position:absolute;inset-block-start:-8px;inset-inline-end:-8px;display:grid;place-items:center;min-inline-size:26px;block-size:26px;border-radius:13px;background:var(--surface);color:var(--heading);font-weight:900;font-size:13px}
+.kd2-slot.is-done{display:grid;place-items:center;color:#CDBFA6;font-size:13px;border:2px dashed rgba(255,255,255,.25)}
+.kd2-slot.is-own{box-shadow:0 0 0 3px var(--seat-1)}
+.kd2-info{display:grid;gap:4px;font-size:13px;color:#CDBFA6;border-block-start:1px solid rgba(255,255,255,.15);padding-block-start:8px}
+.kd2-info b{color:#F4ECDD}
+
+</style>
+</head>
+<body data-hover="0">
+<div class="bgv gd gd--kingdomino" data-theme="light" data-vp="1920x1080">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>کینگ‌دومینو</b><small>Kingdomino</small></span>
+ <span class="gd-top__status"><b>نوبت شماست، گام ۱: گذاشتن.</b><span class="gd-top__long">دومینوی ۲۰ را در یکی از خانه‌های خط‌چین بگذارید</span></span>
+ <span class="gd-top__acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.6" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۰:۵۵</span></span><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">چرخاندن</button><button class="bgv-btn bgv-btn--primary bgv-btn--sm" type="button">تأیید جا</button></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین کینگ‌دومینو"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="کینگ‌دومینو">
+<section class="kd2-table"><div class="kd2-kingdoms"><figure class="kd2-k" style="--pc:var(--seat-1);margin:0" data-zone="mine" data-zl="my kingdom 5x5, cells 100 (BGA 80)" aria-label="قلمرو مینا">
+ <figcaption class="kd2-k__h"><img src="../assets/kingdomino/kingdomino-king-blue.png" alt=""><b>قلمرو شما</b><small>۱۲ امتیاز، تاج ۵</small></figcaption>
+ <div class="kd2-grid" style="direction:ltr"><img class="kd2-castle" src="../assets/kingdomino/kingdomino-castle-blue.png" alt="قلعه" style="left:200px;top:200px"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d19.png" alt="دومینوی 19" style="left:300px;top:200px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d13.png" alt="دومینوی 13" style="left:300px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d24.png" alt="دومینوی 24" style="left:200px;top:100px;rotate:180deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d30.png" alt="دومینوی 30" style="left:0px;top:200px;rotate:180deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d14.png" alt="دومینوی 14" style="left:0px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d29.png" alt="دومینوی 29" style="left:350px;top:50px;rotate:270deg"><i class="kd2-legal" style="left:0px;top:100px"></i><i class="kd2-legal" style="left:0px;top:400px"></i><i class="kd2-legal" style="left:100px;top:0px"></i><i class="kd2-legal" style="left:100px;top:100px"></i><i class="kd2-legal" style="left:200px;top:0px"></i><i class="kd2-legal" style="left:200px;top:300px"></i><i class="kd2-legal" style="left:200px;top:400px"></i><i class="kd2-legal" style="left:300px;top:400px"></i><img class="kd2-d kd2-ghost" src="../assets/kingdomino/kingdomino-d20.png" alt="دومینوی 20" style="left:0px;top:100px;rotate:0deg"></div>
+</figure><figure class="kd2-k" style="--pc:var(--seat-2);margin:0" data-zone="k1" data-zl="نیلوفر's kingdom (same size)" aria-label="قلمرو نیلوفر">
+ <figcaption class="kd2-k__h"><img src="../assets/kingdomino/kingdomino-king-orange.png" alt=""><b>نیلوفر</b><small>۷ امتیاز، تاج ۳</small></figcaption>
+ <div class="kd2-grid" style="direction:ltr"><img class="kd2-castle" src="../assets/kingdomino/kingdomino-castle-orange.png" alt="قلعه" style="left:200px;top:200px"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d03.png" alt="دومینوی 03" style="left:300px;top:200px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d25.png" alt="دومینوی 25" style="left:300px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d01.png" alt="دومینوی 01" style="left:0px;top:200px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d31.png" alt="دومینوی 31" style="left:0px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d07.png" alt="دومینوی 07" style="left:100px;top:0px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d26.png" alt="دومینوی 26" style="left:300px;top:0px;rotate:0deg"></div>
+</figure><figure class="kd2-k" style="--pc:var(--seat-6);margin:0" data-zone="k2" data-zl="رضا's kingdom (same size)" aria-label="قلمرو رضا">
+ <figcaption class="kd2-k__h"><img src="../assets/kingdomino/kingdomino-king-green.png" alt=""><b>رضا</b><small>۱۲ امتیاز، تاج ۳</small></figcaption>
+ <div class="kd2-grid" style="direction:ltr"><img class="kd2-castle" src="../assets/kingdomino/kingdomino-castle-green.png" alt="قلعه" style="left:200px;top:200px"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d10.png" alt="دومینوی 10" style="left:300px;top:200px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d21.png" alt="دومینوی 21" style="left:300px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d11.png" alt="دومینوی 11" style="left:0px;top:200px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d23.png" alt="دومینوی 23" style="left:0px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d40.png" alt="دومینوی 40" style="left:100px;top:0px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d02.png" alt="دومینوی 02" style="left:300px;top:0px;rotate:0deg"></div>
+</figure><figure class="kd2-k" style="--pc:var(--seat-4);margin:0" data-zone="k3" data-zl="سارا's kingdom (same size)" aria-label="قلمرو سارا">
+ <figcaption class="kd2-k__h"><img src="../assets/kingdomino/kingdomino-king-pink.png" alt=""><b>سارا</b><small>۱۵ امتیاز، تاج ۵</small></figcaption>
+ <div class="kd2-grid" style="direction:ltr"><img class="kd2-castle" src="../assets/kingdomino/kingdomino-castle-pink.png" alt="قلعه" style="left:200px;top:200px"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d04.png" alt="دومینوی 04" style="left:300px;top:200px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d28.png" alt="دومینوی 28" style="left:300px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d36.png" alt="دومینوی 36" style="left:0px;top:200px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d42.png" alt="دومینوی 42" style="left:0px;top:300px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d12.png" alt="دومینوی 12" style="left:100px;top:0px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d39.png" alt="دومینوی 39" style="left:300px;top:0px;rotate:0deg"><img class="kd2-d " src="../assets/kingdomino/kingdomino-d09.png" alt="دومینوی 09" style="left:0px;top:400px;rotate:0deg"></div>
+</figure></div><aside class="kd2-pick" data-zone="pick" data-zl="pick board: this round | next round (200x100) + info" aria-label="دومینوها"><div class="kd2-cols">
+ <div class="kd2-col"><h3>این دور<small>دور ۷ از ۱۲</small></h3><ul class="kd2-slots"><li class="kd2-slot is-done" data-card="pick">دومینوی ۹، گذاشته شد</li><li class="kd2-slot is-own" data-card="pick" data-zoom="400" data-zoom-cap="دومینوی ۲۰، برداشتهٔ مینا"><img class="kd2-dm" src="../assets/kingdomino/kingdomino-d20.png" alt="دومینوی ۲۰"><img class="kd2-king" src="../assets/kingdomino/kingdomino-king-blue.png" alt="شاه مینا"><b>۲۰</b></li><li class="kd2-slot" data-card="pick" data-zoom="400" data-zoom-cap="دومینوی ۳۳، برداشتهٔ نیلوفر"><img class="kd2-dm" src="../assets/kingdomino/kingdomino-d33.png" alt="دومینوی ۳۳"><img class="kd2-king" src="../assets/kingdomino/kingdomino-king-orange.png" alt="شاه نیلوفر"><b>۳۳</b></li><li class="kd2-slot" data-card="pick" data-zoom="400" data-zoom-cap="دومینوی ۴۱، برداشتهٔ رضا"><img class="kd2-dm" src="../assets/kingdomino/kingdomino-d41.png" alt="دومینوی ۴۱"><img class="kd2-king" src="../assets/kingdomino/kingdomino-king-green.png" alt="شاه رضا"><b>۴۱</b></li></ul></div>
+ <div class="kd2-col"><h3>دور بعد<small>مانده: ۱۶</small></h3><ul class="kd2-slots"><li class="kd2-slot" data-card="pick" data-zoom="400" data-zoom-cap="دومینوی ۱۶، آزاد"><img class="kd2-dm" src="../assets/kingdomino/kingdomino-d16.png" alt="دومینوی ۱۶"><b>۱۶</b></li><li class="kd2-slot" data-card="pick" data-zoom="400" data-zoom-cap="دومینوی ۲۷، آزاد"><img class="kd2-dm" src="../assets/kingdomino/kingdomino-d27.png" alt="دومینوی ۲۷"><b>۲۷</b></li><li class="kd2-slot" data-card="pick" data-zoom="400" data-zoom-cap="دومینوی ۳۸، آزاد"><img class="kd2-dm" src="../assets/kingdomino/kingdomino-d38.png" alt="دومینوی ۳۸"><b>۳۸</b></li><li class="kd2-slot" data-card="pick" data-zoom="400" data-zoom-cap="دومینوی ۴۶، برداشتهٔ سارا"><img class="kd2-dm" src="../assets/kingdomino/kingdomino-d46.png" alt="دومینوی ۴۶"><img class="kd2-king" src="../assets/kingdomino/kingdomino-king-pink.png" alt="شاه سارا"><b>۴۶</b></li></ul></div></div>
+ <div class="kd2-info"><span><b>۱۶ دومینو مانده</b> (۴ دور دیگر)</span><span>ترتیب دور بعد را جای شاه‌ها در ستون «دور بعد» تعیین می‌کند.</span></div></aside></section>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش کینگ‌دومینو</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+<section class="gd-pl is-turn" style="--pc:var(--seat-1)" aria-label="مینا، شما">
+ <span class="gd-pl__head"><img class="gd-pl__av" style="object-fit:contain;background:var(--surface-sunken)" src="../assets/kingdomino/kingdomino-king-blue.png" alt=""><span class="gd-pl__id"><b>مینا <small class="gd-you">شما</small></b><small>نوبت، ۰:۵۵</small></span><span class="gd-pl__score">۱۲<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۵<small>تاج</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-2)" aria-label="نیلوفر">
+ <span class="gd-pl__head"><img class="gd-pl__av" style="object-fit:contain;background:var(--surface-sunken)" src="../assets/kingdomino/kingdomino-king-orange.png" alt=""><span class="gd-pl__id"><b>نیلوفر</b><small>۲:۰۵</small></span><span class="gd-pl__score">۷<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۳<small>تاج</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-6)" aria-label="رضا">
+ <span class="gd-pl__head"><img class="gd-pl__av" style="object-fit:contain;background:var(--surface-sunken)" src="../assets/kingdomino/kingdomino-king-green.png" alt=""><span class="gd-pl__id"><b>رضا</b><small>۱:۵۰</small></span><span class="gd-pl__score">۱۲<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۳<small>تاج</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-4)" aria-label="سارا">
+ <span class="gd-pl__head"><img class="gd-pl__av" style="object-fit:contain;background:var(--surface-sunken)" src="../assets/kingdomino/kingdomino-king-pink.png" alt=""><span class="gd-pl__id"><b>سارا</b><small>۱:۳۸</small></span><span class="gd-pl__score">۱۵<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۵<small>تاج</small></span></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:var(--seat-2)">نیلوفر</b> دومینوی ۳۳ را برداشت</li><li><b style="--pc:var(--seat-6)">رضا</b> دومینوی ۴۱ را برداشت</li><li><b style="--pc:var(--seat-4)">سارا</b> دومینوی ۹ را گذاشت و دومینوی ۴۶ را برداشت</li><li><b style="--pc:var(--seat-1)">مینا</b> نوبت شما: دومینوی ۲۰ را بگذارید</li></ol></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

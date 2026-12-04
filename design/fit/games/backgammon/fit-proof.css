@@ -1,0 +1,21 @@
+/* Backgammon v2 fit proof (CP1 + CP2 passed). BGA (captured 955049250): zoom column | drawn board 726×536 fixed, with dice,
+   cube and bear-off tray ON the board; pip count + match score only in the rail panels; roll / undo / confirm in the bar.
+   Live DOM (games/backgammon/src/renderer.tsx:166-330, tutorial = !framed): .bgm > .turn, .bgm__players (pip, off, cube),
+   .zb > svg.bgm-board, .bgm__actions (DockSlot renders inline in tutorials: Table.tsx:744), .bgm__help, .bgm__win.
+   Config moves: .bgm__players -> top of the rail (BGA panels), .bgm__actions -> the dock (merged top bar). */
+.fp-backgammon { --fp-bga: 726px; --fp-ar: 1.35448; }
+.fp-backgammon .bgm { justify-items: center; }
+.fp-backgammon .bgm__help { display: none; }                        /* repeated by the bar's status */
+.fp-backgammon .bgm-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+/* pip / off / cube moved into the rail: one compact row per player on the light rail surface */
+.fp-backgammon .tbl-rail .bgm__players { display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); text-align: start; }
+.fp-backgammon .tbl-rail .bgm-pl { justify-content: flex-start; flex-wrap: wrap; gap: 4px 8px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--surface-sunken); border: 0; font-size: 13px; }
+.fp-backgammon .tbl-rail .bgm-pl__stat { color: var(--text-muted); }
+.fp-backgammon .tbl-rail .bgm-cube { color: var(--text-muted); }
+/* roll / double / undo / confirm in the merged bar */
+.fp-backgammon .tbl-dock .bgm__actions { display: flex; flex-wrap: nowrap; gap: 6px; min-block-size: 0; }
+.fp-backgammon .tbl-dock .bgm__actions .bgv-btn { inline-size: auto; }
+@media (max-width: 899px) {
+  .fp-backgammon .bgm-board { inline-size: 100%; }
+  .fp-backgammon .tbl-dock .bgm__actions { flex-wrap: wrap; }
+}

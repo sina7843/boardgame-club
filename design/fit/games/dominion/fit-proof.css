@@ -1,0 +1,76 @@
+/* Dominion v2 on the live DOM (structural ref: Splendor supply + Heat own zone; CP2 passed): ONE green supply block
+ * (2-column base piles + 5-column kingdom, cards 130 wide) and, UNDER it, the own zone on a white card: counters, your
+ * deck/hand/discard counts, hand (140 wide) and the cards in play. In-felt player list hidden on desktop (rail), except
+ * your own row, which carries your deck/discard counts (the live GameView draws no deck/discard piles). */
+.fp-dominion .dm { --fp-sw: 130px; --fp-hw: 140px; }
+.fp-dominion .dm > .turn { display: none; }
+.fp-dominion .dm-p b { inset-block-start: 6px; inset-inline-end: 6px; min-inline-size: 26px; block-size: 26px; font-size: 14px; }
+.fp-dominion .dm-p img { border-radius: 10px; }
+.fp-dominion .dm-pile .dm-p, .fp-dominion .dm-base .dm-p { inline-size: var(--fp-sw); }
+.fp-dominion .dm__hand .dm-p, .fp-dominion .dm__play .dm-p--sm { inline-size: var(--fp-hw); }
+/* supply */
+.fp-dominion .dm__top { display: contents; }
+.fp-dominion .dm__opps { display: none; }
+.fp-dominion .dm__supply { box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; inline-size: 100%; padding: 18px; border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at 50% 30%, #3F5A3A 0, #2E4429 70%, #22331F 100%); }
+.fp-dominion .dm__supply::before { content: 'ذخیره · کارت‌های برجسته را با کنش‌ها و سکه‌های فعلی می‌توانید بگیرید'; flex-basis: 100%; text-align: start; font-size: 14px; font-weight: 900; color: #fff; }
+.fp-dominion .dm-sup { gap: 18px 24px; align-items: flex-start; }
+.fp-dominion .dm-king { direction: rtl; grid-template-columns: repeat(5, var(--fp-sw)); gap: 16px 12px; }
+.fp-dominion .dm-base { grid-template-columns: repeat(2, var(--fp-sw)); gap: 16px 12px; }
+.fp-dominion [data-flip-anchor="pile-gold"] { order: 1; } .fp-dominion [data-flip-anchor="pile-province"] { order: 2; }
+.fp-dominion [data-flip-anchor="pile-silver"] { order: 3; } .fp-dominion [data-flip-anchor="pile-duchy"] { order: 4; }
+.fp-dominion [data-flip-anchor="pile-copper"] { order: 5; } .fp-dominion [data-flip-anchor="pile-estate"] { order: 6; }
+/* own zone */
+.fp-dominion .dm__players, .fp-dominion .dm__me { display: contents; }
+.fp-dominion .dm-player:not(.dm-player--me) { display: none; }
+.fp-dominion .dm-player--me { font-size: 14px; gap: 6px 14px; padding: 8px 14px; background: #F4EEE2; box-shadow: none; color: #2A1C0C; outline: 0; }
+.fp-dominion .dm-player--me .dm-player__name { color: #142B3B; }
+.fp-dominion .dm-player--me .dm-player__name::after { content: ' · دسته، دست و دورریز'; font-weight: 700; color: #5A4A36; }
+.fp-dominion .dm-player--me .dm-player__top { color: #7A4A0E; font-weight: 800; }
+.fp-dominion .dm-player--me .dm-player__top::before { content: 'روی دورریز: '; font-weight: 700; color: #5A4A36; }
+.fp-dominion .dm__row { justify-content: flex-start; }
+.fp-dominion .dm__tally { font-size: 14px; font-weight: 800; }
+.fp-dominion .dm__tally span { padding: 6px 14px; background: #F4EEE2; box-shadow: none; color: #2A1C0C; }
+.fp-dominion .dm__hand, .fp-dominion .dm__play { direction: rtl; flex-wrap: wrap; justify-content: flex-start; gap: 12px; }
+.fp-dominion .dm__hand::before, .fp-dominion .dm__play::before { flex-basis: 100%; text-align: start; font-size: 15px; font-weight: 900; color: #142B3B; line-height: 1.6; }
+.fp-dominion .dm__hand::before { content: 'دست شما'; }
+.fp-dominion .dm__play::before { content: 'در بازی'; }
+.fp-dominion .dm__play { box-sizing: border-box; min-block-size: 0; padding: 0; background: none; box-shadow: none; }
+.fp-dominion .dm__bar { justify-content: flex-start; }
+.fp-dominion .dm__bar:empty { display: none; }
+@media (min-width: 900px) {
+  .fp-dominion .dm { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); row-gap: 0; justify-items: stretch; }
+  .fp-dominion .dm::after { content: ''; grid-column: 1; grid-row: 2 / 6; z-index: -1; margin-block-start: 16px; border-radius: var(--radius-md); background: #FFFDF8; box-shadow: var(--shadow-card), inset 0 0 0 1px rgb(90 58 18 / .18); }
+  .fp-dominion .dm__supply { grid-row: 1; }
+  .fp-dominion .dm-sup { flex-wrap: wrap; justify-content: center; }
+  .fp-dominion .dm__row, .fp-dominion .dm-player--me, .fp-dominion .dm__hand, .fp-dominion .dm__play, .fp-dominion .dm__bar { grid-column: 1; margin-inline: 20px; }
+  .fp-dominion .dm__row { grid-row: 2; justify-self: start; margin-block-start: 34px; }
+  .fp-dominion .dm-player--me { grid-row: 2; justify-self: end; align-self: start; margin-block-start: 34px; }
+  .fp-dominion .dm__hand { grid-row: 3; margin-block-start: 14px; }
+  .fp-dominion .dm__play { grid-row: 4; margin-block-start: 14px; }
+  .fp-dominion .dm__bar { grid-row: 5; justify-self: start; margin-block: 14px 20px; }
+}
+/* tablet / phone: «ذخیره» (all 16 piles) · «دست و دسته» (counters, hand, in play) */
+@media (max-width: 899px) {
+  .fp-dominion .dm { --fp-sw: 140px; gap: 12px; justify-items: stretch; }
+  .fp-dominion .dm-sup { flex-direction: column; align-items: center; }
+  .fp-dominion .dm-king, .fp-dominion .dm-base { direction: rtl; grid-template-columns: repeat(4, var(--fp-sw)); gap: 12px; }
+  .fp-dominion [data-flip-anchor="pile-province"] { order: 4; } .fp-dominion [data-flip-anchor="pile-silver"] { order: 2; }
+  .fp-dominion [data-flip-anchor="pile-duchy"] { order: 5; } .fp-dominion [data-flip-anchor="pile-copper"] { order: 3; }
+  .fp-dominion .dm__supply { padding: 10px; }
+  .fp-dominion .dm__row, .fp-dominion .dm-player--me, .fp-dominion .dm__hand, .fp-dominion .dm__play, .fp-dominion .dm__bar { padding: 10px; border-radius: var(--radius-md); background: #FFFDF8; }
+  .fp-dominion .dm-player--me, .fp-dominion .dm__row { background: #F4EEE2; }
+  .fp-dominion[data-fp-tab="supply"] .dm > :not(.dm__top), .fp-dominion[data-fp-tab="supply"] .dm__players { display: none; }
+  .fp-dominion[data-fp-tab="mine"] .dm__top { display: none; }
+  .fp-dominion .dm__hand, .fp-dominion .dm__play { justify-content: center; }
+  .fp-dominion .dm__row { order: 1; } .fp-dominion .dm-player--me { order: 2; } .fp-dominion .dm__hand { order: 3; } .fp-dominion .dm__play { order: 4; } .fp-dominion .dm__bar { order: 5; }
+}
+@media (max-width: 599px) {
+  .fp-dominion .dm { --fp-sw: 110px; --fp-hw: 110px; }
+  .fp-dominion .tbl-felt { padding: 2px; }
+  .fp-dominion .dm__supply { padding: 8px 2px; }
+  .fp-dominion .dm-king, .fp-dominion .dm-base { grid-template-columns: repeat(3, var(--fp-sw)); gap: 10px 4px; }
+  .fp-dominion .dm__hand, .fp-dominion .dm__play { gap: 10px 4px; padding: 8px 2px; }
+}
+/* live 390 (375 px with the scrollbar): the supply grid spilled by 9 px */
+@media (max-width: 599px) { .fp-dominion .dm { --fp-sw: 104px; --fp-hw: 104px; } }

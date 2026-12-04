@@ -1,0 +1,52 @@
+/* Group D2 v2: shell part of the fit proof (tutorial = GameView without --bga), shared by all 11 games.
+   Grid source: packages/ui/src/bgv/bundle.css:343-350 (.bgv-tablescreen--desk: rail | felt | chat), :782-791 (<1200, <900);
+   apps/web/src/styles/table.css:27-35, :89-99, :192. Rail = grid column 1 = right side in RTL (as BGA). */
+@media (min-width: 900px) {
+  .fp-gd { --fp-rail: 240px; --fp-g: 12px; }
+  .fp-gd .tbl-screen { --rail-w: var(--fp-rail); grid-template-columns: var(--fp-rail) minmax(0, 1fr) !important; grid-template-rows: var(--gamebar-h) auto 1fr !important; align-items: start; min-block-size: 0; gap: var(--fp-g); }
+  .fp-gd .tbl-screen > .tbl-chat { display: none; }
+  /* ONE merged top bar: game bar sticky; the dock (status + clock + tutorial buttons) is laid over its free middle */
+  .fp-gd .tbl-top { grid-column: 1 / -1; grid-row: 1; position: sticky; top: 0; z-index: var(--z-sticky, 20); background: var(--bg); box-shadow: 0 0 0 var(--fp-g) var(--bg); }
+  .fp-gd .tbl-dock { position: fixed; top: var(--fp-bar-t, 12px); inset-inline-start: var(--fp-bar-s, 300px); inset-inline-end: var(--fp-bar-e, 300px); block-size: var(--fp-bar-h, 56px); z-index: calc(var(--z-sticky, 20) + 1); margin: 0; padding: 0 8px; display: flex; align-items: center; background: none; box-shadow: none; border: 0; min-inline-size: 0; }
+  .fp-gd .tbl-dock .bgv-actiondock__prompt { flex: 1 1 auto; min-inline-size: 0; font-size: 14px; line-height: 1.3; }
+  .fp-gd .tbl-dock .bgv-actiondock__actions { flex: none; flex-wrap: nowrap; gap: 6px; }
+  .fp-gd .tbl-dock .bgv-actiondock__actions .bgv-btn { inline-size: auto; flex: none; }
+  /* rail 240 (BGA): panels whole, no inner scroll; only the log is a feed; sticky only when it fits (JS sets .fp-rail-sticky) */
+  .fp-gd .tbl-rail { grid-column: 1; grid-row: 2 / 4; align-self: start; position: static; overflow: visible; max-block-size: none; block-size: auto; min-block-size: 0; }
+  .fp-gd.fp-rail-sticky .tbl-rail { position: sticky; top: calc(var(--gamebar-h) + 2 * var(--fp-g)); }
+  .fp-gd .tbl-rail .bgv-pcard { padding-inline: 8px; }
+  .fp-gd .tbl-moves { max-block-size: 300px; overflow-y: auto; }
+  /* felt column: the renderer's own zones carry their backgrounds; nothing is height-capped */
+  .fp-gd .tbl-felt { grid-column: 2; grid-row: 2 / 4; align-self: start; padding: 0; background: none; box-shadow: none; border: 0; min-block-size: 0; block-size: auto; }
+  .fp-gd .tbl-felt > .bgv-felt__stage, .fp-gd .tbl-stage { min-block-size: 0; block-size: auto; overflow: visible; background: none; }
+}
+/* the status is in the merged bar: the felt's turn pill (.bgv-turn, DS) and the renderer's own TurnIndicator (.turn, packages/ui/src/table.tsx:6) repeat it */
+.fp-gd .tbl-felt .bgv-turn, .fp-gd .tbl-stage .turn { display: none; }
+/* rail 240: names wrap instead of an ellipsis (DS .bgv-pcard__name b is overflow:hidden + ellipsis) */
+.fp-gd .tbl-rail .bgv-pcard__name b { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+/* tutorial card (moved into the rail by the proof), at the FOOT of the rail under the player cards (CODE-CHANGES SH5,
+   GLOBAL-SPEC v3 §0.7): title + «بیشتر ▾»; open = the text, capped at 33dvh, and only the text scrolls (data-scroll-ok) */
+.fp-gd .tbl-rail .tbl-tutorial { order: 9; gap: 4px; padding: 9px 11px; }
+.fp-gd .tbl-tutorial.fp-tut-open > p { max-block-size: 33dvh; overflow-y: auto; }
+.fp-gd .tbl-tutorial:not(.fp-tut-open) > p { display: none; }
+.fp-gd .fp-tut-more { justify-self: start; border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--link); cursor: pointer; }
+/* hover preview (portal on <body>) */
+.gd-pop { position: fixed; z-index: var(--z-pop, 55); display: grid; gap: 6px; padding: 8px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float), 0 0 0 1px var(--line); pointer-events: none; direction: rtl; }
+.gd-pop__c { display: block; inline-size: var(--zoom-w); block-size: auto; max-inline-size: none; transform: none; rotate: none; translate: none; }
+.gd-pop__cap { margin: 0; max-inline-size: var(--zoom-w); font-size: 13px; line-height: 1.6; }
+/* phone + tablet: game bar and tab bar = one sticky header; player cards wrap (no sideways strip); one tab at a time */
+@media (max-width: 899px) {
+  .fp-gd .tbl-top { position: sticky; top: 0; z-index: var(--z-sticky, 20); background: var(--bg); padding-block-end: 6px; }
+  .fp-gd .fp-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: var(--surface-sunken); }
+  .fp-gd .fp-tabs button { min-block-size: 44px; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--text-muted); }
+  .fp-gd .fp-tabs button[aria-selected="true"] { background: var(--selected); color: var(--on-selected); font-weight: 900; }
+  .fp-gd .tbl-rail.bgv-hud--rail { flex-wrap: wrap; overflow: visible; }
+  .fp-gd .tbl-rail { display: flex !important; flex-wrap: wrap; gap: 8px; } .fp-gd .tbl-rail > .tbl-moves, .fp-gd .tbl-rail > .tbl-tutorial { flex: 1 1 100%; inline-size: 100%; } /* live run (group B): the phone rail was a 3-column grid, the log squeezed to 118 px */
+  .fp-gd .tbl-rail .bgv-pcard { flex: 1 1 calc(50% - 8px); inline-size: auto; min-inline-size: 0; }
+  .fp-gd .tbl-screen { grid-template-rows: none !important; grid-auto-rows: auto; }
+  .fp-gd .tbl-top { order: 0; } .fp-gd .tbl-dock { order: 1; block-size: auto; } .fp-gd .tbl-felt { order: 2; } .fp-gd .tbl-rail { order: 3; }
+  .fp-gd .bgv-gamebar__name, .fp-gd .bgv-gamebar__name > span { white-space: normal; overflow: visible; text-overflow: clip; min-inline-size: 0; font-size: 13px; line-height: 1.3; }
+  .fp-gd .tbl-felt { padding: 0; }
+  .fp-gd .bgv-app__main { padding-inline: 8px; } .fp-gd .tbl-screen { padding: 4px; } /* app gutters 16 + 12 -> 8 + 4 (TM S14/S21) */
+  html.fp-gd body .fp-tab-off.fp-tab-off { display: none !important; } /* beats a game proof's own display:...!important on a tabbed zone (group B live run) */
+}

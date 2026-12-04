@@ -1,0 +1,76 @@
+/* Scout v2 fit proof (CP1 + CP2 passed). Not on BGA; stand-in BGA «The Crew» (compass table: 4 corner seat areas,
+   middle row = mission book + trick mat, full-width row under it) + the Sushi Go hand strip. Our artboard: opponents in the
+   corners (seat areas 560 wide), middle row = round book 520 + the show mat (>= 500), you bottom-right, the hand strip full
+   width under the table; show + hand cards 112x162 (136 at >=2400, 96 below 1800), hand order fixed and wrapping.
+   Live DOM (games/scout/src/renderer.tsx:77-169, tutorial = !framed): .sc > [.turn] p.sc__round ul.sc__players(li.sc-pl,
+   opponents first, .sc-pl--me last) section.sc__ring(.sc__owner + .sc__show | .sc__empty) section.sc__me(.sc__orient(2x
+   .sc__hand + .sc__bar) | .sc__hand--play(.sc-slot > .sc-pick > .sc-card)) [table.sc__log]. The ul is display:contents so
+   the seats sit in the .sc grid (me last = bottom-right; the 3rd opponent bottom-left, as the artboard's 4p compass).
+   Tutorial step 0 (2p) = the orientation choice: two preview hands of 7, an empty ring, no log. Every overlap rule of the
+   renderer (renderer.css:75, :87, :101, :107, :115-119) is mirrored with the .fp-scout prefix and zeroed. */
+/* no overlapping fan at any width: whole cards side by side, the hand wraps and keeps its order */
+.fp-scout .sc__hand > * + *, .fp-scout .sc__hand:not(.sc__hand--gaps) > * + *, .fp-scout .sc__orient .sc__hand > * + *, .fp-scout .sc__orient .sc__hand:not(.sc__hand--gaps) > * + * { margin-inline-start: 0; }
+.fp-scout .sc__hand, .fp-scout .sc__hand:not(.sc__hand--gaps), .fp-scout .sc__orient .sc__hand:not(.sc__hand--gaps), .fp-scout .sc__hand.sc__hand--play:not(.sc__hand--gaps) { direction: ltr; flex-wrap: wrap; justify-content: center; gap: 10px; inline-size: auto; box-sizing: border-box; padding: 12px 10px; border-radius: var(--radius-sm); background: var(--felt); }
+.fp-scout .sc__orient .sc__hand::before { content: attr(aria-label); flex: 0 0 100%; direction: rtl; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.4; color: var(--felt-ink); }
+/* the number card (renderer .sc-card--ph / delivered faces) at the tier size; the clone in the hover portal has its own rule */
+.fp-scout .sc .sc-card--md, .fp-scout .sc .sc-card--sm { inline-size: var(--cw); }
+.fp-scout .sc .sc-card--ph .sc-card__top { padding: 4px 10px; font-size: calc(var(--cw) * 0.4); }
+.fp-scout .sc .sc-card--ph .sc-card__bot { padding-block: 4px; font-size: calc(var(--cw) * 0.22); }
+.fp-scout .sc .sc-pick, .fp-scout .sc .sc-end { min-inline-size: 44px; }
+.fp-scout .sc .sc-gap { inline-size: 28px; block-size: calc(var(--cw) * 78 / 54); }
+.fp-scout .sc .sc-slot { gap: 4px; }
+.fp-scout .gd-pop .sc-card { inline-size: var(--zoom-w); }
+.fp-scout .gd-pop .sc-card--ph .sc-card__top { padding: 8px 20px; font-size: 104px; }
+.fp-scout .gd-pop .sc-card--ph .sc-card__bot { padding-block: 8px; font-size: 56px; }
+@media (min-width: 900px) {
+  .fp-scout .sc { --cw: 112px; display: grid; direction: ltr; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; padding: 0; border-radius: 0; background: none; color: var(--text); text-align: start; }
+  .fp-scout .sc > * { justify-self: stretch !important; }
+  /* corner seat areas (BGA Crew 402x147; artboard 560): opponents top-left, top-right, bottom-left; you bottom-right */
+  .fp-scout .sc__players { display: contents; }
+  .fp-scout .sc-pl { direction: rtl; display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-start; gap: 8px; inline-size: min(560px, 100%); box-sizing: border-box; padding: 8px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 13.5px; box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-scout .sc-pl:nth-child(1) { grid-column: 1; grid-row: 1; justify-self: start !important; }
+  .fp-scout .sc-pl:nth-child(2):not(.sc-pl--me) { grid-column: 2; grid-row: 1; justify-self: end !important; }
+  .fp-scout .sc-pl:nth-child(3):not(.sc-pl--me) { grid-column: 1; grid-row: 4; justify-self: start !important; }
+  .fp-scout .sc-pl:nth-child(4):not(.sc-pl--me) { grid-column: 1; grid-row: 5; justify-self: start !important; }
+  .fp-scout .sc-pl.sc-pl--me { grid-column: 2; grid-row: 4; justify-self: end !important; background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1), inset -4px 0 0 var(--seat-1); }
+  .fp-scout .sc-pl.sc-pl--turn { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--felt-gold), inset -4px 0 0 var(--felt-gold); }
+  .fp-scout .sc-pl__name { flex: 1 1 60%; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--heading); font-size: 15px; font-weight: 900; }
+  .fp-scout .sc-pl > span { display: grid; place-items: center; flex: 1 1 88px; min-block-size: 44px; box-sizing: border-box; padding: 6px 10px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-muted); font-size: 13px; text-align: center; }
+  .fp-scout .sc-pl > .sc-pl__score { flex: 0 0 auto; min-inline-size: 56px; border-radius: var(--radius-pill); background: var(--felt-gold); box-shadow: none; color: #1a1410; font-size: 17px; font-weight: 900; }
+  .fp-scout .sc-pl > .sc-pl__chips { color: var(--heading); font-weight: 800; }
+  .fp-scout .sc-pl > .sc-pl__ss { border: 0; color: var(--heading); font-weight: 800; }
+  /* middle row: round book (BGA mission book) left of the show mat (BGA trick mat), both centred on the column split */
+  .fp-scout .sc__round { grid-column: 1; grid-row: 2; justify-self: end !important; inline-size: min(520px, 100%); box-sizing: border-box; margin: 0; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); direction: rtl; color: var(--heading); font-size: 20px; font-weight: 900; line-height: 1.4; }
+  .fp-scout .sc__log { grid-column: 1; grid-row: 3; justify-self: end !important; inline-size: min(520px, 100%); overflow: visible; direction: rtl; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); font-size: 13.5px; text-align: center; }
+  .fp-scout .sc__log th, .fp-scout .sc__log td { padding: 5px 6px; border-block-end: 1px solid var(--line); }
+  .fp-scout .sc__ring { grid-column: 2; grid-row: 2 / 4; justify-self: start !important; inline-size: auto; min-inline-size: min(500px, 100%); max-inline-size: 100%; box-sizing: border-box; direction: rtl; align-content: start; justify-items: stretch; gap: 10px; min-block-size: calc(var(--cw) * 78 / 54 + 64px); padding: 12px 16px 14px; border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 62%, rgba(217, 183, 122, 0.2), transparent 70%), linear-gradient(#3a1a14, #2a1210); box-shadow: var(--shadow-card); color: #fbf1e3; }
+  .fp-scout .sc__owner { color: #fff; font-size: 16px; font-weight: 900; text-align: start; }
+  .fp-scout .sc__show { direction: ltr; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px; padding: 6px 4px; }
+  .fp-scout .sc__empty { align-self: center; color: #f3dcc0; font-size: 14px; text-align: center; }
+  /* hand strip: the full-width row under the table (BGA token grid's place; Sushi Go hand strip) */
+  .fp-scout .sc__me { grid-column: 1 / -1; grid-row: 6; direction: rtl; justify-items: stretch; gap: 10px; padding: 10px 14px 12px; border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); }
+  .fp-scout .sc__orient { justify-items: stretch; gap: 10px; }
+  .fp-scout .sc__bar { justify-content: center; gap: 8px; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-scout .sc { --cw: 96px; } }
+@media (min-width: 2400px) { .fp-scout .sc { --cw: 136px; } }
+/* phone + tablet tabs «دست من | میز | بازیکنان»: show + hand + your seat / opponents + round / rail.
+   Cards 4 per row on phone (77 at 390), 104 on tablet (6 per row); never BGA's 39-47 px */
+@media (max-width: 899px) {
+  .fp-scout .sc { --cw: min(104px, calc((100vw - 80px) / 4)); display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 0; border-radius: 0; background: none; color: var(--text); text-align: start; }
+  .fp-scout .sc > * { justify-self: stretch !important; }
+  .fp-scout .sc__ring { order: 1; direction: rtl; align-content: start; justify-items: stretch; gap: 8px; min-block-size: 0; padding: 10px 12px; border-radius: var(--radius-md); background: linear-gradient(#3a1a14, #2a1210); color: #fbf1e3; }
+  .fp-scout .sc__owner { color: #fff; font-size: 15px; font-weight: 900; text-align: start; }
+  .fp-scout .sc__show { direction: ltr; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .fp-scout .sc__empty { color: #f3dcc0; font-size: 14px; text-align: center; }
+  .fp-scout .sc__me { order: 2; direction: rtl; justify-items: stretch; gap: 8px; padding: 8px; border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 2px var(--seat-1); }
+  .fp-scout .sc__orient { justify-items: stretch; gap: 8px; }
+  .fp-scout .sc__hand, .fp-scout .sc__hand:not(.sc__hand--gaps), .fp-scout .sc__orient .sc__hand:not(.sc__hand--gaps), .fp-scout .sc__hand.sc__hand--play:not(.sc__hand--gaps) { gap: 8px; padding: 10px 8px; }
+  .fp-scout .sc__players { order: 3; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fp-scout .sc-pl { direction: rtl; justify-content: flex-start; gap: 6px 8px; padding: 8px 10px; background: var(--surface); color: var(--text); font-size: 13.5px; box-shadow: inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-scout .sc-pl.sc-pl--me { box-shadow: inset 0 0 0 2px var(--seat-1), inset -4px 0 0 var(--seat-1); }
+  .fp-scout .sc-pl__name { flex: 1 1 60%; font-size: 15px; font-weight: 900; color: var(--heading); }
+  .fp-scout .sc-pl > .sc-pl__score { background: var(--felt-gold); color: #1a1410; }
+  .fp-scout .sc__round { order: 4; margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--heading); font-size: 17px; font-weight: 900; }
+  .fp-scout .sc__log { order: 5; justify-self: stretch; inline-size: 100%; overflow: visible; direction: rtl; background: var(--surface); color: var(--text); font-size: 13px; }
+}

@@ -1,0 +1,8 @@
+# Star Realms, live CP3 run 2026-11-29 (tutorial /tables/7c8266b7-...). Columns as in ticket-to-ride/data. Reference RftG (not on BGA): cards scale, floor 112.
+before-2560 / 1920 / 1440 | trade 6@93x113, base 1@93x113 (opponent's Trading Post), hand 5@93x113 | rail 296 | FAIL boardWhole (and cards < RftG 155 @1920)
+after-2560x1215 | page 1215 | trade 6@200x243, base 200x243, hand 5@200x243 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | trade 6@160x194, base 160x194, hand 5@160x194 | rail 240 sticky | pop inline-end (926,52 336x405) | inner 0 | PASS
+after-1440x900  | page 900  | trade 6@130x158, base 130x158, hand 5@130x158 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [تجارت و حریف] trade 150x182, base 150x182 / [میز و دست من] hand 150x182 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [تجارت و حریف] trade 112x136, base 112x136 / [میز و دست من] hand 112x136 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+# cards in play (.sr-fleet) are empty at step 0 (CSS-only, not seen live)

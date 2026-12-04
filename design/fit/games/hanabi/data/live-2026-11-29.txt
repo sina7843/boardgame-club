@@ -1,0 +1,18 @@
+# Hanabi, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/3c48ef6d-..., harness on robots.txt; group B's shell fixes applied)
+# columns: key | page height | cards (count@w x h) | board (.hb__stacks rect; vis = visible fraction once scrolled to) | rail | hover portal | inner scrollers (log excluded) | rule 2
+# tutorial step 0: teammate 5 face-up cards, your 5 face-down, piles r3 y4 g2 b2 w1, 3 clues; no discards yet (.hb__discard CSS-only); 2 seats, so no side hands (CSS-only)
+before-2560x1215 | page 1215 | mate 5@35x70, mine 5@58x74, pile 5@92x78, token 8@21x21 | rail static | inner 0 | FAIL boardWhole
+before-1920x1080 | page 1080 | mate 5@35x70, mine 5@58x74, pile 5@92x78, token 8@21x21 | rail static | inner 0 | FAIL boardWhole
+before-1440x900  | page 900  | mate 5@35x70, mine 5@58x74, pile 5@92x78, token 8@21x21 | rail static | inner 0 | FAIL boardWhole
+after-2560x1215 | page 1215 | mate 5@81x232, mine 5@81x232, pile 5@81x232, token 8@44x44 | board 884,447 541x294 vis 1 | rail 240 sticky | pop inline-end 166x472, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | mate 5@81x232, mine 5@81x232, pile 5@81x232, token 8@44x44 | board 564,447 541x294 vis 1 obs 0 | rail 240 sticky | pop inline-end 166x472, translate none, on body | inner 0 | PASS
+after-1440x900  | page 931  | mate 5@72x206, mine 5@72x206, pile 5@72x206, token 8@40x40 | board 378,390 448x268 vis 1 | rail 240 sticky | pop inline-end 166x472, translate none, on body | inner 0 | PASS
+after-768x1024 [میز] | page 1024 | pile 5@66x189, token 8@32x32 | inner 0 | PASS
+after-768x1024 [دست‌ها] | page 1024 | mate 5@81x232, mine 5@81x232 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail cards wrap, log full width | inner 0 | PASS
+after-390x844 [میز] | page 844 | pile 5@63x181, token 8@32x32 | inner 0 | PASS
+after-390x844 [دست‌ها] | page 1529 | mate 5@81x232, mine 5@81x232 (wrap 4+1) | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS
+# zones at 1920 after: top 44,12 1832x62; dock over the bar 326..1529; tokens box 1212,147 400x182; piles 564,447 541x294; own hand 616,753 437x232; rail 1636,80 240x286
+# fix during the run: the hover preview rendered 25 px wide (.fp-hanabi .hb-card--md won over .gd-pop__c); a pop rule with !important now gives 150 px (pop 166x472)
+# phone piles 63x181 at 390 (the tab's live gutters are wider than the artboard's), above BGA's 32x93

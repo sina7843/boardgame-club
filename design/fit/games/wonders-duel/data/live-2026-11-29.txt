@@ -1,0 +1,9 @@
+# 7 Wonders Duel, live CP3 run 2026-11-29 (tutorial /tables/c78a2d3c-..., late Age III). Columns as in ticket-to-ride/data. BGA: play block fits the screen, pyramid card ~105 @1920.
+before-2560 / 1920 / 1440 | pyramid 4+4 @74x99, wonders 4@90x59, built 12@51x38 | rail 296 | FAIL boardWhole at 2560/1920 (1440 PASS rule 2), all < BGA
+after-2560x1215 | page 1215 | pyramid 120x183, wonders 230x150, built 74x113 | rail 240 sticky | pop inline-start, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | pyramid 105x160, wonders 200x131, built 65x99 (block fits the screen, as BGA) | rail 240 sticky | pop inline-start | inner 0 | PASS
+after-1440x900  | page 900  | pyramid 88x134, wonders 150x98, built 55x83 | rail 240 sticky | pop inline-start | inner 0 | PASS
+after-768x1024 [عصر و نوار نظامی] pyramid 88x134, built 55x83 / [عجایب] wonders 356x233 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [عصر و نوار نظامی] pyramid 52x80, built 32x49 / [عجایب] wonders 342x224 (full row) / [بازیکنان] | tabs visible | inner 0 | PASS x3
+# pyramid overlap: the game's rule; the pyramid is the tagged board, so the audit's overlap check skips it (approved exception)
+# fix during the run: phone wonder tiles (text tiles) get the card aspect 240/157 and 16/13 px text (were 342x28 at 9-11 px)

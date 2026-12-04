@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azul v2 1440x900</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&amp;display=swap">
+<style>
+html,body{margin:0}
+body{background:var(--bg);font-family:var(--font-fa)}
+.gd{--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;gap:var(--g);align-items:start;direction:ltr}
+.gd *{box-sizing:border-box}
+/* ---- ONE merged top bar ---- */
+.gd-top{grid-column:1/-1;grid-row:1;direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;padding-inline:8px 10px;
+ border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;font-size:14.5px;color:var(--text)}
+.gd-top__game{display:grid;line-height:1.25;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-size:12px;color:var(--text-muted)}
+.gd-top__status{display:inline-flex;align-items:center;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+.gd-top__status b{font-weight:900;color:var(--heading)}
+.gd-top__dot{inline-size:10px;block-size:10px;border-radius:50%;background:var(--pc,#E8A642);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#E8A642) 30%,transparent)}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__acts .bgv-btn{gap:6px;padding-inline:10px}
+.gd-top__go{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.gd-top__tools{display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-clock{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:15px}
+.gd-clock i{inline-size:16px;block-size:16px;border-radius:50%;border:2px solid var(--clock-calm,#3C8D5A);border-inline-start-color:transparent}
+/* ---- game column ---- */
+.gd-game{grid-column:1;grid-row:2;min-inline-size:0;container-type:inline-size;display:flex;flex-direction:column;gap:var(--g)}
+/* ---- rail 240 (BGA #right-side) ---- */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;display:flex;flex-direction:column;gap:8px;min-inline-size:0}
+.gd-rail.is-sticky{position:sticky;top:var(--g)}
+.gd-tut{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px;font-size:13px;color:var(--text)}
+.gd-tut__h{display:flex;align-items:center;gap:6px}
+.gd-tut__h b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h button{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#8D581A;cursor:pointer;padding:2px 4px}
+.gd-tut__body{display:none;margin-block-start:6px;line-height:1.7;max-block-size:33vh}
+.gd-tut.is-open .gd-tut__body{display:block}
+.gd-panel{--pc:#999;position:relative;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px 8px 8px;font-size:13px;color:var(--text);
+ border-inline-start:5px solid var(--pc)}
+.gd-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--primary)}
+.gd-panel.is-me{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.gd-panel__id{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.gd-panel__av{inline-size:30px;block-size:30px;border-radius:50%;flex:none;background:var(--pc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.gd-panel__av.is-light{color:#3A2E1E}
+.gd-panel__name{display:grid;line-height:1.3;min-inline-size:0}
+.gd-panel__name b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-panel__name small{color:var(--text-muted);font-size:11.5px}
+.gd-panel__vp{margin-inline-start:auto;display:grid;justify-items:center;line-height:1.1}
+.gd-panel__vp b{font-size:20px;font-weight:900;color:var(--heading)}
+.gd-panel__vp small{font-size:11px;color:var(--text-muted)}
+.gd-panel__turn{position:absolute;inset-block-start:-7px;inset-inline-end:10px;background:var(--primary);color:#3A2410;font-size:11px;font-weight:900;border-radius:999px;padding:0 8px;line-height:16px}
+.gd-log{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;min-block-size:0}
+.gd-log h3{margin:0;padding:8px 10px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:6px 10px;block-size:var(--log-h,360px);overflow-y:auto;font-size:12.5px;line-height:1.7;color:var(--text)}
+.gd-log li{padding-block:3px;border-block-end:1px dashed var(--line)}
+.gd-log li b{color:var(--heading)}
+.gd-log li.is-turn{color:var(--text-muted);font-weight:700;text-align:center}
+
+/* ===== tablet + phone (< 1140, BGA's mobile threshold): own layout, tabs; the header (bar + tabs) stays visible ===== */
+.gm{box-sizing:border-box;inline-size:100%;min-block-size:100vh;direction:rtl;background:var(--bg);color:var(--text);padding:0 var(--mg,8px) 16px;font-size:14px}
+.gm *{box-sizing:border-box}
+.gm-head{position:sticky;top:0;z-index:20;margin-inline:calc(var(--mg,8px) * -1);padding:6px var(--mg,8px) 0;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+.gm-top{display:flex;align-items:center;gap:6px;min-block-size:48px;padding:4px 6px;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.gm-top__game{display:grid;line-height:1.25;flex:none}
+.gm-top__game b{font-size:15px;font-weight:900;color:var(--heading)}
+.gm-top__status{flex:1;min-inline-size:0;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4}
+.gm-top__status b{font-weight:900;color:var(--heading)}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 2px 0}
+.gm-acts .bgv-btn{gap:5px;padding-inline:9px}
+.gm-acts__go{display:inline-flex;gap:6px;margin-inline-start:auto}
+.gm-tabs{display:flex;gap:4px;margin-block-start:6px;border-block-end:1px solid var(--line)}
+.gm-tabs a{flex:1;text-align:center;padding:9px 4px 8px;font-size:14px;font-weight:900;color:var(--text-muted);text-decoration:none;border-block-end:3px solid transparent;white-space:nowrap}
+.gm-tabs a.is-on{color:var(--heading);border-block-end-color:var(--primary)}
+.gm-tabs a small{font-weight:700;font-size:12px}
+.gm-strip{display:grid;grid-template-columns:repeat(var(--strip-cols,2),minmax(0,1fr));gap:6px;margin-block:8px}
+.gm-chip{--pc:#999;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:4px solid var(--pc);font-size:13px;min-inline-size:0}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--primary)}
+.gm-chip b{font-weight:900;color:var(--heading)}
+.gm-chip span{min-inline-size:0;overflow-wrap:anywhere}
+.gm-chip em{margin-inline-start:auto;font-style:normal;font-weight:900;color:var(--heading)}
+.gm-pane{display:flex;flex-direction:column;gap:10px;min-inline-size:0}
+.gm-panels{display:grid;grid-template-columns:repeat(var(--panel-cols,1),minmax(0,1fr));gap:8px}
+.gm .gd-log ol{block-size:auto;max-block-size:none;overflow:visible}
+/* ---- hover portal ---- */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);pointer-events:none;translate:none;transform:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+
+.az{--disc:250px;direction:ltr;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 20px;padding:16px;border-radius:var(--radius-md);
+ background:#EEF3F6 url(../assets/games/azul/base-background-light.png) repeat;background-size:496px;box-shadow:var(--shadow-card);align-items:start}
+/* factory area (BGA #factories 850 wide) */
+.az-fac{inline-size:calc(var(--disc) * 3 + 40px);display:grid;grid-template-columns:repeat(3,var(--disc));gap:18px 20px;justify-content:center;position:relative;padding-block-start:4px}
+.az-bag{grid-column:1/-1;display:flex;align-items:center;gap:10px;direction:rtl;justify-self:start}
+.az-bag img{inline-size:110px;block-size:110px}
+.az-bag span{display:grid;font-size:13px;font-weight:700;color:#1d2a33;background:rgba(255,255,255,.85);border-radius:10px;padding:6px 10px}
+.az-bag b{font-size:16px;font-weight:900}
+.az-disc{position:relative;inline-size:var(--disc);block-size:var(--disc);border-radius:50%;background:url(../assets/games/azul/base-factory.png) center/100% 100% no-repeat;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.az-disc.is-empty{opacity:.55}
+.az-disc.is-picked{outline:4px solid #E8A642;outline-offset:2px}
+.az-disc img{position:absolute;inline-size:27.2%;block-size:27.2%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.az-disc img:nth-of-type(1){left:21%;top:21%;rotate:-8deg}.az-disc img:nth-of-type(2){left:51%;top:19%;rotate:6deg}
+.az-disc img:nth-of-type(3){left:20%;top:51%;rotate:5deg}.az-disc img:nth-of-type(4){left:52%;top:52%;rotate:-4deg}
+.az-disc i{position:absolute;inset-block-end:6px;inset-inline-start:50%;translate:-50% 0;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#142B3B;border-radius:999px;padding:0 7px}
+.az-pool{grid-column:1/-1;direction:rtl;display:grid;gap:8px;justify-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 2px rgba(20,43,59,.12)}
+.az-pool h3{margin:0;font-size:14px;font-weight:900;color:#142B3B}
+.az-pool div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:ltr}
+.az-pool img{inline-size:calc(var(--disc) * .272);block-size:calc(var(--disc) * .272);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+/* boards (BGA .player-table 754×568: name plate, pattern lines, wall, floor, score strip) */
+.az-boards{display:grid;grid-template-columns:repeat(auto-fill,754px);gap:20px;justify-content:center;align-content:start}
+.az-pt{inline-size:754px;display:grid;gap:8px;direction:rtl}
+.az-pt__head{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.9);border-inline-start:6px solid var(--pc);font-size:14px}
+.az-pt__head b{font-size:16px;font-weight:900;color:#142B3B}
+.az-pt__head em{margin-inline-start:auto;font-style:normal;font-weight:900;font-size:18px;color:#142B3B}
+.az-hand{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:#FFF3DA;box-shadow:inset 0 0 0 2px #E8A642;font-size:13.5px;font-weight:700}
+.az-hand img{inline-size:52px;block-size:52px}
+.az-board{position:relative;container-type:inline-size;inline-size:754px;block-size:493px;background:url(../assets/games/azul/base-player-board-1.png) 0 0/100% 100% no-repeat;border-radius:10px;box-shadow:0 0 0 4px var(--pc),0 6px 12px rgba(0,0,0,.25);direction:ltr}
+.az-board img{position:absolute;inline-size:8.38%;block-size:12.8%}
+.az-board .is-ghost{opacity:.0}
+.az-name{position:absolute;left:6.2%;top:11.8%;inline-size:16.5%;text-align:center;font-weight:900;font-size:clamp(9px,2cqi,15px);color:#142B3B;direction:rtl}
+.az-legal{position:absolute;border-radius:8px;box-shadow:0 0 0 3px #FFE07A,0 0 12px rgba(255,224,122,.9);pointer-events:none}
+@container (max-width:1600px){ .az{grid-template-columns:minmax(0,1fr)} .az-fac{justify-self:center} }
+
+.az-pfirst{display:flex;align-items:center;gap:6px;margin-block-start:6px;font-size:12.5px;color:var(--text-muted)}
+.az-pfirst img{inline-size:26px;block-size:26px}
+/* tablet / phone */
+.gm .az{display:block;padding:8px;background-size:300px}
+.gm .az-fac{inline-size:auto;grid-template-columns:repeat(var(--fc,3),var(--disc));gap:10px;justify-content:center}
+.gm .az-disc{inline-size:var(--disc);block-size:var(--disc)}
+.gm .az-disc img{inline-size:calc(var(--disc) * .272);block-size:calc(var(--disc) * .272)}
+.gm .az-disc img:nth-of-type(1){left:21%;top:21%}.gm .az-disc img:nth-of-type(2){left:51%;top:19%}.gm .az-disc img:nth-of-type(3){left:20%;top:51%}.gm .az-disc img:nth-of-type(4){left:52%;top:52%}
+.gm .az-bag{grid-column:1/-1}
+.gm .az-bag img{inline-size:72px;block-size:72px}
+.gm .az-pool img{inline-size:calc(var(--disc) * .272);block-size:calc(var(--disc) * .272)}
+.gm .az-boards{grid-template-columns:minmax(0,1fr);gap:14px}
+.gm .az-pt{inline-size:100%}
+.gm .az-board{inline-size:100%;block-size:auto;aspect-ratio:754/493}
+.gm.is-phone .az-boards .az-board{inline-size:calc(100% + 16px);margin-inline:-8px}
+</style>
+</head>
+<body>
+<div class="gd gd--azul" style="--log-h:360px">
+ <header class="gd-top" role="banner">
+  <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="بازگشت به لابی">→</button>
+  <span class="gd-top__game"><b>آزول</b><small>میز آموزشی · ۴ نفر</small></span>
+  <span class="gd-top__status" style="--pc:#c8323c"><i class="gd-top__dot"></i><b>نوبت شما · گذاشتن کاشی</b><span>ردیفی را برای ۲ کاشی زرد انتخاب کنید</span></span>
+  <span class="gd-top__acts"></span>
+  <span class="gd-top__go"><button class="bgv-btn bgv-btn--sm bgv-btn--ghost">انصراف</button><button class="bgv-btn bgv-btn--sm">به کف</button><span class="gd-clock" aria-label="زمان شما"><i></i>۱:۴۲</span></span>
+  <span class="gd-top__tools">
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="قوانین">؟</button>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="گفتگو">💬</button>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="منو">⋮</button>
+  </span>
+ </header>
+ <main class="gd-game"><section class="az" style="--disc:287px" aria-label="میز آزول"><div class="az-fac">
+   <div class="az-bag"><img src="../assets/games/azul/base-bag.png" alt="کیسه"><span><b>۴۶</b>کاشی در کیسه</span></div>
+   <div class="az-disc is-picked" aria-label="کارخانهٔ ۱"><img src="../assets/games/azul/base-tile-4.png" alt="زرد"><img src="../assets/games/azul/base-tile-4.png" alt="زرد"><img src="../assets/games/azul/base-tile-1.png" alt="مشکی"><img src="../assets/games/azul/base-tile-2.png" alt="فیروزه‌ای"><i>۱</i></div><div class="az-disc is-empty" aria-label="کارخانهٔ ۲"><i>۲</i></div><div class="az-disc" aria-label="کارخانهٔ ۳"><img src="../assets/games/azul/base-tile-3.png" alt="آبی"><img src="../assets/games/azul/base-tile-5.png" alt="قرمز"><img src="../assets/games/azul/base-tile-5.png" alt="قرمز"><img src="../assets/games/azul/base-tile-2.png" alt="فیروزه‌ای"><i>۳</i></div><div class="az-disc is-empty" aria-label="کارخانهٔ ۴"><i>۴</i></div><div class="az-disc" aria-label="کارخانهٔ ۵"><img src="../assets/games/azul/base-tile-1.png" alt="مشکی"><img src="../assets/games/azul/base-tile-1.png" alt="مشکی"><img src="../assets/games/azul/base-tile-3.png" alt="آبی"><img src="../assets/games/azul/base-tile-4.png" alt="زرد"><i>۵</i></div><div class="az-disc" aria-label="کارخانهٔ ۶"><img src="../assets/games/azul/base-tile-2.png" alt="فیروزه‌ای"><img src="../assets/games/azul/base-tile-3.png" alt="آبی"><img src="../assets/games/azul/base-tile-3.png" alt="آبی"><img src="../assets/games/azul/base-tile-5.png" alt="قرمز"><i>۶</i></div><div class="az-disc is-empty" aria-label="کارخانهٔ ۷"><i>۷</i></div><div class="az-disc" aria-label="کارخانهٔ ۸"><img src="../assets/games/azul/base-tile-5.png" alt="قرمز"><img src="../assets/games/azul/base-tile-4.png" alt="زرد"><img src="../assets/games/azul/base-tile-1.png" alt="مشکی"><img src="../assets/games/azul/base-tile-1.png" alt="مشکی"><i>۸</i></div><div class="az-disc is-empty" aria-label="کارخانهٔ ۹"><i>۹</i></div>
+   <div class="az-pool"><h3>وسط میز</h3><div><img src="../assets/games/azul/base-tile-0.png" alt=""><img src="../assets/games/azul/base-tile-1.png" alt=""><img src="../assets/games/azul/base-tile-2.png" alt=""><img src="../assets/games/azul/base-tile-3.png" alt=""><img src="../assets/games/azul/base-tile-3.png" alt=""><img src="../assets/games/azul/base-tile-5.png" alt=""><img src="../assets/games/azul/base-tile-2.png" alt=""></div></div>
+  </div><div class="az-boards"><section class="az-pt" style="--pc:#c8323c"><div class="az-pt__head"><b>سارا</b><span>شما</span><em>۳۱ امتیاز</em></div>
+   <div class="az-hand">در دست شما: <img src="../assets/games/azul/base-tile-4.png" alt="زرد"><img src="../assets/games/azul/base-tile-4.png" alt="زرد"> ۲ کاشی زرد؛ یکی از ردیف‌های برجسته را انتخاب کنید یا «کف».</div>
+   <div class="az-board" aria-label="صفحهٔ سارا"><span class="az-name">سارا</span><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:38.65%;top:2.69%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:38.65%;top:45.45%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:29.32%;top:45.45%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:20.00%;top:45.45%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:52.30%;top:2.69%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:70.95%;top:2.69%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:61.62%;top:16.94%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:80.27%;top:16.94%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:70.95%;top:31.20%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:52.30%;top:45.45%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:89.59%;top:45.45%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:61.62%;top:59.71%"><span class="az-legal" style="left:28.92%;top:16.32%;inline-size:18.24%;block-size:14.05%"></span><span class="az-legal" style="left:19.59%;top:30.58%;inline-size:27.57%;block-size:14.05%"></span><span class="az-legal" style="left:0.95%;top:59.09%;inline-size:46.22%;block-size:14.05%"></span></div></section><section class="az-pt" style="--pc:#2f62c9"><div class="az-pt__head"><b>آرش</b><em>۲۷ امتیاز</em></div>
+   
+   <div class="az-board" aria-label="صفحهٔ آرش"><span class="az-name">آرش</span><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:38.65%;top:2.69%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:38.65%;top:31.20%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:29.32%;top:31.20%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:20.00%;top:31.20%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:38.65%;top:45.45%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:61.62%;top:2.69%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:80.27%;top:2.69%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:52.30%;top:16.94%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:89.59%;top:31.20%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:80.27%;top:45.45%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:70.95%;top:59.71%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:1.35%;top:81.61%"></div></section><section class="az-pt" style="--pc:#3c9a4a"><div class="az-pt__head"><b>نگار</b><em>۱۸ امتیاز</em></div>
+   
+   <div class="az-board" aria-label="صفحهٔ نگار"><span class="az-name">نگار</span><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:38.65%;top:16.94%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:29.32%;top:16.94%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:38.65%;top:45.45%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:29.32%;top:45.45%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:38.65%;top:59.71%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:29.32%;top:59.71%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:20.00%;top:59.71%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:10.68%;top:59.71%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:89.59%;top:2.69%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:70.95%;top:16.94%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:52.30%;top:31.20%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:89.59%;top:59.71%"><img src="../assets/games/azul/base-tile-0.png" alt="" style="left:1.35%;top:81.61%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:11.49%;top:81.61%"></div></section><section class="az-pt" style="--pc:#e0861a"><div class="az-pt__head"><b>بهرام</b><em>۲۴ امتیاز</em></div>
+   
+   <div class="az-board" aria-label="صفحهٔ بهرام"><span class="az-name">بهرام</span><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:38.65%;top:2.69%"><img src="../assets/games/azul/base-tile-5.png" alt="" style="left:38.65%;top:31.20%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:38.65%;top:59.71%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:29.32%;top:59.71%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:20.00%;top:59.71%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:10.68%;top:59.71%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:1.35%;top:59.71%"><img src="../assets/games/azul/base-tile-3.png" alt="" style="left:52.30%;top:2.69%"><img src="../assets/games/azul/base-tile-1.png" alt="" style="left:89.59%;top:16.94%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:61.62%;top:31.20%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:80.27%;top:31.20%"><img src="../assets/games/azul/base-tile-2.png" alt="" style="left:70.95%;top:45.45%"><img src="../assets/games/azul/base-tile-4.png" alt="" style="left:52.30%;top:59.71%"></div></section></div></section></main>
+ <aside class="gd-rail" aria-label="بازیکنان و گزارش">
+  <section class="gd-tut"><div class="gd-tut__h"><span aria-hidden="true">🎓</span><b>آموزش · گام ۴ از ۷</b><button type="button">بیشتر ▾</button></div><div class="gd-tut__body">هر ردیف فقط یک رنگ می‌گیرد، و رنگی را که در همان ردیفِ دیوار دارید دیگر نمی‌توانید بگذارید. کاشی‌های اضافه به کف می‌روند و امتیاز کم می‌کنند.</div></section>
+  <section class="gd-panel is-turn is-me" style="--pc:#c8323c" aria-label="سارا">
+  <span class="gd-panel__turn">نوبت</span>
+  <div class="gd-panel__id"><span class="gd-panel__av">س</span>
+   <span class="gd-panel__name"><b>سارا</b><small>شما</small></span>
+   <span class="gd-panel__vp"><b>۳۱</b><small>امتیاز</small></span></div>
+  
+ </section>
+<section class="gd-panel" style="--pc:#2f62c9" aria-label="آرش">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">آ</span>
+   <span class="gd-panel__name"><b>آرش</b><small>نفر ۲</small></span>
+   <span class="gd-panel__vp"><b>۲۷</b><small>امتیاز</small></span></div>
+  
+ </section>
+<section class="gd-panel" style="--pc:#3c9a4a" aria-label="نگار">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">ن</span>
+   <span class="gd-panel__name"><b>نگار</b><small>نفر ۳</small></span>
+   <span class="gd-panel__vp"><b>۱۸</b><small>امتیاز</small></span></div>
+  <div class="az-pfirst"><img src="../assets/games/azul/base-tile-0.png" alt="">کاشی نفر اول را دارد</div>
+ </section>
+<section class="gd-panel" style="--pc:#e0861a" aria-label="بهرام">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">ب</span>
+   <span class="gd-panel__name"><b>بهرام</b><small>نفر ۴</small></span>
+   <span class="gd-panel__vp"><b>۲۴</b><small>امتیاز</small></span></div>
+  
+ </section>
+  <section class="gd-log"><h3>گزارش بازی</h3><ol><li class="is-turn">دور ۴</li><li><b>نگار</b> از وسط ۲ کاشی قرمز و کاشی نفر اول را برداشت.</li><li><b>بهرام</b> از کارخانهٔ ۴ ۲ کاشی آبی برداشت.</li><li class="is-turn">نوبت <b>سارا</b></li><li><b>سارا</b> از کارخانهٔ ۱ ۲ کاشی زرد برداشت.</li></ol></section>
+ </aside>
+</div>
+<div hidden></div>
+<script src="hover-place.js"></script>
+<script>
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>.5)el.style.left=(want-dx)+'px';};
+(function(){
+ var rail=document.querySelector('.gd-rail'),top=document.querySelector('.gd-top');
+ function sticky(){if(!rail)return;rail.classList.remove('is-sticky');var fits=rail.getBoundingClientRect().height<=innerHeight-24;rail.classList.toggle('is-sticky',fits);}
+ sticky();addEventListener('resize',sticky);addEventListener('load',sticky);document.fonts&&document.fonts.ready.then(sticky);
+ document.querySelectorAll('.gd-tut button').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.gd-tut');t.classList.toggle('is-open');b.textContent=t.classList.contains('is-open')?'کمتر ▴':'بیشتر ▾';sticky();});});
+ var layer=null,cur=null,ro=null;
+ function hide(){if(layer)layer.remove();if(ro)ro.disconnect();layer=null;cur=null;}
+ function place(){if(!layer||!cur)return;layer.style.translate='none';layer.style.transform='none';var r=bgvPlaceLayer(layer,cur,{prefer:['top','inline-end','inline-start','bottom']});__fixLeft(layer,Math.round(r.x));}
+ document.addEventListener('pointerover',function(e){var t=e.target.closest('[data-zoom]');if(!t||t===cur)return;hide();cur=t;if(!t.id)t.id='z'+Math.random().toString(36).slice(2,8);
+  layer=document.createElement('div');layer.className='gd-pop';layer.setAttribute('role','tooltip');layer.innerHTML=document.getElementById(t.dataset.zoom).innerHTML;document.body.appendChild(layer);
+  place();layer.querySelectorAll('img').forEach(function(i){i.addEventListener('load',place);});ro=new ResizeObserver(place);ro.observe(layer);});
+ document.addEventListener('pointerout',function(e){if(cur&&!cur.contains(e.relatedTarget))hide();});
+ addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+})();
+</script>
+</body>
+</html>

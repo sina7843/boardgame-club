@@ -1,0 +1,10 @@
+2026-11-30T01:31:56+03:30 SETUP: harness 8/8 parts verified, but eval is blocked by CSP (script-src 'self'); switching to plain code pastes (TM 01-08b + gd-proof/gd-run) + data-only bundle for CSS/configs
+2026-11-30T01:37:35+03:30 SETUP done: plain code pastes (TM 01-08b, gd-proof 0-2, gd-run 0-2) + data bundle 2/2 verified; harness loaded (11 configs). Run 2560x1215 before kicked.
+2026-11-30T01:38:09+03:30 before 2560x1215 page 1305 board 980x724 sticky false => PASS
+2026-11-30T01:38:32+03:30 after 2560x1215 page 1215 board 1505x1111 players 3@224x35 sticky true pop inline-end => PASS
+2026-11-30T01:38:54+03:30 before 1920x1080 page 1331 board 980x724 sticky false => PASS
+2026-11-30T01:39:16+03:30 after 1920x1080 page 1080 board 1322x976 players 3@224x35 sticky true pop inline-end => PASS
+2026-11-30T01:39:42+03:30 before 1440x900 page 1382 board 980x724 sticky false => PASS
+2026-11-30T01:40:10+03:30 after 1440x900 page 900 board 1029x760 players 3@224x35 sticky true pop inline-end => PASS
+2026-11-30T01:40:33+03:30 after 768x1024 [board] page 1024 board 742x548 => PASS | [players] page 1024 => PASS
+2026-11-30T01:41:04+03:30 after 390x844 [board] page 844 board 364x269 => PASS | [players] page 844 => PASS. GAME DONE: all PASS

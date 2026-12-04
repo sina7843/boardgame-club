@@ -1,0 +1,8 @@
+# Space Base, live CP3 run 2026-11-29 (tutorial /tables/afea15ec-...). Columns as in ticket-to-ride/data. BGA (fixed): ship cards 83x194, 12-slot rail ~1150.
+before-2560 / 1920 / 1440 | shop 18@80x100, deck stack 51x115, my bays 157/109/73 wide x63 | rail 296 | PASS rule 2 (but shop ships < BGA 83x194)
+after-2560x1215 | page 1426 | shop 18@96x216, deck 96x216, my bays 12@118x117, rival bays 179x76 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1410 | shop 18@96x216, deck 96x216, my bays 12@115x117, rival bays 125x76 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 1321 | shop 18@96x216, deck 96x216, my bays 12@82x97 (board ~1150), rival 88x76 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [کارگاه و تاس] shop 96x216 / [ایستگاه‌ها] my bays 12@54x105 (12 across), rivals 58x54 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [کارگاه و تاس] shop 66x150 (BGA phone 44x102) / [ایستگاه‌ها] bays 52x66 (2 rows of 6) / [بازیکنان] | tabs visible | inner 0 | PASS x3
+# fixes during the run: rail player names wrap (shared; 'Metiow' was cut by an ellipsis); tablet board: 12 fluid tracks + station art 46 (fixed 59 px tracks pushed my band 49 px sideways)
