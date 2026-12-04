@@ -153,6 +153,12 @@ export const RENDERERS: Record<string, ComponentType<GameRendererProps<never>>> 
  */
 /** Renderers with their own «تأیید» step: their moves skip the shell's undo window (undo happens before confirm). */
 export const CONFIRMS_IN_RENDERER = new Set(['gaia-project@1.0.0', 'terraforming-mars@1.0.0', 'brass@1.0.0', 'ark-nova@1.0.0', 'blood-rage@1.0.0']);
+/**
+ * Games laid out with the BGA structure (design/fit, CODE-CHANGES SH6 / GLOBAL-SPEC §0.8): real AND tutorial tables render
+ * through GameView's BGA variant (`tbl-screen--bga tbl-screen--<game>`: one top bar, a 240 rail that is sticky only when it
+ * fits, page scroll), never through FrameView. Each group stage (G1…G6) adds its games here.
+ */
+export const BGA_LAYOUT = new Set(['gaia-project@1.0.0', 'terraforming-mars@1.0.0', 'brass@1.0.0', 'ark-nova@1.0.0', 'blood-rage@1.0.0']);
 /** Games that draw their own table frame (design/games/chess): the shell passes `frame` and keeps only the game bar and chat. */
 export const OWN_FRAME = new Set(['chess@1.0.0']);
 
