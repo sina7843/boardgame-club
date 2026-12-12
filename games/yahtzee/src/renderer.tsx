@@ -8,12 +8,13 @@ import { LOWER, UPPER, UPPER_TARGET, isYahtzee, type Cat, type YahtzeeView } fro
 import { terms } from './terms.ts';
 import cup from './art/cup.webp';
 import die1 from './art/yahtzee-die-1.png';
+import die2 from './art/yahtzee-die-2.png';
 import die3 from './art/yahtzee-die-3.png';
 import die4 from './art/yahtzee-die-4.png';
 import die5 from './art/yahtzee-die-5.png';
 import die6 from './art/yahtzee-die-6.png';
 // The handoff art has no face 2: that face keeps the SVG die below.
-const DIE_ART: Record<number, string> = { 1: die1, 3: die3, 4: die4, 5: die5, 6: die6 };
+const DIE_ART: Record<number, string> = { 1: die1, 2: die2, 3: die3, 4: die4, 5: die5, 6: die6 };
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 const CAT_T: Record<Cat, Term> = {

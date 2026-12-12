@@ -78,13 +78,14 @@ button.ct2-pick { cursor: pointer; }
 .ct2__status { font-size: 0.875rem; font-weight: 800; }
 .ct2__center { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: center; }
 .ct2__center .ct2__round { max-inline-size: 24rem; text-align: start; color: var(--felt-ink); }
-.ct2-deckcard { box-sizing: border-box; display: grid; place-content: center; gap: var(--space-1); inline-size: 100px; block-size: 140px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text); box-shadow: var(--shadow-ring); }
+.ct2-deckcard { box-sizing: border-box; display: grid; place-content: center; gap: var(--space-1); inline-size: 100px; aspect-ratio: 563 / 876; border-radius: var(--radius-sm); background: var(--surface-sunken) url('./art/cit-back-d.png') center / 100% 100% no-repeat; color: var(--text); box-shadow: var(--shadow-ring); }
+.ct2-deckcard b, .ct2-deckcard small { padding-inline: var(--space-2); border-radius: var(--radius-pill); background: var(--surface); }
 .ct2-deckcard b { font-size: 1.5rem; }
 .ct2-deckcard small { font-size: 0.75rem; font-weight: 800; }
 .ct2-slot__name { font-size: 0.8rem; font-weight: 800; color: var(--felt-ink); }
 .ct2-slot__st { font-size: 0.75rem; color: var(--felt-muted); }
 .ct2-backs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
-.ct2-back { display: inline-block; inline-size: 1.25rem; block-size: 1.75rem; border-radius: var(--radius-xs); background: var(--surface-sunken); box-shadow: var(--shadow-ring); }
+.ct2-back { display: inline-block; inline-size: 1.25rem; aspect-ratio: 563 / 876; border-radius: var(--radius-xs); background: var(--surface-sunken) url('./art/cit-back-d.png') center / 100% 100% no-repeat; box-shadow: var(--shadow-ring); }
 .ct2-city__char { font-size: 0.8rem; color: var(--felt-ink); }
 .ct2-city .ct2__me { border-block-start: 0; padding-block-start: 0; }
 .ct2-d__face { image-rendering: auto; }

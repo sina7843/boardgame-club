@@ -128,7 +128,9 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
       <section className="jp__tokens" data-flip-anchor="tokens" aria-label={tx(terms.tokensGood)}>
         {GOODS.map((g) => (
           <span key={g} className={`jp-stack jp-c--${g} ${view.tokens[g].length ? '' : 'jp-stack--out'}`} aria-label={`${cardFa(g)}: ${fa(view.tokens[g].length)} ${tx(terms.token)}`}>
-            <i className="jp-coin" style={coinArt(g, view.tokens[g][0])} aria-hidden="true" />
+            {GC[`./art/gc/jaipur-t-${g}-${view.tokens[g][0]}.png`]
+              ? <img className="jp-coin" src={GC[`./art/gc/jaipur-t-${g}-${view.tokens[g][0]}.png`]} alt="" draggable={false} />
+              : <i className="jp-coin" style={coinArt(g, view.tokens[g][0])} aria-hidden="true" />}
             <small className="bg-pop" key={view.tokens[g].length}>{fa(view.tokens[g].length)}</small>
           </span>
         ))}

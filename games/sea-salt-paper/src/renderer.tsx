@@ -42,7 +42,7 @@ export function PaperCard({ id, size = 'md', from, exit, flip = true, peek = tru
   useTermsLang();
   const c = CARDS[id]!;
   const face = FACE[PHOTO[`${c.kind}/${c.color}`] ?? -1];
-  // Printed faces exist for 14 cards only; the others keep the sprite picture in a coloured frame.
+  // A card whose kind and colour is not one of the 55 printed slots keeps the sprite picture in a coloured frame.
   if (face) return <span className={`sp2-card sp2-card--${size} sp2-card--face`} data-flip={flip ? `c-${id}` : undefined} data-flip-from={from} data-flip-exit={exit} aria-label={kindName(c.kind)}><img src={face} alt="" draggable={false} />{peek && <Peek><PaperCard id={id} flip={false} peek={false} /></Peek>}</span>;
   return (
     <span className={`sp2-card sp2-card--${size} sp2-c--${c.color}`} data-flip={flip ? `c-${id}` : undefined} data-flip-from={from} data-flip-exit={exit} aria-label={kindName(c.kind)}>

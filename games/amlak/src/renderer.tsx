@@ -8,6 +8,9 @@ import { BOARD, BAIL, GROUP_COLOR, GROUP_FA, STATION_RENT, cardById, priceOf } f
 import { sqName as sqn, terms } from './terms.ts';
 import { unmortgageCost, type AmlakView, type LogEntry, type TradeSide } from './rules.ts';
 
+// Printed deed art per square id (all 28 ownable squares); the CSS deed stays for the compact header and any id without art.
+const DEEDS = import.meta.glob<string>('./art/amlak-deed-*.png', { eager: true, import: 'default' });
+const deedArt = (i: number) => DEEDS[`./art/amlak-deed-${i}.png`];
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 /** Seat colour names, in the order of SEAT_COLORS (the rail's «دارایی شما» names your colour, as the reference). */
 const SEAT_FA = ['قرمز', 'آبی', 'سبز', 'زرد', 'بنفش', 'نارنجی', 'فیروزه‌ای', 'قهوه‌ای'];
@@ -409,6 +412,19 @@ function Deed({ view, i, seatName, compact, tip = true }: { view: AmlakView; i: 
   const dark = b.kind === 'street' && ['yellow', 'lightBlue'].includes(b.group);
   const owner = view.owner[i];
   const kicker = b.kind === 'street' ? `${tx(terms.titleDeed)}، ${GROUP_FA[b.group]}` : b.kind === 'station' ? tx(terms.stationDeed) : b.kind === 'utility' ? tx(terms.companyDeed) : tx(terms.tax);
+  const art = compact ? undefined : deedArt(i);
+  const ownerLine = owner !== null && owner !== undefined && (
+    <span><T t={terms.owner} /> <bdi>{seatName(owner)}</bdi>{view.mortgaged[i] ? `، در ${tx(terms.mortgage)} (${tx(terms.unmortgage)} ${money(unmortgageCost(i))})` : ''}{view.houses[i] ? `، ${view.houses[i] === 5 ? tx(terms.hotel) : `${fa(view.houses[i]!)} ${tx(terms.house)}`}` : ''}</span>
+  );
+  if (art) {
+    return (
+      <article className="am-deed am-deed--art" aria-label={`${tx(terms.deed)} ${sqn(b.nameFa)}`}>
+        <img src={art} alt="" draggable={false} />
+        {ownerLine && <footer className="am-deed__foot">{ownerLine}</footer>}
+        {tip && <DeedTip view={view} i={i} seatName={seatName} />}
+      </article>
+    );
+  }
   return (
     <article className={compact ? 'am-deed am-deed--compact' : 'am-deed'} aria-label={`${tx(terms.deed)} ${sqn(b.nameFa)}`}>
       <header className="am-deed__head" style={{ background: head, color: dark ? '#1b130b' : '#fff' }}>
