@@ -57,8 +57,11 @@ test('back before confirm: the enclosure stands and the turtle flies into the zo
     await expect(step(n)).toBeVisible();
   }
   // Selecting the turtle moves it from the hand into my zoo at once; «برگرد» flies it back.
+  // design/fit H3 #5 #9: played cards sit with the hand («کارت‌های من» tab on phones), not inside the zoo board
+  const cardsTab = p.getByRole('tab', { name: 'کارت‌های من' });
+  if (await cardsTab.isVisible()) await cardsTab.click();
   const inHand = p.locator('.an-hand [data-flip="card-484"]');
-  const inZoo = p.locator('.an-zoo [data-flip="card-484"]');
+  const inZoo = p.locator('.an-played [data-flip="card-484"]');
   await expect(inHand).toBeVisible();
   await p.waitForTimeout(800);
   await motionLog(p);

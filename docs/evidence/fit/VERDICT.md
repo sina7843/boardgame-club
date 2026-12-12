@@ -74,3 +74,17 @@ Rows (CODE-CHANGES H2): #1/#2 map box 82dvh, board fills its height; #3 status r
 Shell: the turn pill's `[data-shell-clock]` is looked up in the whole table (a `BarSlot` moves it into the top bar); without that the pill sat in its own row under the bar.
 
 Deviation (GLOBAL-SPEC wins): row 9 asked for a sticky rail whose log scrolls; GLOBAL-SPEC v3.2 SH4 (H0) keeps the panels whole and sticky only when they fit.
+
+---
+
+# H3 ark-nova: verdict
+
+**PASS: 9/9 at all six sizes** (tutorial table; phone/tablet tabs «میز و باغ‌وحش · انجمن · کارت‌های من · بازیکنان»; tabs without a board skip the board checks by the spec's rule).
+
+| 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 (4 tabs) | 390×844 (4 tabs) |
+|---|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 |
+
+Rows (CODE-CHANGES H3): #4/#11 desktop `an-cols` (left 56.5: display + zoo + action cards; middle 43.5: association + hand + played); #5 played cards lifted into a `played` block; #6 map ability → (i) `Tooltip` on desktop, paragraph on phones; #7 hand cards `--an-card` = display card size; #8 no side-scrolling display; #9 four phone tabs; #10 card zoom = `HoverLayer` (trigger = the hovered card); #12 folders padding 0 3 4, cost/head hidden on desktop; #13/#23 project band 4 columns (2 on phones), association block stretches; #14/#21 played cards 150 (154 ≥ 2400), two per section, no overlap, animals left; #15 action cards fill the column, clip strip hidden; #16–#19 phone bar static, option rows wrap, display 3/6 columns, hand 3 per row / 128 on tablets; #26 the number-on-icon counters (`.an-bc`, `.an-icn`) carry `data-badge`, and `e2e/fit-audit.js` skips overlap inside `[data-badge]`. #1–#3, #22, #24, #25 were H0 (shell). Phone «بازیکنان» shows the renderer's own full panels and log (the shell strip is hidden under 900).
+
+Test change: `e2e/ark-nova.spec.ts` «back before confirm» looks for the played turtle in `.an-played` and opens «کارت‌های من» on phones (played cards left the zoo board by #5).

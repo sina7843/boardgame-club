@@ -7,7 +7,8 @@
 // placement comes from the engine prompt; flow = select → «تأیید», «برگرد» before it (no after-send undo window).
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { Icon, RailSlot, T, getTermsLang, tx, useFlip, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
+import { HoverLayer, Icon, RailSlot, T, getTermsLang, tx, useFlip, useIsPhone, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
+import { Button as DsButton, Tooltip } from '@bg/ui/bgv';
 import { iconTerm, swapTerms, terms, uniTerm } from './terms.ts';
 import IDS from './data/content-id-map.json' with { type: 'json' };
 import BCELLS from './data/building-cells.json' with { type: 'json' };
@@ -146,14 +147,16 @@ const breakXY = (brk: number, max: number): [number, number] => [1760 + (max - b
 
 // ---------------- small pieces ----------------
 
+/** Card preview callback: the card id and the element it was opened from (the HoverLayer trigger). */
+type Zoom = (id: number | null, el?: HTMLElement | null) => void;
 /** A publisher card image (zoom on hover / focus / long press via onZoom). */
 function CardImg({ id, cw, pick, onClick, onZoom, flip, from, exit, label, hint, reason }: {
-  id: number; cw?: number | string; pick?: 'selectable' | 'picked' | 'none'; onClick?: () => void; onZoom?: (id: number | null) => void;
+  id: number; cw?: number | string; pick?: 'selectable' | 'picked' | 'none'; onClick?: () => void; onZoom?: Zoom;
   flip?: boolean; from?: string; exit?: string; label?: string; hint?: boolean; reason?: string;
 }) {
   const motion = flip ? { 'data-flip': `card-${id}`, 'data-flip-from': from ?? 'deck', 'data-flip-exit': exit } : {};
   const style = cw !== undefined ? ({ '--cw': typeof cw === 'number' ? `${cw}px` : cw }) as CSSProperties : undefined;
-  const zoom = onZoom ? { onMouseEnter: () => onZoom(id), onMouseLeave: () => onZoom(null), onFocus: () => onZoom(id), onBlur: () => onZoom(null) } : {};
+  const zoom = onZoom ? { onMouseEnter: (e: { currentTarget: HTMLElement }) => onZoom(id, e.currentTarget), onMouseLeave: () => onZoom(null), onFocus: (e: { currentTarget: HTMLElement }) => onZoom(id, e.currentTarget), onBlur: () => onZoom(null) } : {};
   const cls = ['an-card', hint ? 'an-hint' : ''].join(' ');
   const img = <img src={cardArt(id)} alt="" draggable={false} />;
   return onClick || onZoom
@@ -227,12 +230,12 @@ function PanelBody({ p }: { p: PanelData }) {
   return (
     <>
       <span className="an-bpi" dir="ltr">
-        <span className="an-bc an-bc--money" title={tx(terms.money)}><img src={UI('money')} alt="" /><b className="an-num">{fa(p.money)}</b></span>
-        <span className="an-bc an-bc--x" title={`${tx(terms.xToken)} (حداکثر ۵)`}><b className="an-num">{fa(p.x)}</b><img src={UI('xtoken')} alt="" /></span>
-        <span className="an-bc an-bc--rep" title={tx(terms.reputation)}><img src={UI('reputation')} alt="" /><b className="an-num">{fa(p.rep)}</b></span>
-        <span className="an-bc an-bc--cp" title={tx(terms.conservationPoints)}><img src={UI('conservation')} alt="" /><b className="an-num">{fa(p.cp)}</b></span>
-        <span className="an-bc an-bc--appeal" title={tx(terms.appeal)}><img src={UI('appeal')} alt="" /><b className="an-num">{fa(p.appeal)}</b><i className="an-inc an-num" title={tx(terms.breakIncome)}>{fa(p.income)}</i></span>
-        <span className="an-bc an-bc--hand" title={`${tx(terms.card)} در ${tx(terms.hand)} / سقف در ${tx(terms.break)}`}><b className="an-num">{fa(p.handCount)}<small>/{fa(p.handLimit)}</small></b><img src={BACK} alt="" /></span>
+        <span data-badge="" className="an-bc an-bc--money" title={tx(terms.money)}><img src={UI('money')} alt="" /><b className="an-num">{fa(p.money)}</b></span>
+        <span data-badge="" className="an-bc an-bc--x" title={`${tx(terms.xToken)} (حداکثر ۵)`}><b className="an-num">{fa(p.x)}</b><img src={UI('xtoken')} alt="" /></span>
+        <span data-badge="" className="an-bc an-bc--rep" title={tx(terms.reputation)}><img src={UI('reputation')} alt="" /><b className="an-num">{fa(p.rep)}</b></span>
+        <span data-badge="" className="an-bc an-bc--cp" title={tx(terms.conservationPoints)}><img src={UI('conservation')} alt="" /><b className="an-num">{fa(p.cp)}</b></span>
+        <span data-badge="" className="an-bc an-bc--appeal" title={tx(terms.appeal)}><img src={UI('appeal')} alt="" /><b className="an-num">{fa(p.appeal)}</b><i className="an-inc an-num" title={tx(terms.breakIncome)}>{fa(p.income)}</i></span>
+        <span data-badge="" className="an-bc an-bc--hand" title={`${tx(terms.card)} در ${tx(terms.hand)} / سقف در ${tx(terms.break)}`}><b className="an-num">{fa(p.handCount)}<small>/{fa(p.handLimit)}</small></b><img src={BACK} alt="" /></span>
       </span>
       <span className="an-bpa" dir="ltr" aria-label={`ترتیب ${tx(terms.actionCards)} (چپ = ${tx(terms.strength)} ۱)`}>
         {p.slots.map((k, i) => {
@@ -376,7 +379,7 @@ function ZooMap({ map, p, name, targets, preview, onCell, hintCells, focus, phon
   );
 }
 
-function Played({ p, me, finals, onZoom }: { p: PlayerView; me: boolean; finals: number[] | null; onZoom: (id: number | null) => void }) {
+function Played({ p, me, finals, onZoom }: { p: PlayerView; me: boolean; finals: number[] | null; onZoom: Zoom }) {
   useTermsLang(); // re-render when the terms language changes (module-level helpers read it through tx)
   const animals = p.zoo.filter((id) => ANIMAL[id]);
   const sponsors = p.zoo.filter((id) => SPONSOR[id]);
@@ -408,19 +411,6 @@ function Played({ p, me, finals, onZoom }: { p: PlayerView; me: boolean; finals:
   );
 }
 
-/** Phone layout (< 900px): tabs, hand drawer, prompt sheet at the bottom (§11). */
-function usePhone() {
-  const q = '(max-width: 899px)';
-  const [m, setM] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches);
-  useEffect(() => {
-    const mq = window.matchMedia?.(q);
-    if (!mq) return;
-    const on = () => setM(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return m;
-}
 /** The publisher's English card name (shown under the Persian name in the zoom). */
 const nameEn = (id: number) => ANIMAL[id]?.name ?? SPONSOR[id]?.name ?? PROJECT[id]?.name ?? nameOf(id);
 
@@ -437,10 +427,12 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
   const [mapPick, setMapPick] = useState('');
   const [kind, setKind] = useState('');
   const [place, setPlace] = useState<Placement | null>(null);
-  const [zoom, setZoom] = useState<number | null>(null);
+  const [zoomAt, setZoomAt] = useState<{ id: number; el: HTMLElement | null } | null>(null);
+  const setZoom: Zoom = (id, el) => setZoomAt(id === null ? null : { id, el: el ?? null });
+  const zoom = zoomAt?.id ?? null;
   const [scoreOpen, setScoreOpen] = useState(false);
-  const phone = usePhone();
-  const [tab, setTab] = useState<'zoo' | 'boards' | 'players'>('zoo');
+  const phone = useIsPhone(); // SH13: the shared 899 breakpoint
+  const [tab, setTab] = useState<'table' | 'assoc' | 'cards' | 'players'>('table'); // H3 #9: four tabs
   const [drawer, setDrawer] = useState(false);
   const nm = nameOf;
   const exp = expected as null | { type: string; value?: string; kind?: string; cells?: string[]; ids?: number[]; skip?: boolean };
@@ -492,7 +484,7 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
   const isTurn = options.some((o) => /^(a|x):/.test(o.value));
   // Phone: a placement opens «باغ‌وحش من»; a prompt that plays a hand card opens the hand drawer (§11.7, §11.8).
   const handOpts = !!view.me && options.some((o) => { const id = cardOf(o.value); return id !== null && view.me!.hand.includes(id); });
-  useEffect(() => { if (placing) setTab('zoo'); setDrawer(handOpts); }, [served.seq, placing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (placing) setTab('table'); setDrawer(handOpts); }, [served.seq, placing]); // eslint-disable-line react-hooks/exhaustive-deps
   const turnOpt = (card: ActionKey) => options.find((o) => o.value === `a:${card}:${xSpend}`);
   const order = useMemo(() => Array.from({ length: view.n }, (_, k) => (view.first + k) % view.n), [view.n, view.first]);
   const placeOf = (s: number) => view.outcome?.placements.find((x) => x.seat === s)?.place;
@@ -622,7 +614,7 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
           const on = !!o && sel === o.value;
           return (
             <div key={id} className="an-handcard">
-              <CardImg id={id} cw={128} flip exit="discard" onZoom={setZoom} pick={on ? 'picked' : o ? 'selectable' : undefined} hint={!!o && isExp({ value: o.value }) && !on}
+              <CardImg id={id} cw="var(--an-card)" flip exit="discard" onZoom={setZoom} pick={on ? 'picked' : o ? 'selectable' : undefined} hint={!!o && isExp({ value: o.value }) && !on}
                 label={nameOf(id)} onClick={o ? () => { setSel(on ? null : o.value); if (phone && !on) setDrawer(false); } : () => setZoom(zoom === id ? null : id)} />
               <span className="an-card__fa">{nm(id)}</span>
               {o && <span className="an-card__why">{faDigits(tl(o.label.split(" — ").slice(1).join(" — ") || o.label))}</span>}
@@ -636,9 +628,9 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
   // ---- display + reputation strip (§4) ----
   const range = me?.range ?? 0;
   const displayZone = (
-    <section className="bgv-felt an-zone an-t-boards" aria-label={`${tx(terms.display)} و مسیر ${tx(terms.reputation)}`}>
+    <section className="bgv-felt an-zone an-t-boards an-t-table an-disp" aria-label={`${tx(terms.display)} و مسیر ${tx(terms.reputation)}`}>
       <div className="an-zone__head"><h2>{tx(terms.display)}</h2><small>{me ? `پوشه‌های ۱ تا ${fa(range)} در محدودهٔ ${tx(terms.reputation)} شما (حلقهٔ کهربایی)` : 'هزینهٔ برداشتن = شمارهٔ پوشه'}</small></div>
-      <div className="an-pool bgv-scroll-x" dir="ltr" role="group" aria-label={`${tx(terms.display)} (پوشه‌های ۱ تا ۶)`}>
+      <div className="an-pool" dir="ltr" role="group" aria-label={`${tx(terms.display)} (پوشه‌های ۱ تا ۶)`}>
         {view.display.map((id, i) => {
           const o = id !== null ? optionOf(id) : undefined;
           const on = !!o && sel === o.value;
@@ -669,7 +661,7 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
     <div className="an-projband" aria-label={label}>
       {ids.map((id) => (
         <div key={id} data-project={id}>
-          <div className="an-pbot" title={nameOf(id)} onMouseEnter={() => setZoom(id)} onMouseLeave={() => setZoom(null)}>
+          <div className="an-pbot" title={nameOf(id)} onMouseEnter={(e) => setZoom(id, e.currentTarget)} onMouseLeave={() => setZoom(null)}>
             <img src={cardArt(id)} className="an-pimg" alt="" />
             {PROJECT[id]!.slots.map((_, k) => {
               const o = view.ptoks[id]?.[k];
@@ -688,7 +680,7 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
     </div>
   );
   const consZone = (
-    <section className="bgv-felt an-zone an-t-boards" aria-label={`مسیر ${tx(terms.conservation)} و ${tx(terms.association)}`}>
+    <section className="bgv-felt an-zone an-t-boards an-t-assoc an-cons" aria-label={`مسیر ${tx(terms.conservation)} و ${tx(terms.association)}`}>
       <div className="an-strip an-cons" data-an-track="cp" dir="ltr" role="group" aria-label={`مسیر ${tx(terms.conservation)}`}>
         <img src={art('art/bga/conservation-track.webp')} className="an-base" alt="" width={3188} height={330} />
         {view.players.map((p) => {
@@ -732,20 +724,23 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
   const zp = view.players[shownSeat] ?? null;
   const zmap = zp?.map ? view.maps[zp.map] ?? null : null;
   const isMe = zp?.seat === mySeat;
+  const mapText = zmap?.textFa ? `${zmap.nameFa}: ${tl(zmap.textFa)}${zmap.turnAbility ? `؛ توانایی نوبت: ${tl(zmap.turnAbility)}` : ''}` : '';
+  const played = zp && <div className="an-t-cards an-playedwrap"><Played p={zp} me={isMe} finals={isMe ? view.me?.finals ?? null : null} onZoom={setZoom} /></div>;
   const isMe0 = mySeat !== null;
   const zooZone = zp && (
-    <section className={`bgv-felt an-zone an-t-zoo an-zoo an-player${isMe ? ' an-player--me' : ''}`} style={seatStyle(zp.seat)} data-seat={zp.seat} aria-label={`${tx(terms.zoo)} ${who(zp.seat)}`}>
+    <section className={`bgv-felt an-zone an-t-zoo an-t-table an-zoo an-player${isMe ? ' an-player--me' : ''}`} style={seatStyle(zp.seat)} data-seat={zp.seat} aria-label={`${tx(terms.zoo)} ${who(zp.seat)}`}>
       <div className="an-viewer">
         <b><T t={terms.zoo} /></b>
         <span className="an-seg" role="group" aria-label={`دیدن ${tx(terms.zoo)}`}>
           {order.map((s) => <button key={s} type="button" aria-pressed={s === zp.seat} style={seatStyle(s)} onClick={() => setViewSeat(s)}><i />{seatName(s)}{s === mySeat ? ' (شما)' : ''}</button>)}
         </span>
         <small>{zmap?.nameFa ?? 'در حال انتخاب نقشه'}</small>
+        {!phone && mapText && <Tooltip content={mapText} placement="bottom" trigger={<DsButton variant="ghost" size="sm" icon="info" iconOnly aria-label={mapText} />} />}
       </div>
       <div className="an-isum" dir="ltr">
         {ICON_ORDER.map((row, r) => (
           <span key={r} className="an-icons">
-            {row.map((i) => { const n = zp.icons[i] ?? 0; return <span key={i} className={`an-icn${n ? '' : ' is-zero'}`} title={`${iconName(i)}: ${fa(n)}`}><img src={art(ICON_ART[i])} alt="" />{n > 0 && <b className="an-num">{fa(n)}</b>}</span>; })}
+            {row.map((i) => { const n = zp.icons[i] ?? 0; return <span key={i} data-badge="" className={`an-icn${n ? '' : ' is-zero'}`} title={`${iconName(i)}: ${fa(n)}`}><img src={art(ICON_ART[i])} alt="" />{n > 0 && <b className="an-num">{fa(n)}</b>}</span>; })}
           </span>
         ))}
       </div>
@@ -754,8 +749,7 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
           <ZooMap map={zmap} p={zp} name={who(zp.seat)} targets={placing ? targets : undefined} preview={placing ? place : null} onCell={placing ? clickCell : undefined} hintCells={placing ? exp?.cells : undefined} focus={placing} phone={phone} />
         </div>
       )}
-      {zmap?.textFa && <p className="an-maptext">{zmap.nameFa}: {tl(zmap.textFa)}{zmap.turnAbility ? `؛ توانایی نوبت: ${tl(zmap.turnAbility)}` : ''}</p>}
-      <Played p={zp} me={isMe} finals={isMe ? view.me?.finals ?? null : null} onZoom={setZoom} />
+      {phone && mapText && <p className="an-maptext">{mapText}</p>}
       {zmap && (
         <div className="an-actband" dir="ltr">
           <div className="an-clips"><img src={art(`art/boards/map-${zmap.id}.webp`)} alt="" /></div>
@@ -885,25 +879,28 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
           </div>
           {phone && view.stage !== 'draft' && (
             <div className="an-tabs" role="tablist" aria-label="بخش‌های میز">
-              {([['zoo', isMe0 ? tx(terms.myZoo) : tx(terms.zoo)], ['boards', 'بوردها'], ['players', 'بازیکنان']] as const).map(([k, l]) => (
+              {([['table', `میز و ${tx(terms.zoo)}`], ['assoc', tx(terms.association)], ['cards', 'کارت‌های من'], ['players', 'بازیکنان']] as const).map(([k, l]) => (
                 <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>
               ))}
             </div>
           )}
           {result}
           {draftZone}
-          {handZone}
-          {displayZone}
-          {consZone}
-          {zooZone}
+          {phone ? <>{handZone}{displayZone}{consZone}{zooZone}{played}</> : (
+            // H3 #4 #11: BGA's two columns: left = display + zoo + action cards, middle = association + hand + played cards
+            <div className="an-cols">
+              <div className="an-colL">{displayZone}{zooZone}</div>
+              <div className="an-colM">{consZone}{handZone}{played}</div>
+            </div>
+          )}
         </div>
         {rail}
       </div>
       {zoom !== null && (
-        <div className="an-zoom" role="tooltip">
+        <HoverLayer trigger={zoomAt?.el ?? null} open className="an an-zoom">
           <img src={cardArt(zoom)} alt="" />
           <div><h3>{nameOf(zoom)}</h3><bdi className="t-game-latin">{nameEn(zoom)}</bdi><p>{cardText(zoom)}</p><small className="an-num">#{zoom}</small></div>
-        </div>
+        </HoverLayer>
       )}
       {scoreSheet}
     </div>
