@@ -995,7 +995,7 @@ export default function BrassRenderer({ view, legalActions, mySeat, seatName, bu
   return (
     <div className="br" ref={root} data-seq={view.seq} data-era={view.era} data-round={view.round} lang={en ? 'en' : 'fa'}>
       <div className="br-main" dir={en ? 'ltr' : 'rtl'}>
-        {shortBar ?? <BarSlot><div className="br br-barwrap" lang={en ? 'en' : 'fa'} dir={en ? 'ltr' : 'rtl'}>{topBar}</div></BarSlot>}
+        {shortBar ?? <BarSlot><div className="br br-barwrap" data-seq={view.seq} lang={en ? 'en' : 'fa'} dir={en ? 'ltr' : 'rtl'}>{topBar}</div></BarSlot>}
         {seqCard}{scoreCard}
         {view.outcome && <p className="bgv-card br__result" role="status">{L.t('بازی تمام شد. برنده: ', 'Game over. Winner: ')}{view.outcome.placements.filter((x) => x.place === 1).map((x) => who(x.seat)).join(L.t('، ', ', '))}</p>}
         {mapZone}

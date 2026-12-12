@@ -59,7 +59,7 @@ test('two mayors play «شهر تاس» to the result', async ({ browser }, info
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      if (!(await p.locator('.gf-stage--mine').count())) continue; // the frame marks my turn (player panels live in the rail)
+      if (!(await p.locator('.gf-stage--mine, .tbl-stage--mine').count())) continue; // the frame marks my turn (player panels live in the rail)
       const before = await p.locator('.mk').getAttribute('data-seq');
       if (!(await turn(p, n))) continue;
       await expect.poll(() => p.locator('.mk').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);

@@ -643,7 +643,7 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
             </div>
           </div>
         </MenuSlot>
-        {phone ? bar : <BarSlot><div className="bdr bdr-barwrap" dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang} data-theme={theme}>{bar}</div></BarSlot>}
+        {phone ? bar : <BarSlot><div className="bdr bdr-barwrap" data-seq={v.seq} dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang} data-theme={theme}>{bar}</div></BarSlot>}
         {v.final && <FinalTable v={v} name={name} />}
         {mapBox()}
         <div className="bdr-cards">

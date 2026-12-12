@@ -17,8 +17,9 @@ async function openBotOffer(p: Page, gameId: string) {
 
 /** Every opponent above the board is a bot; on phones each one carries the «ربات» badge. */
 async function expectBots(p: Page, bots: number, timeout = 10_000) {
-  const top = p.locator('.gf-top');
-  await expect(top.locator('.gf-bar, .gf-seat')).toHaveCount(bots, { timeout });
+  // BGA shell (design/fit SH6): the opponents are the rail's player cards that are not mine
+  const top = p.locator('.tbl-rail');
+  await expect(top.locator('.bgv-pcard:not(.is-you)')).toHaveCount(bots, { timeout });
   if ((p.viewportSize()?.width ?? 1440) < 900) await expect(top.getByText('ربات', { exact: true })).toHaveCount(bots, { timeout });
 }
 
@@ -36,7 +37,7 @@ test('play «دوز» against a hard bot to the result', async ({ browser }, inf
   for (let n = 0; n < 12; n++) {
     if (await p.getByRole('heading', { name: RESULT }).count()) break;
     // My turn shows in the status line; otherwise the bot is thinking (it answers within ~2 s).
-    if (await p.getByText('حرکت با شماست', { exact: true }).first().isVisible()) await p.getByRole('button', { name: /: خالی$/ }).first().click();
+    if (await p.locator('.tbl-stage--mine, .gf-stage--mine').count()) > 0 await p.getByRole('button', { name: /: خالی$/ }).first().click();
     await p.waitForTimeout(1500);
   }
   await expect(p.getByRole('heading', { name: RESULT })).toBeVisible({ timeout: 15_000 });
