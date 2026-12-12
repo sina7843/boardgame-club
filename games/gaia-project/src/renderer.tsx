@@ -9,7 +9,7 @@
 // Out-of-turn power charges (leech) and the auto-charge setting are sent at once.
 import './renderer.css';
 import { memo, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
-import { Button, fa, getTermsLang, tx, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
+import { BarSlot, Button, HoverLayer, useDockHeight, fa, getTermsLang, tx, useIsPhone, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
 import { terms, tf } from './terms.ts';
 import { FeltPlate, PlayerCard } from '@bg/ui/bgv';
 import {
@@ -44,7 +44,21 @@ function BoardImg({ path, w, h, alt, sizes, lazy }: { path: string; w: number; h
 /** Kit 2 zoom: hover (300 ms) or focus on desktop shows the piece 2x with its rule text; on the phone the same block is
  *  a dock at the bottom (tap). Never always-open; Esc closes it (blur). */
 function Tip({ img, title, text }: { img?: string; title: string; text?: ReactNode }) {
-  return <span className="gp-tip" role="tooltip">{img && <img src={img} alt="" loading="lazy" />}<b>{title}</b>{text && <small>{text}</small>}</span>;
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    let timer = 0;
+    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(() => setOn(true), 300); }; // Kit 2: hover after 300 ms
+    const now = () => { window.clearTimeout(timer); setOn(true); };
+    const hide = () => { window.clearTimeout(timer); setOn(false); };
+    const ev: [string, () => void][] = [['mouseenter', later], ['mouseleave', hide], ['focusin', now], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => { window.clearTimeout(timer); ev.forEach(([e, f]) => trigger.removeEventListener(e, f)); };
+  }, [trigger]);
+  const body = <>{img && <img src={img} alt="" />}<b>{title}</b>{text && <small>{text}</small>}</>;
+  return <><span ref={setAnchor} className="gp-tipsrc">{body}</span><HoverLayer trigger={trigger} open={on} className="gp-tiplayer">{body}</HoverLayer></>;
 }
 type FactionIds = Record<string, { nameEn: string; color: string; board: string; portrait: string }>;
 const FACTIONS = IDS.factions as FactionIds;
@@ -309,9 +323,9 @@ const NB = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]] as const;
 const SpaceMap = memo(function SpaceMap({ c }: { c: Ctx }) {
   useTermsLang();
   const { view } = c;
-  const phoneMap = useMedia('(max-width: 760px)');
+  const phoneMap = useIsPhone();
   // Phone: open zoomed (hex ≥44px at 360–390 wide, COMPONENTS 9.9); pan by scrolling. Desktop: fit.
-  const [zoom, setZoom] = useState(() => (typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches ? 2 : 1));
+  const [zoom, setZoom] = useState(1); // H4 #21: whole map first, also on phones
   const scroller = useRef<HTMLDivElement>(null);
   const pickKey = [...c.pickHex.keys()].join(',');
   useEffect(() => { // phone: bring the first pickable hex into the middle of the map view
@@ -321,8 +335,9 @@ const SpaceMap = memo(function SpaceMap({ c }: { c: Ctx }) {
   }, [phoneMap, pickKey]);
   const xy = (h: { q: number; r: number }) => ({ x: HX * h.q, y: HY * (h.r + h.q / 2) });
   const cs = view.hexes.map(xy);
-  const minX = Math.min(...cs.map((p) => p.x)) - HW / 2, maxX = Math.max(...cs.map((p) => p.x)) + HW / 2;
-  const minY = Math.min(...cs.map((p) => p.y)) - HY / 2, maxY = Math.max(...cs.map((p) => p.y)) + HY / 2;
+  // ponytail: a quarter hex of margin holds the pieces that sit past an outer hex's edge (extra mine, satellites)
+  const minX = Math.min(...cs.map((p) => p.x)) - HW * 0.75, maxX = Math.max(...cs.map((p) => p.x)) + HW * 0.75;
+  const minY = Math.min(...cs.map((p) => p.y)) - HY * 0.75, maxY = Math.max(...cs.map((p) => p.y)) + HY * 0.75;
   const W = maxX - minX, H = maxY - minY;
   const P = (p: { x: number; y: number }) => ({ x: p.x - minX, y: p.y - minY });
   const scale = (pct: number) => (pct * M.frame.w) / W; // layout widths are % of the 4-player frame
@@ -364,8 +379,8 @@ const SpaceMap = memo(function SpaceMap({ c }: { c: Ctx }) {
         <button type="button" className="bgv-btn bgv-btn--icon bgv-btn--sm" aria-label="کوچک‌تر" onClick={() => setZoom((z) => Math.max(1, z - 0.25))}>−</button>
         <button type="button" className="bgv-btn bgv-btn--icon bgv-btn--sm" aria-label="جا شدن" onClick={() => setZoom(1)}>⤢</button>
       </div>
-      <div className="gp-mapscroll" dir="ltr" ref={scroller}>
-        <div className="gp-map" role="group" aria-label={tf('نقشهٔ فضا')} style={{ aspectRatio: `${W} / ${H}`, width: `${zoom * 100}%` }}>
+      <div className="gp-mapscroll" dir="ltr" ref={scroller} data-zoom={zoom > 1 ? 'in' : 'fit'} data-scroll-ok={zoom > 1 ? '' : undefined}>
+        <div className="gp-map" role="group" aria-label={tf('نقشهٔ فضا')} style={{ aspectRatio: `${W} / ${H}`, width: `${zoom * 97}%` }}>
           {view.placements.map((p) => {
             const n = p.sector.replace(/[AB]/, '');
             const back = p.sector.endsWith('B');
@@ -461,8 +476,8 @@ const ResearchBoard = memo(function ResearchBoard({ c }: { c: Ctx }) {
   };
   return (
     <div className="gp-col">
-      <div className="gp-board" data-gp-board="research" style={{ aspectRatio: `${W} / ${H}` }}>
-        <BoardImg path={IDS.boards.research} w={W} h={H} alt={tf('صفحهٔ پژوهش')} sizes="(max-width: 760px) 100vw, 40vw" lazy />
+      <div className="gp-board" data-gp-board="research" data-fit-board="" style={{ aspectRatio: `${W} / ${H}`, '--gp-ar': W / H } as CSSProperties}>
+        <BoardImg path={IDS.boards.research} w={W} h={H} alt={tf('صفحهٔ پژوهش')} sizes="(max-width: 899px) 100vw, 40vw" />
         {view.techBoard.adv.map((id, i) => { const [x, y] = RB.advancedTech.centres[i] as [number, number]; return tile(id, x, y, RB.advancedTech.widthPct, 'adv', i); })}
         {view.techBoard.std.map((id, i) => {
           const [x, y] = (i < 6 ? RB.standardTech.centres[i] : RB.standardTechBottom.centres[i - 6]) as [number, number];
@@ -525,8 +540,8 @@ const ScoringBoard = memo(function ScoringBoard({ c }: { c: Ctx }) {
   const all = [...new Set([...view.boosters, ...view.pl.flatMap((p) => (p.booster ? [p.booster] : []))])].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
   return (
     <div className="gp-col">
-      <div className="gp-board" data-gp-board="scoring" style={{ aspectRatio: `${W} / ${H}` }}>
-        <BoardImg path={IDS.boards.scoring} w={W} h={H} alt={tf('صفحهٔ امتیاز')} sizes="(max-width: 760px) 100vw, 40vw" lazy />
+      <div className="gp-board" data-gp-board="scoring" data-fit-board="" style={{ aspectRatio: `${W} / ${H}`, '--gp-ar': W / H } as CSSProperties}>
+        <BoardImg path={IDS.boards.scoring} w={W} h={H} alt={tf('صفحهٔ امتیاز')} sizes="(max-width: 899px) 100vw, 40vw" />
         {view.roundTiles.map((id, i) => {
           const [x, y, rot] = SB.roundTiles.centres[i] as [number, number, number];
           const played = i + 1 < view.round && view.phase !== 'faction' && view.phase !== 'setup' && view.phase !== 'booster';
@@ -590,7 +605,7 @@ const FactionBoardView = memo(function FactionBoardView({ c, seat }: { c: Ctx; s
   return (
     <div className="gp-fboard-wrap">
       <div className="gp-fboard-grid">
-        <div className="gp-board" data-gp-board="faction" data-faction={fid} data-seat={seat} style={{ aspectRatio: `${W} / ${H}` }}>
+        <div className="gp-board" data-gp-board="faction" data-faction={fid} data-seat={seat} data-fit-board={seat === (c.me ?? seat) ? '' : undefined} style={{ aspectRatio: `${W} / ${H}`, '--gp-ar': W / H } as CSSProperties}>
           <BoardImg path={FACTIONS[fid]?.board ?? ''} w={W} h={H} alt={`${tf('صفحهٔ')} ${factionFa(fid)}`} sizes="(max-width: 760px) 100vw, 60vw" lazy />
           <div className={own ? 'gp-layer gp-layer--own' : 'gp-layer'} style={own ? ownVar(view, seat) : undefined}>{slots}</div>
           <div className="gp-layer">
@@ -650,17 +665,6 @@ function usePageTheme(): 'light' | 'dark' {
   return theme;
 }
 
-/** Live media query (phone layout renders only the open tab). */
-function useMedia(query: string) {
-  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
-  useEffect(() => {
-    const m = matchMedia(query);
-    const fn = () => setOn(m.matches);
-    m.addEventListener('change', fn);
-    return () => m.removeEventListener('change', fn);
-  }, [query]);
-  return on;
-}
 
 export default function GaiaProjectRenderer({ view: served, legalActions, mySeat, seatName, busy, onAction, expected }: GameRendererProps<GaiaView>) {
   useTermsLang(); // re-render when the terms language changes (module-level helpers read it through tx)
@@ -681,7 +685,7 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
   // Phone zoom dock (9.7): a tap focuses a piece; its tip node is cloned here (no HTML parsing), the close button empties it.
   const dock = useRef<HTMLDivElement>(null);
   const showTip = (e: React.FocusEvent) => {
-    const tip = phone ? (e.target as HTMLElement).querySelector(':scope > .gp-tip') : null;
+    const tip = phone ? (e.target as HTMLElement).querySelector(':scope > .gp-tipsrc') : null;
     if (tip && dock.current) dock.current.firstElementChild!.replaceChildren(tip.cloneNode(true));
   };
 
@@ -738,7 +742,17 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
   const seen = useRef<{ seq: number | null; keys: Set<string>; drawn: Set<string> }>({ seq: null, keys: new Set(), drawn: new Set() });
   useEffect(() => { const s = seen.current; for (const k of s.drawn) s.keys.add(k); s.drawn.clear(); s.seq = view.seq; });
   useEffect(() => { dock.current?.firstElementChild?.replaceChildren(); }, [served.seq]); // a played move retires the zoomed piece
-  const phone = useMedia('(max-width: 760px)');
+  const phone = useIsPhone(); // SH13 / H4 #20
+  const [bottomEl, setBottomEl] = useState<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { // H4 #11: --gp-top = bottom of the sticky top bar (it grows with the action bar inside it)
+    const bar = rootRef.current?.closest('.tbl-screen')?.querySelector<HTMLElement>('.tbl-top');
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const set = () => rootRef.current?.style.setProperty('--gp-top', `${Math.round(bar.offsetHeight + bar.offsetTop)}px`);
+    const o = new ResizeObserver(set); o.observe(bar); set();
+    return () => o.disconnect();
+  }, []);
+  useDockHeight(phone ? bottomEl : null); // H4 #22
   const pageTheme = usePageTheme();
 
   const who = (s: number) => (s === mySeat ? t('you') : seatName(s));
@@ -987,7 +1001,7 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
   const bar = (
     <div className={`gp-actbar${drafting || leech ? '' : ' is-waiting'}${sheet ? ' is-open' : ''}`} data-gp-actbar data-gp-pending={view.decision?.kind} data-theme={pageTheme}>
       <div className="gp-actbar__row1">
-        <p className="gp-actbar__say">{view.outcome ? 'بازی تمام شد'
+        <p className="gp-actbar__say" data-clip-ok="" ref={(el) => { if (el) el.title = el.textContent ?? ''; }}>{view.outcome ? 'بازی تمام شد'
           : sending ? t('sending')
             : drafting || myDecision ? prompt
               : mySeat === null ? <>{t('spectating')}: {t('turnOf')} <bdi>{who(waitingFor)}</bdi></> : <>{t('turnOf')} <bdi>{who(waitingFor)}</bdi></>}</p>
@@ -1067,6 +1081,7 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
             </div>
           )}
           {drafting && view.phase === 'actions' && (!hasMain || heldNow) && !mode && !myDecision && convs.length > 0 && (
+            <details className="gp-freepop" open={phone ? true : undefined}><summary className="bgv-btn bgv-btn--secondary bgv-btn--sm">{tf('تبدیل‌ها')} ▾</summary>
             <div className="gp-free" aria-label={t('free')}>
               <small>{t('free')}</small>
               {brainChoice && <button type="button" className="gp-chipbtn" aria-pressed={brainSpend} title={`${tx(terms.brainStone)} ۳ ${tf('قدرت ارزش دارد و به کاسهٔ I برمی‌گردد')}`} onClick={() => setBrainSpend(!brainSpend)}>
@@ -1076,7 +1091,7 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
                 return <button key={a.type === 'burn' ? 'burn' : String(a.id)} type="button" className={`gp-chipbtn${hint(a) ? ' gp-hint' : ''}`} data-move={a.type} data-reason={ok ? undefined : reasonOf(a)}
                   title={ok ? undefined : REASON_FA[reasonOf(a)]} disabled={busy || !ok} onClick={() => add(a)}>{a.type === 'burn' ? t('burn') : CONV_FA[a.id as string] ?? convFa(a.id as string)}</button>;
               })}
-            </div>
+            </div></details>
           )}
           {drafting && view.phase === 'actions' && !hasMain && !mode && <p className="gp-hintline">{t('hint')}</p>}
         </div>
@@ -1124,15 +1139,15 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
   const tabOrder = mySeat !== null && seats.includes(mySeat) ? [mySeat, ...seats.filter((s) => s !== mySeat)] : seats;
 
   return (
-    <div className="gp" onFocus={showTip} onKeyDown={(e) => { if (e.key === 'Escape') { (document.activeElement as HTMLElement | null)?.blur?.(); dock.current?.firstElementChild?.replaceChildren(); } }} data-seq={served.seq} data-round={view.round} data-phase={view.phase} data-turn={sending ? 'sending' : onlyFree && !draft.length ? 'held' : drafting ? 'draft' : myDecision ? 'decide' : 'wait'} data-tab={tab} lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'}>
-      <div className="gp-bottom">
+    <div className="gp" ref={rootRef} onFocus={showTip} onKeyDown={(e) => { if (e.key === 'Escape') { (document.activeElement as HTMLElement | null)?.blur?.(); dock.current?.firstElementChild?.replaceChildren(); } }} data-seq={served.seq} data-round={view.round} data-phase={view.phase} data-turn={sending ? 'sending' : onlyFree && !draft.length ? 'held' : drafting ? 'draft' : myDecision ? 'decide' : 'wait'} data-tab={tab} lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'}>
+      <div className="gp-bottom" ref={setBottomEl}>
         {phone && <div className="gp-zoomdock" ref={dock} role="dialog" aria-label="بزرگ‌نمایی"><div className="gp-zoomdock__body" style={{ display: 'contents' }} />
           <button type="button" className="bgv-btn bgv-btn--icon bgv-btn--sm" aria-label="بستن" onClick={() => dock.current?.firstElementChild?.replaceChildren()}>✕</button></div>}
-        {mySeat !== null && bar}
+        {mySeat !== null && (phone ? bar : <BarSlot><div className="gp gp-barwrap" lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-theme={pageTheme}>{bar}</div></BarSlot>)}
       </div>
       {phone && <div className="gp-phonestatus"><span className="gp-shellclock" data-shell-clock />
         {view.phase === 'actions' && <FeltPlate label={t('round')} value={`${fa(view.round)} ${t('of6')}`} />}</div>}
-      {phone && <div className="gp-pchips bgv-hscroll" aria-label="بازیکن‌ها" data-gp-pchips data-theme={pageTheme}>
+      {phone && <div className="gp-pchips" aria-label="بازیکن‌ها" data-gp-pchips data-theme={pageTheme}>
         {view.pl.map((pl, s) => (view.active[s] || pl.faction) && <PlayerCard key={s} variant="mini" name={<bdi>{seatName(s)}</bdi>} initials={seatName(s).charAt(0)} seat={(s + 1) as ComponentProps<typeof PlayerCard>['seat']}
           you={s === mySeat} turn={s === turnSeat && !view.outcome} score={pl.vp} scoreLabel={tx(terms.vp)}
           foot={<span className="gp-pchip__lines"><span>{pl.faction ? (lang === 'en' ? FACTIONS[pl.faction]?.nameEn : factionFa(pl.faction)) : tf('بدون جناح')}</span>
@@ -1141,14 +1156,17 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
       </div>}
       {view.outcome && <Breakdown view={view} who={who} />}
       <nav className="gp-tabs" hidden={phone && !!facPick} role="tablist" aria-label="صفحه‌ها">
-        {(['map', 'research', 'scoring', 'board'] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(k === 'map' ? 'map' : k === 'research' ? 'tracks' : k === 'scoring' ? 'scoring' : 'mine2')}</button>)}
+        {(phone ? ['map', 'research', 'scoring', 'board'] as const : ['map', 'board', 'scoring'] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{k === 'board' && !phone ? tf('صفحه‌های جناح') : t(k === 'map' ? 'map' : k === 'research' ? 'tracks' : k === 'scoring' ? 'scoring' : 'mine2')}</button>)}
       </nav>
       {facPick}
-      {!(phone && facPick) && (!phone || tab === 'research' || tab === 'map') && <section className="gp-zone gp-top" style={phone ? undefined : { gridTemplateColumns: `minmax(0, ${RB.w / RB.h}fr) minmax(0, ${mapAspect}fr)` }}>
+      {!(phone && facPick) && (tab === 'research' || tab === 'map') && <section className="gp-zone gp-top" style={phone ? undefined : {
+        gridTemplateColumns: `minmax(0, ${RB.w / RB.h}fr) minmax(0, ${mapAspect}fr)`,
+        // H4 #11: the row fits the first screen, never narrower than BGA's (0.376 × (vw − 247))
+        maxInlineSize: `max(calc((100dvh - var(--gp-top, calc(var(--gamebar-h) + 24px)) - 36px) * ${RB.w / RB.h + mapAspect} + 42px), calc(0.376 * (100vw - 247px)))`, marginInline: 'auto', inlineSize: '100%' }}>
         {(!phone || tab === 'research') && <div data-zone="research"><ResearchBoard c={c} /></div>}
         {(!phone || tab === 'map') && <div data-zone="map"><SpaceMap c={c} /></div>}
       </section>}
-      {!(phone && facPick) && shown !== undefined && (!phone || tab === 'board') && (
+      {!(phone && facPick) && shown !== undefined && tab === 'board' && (
         <section className="gp-zone" data-zone="board">
           {phone ? <>
             <div className="gp-ptabs" role="tablist" aria-label="صفحهٔ بازیکن‌ها">
@@ -1164,7 +1182,7 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
           </div>}
         </section>
       )}
-      {!(phone && facPick) && (!phone || tab === 'scoring') && <section className="gp-zone gp-split--even" data-zone="scoring">
+      {!(phone && facPick) && tab === 'scoring' && <section className="gp-zone gp-split--even" data-zone="scoring">
         <ScoringBoard c={c} />
         <FedSupply c={c} />
       </section>}

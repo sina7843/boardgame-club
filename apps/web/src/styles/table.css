@@ -451,3 +451,8 @@ html[data-immersive]:has(.tbl-screen--bga) .bgv-app__main { padding-inline: 0 !i
   .gf-clock--sm { --w: auto; block-size: 28px; }
   .gf-clock--sm .gf-clock__t { font-size: 15px; }
 }
+
+@media (min-width: 600px) and (max-width: 899px) {
+  /* H4 #24: the Gaia rail shows on tablets (cards two in a row, above the game); its own chips hide in the renderer CSS */
+  .tbl-screen.tbl-screen--gaia-project .bgv-hud.tbl-rail { display: flex; }
+}
