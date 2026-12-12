@@ -2,13 +2,28 @@
 // the show in the ring belongs to its owner; your hand keeps its order. Show: tap the first and last card of a run
 // of neighbours. Scout: tap an end card of the ring's show (flip it if you like), then the gap where it goes.
 import './renderer.css';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Button, DockSlot, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps } from '@bg/ui';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { BarSlot, Button, HoverLayer, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 import { ART } from './art.ts';
 import { down, type HandCard, type ScoutView } from './rules.ts';
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
+
+/** P7: hover/focus preview. The hidden anchor's parent is the trigger; the layer is the shared HoverLayer (portal, --z-pop). */
+function Peek({ children }: { children: ReactNode }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="sc-peek">{children}</HoverLayer></>;
+}
 
 export function Act({ c, size = 'md', flipped, flip, flipFrom, exit }: { c: HandCard; size?: 'sm' | 'md'; flipped?: boolean; flip?: string; flipFrom?: string; exit?: string }) {
   const top = flipped ? down(c) : c.up;
@@ -84,10 +99,18 @@ export default function ScoutRenderer({ view, legalActions, mySeat, seatName, bu
           <p>ترتیب <T t={terms.handCards} /> عوض نمی‌شود. <T t={terms.scoutedCard} /> را هر جای <T t={terms.hand} /> می‌گذارید و می‌توانید <T t={terms.flipIt} />. هر <T t={terms.cardI} /> که آخر <T t={terms.hand} /> بماند ۱ امتیاز منفی است.</p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {!framed && <p className="sc__round"><T t={terms.round} /> {fa(view.round)} از {fa(view.rounds)}</p>}
+      {status && <BarSlot><TurnIndicator tone={status.tone}>{status.text}</TurnIndicator></BarSlot>}
+      {/* P3: the round book: round n of m, the score sheet and the three show-strength rules */}
+      <section className="sc__round" aria-label={tx(terms.round)}>
+        <h3 className="sc__roundh"><T t={terms.round} /> {fa(view.round)} از {fa(view.rounds)}</h3>
+        {view.roundLog.length > 0 && (
+          <table className="sc__log"><thead><tr><th scope="col"><T t={terms.round} /></th>{view.scores.map((_, k) => <th key={k} scope="col"><bdi>{who(k)}</bdi></th>)}</tr></thead>
+            <tbody>{view.roundLog.map((r, i) => <tr key={i}><th scope="row">{fa(i + 1)}</th>{r.map((v, k) => <td key={k}>{fa(v)}</td>)}</tr>)}</tbody></table>
+        )}
+        <ol className="sc__rules"><li>نمایش تازه باید کارت بیشتری از نمایش وسط داشته باشد.</li><li>با تعداد برابر، دسته‌ٔ هم‌عدد از ردیف پشت‌سرهم قوی‌تر است.</li><li>با نوع برابر، عدد بالاتر برنده است.</li></ol>
+      </section>
 
-      {!framed && <ul className="sc__players" aria-label="بازیکنان">
+      <ul className="sc__players" aria-label="بازیکنان">
         {(view.outcome ? view.outcome.placements.map((x) => x.seat) : order).map((s) => (
           <li key={s} data-flip-anchor={`seat-${s}`} className={['sc-pl', view.current === s && view.phase !== 'orient' && !view.outcome ? 'sc-pl--turn' : '', s === mySeat ? 'sc-pl--me' : '', view.outcome?.placements.find((x) => x.seat === s)?.place === 1 ? 'sc-pl--win' : ''].join(' ')}>
             <bdi className="sc-pl__name">{who(s)}</bdi>
@@ -98,10 +121,10 @@ export default function ScoutRenderer({ view, legalActions, mySeat, seatName, bu
             {!view.usedSS[s] && <span className="sc-pl__ss" title={tx(terms.ssLeft)}><T t={terms.ssShort} /></span>}
           </li>
         ))}
-      </ul>}
+      </ul>
 
       {!view.outcome && (
-        <section className="sc__ring" data-flip-anchor="deck" aria-label={tx(terms.centerShow)}>
+        <section data-fit-board="" className="sc__ring" data-flip-anchor="deck" aria-label={tx(terms.centerShow)}>
           {t ? (
             <>
               <span className="sc__owner"><T t={terms.show} /> <bdi>{who(t.owner)}</bdi></span>
@@ -111,8 +134,8 @@ export default function ScoutRenderer({ view, legalActions, mySeat, seatName, bu
                   const can = !!scoutHint && view.phase === 'play' && !!e && !busy && !range;
                   return can
                     ? <button key={i} type="button" className={`sc-end ${end === e ? 'sc-end--on' : ''}`} onClick={() => { setEnd(end === e ? null : e); setFlip(false); }} aria-pressed={end === e} aria-label={tx(e === 'first' ? terms.scoutFirst : terms.scoutLast)}>
-                      <Act c={c} flipped={end === e && flip} flip={`c-${c.id}`} flipFrom={`seat-${t.owner}`} exit={`seat-${view.current}`} /></button>
-                    : <Act key={i} c={c} flip={`c-${c.id}`} flipFrom={`seat-${t.owner}`} exit={`seat-${view.current}`} />;
+                      <Act c={c} flipped={end === e && flip} flip={`c-${c.id}`} flipFrom={`seat-${t.owner}`} exit={`seat-${view.current}`} /><small className="sc-end__tag"><T t={terms.scout} /></small><Peek><Act c={c} flipped={end === e && flip} /></Peek></button>
+                    : <span key={i} className="sc-shown" tabIndex={0}><Act c={c} flip={`c-${c.id}`} flipFrom={`seat-${t.owner}`} exit={`seat-${view.current}`} /><Peek><Act c={c} /></Peek></span>;
                 })}
               </div>
             </>
@@ -121,11 +144,11 @@ export default function ScoutRenderer({ view, legalActions, mySeat, seatName, bu
       )}
 
       {myTurn && end && (
-        <DockSlot><div className="sc__bar">
+        <BarSlot><div className="sc__bar">
           <Button size="sm" variant="secondary" onClick={() => setFlip(!flip)}><T t={terms.flipCard} /></Button>
           {scoutHint?.canShow && <label className="sc__ss"><input type="checkbox" checked={andShow} onChange={(e) => setAndShow(e.target.checked)} /> <T t={terms.scoutAndShow} /></label>}
           <Button size="sm" variant="secondary" onClick={() => setEnd(null)}>لغو</Button>
-        </div></DockSlot>
+        </div></BarSlot>
       )}
 
       {view.hand && !view.outcome && (
@@ -133,7 +156,9 @@ export default function ScoutRenderer({ view, legalActions, mySeat, seatName, bu
           {orient && (
             <div className="sc__orient">
               {/* Both orientations as one-row fans; the two choices sit in the dock row so they stay above the own plate (QA round 2). */}
+              <p className="sc__cap"><T t={terms.keep} /></p>
               <div className="sc__hand" style={{ '--n': hand.length } as CSSProperties} role="group" aria-label={tx(terms.keep)}>{hand.map((c, i) => <Act key={i} c={c} />)}</div>
+              <p className="sc__cap"><T t={terms.flipped} /></p>
               <div className="sc__hand" style={{ '--n': hand.length } as CSSProperties} role="group" aria-label={tx(terms.flipped)}>{hand.slice().reverse().map((c, i) => <Act key={i} c={c} flipped />)}</div>
               {(() => {
                 const btns = (
@@ -142,7 +167,7 @@ export default function ScoutRenderer({ view, legalActions, mySeat, seatName, bu
                     <Button size="sm" disabled={busy} className={hint?.type === 'orient' && hint.flip ? 'sc-hint' : ''} onClick={() => onAction({ type: 'orient', flip: true })}><T t={terms.flipHand} /></Button>
                   </>
                 );
-                return framed ? <DockSlot>{btns}</DockSlot> : <div className="sc__bar">{btns}</div>;
+                return <BarSlot><div className="sc__bar">{btns}</div></BarSlot>;
               })()}
             </div>
           )}
@@ -151,24 +176,20 @@ export default function ScoutRenderer({ view, legalActions, mySeat, seatName, bu
               {hand.map((c, i) => (
                 <span key={`${c.id}`} className="sc-slot">
                   {end && <button type="button" className="sc-gap" disabled={busy} onClick={() => onAction({ type: 'scout', end, flip, at: i, ...(andShow ? { andShow: true } : {}) })} aria-label={`${tx(terms.placeBefore)} ${fa(i + 1)}`}>+</button>}
-                  <button type="button" className={['sc-pick', inRange(i) ? 'sc-pick--on' : '', hintRange(i) ? 'sc-hint' : ''].join(' ')} disabled={!showHint || busy || !!end} onClick={() => tapHand(i)} aria-pressed={inRange(i)}><Act c={c} flip={`c-${c.id}`} flipFrom="deck" /></button>
+                  <button type="button" className={['sc-pick', inRange(i) ? 'sc-pick--on' : '', hintRange(i) ? 'sc-hint' : ''].join(' ')} disabled={!showHint || busy || !!end} onClick={() => tapHand(i)} aria-pressed={inRange(i)}><Act c={c} flip={`c-${c.id}`} flipFrom="deck" /><Peek><Act c={c} /></Peek></button>
                 </span>
               ))}
               {end && <button type="button" className="sc-gap" disabled={busy} onClick={() => onAction({ type: 'scout', end, flip, at: hand.length, ...(andShow ? { andShow: true } : {}) })} aria-label={tx(terms.placeLast)}>+</button>}
             </div>
           )}
           {showHint && !end && !orient && (
-            <DockSlot><Button size="sm" disabled={!showOk || busy} className={hint?.type === 'show' && showOk ? 'sc-hint' : ''} onClick={() => sel && onAction({ type: 'show', from: sel.from, count: sel.count })}>
+            <BarSlot><Button size="sm" disabled={!showOk || busy} className={hint?.type === 'show' && showOk ? 'sc-hint' : ''} onClick={() => sel && onAction({ type: 'show', from: sel.from, count: sel.count })}>
               <T t={terms.show} /> {sel ? fa(sel.count) : ''} <T t={terms.cards} />
-            </Button></DockSlot>
+            </Button></BarSlot>
           )}
         </section>
       )}
 
-      {!framed && view.roundLog.length > 0 && (
-        <table className="sc__log"><thead><tr><th scope="col"><T t={terms.round} /></th>{view.scores.map((_, k) => <th key={k} scope="col"><bdi>{who(k)}</bdi></th>)}</tr></thead>
-          <tbody>{view.roundLog.map((r, i) => <tr key={i}><th scope="row">{fa(i + 1)}</th>{r.map((v, k) => <td key={k}>{fa(v)}</td>)}</tr>)}</tbody></table>
-      )}
     </div>
   );
 }
