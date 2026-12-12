@@ -162,3 +162,29 @@ Rows (گروه ب): Ludo L1–L4, Snakes & Ladders S1–S6, Yahtzee Y1–Y4/Y6/Y
 Fixes found by the run: the old phone «bleed» rules (`+24px` / `-12px`) pushed boards off screen now that the BGA shell is edge to edge (SH9); Yahtzee's sheet no longer scrolls, so its label column is no longer sticky; `data-fit-board` on Battleship (enemy chart, my chart while placing) and the Yahtzee dice table.
 
 Open (leader): Y5 / R2 asked for 2 px gutters «or accept»; the shell's SH9 8 px stands. Skipped: asset rows; L5/L6 (optional); S7, R6 armies and A6 pawns (SVG pieces have no HTML trigger for `HoverLayer`).
+
+---
+
+# G3 group C1 (card games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| bohnanza | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| cockroach-poker | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| coup | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| crew-deep-sea | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| for-sale | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| hanabi | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| high-society | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| jaipur | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| lost-cities | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| love-letter | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| no-thanks | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (گروه ج۱): bohnanza B1–B7, cockroach-poker C1–C7, coup C1–C7, for-sale F1–F6, hanabi H1–H10 (H5 partly, H8 touch sheet not built), high-society H1–H6, jaipur J1–J4/J6–J9, lost-cities L1–L7, love-letter LL1–LL8 (LL4 partly), no-thanks N1–N7; every game has a `HoverLayer` card preview; the hint `RailSlot` renders in the BGA table too (`useInBar`). crew-deep-sea renders the-crew's table (its rows land with G4).
+
+Fixes found by the run: `data-fit-board` on each game's play area (the `board` of its design config); Lost Cities' audited board is the pile row, as its REPORT says; Hanabi's top card fills its stack on phones.
+
+Pending decisions (engine state, not layout): Jaipur J5 discard pile and Love Letter LL4 set-aside flag need new view fields in `rules.ts`; not done. Skipped: asset rows; SH16 (open the tab with the expected action) is shell-side.

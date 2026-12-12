@@ -100,7 +100,6 @@ img.jp-coin { object-fit: contain; border-radius: 50%; }
 .jp-card--md { display: grid; grid-template-rows: auto auto; align-content: start; block-size: auto; overflow: hidden; }
 .jp-card--md img { position: static; inline-size: 100%; block-size: auto; aspect-ratio: 372 / 516; object-fit: cover; }
 .jp-card--md .jp-card__n { line-height: 1.5; padding-block: 0.1rem; }
-.jp__hand > .jp-pick + .jp-pick { margin-inline-start: min(-1.2rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
 .jp__market { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
 .jp__deck { flex-direction: column; color: var(--felt-muted); }
 .jp__deck img { inline-size: 4.2rem; border-radius: 6px; }
@@ -120,3 +119,27 @@ img.jp-coin { object-fit: contain; border-radius: 50%; }
 @media (max-width: 600px) { .jp__hand .jp-card__n { font-size: 0.62rem; } }
 .jp-mode { background: var(--felt-ink); color: var(--brand-ink); }
 .jp-mode:disabled { background: var(--felt-muted); color: var(--brand-ink); }
+
+/* v2 fit (design/fit jaipur J1-J4, J6-J9; J5 discard pile needs rules.ts and is not done here): card pictures 124x172 (66x92
+   in the 390 market and opponent rows), coins 78 (60 below 600), the opponent's hand as backs, the herd as a camel card with
+   a count badge on the right of the hand row, a free wrapping hand, previews 220px, actions in the merged top bar. */
+.jp-card--md, .jp__hand .jp-card--md { inline-size: 124px; }
+.jp-coin { inline-size: 78px; block-size: 78px; }
+.jp-stack img.jp-coin { inline-size: 78px; block-size: 78px; }
+.jp__hand { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; padding-block-start: 0.6rem; }
+.jp__hand > .jp-pick + .jp-pick { margin-inline-start: 0; }
+.jp__me { justify-items: stretch; }
+.jp__herd { justify-content: flex-start; }
+.jp-herdcard { position: relative; display: inline-block; line-height: 0; }
+.jp-badge { position: absolute; inset-block-start: -8px; inset-inline-end: -8px; display: grid; place-items: center; min-inline-size: 30px; block-size: 30px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--heading); color: var(--surface); font-size: 15px; line-height: 1; box-shadow: var(--shadow-ring); }
+.jp-stall__hand { gap: 8px; flex-wrap: wrap; }
+.jp-back { inline-size: 124px; block-size: auto; aspect-ratio: 372 / 516; border-radius: var(--radius-xs); }
+.jp-zoom { inline-size: 220px; line-height: 0; border-radius: var(--radius-sm); box-shadow: var(--shadow-float); overflow: hidden; background: var(--surface); }
+.jp-zoom img { display: block; inline-size: 100%; block-size: auto; }
+.jp-zoom span { display: block; padding: 4px 8px; line-height: 1.5; color: var(--text); text-align: center; }
+@media (max-width: 600px) {
+  .jp-coin, .jp-stack img.jp-coin { inline-size: 60px; block-size: 60px; }
+  .jp__carpet .jp-card--md, .jp-stall .jp-card--md, .jp-back { inline-size: 66px; }
+  .jp__hand { --w: 124px; }
+  .jp__hand .jp-card--md { inline-size: 124px; }
+}
