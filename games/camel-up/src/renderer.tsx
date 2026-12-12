@@ -3,8 +3,8 @@
 // middle shows the five dice: rolled ones beside it with their value, the rest still inside. Leg-bet tiles are stacked
 // per camel, the secret overall bets and the spectators' purses follow.
 import './renderer.css';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { TurnIndicator, BarSlot, Button, HoverLayer, Icon, MOTION, RailSlot, T, tx, useInFrame, motionOff, useFlip, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { TurnIndicator, BarSlot, Button, HoverLayer, Icon, MOTION, RailSlot, T, tx, useInFrame, motionOff, useFlip, usePop, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import camelBlue from './art/camel-up-camel-blue.png';
 import camelGreen from './art/camel-up-camel-green.png';
 import camelOrange from './art/camel-up-camel-orange.png';
@@ -65,6 +65,11 @@ function Die({ c, v, roll }: { c: Camel | null; v?: number; roll?: boolean }) {
 
 /** Board position of each camel (camels past the finish are drawn on the last space). */
 const posOf = (spaces: CamelView['spaces']) => Object.fromEntries(Object.entries(spaces).flatMap(([k, st]) => st.map((c) => [c, Math.min(Number(k), TRACK)]))) as Record<Camel, number>;
+
+function Pop({ v, className, children }: { v: number; className: string; children?: ReactNode }) {
+  const pop = usePop(v);
+  return <span key={v} className={`${className} ${pop}`}>{children ?? fa(v)}</span>;
+}
 
 export default function CamelRenderer({ view: real, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<CamelView>) {
   useTermsLang(); // re-render when the terms language changes (module-level helpers read it through tx)
@@ -295,6 +300,19 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
         return framed ? (myTurn || !view.outcome ? <DockSlot>{bar}{pick}</DockSlot> : null) : <>{bar}{pick}</>;
       })()}
 
+      {/* the players' coins and leg bets: the frame showed them on its seat cards, the BGA rail does not */}
+      {!framed && <ul className="cu__players" aria-label="تماشاگران">
+        {(view.outcome ? view.outcome.placements.map((x) => x.seat) : view.coins.map((_, k) => k)).map((s) => (
+          <li key={s} data-flip-anchor={`seat-${s}`} className={['cu-pl', view.current === s && !view.outcome ? 'cu-pl--turn' : '', s === me ? 'cu-pl--me' : '', view.outcome?.placements[0]?.seat === s ? 'cu-pl--win' : ''].join(' ')}>
+            <bdi className="cu-pl__name">{who(s)}</bdi>
+            <Pop v={view.coins[s]!} className="cu-pl__coins" />
+            <span className="cu-pl__bets">
+              {view.legBets[s]!.map((b, i) => <span key={i} data-flip={`chip-${s}-${i}`} data-flip-from={`leg-${b.camel}`} data-flip-exit={`leg-${b.camel}`} className={`cu-chip cu-c--${b.camel}`}>{fa(b.value)}</span>)}
+              {view.pyramid[s]! > 0 && <Pop v={view.pyramid[s]!} className="cu-pyr"><img src={pyramid} alt={tx(terms.pyramid)} title={tx(terms.rollFromPyramid)} draggable={false} />×{fa(view.pyramid[s]!)}</Pop>}
+            </span>
+          </li>
+        ))}
+      </ul>}
       {view.myOverall.length > 0 && !view.outcome && <p className="cu__mine"><T t={terms.overallBets} /> شما: {view.myOverall.map((b) => `${CAMEL_FA[b.camel]} (${tx(b.which === 'win' ? terms.winner : terms.loser)})`).join('، ')}</p>}
     </div>
   );
