@@ -19,7 +19,7 @@ test('interactive tutorial: shifting, adrenaline, slipstream, a corner, discards
     await expect(p.getByText(new RegExp(`آموزش: مرحله ${n} از ۷`))).toBeVisible();
     const next = i + 1 < STEPS.length ? p.getByText(new RegExp(`آموزش: مرحله ${STEPS[i + 1]} از ۷`)) : done;
     for (let k = 0; k < 12 && !(await next.count()); k++) {
-      const hint = p.locator('.ht .ht-hint:not([disabled])').first();
+      const hint = p.locator('.ht .ht-hint:not([disabled]), .tbl-barslot .ht-hint:not([disabled])').first();
       if (await hint.count()) await hint.click();
       if (i === 1 && k === 0) await p.screenshot({ path: shot(info.project.name, 'tutorial-react'), fullPage: true });
       await p.waitForTimeout(200);
@@ -40,7 +40,7 @@ test('undo window: the plan is committed at once and undo reopens it; the car th
   await p.waitForTimeout(800);
   const undo = p.getByRole('button', { name: 'انصراف', exact: true });
   for (let k = 0; k < 8 && !(await undo.count()); k++) {
-    const hint = p.locator('.ht .ht-hint:not([disabled])').first();
+    const hint = p.locator('.ht .ht-hint:not([disabled]), .tbl-barslot .ht-hint:not([disabled])').first();
     if (await hint.count()) await hint.click();
   }
   await expect(undo).toBeVisible();

@@ -18,10 +18,10 @@ test('interactive tutorial: roll, sum, buy', async ({ browser }, info) => {
     await expect(label).toBeVisible();
     if (step === '۲') await p.screenshot({ path: shot(info.project.name, 'tutorial-choose'), fullPage: true });
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.sb .sb-hint:not([disabled])').first();
+      const h = p.locator('.sb .sb-hint:not([disabled]), .tbl-barslot .sb-hint:not([disabled])').first();
       if (!(await h.count())) break;
       await h.click();
-      await expect(p.locator('.sb .sb-hint[disabled]')).toHaveCount(0);
+      await expect(p.locator('.sb .sb-hint[disabled], .tbl-barslot .sb-hint[disabled]')).toHaveCount(0);
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
@@ -89,7 +89,7 @@ test('instant roll (no undo) tumbles with no pips while in flight, the result is
   await motionLog(p);
   const undo = p.getByRole('button', { name: 'انصراف', exact: true });
   const tumbling = p.locator('.sb-dice .bg-tumble');
-  const hint = p.locator('.sb .sb-hint:not([disabled])').first();
+  const hint = p.locator('.sb .sb-hint:not([disabled]), .tbl-barslot .sb-hint:not([disabled])').first();
   // The roll is sent at once despite the window; hold its answer so the in-flight tumble can be seen.
   const delay = async (route: Route) => { if (route.request().method() === 'POST') await new Promise((ok) => setTimeout(ok, 1500)); await route.continue(); };
   await p.route('**/api/tables/*/commands', delay);

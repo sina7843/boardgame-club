@@ -24,7 +24,7 @@ test('interactive tutorial: plant, flip, trade, settle, harvest', async ({ brows
     // Harvesting is not hinted by the renderer: press the red field's harvest link.
     if (step === '۷') await p.locator('.bn-fields--mine').getByRole('button', { name: 'برداشت (۳ سکه)' }).click();
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.bn .bn-hint:not([disabled])').first();
+      const h = p.locator('.bn .bn-hint:not([disabled]), .tbl-barslot .bn-hint:not([disabled])').first();
       if (!(await h.count())) break;
       // Wait for the server's result (the move preview shows at once, so hints alone do not tell it arrived).
       const seq = await p.locator('.bn').getAttribute('data-seq');
@@ -103,7 +103,7 @@ test('undo window: the planted card flies from the hand to the field at once, an
   const field = p.locator('.bn-fields--mine .bn-field').first().locator('.bn-card__count');
   const n = await hand.count();
   await expect(field).toHaveText('۳');
-  await p.locator('.bn .bn-hint:not([disabled])').first().click();
+  await p.locator('.bn .bn-hint:not([disabled]), .tbl-barslot .bn-hint:not([disabled])').first().click();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();
   await expect(hand).toHaveCount(n - 1);
   await expect(field).toHaveText('۴');

@@ -20,7 +20,7 @@ test('interactive tutorial: water, jungle, buy, rubble, arrive', async ({ browse
     // Rubble is paid with cards: mark the first hand card (the sailor) «برای آوار» before the hex lights up.
     if (step === '۶') await p.locator('.ed-me .ed-mini', { hasText: 'برای آوار' }).first().click();
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.ed .ed-hint:not([disabled])').first();
+      const h = p.locator('.ed .ed-hint:not([disabled]), .tbl-barslot .ed-hint:not([disabled])').first();
       if (!(await h.count())) break;
       await h.click();
       // A click either selects a card (label stays) or sends the step's move (label goes); wait briefly to tell which.

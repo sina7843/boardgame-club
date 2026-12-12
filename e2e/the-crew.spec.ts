@@ -18,10 +18,10 @@ test('interactive tutorial: draft, tricks, communicate, rocket', async ({ browse
     await expect(label).toBeVisible();
     if (step === '۵') await p.screenshot({ path: shot(info.project.name, 'tutorial-comm'), fullPage: true });
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.cw .cw-hint:not([disabled])').first();
+      const h = p.locator('.cw .cw-hint:not([disabled]), .tbl-barslot .cw-hint:not([disabled])').first();
       if (!(await h.count())) break;
       await h.click();
-      await expect(p.locator('.cw .cw-hint[disabled]')).toHaveCount(0);
+      await expect(p.locator('.cw .cw-hint[disabled], .tbl-barslot .cw-hint[disabled]')).toHaveCount(0);
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
@@ -37,8 +37,8 @@ test('undo window: a played card flies to the trick at once, and undo flies it b
   await expect(p.getByText(/آموزش: مرحله ۱ از ۶/)).toBeVisible();
   const playHint = p.locator('.cw-hand button.cw-hint:not([disabled])');
   for (let i = 0; i < 6 && !(await playHint.count()); i++) {
-    await p.locator('.cw .cw-hint:not([disabled])').first().click();
-    await expect(p.locator('.cw .cw-hint[disabled]')).toHaveCount(0);
+    await p.locator('.cw .cw-hint:not([disabled]), .tbl-barslot .cw-hint:not([disabled])').first().click();
+    await expect(p.locator('.cw .cw-hint[disabled], .tbl-barslot .cw-hint[disabled]')).toHaveCount(0);
     await p.waitForTimeout(300);
   }
   await p.evaluate(() => localStorage.setItem('bg.undoMs', '4000'));

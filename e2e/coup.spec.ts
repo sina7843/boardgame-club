@@ -24,7 +24,7 @@ test('interactive tutorial: a full two-player game of claims, blocks, bluffs and
       await p.screenshot({ path: shot(info.project.name, 'tutorial-exchange'), fullPage: true });
       await p.getByRole('button', { name: /^نگه داشتن/ }).click();
     } else {
-      await p.locator('.cp .cp-hint').click();
+      await p.locator('.cp .cp-hint, .tbl-barslot .cp-hint').click();
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
@@ -112,7 +112,7 @@ test('instant keep (no undo): kept exchange cards fly into the hand while the ke
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
   for (const step of ['۱', '۲', '۳', '۴', '۵']) {
     await expect(p.getByText(new RegExp(`آموزش: مرحله ${step} از ۸`))).toBeVisible();
-    await p.locator('.cp .cp-hint').click();
+    await p.locator('.cp .cp-hint, .tbl-barslot .cp-hint').click();
   }
   await expect(p.getByText(/آموزش: مرحله ۶ از ۸/)).toBeVisible();
   await p.evaluate(() => localStorage.setItem('bg.undoMs', '4000'));

@@ -98,7 +98,7 @@ test('undo window: played cards fly from the hand to the fleet at once, and undo
   const fleet = p.locator('.sr-fleet [data-flip]');
   const n = await hand.count();
   expect(n).toBeGreaterThan(0);
-  await p.locator('.sr .sr-hint').click();
+  await p.locator('.sr .sr-hint, .tbl-barslot .sr-hint').click();
   const undo = p.getByRole('button', { name: 'انصراف', exact: true });
   await expect(undo).toBeVisible();
   await expect(fleet).toHaveCount(n);

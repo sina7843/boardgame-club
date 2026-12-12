@@ -16,7 +16,7 @@ test('interactive tutorial: action chain, militia, treasures, two buys', async (
     const label = p.getByText(new RegExp(`آموزش: مرحله ${step} از ۸`));
     await expect(label).toBeVisible();
     if (step === '۶') await p.screenshot({ path: shot(info.project.name, 'tutorial-buy'), fullPage: true });
-    await p.locator('.dm .dm-hint:not([disabled])').first().click();
+    await p.locator('.dm .dm-hint:not([disabled]), .tbl-barslot .dm-hint:not([disabled])').first().click();
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
   await p.context().close();

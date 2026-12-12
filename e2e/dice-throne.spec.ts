@@ -18,10 +18,10 @@ test('interactive tutorial: roll, keep, stun, extra roll, ultimate', async ({ br
     await expect(label).toBeVisible();
     if (step === '۲') await p.screenshot({ path: shot(info.project.name, 'tutorial-keep'), fullPage: true });
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.dt .dt-hint:not([disabled])').first();
+      const h = p.locator('.dt .dt-hint:not([disabled]), .tbl-barslot .dt-hint:not([disabled])').first();
       if (!(await h.count())) break;
       await h.click();
-      await expect(p.locator('.dt .dt-hint[disabled]')).toHaveCount(0);
+      await expect(p.locator('.dt .dt-hint[disabled], .tbl-barslot .dt-hint[disabled]')).toHaveCount(0);
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();

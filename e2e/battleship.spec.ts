@@ -19,10 +19,10 @@ test('interactive tutorial: hit, probe, follow the line and sink the last ships'
     await expect(label).toBeVisible();
     if (step === '۵') await p.screenshot({ path: shot(info.project.name, 'tutorial-hit'), fullPage: true });
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.bs .bs-hint:not([disabled])').first();
+      const h = p.locator('.bs .bs-hint:not([disabled]), .tbl-barslot .bs-hint:not([disabled])').first();
       if (!(await h.count())) break;
       await h.click();
-      await expect(p.locator('.bs .bs-hint[disabled]')).toHaveCount(0);
+      await expect(p.locator('.bs .bs-hint[disabled], .tbl-barslot .bs-hint[disabled]')).toHaveCount(0);
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
@@ -41,7 +41,7 @@ test('undo window: the shell flies to the target at once without a result, undo 
   await motionLog(p);
   const shell = p.locator('.bs-chart--enemy .bs-shell[data-flip="shot-1-56"]');
   const result = p.locator('.bs-chart--enemy g[data-flip="shot-1-56"]');
-  await p.locator('.bs .bs-hint').click();
+  await p.locator('.bs .bs-hint, .tbl-barslot .bs-hint').click();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();
   await expect(shell).toBeVisible();
   await expect(result).toHaveCount(0); // hit or miss is not known before the window ends
@@ -52,7 +52,7 @@ test('undo window: the shell flies to the target at once without a result, undo 
   await p.waitForTimeout(800);
   expect((await motionLog(p)).some((m) => m.ghost === 'exit')).toBe(true);
   // Fire for real: the answer replaces the shell, and the opponent's reply shell flies onto my sea.
-  await p.locator('.bs .bs-hint').click();
+  await p.locator('.bs .bs-hint, .tbl-barslot .bs-hint').click();
   await expect(result).toHaveCount(1, { timeout: 10_000 });
   await expect(shell).toHaveCount(0);
   await p.waitForTimeout(800);

@@ -24,7 +24,7 @@ test('interactive tutorial: play, discard, pass, tap, buy', async ({ browser }, 
       await slot.getByRole('button', { name: '۱ طلا' }).click();
     }
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.ra .ra-hint:not([disabled])').first();
+      const h = p.locator('.ra .ra-hint:not([disabled]), .tbl-barslot .ra-hint:not([disabled])').first();
       if (!(await h.count())) break;
       // Wait for the server's result (the move preview shows at once, so hints alone do not tell it arrived).
       const seq = await p.locator('.ra').getAttribute('data-seq');
