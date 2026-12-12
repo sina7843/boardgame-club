@@ -388,7 +388,7 @@
   /* status line across the game area; the action cards themselves are the buttons (BGA) */
   .an-bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 14px}
   .an-bar .an-bar__row:first-child{flex:1 1 auto;min-inline-size:0}
-  .an-bar .an-options>.an-opt,.an-bar .an-bar__hint{display:none}
+  .an-bar .an-bar__hint{display:none} /* the action-card buttons are not rendered on desktop; card and other options stay */
   /* LEFT: display (range = amber ring, as BGA), zoo board full width, action cards fill the column (#12 #15) */
   .an-disp>.an-zone__head,.an-folder__cost{display:none}
   .an-pool{gap:8px}
