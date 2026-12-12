@@ -292,3 +292,45 @@
   .ct-award small { display: none; }
   .ct-rack .ct-dice { flex-direction: column; }
 }
+
+/* BGA table (G5): one surface, three columns on a sea background: actions left, the island in the middle, dice / stock /
+   costs right; the hand is a full-width row under the island. Under a 1300px column the helpers share one column. */
+.ct--bga { --ct-hex: 120px; --ct-card-w: 130px; --ct-card-h: 200px; }
+@media (min-width: 1740px) { .ct--bga { --ct-hex: 146px; } }
+@media (min-width: 2390px) { .ct--bga { --ct-hex: 166px; } }
+.ct--bga .ct-main { grid-template-columns: minmax(0, 1fr); align-items: start; padding: var(--space-3); border-radius: var(--radius-md); background: var(--ct-sea); }
+.ct--bga .ct-board-wrap { inline-size: calc(var(--ct-hex) * 6.154); max-inline-size: 100%; justify-self: center; }
+.ct--bga .ct-board { max-inline-size: none; }
+.ct--bga .ct-right { display: grid; gap: var(--space-3); justify-items: center; align-content: start; min-inline-size: 0; color: var(--felt-ink); }
+.ct--bga .ct-right .ct-dice, .ct--bga .ct-right .ct-deck { color: var(--felt-ink); }
+.ct--bga .ct-right .ct-costcard { margin: 0; }
+.ct__status { font-size: 0.875rem; font-weight: 800; }
+@media (min-width: 900px) {
+  .ct--bga .ct-main { grid-template-columns: auto minmax(0, 1fr); }
+  .ct--bga .ct-board-wrap { grid-column: 1; grid-row: 1 / span 2; }
+  .ct--bga .ct-side { grid-column: 2; grid-row: 1; }
+  .ct--bga .ct-right { grid-column: 2; grid-row: 2; }
+}
+@media (min-width: 1540px) {
+  .ct--bga .ct-main { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .ct--bga .ct-board-wrap { grid-column: 2; grid-row: 1; }
+  .ct--bga .ct-side { grid-column: 1; grid-row: 1; }
+  .ct--bga .ct-right { grid-column: 3; grid-row: 1; }
+}
+/* Hand row: resource cards 130×200 with ×n, development cards 130×200, wrapping with no overlap; phones 110×174. */
+.ct--bga > .ct-hand { margin-block-start: var(--space-3); }
+.ct--bga .ct-cards, .ct--bga .ct-devs { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.ct--bga .ct-card { inline-size: var(--ct-card-w); block-size: var(--ct-card-h); box-sizing: border-box; grid-template-rows: 1fr auto auto; align-content: stretch; }
+.ct--bga .ct-card .ct-ico { inline-size: 60%; }
+.ct--bga .ct-dev { inline-size: var(--ct-card-w); min-block-size: var(--ct-card-h); box-sizing: border-box; grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: start; }
+.ct--bga .ct-dev__art { grid-row: auto; inline-size: 100%; block-size: 6rem; }
+@media (max-width: 899px) {
+  .ct--bga { --ct-card-w: 110px; --ct-card-h: 174px; }
+  .ct--bga .ct-main { padding: var(--space-2); }
+  .ct__tabs { display: flex; gap: var(--space-2); }
+  .ct__tab { flex: 1; min-block-size: 44px; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+  .ct__tab[aria-selected='true'] { background: var(--selected); color: var(--on-primary); }
+  .ct[data-tab='map'] .ct-side, .ct[data-tab='map'] .ct-hand, .ct[data-tab='map'] .ct-players,
+  .ct[data-tab='hand'] .ct-board-wrap, .ct[data-tab='hand'] .ct-right, .ct[data-tab='hand'] .ct-players,
+  .ct[data-tab='players'] .ct-main, .ct[data-tab='players'] .ct-hand { display: none; }
+}

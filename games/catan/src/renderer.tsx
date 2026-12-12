@@ -3,7 +3,7 @@
 // other players' hands and development cards are counts, never contents.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, usePop, T, tx, useTermsLang, type Term, type GameRendererProps, DockSlot } from '@bg/ui';
+import { BarSlot, Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInBar, useInFrame, useIsPhone, usePop, T, tx, useTermsLang, type Term, type GameRendererProps, DockSlot } from '@bg/ui';
 import { BEGINNER_HARBORS, BEGINNER_MAP, EDGES, HEX_SIZE, RESOURCES, VERTICES, hexCenter, hexCorners, pips, type HarborKind, type Res, type Terrain } from './board.ts';
 import { BOARD_PNG, BoardDefs, COST_PNG, CARD_BACK, pieceArt, DEV_ART, DieFace, HarborArt, HexArt, Ocean, ResIcon, RobberPawn } from './art.tsx';
 import awardRoad from './art/catan-award-road.png';
@@ -368,6 +368,16 @@ export default function CatanRenderer({ view: real, legalActions, mySeat, seatNa
   }
 
   const framed = useInFrame() !== null; // the shell draws seats, scores, turn and events
+  const inBar = useInBar(); // BGA table: status in the merged bar, players / log in the rail
+  const phone = useIsPhone();
+  const bga = !framed && inBar;
+  const dedupe = bga && !phone; // desktop rail already lists the players and the log
+  const [tab, setTab] = useState<'map' | 'hand' | 'players'>('map');
+  const mySupply = (s: number) => ({
+    road: LIMITS.road - view.roads.filter((o) => o === s).length,
+    settlement: LIMITS.settlement - view.buildings.filter((b) => b?.seat === s && !b.city).length,
+    city: LIMITS.city - view.buildings.filter((b) => b?.seat === s && b.city).length
+  });
   const bankRate = (r: Res) => legal.bank.find((h) => h.give === r)?.rate;
   const tradeOk = sum(give) > 0 && sum(get) > 0 && RESOURCES.every((r) => !(give[r] > 0 && get[r] > 0));
   const devCounts = (view.myDevs ?? []).reduce<Record<string, { n: number; fresh: number }>>((a, d) => {
@@ -401,8 +411,77 @@ export default function CatanRenderer({ view: real, legalActions, mySeat, seatNa
     </div>
   );
 
+  const handSection = view.myHand && !view.outcome && (
+    <section className="ct-hand" aria-label={`${tx(terms.hand)} شما`}>
+      <h3><T t={terms.resources} /> شما ({fa(sum(hand))})</h3>
+      <ul className="ct-cards">
+        {RESOURCES.map((r) => (
+          <li key={r} className={`ct-card ct-res--${r}${hand[r] === 0 ? ' ct-card--empty' : ''}`} hidden={framed && hand[r] === 0} aria-label={`${tx(RES_T[r])}: ${fa(hand[r])}`}>
+            <span aria-hidden="true" className="ct-card__icon"><ResIcon r={r} /></span>
+            <span className="ct-card__name">{tx(RES_T[r])}</span>
+            <Pop v={hand[r]} text={fa(hand[r])} className="ct-card__n" />
+          </li>
+        ))}
+      </ul>
+      {(view.myDevs?.length ?? 0) > 0 && (
+        <>
+          <h3><T t={terms.devCards} /> شما</h3>
+          <ul className="ct-devs">
+            {(Object.keys(devCounts) as Dev[]).map((d) => {
+              const t = playType[d];
+              const can = !!t && has(t);
+              return (
+                <li key={d} className="ct-dev" data-flip={`dev-${d}`} data-flip-from="devdeck">
+                  <img className="ct-dev__art" src={DEV_ART[d]} alt="" aria-hidden="true" draggable={false} />
+                  <span><strong><T t={DEV_T[d]} /></strong> ×{fa(devCounts[d]!.n)}{devCounts[d]!.fresh ? ` (${fa(devCounts[d]!.fresh)} تازه)` : ''}</span>
+                  <span className="ct-help">{devHelp()[d]}</span>
+                  {can && <Button size="sm" disabled={busy} onClick={() => {
+                    if (d === 'plenty' || d === 'monopoly') { setDevPick(d); setPick([]); } else act({ type: t! });
+                  }}>بازی</Button>}
+                </li>
+              );
+            })}
+          </ul>
+          {!view.devPlayed && myTurn && <p className="ct-help">در هر نوبت فقط یک <T t={terms.devCard} />، و نه کارتی که همین نوبت خریده‌اید.</p>}
+        </>
+      )}
+      {devPick === 'plenty' && (
+        <Panel title={`${tx(terms.yearOfPlenty)}: ۲ ${tx(terms.resource)} انتخاب کنید`} tone="decide">
+          <div className="ct-choice">
+            {RESOURCES.map((r) => <button key={r} type="button" className={`ct-chip ct-res--${r}`} disabled={pick.length >= 2 || view.bank[r] < 1 + pick.filter((x) => x === r).length} onClick={() => setPick([...pick, r])}><span aria-hidden="true"><ResIcon r={r} /></span> {tx(RES_T[r])}</button>)}
+          </div>
+          <p>انتخاب: {pick.map((r) => tx(RES_T[r])).join(' + ') || '—'}</p>
+          <div className="row">
+            <Button disabled={busy || pick.length !== 2} onClick={() => { act({ type: 'playPlenty', a: pick[0]!, b: pick[1]! }); setDevPick(null); }}>گرفتن</Button>
+            <Button variant="ghost" size="sm" onClick={() => { setDevPick(null); setPick([]); }}>انصراف</Button>
+          </div>
+        </Panel>
+      )}
+      {devPick === 'monopoly' && (
+        <Panel title={`${tx(terms.monopoly)}: کدام ${tx(terms.resource)}؟`} tone="decide">
+          <div className="ct-choice">
+            {RESOURCES.map((r) => <button key={r} type="button" className={`ct-chip ct-res--${r}`} disabled={busy} onClick={() => { act({ type: 'playMonopoly', res: r }); setDevPick(null); }}><span aria-hidden="true"><ResIcon r={r} /></span> {tx(RES_T[r])}</button>)}
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => setDevPick(null)}>انصراف</Button>
+        </Panel>
+      )}
+    </section>
+  );
+
   return (
-    <div className={framed ? 'ct ct--framed' : 'ct'} ref={root}>
+    <div className={[framed ? 'ct ct--framed' : 'ct', bga ? 'ct--bga' : ''].join(' ')} data-tab={bga && phone ? tab : undefined} ref={root}>
+      {!framed && (
+        <BarSlot>
+          {status && (inBar ? <b className="ct__status" data-tone={status.tone}>{status.text}</b> : null)}
+        </BarSlot>
+      )}
+      {bga && phone && (
+        <div className="ct__tabs" role="tablist" aria-label="بخش‌های میز">
+          {([['map', 'نقشه'], ['hand', 'دست من'], ['players', 'بازیکنان']] as const).map(([k, l]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className="ct__tab" onClick={() => setTab(k)}>{l}</button>
+          ))}
+        </div>
+      )}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -414,20 +493,16 @@ export default function CatanRenderer({ view: real, legalActions, mySeat, seatNa
 
       <div className="ct__meta">
         {!framed && <span>نوبت {fa(view.turn)}</span>}
-        {!framed && diceEl}
-        {!framed && <span className="ct-deck" data-flip-anchor="devdeck"><img src={CARD_BACK} alt="" aria-hidden="true" draggable={false} /><T t={terms.devCard} /> در <T t={terms.deck} />: {fa(view.devDeckCount)}</span>}
-        {!framed && bank}
+        {!framed && !bga && diceEl}
+        {!framed && !bga && <span className="ct-deck" data-flip-anchor="devdeck"><img src={CARD_BACK} alt="" aria-hidden="true" draggable={false} /><T t={terms.devCard} /> در <T t={terms.deck} />: {fa(view.devDeckCount)}</span>}
+        {!framed && !bga && bank}
       </div>
 
-      {!framed && <ul className="ct-players" aria-label="بازیکنان">
+      {!framed && !dedupe && <ul className="ct-players" aria-label="بازیکنان">
         {(mySeat === null ? [] : [mySeat]).concat(Array.from({ length: view.players }, (_, s) => s).filter((s) => s !== mySeat)).map((s) => {
           const turn = view.current === s && !view.outcome;
           const vp = s === mySeat && view.myVp !== null ? view.myVp : view.publicVp[s]! + (view.vpCards?.[s] ?? 0);
-          const supply = {
-            road: LIMITS.road - view.roads.filter((o) => o === s).length,
-            settlement: LIMITS.settlement - view.buildings.filter((b) => b?.seat === s && !b.city).length,
-            city: LIMITS.city - view.buildings.filter((b) => b?.seat === s && b.city).length
-          };
+          const supply = mySupply(s);
           return (
             <li key={s} className={['ct-player', turn ? 'ct-player--turn' : '', s === mySeat ? 'ct-player--me' : '', view.active[s] ? '' : 'ct-player--out'].join(' ')} style={{ ['--pc' as string]: SEAT_COLOR[s] }}>
               <span className="ct-player__head">
@@ -457,7 +532,7 @@ export default function CatanRenderer({ view: real, legalActions, mySeat, seatNa
                 {view.largestArmy === s && <span className="ct-badge ct-badge--award"><T t={terms.largestArmy} /></span>}
                 {view.phase === 'discard' && (view.owed[s] ?? 0) > 0 && <span className="ct-badge ct-badge--warn">باید {fa(view.owed[s]!)} <T t={terms.card} /> <T t={terms.discardMust} /></span>}
               </span>
-              {s === mySeat && <CostCard />}
+              {s === mySeat && !bga && <CostCard />}
             </li>
           );
         })}
@@ -470,7 +545,7 @@ export default function CatanRenderer({ view: real, legalActions, mySeat, seatNa
         </div>
 
         <div className="ct-side">
-          {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+          {!framed && !inBar && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
 
           {has('discard') && (
             <Panel title={`${tx(terms.discard)} ${fa(owed)} ${tx(terms.card)}`} tone="decide">
@@ -554,71 +629,33 @@ export default function CatanRenderer({ view: real, legalActions, mySeat, seatNa
             </Panel>
           )}
 
-          {view.myHand && !view.outcome && (
-            <section className="ct-hand" aria-label={`${tx(terms.hand)} شما`}>
-              <h3><T t={terms.resources} /> شما ({fa(sum(hand))})</h3>
-              <ul className="ct-cards">
-                {RESOURCES.map((r) => (
-                  <li key={r} className={`ct-card ct-res--${r}${hand[r] === 0 ? ' ct-card--empty' : ''}`} hidden={framed && hand[r] === 0} aria-label={`${tx(RES_T[r])}: ${fa(hand[r])}`}>
-                    <span aria-hidden="true" className="ct-card__icon"><ResIcon r={r} /></span>
-                    <span className="ct-card__name">{tx(RES_T[r])}</span>
-                    <Pop v={hand[r]} text={fa(hand[r])} className="ct-card__n" />
-                  </li>
-                ))}
-              </ul>
-              {(view.myDevs?.length ?? 0) > 0 && (
-                <>
-                  <h3><T t={terms.devCards} /> شما</h3>
-                  <ul className="ct-devs">
-                    {(Object.keys(devCounts) as Dev[]).map((d) => {
-                      const t = playType[d];
-                      const can = !!t && has(t);
-                      return (
-                        <li key={d} className="ct-dev" data-flip={`dev-${d}`} data-flip-from="devdeck">
-                          <img className="ct-dev__art" src={DEV_ART[d]} alt="" aria-hidden="true" draggable={false} />
-                          <span><strong><T t={DEV_T[d]} /></strong> ×{fa(devCounts[d]!.n)}{devCounts[d]!.fresh ? ` (${fa(devCounts[d]!.fresh)} تازه)` : ''}</span>
-                          <span className="ct-help">{devHelp()[d]}</span>
-                          {can && <Button size="sm" disabled={busy} onClick={() => {
-                            if (d === 'plenty' || d === 'monopoly') { setDevPick(d); setPick([]); } else act({ type: t! });
-                          }}>بازی</Button>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {!view.devPlayed && myTurn && <p className="ct-help">در هر نوبت فقط یک <T t={terms.devCard} />، و نه کارتی که همین نوبت خریده‌اید.</p>}
-                </>
-              )}
-              {devPick === 'plenty' && (
-                <Panel title={`${tx(terms.yearOfPlenty)}: ۲ ${tx(terms.resource)} انتخاب کنید`} tone="decide">
-                  <div className="ct-choice">
-                    {RESOURCES.map((r) => <button key={r} type="button" className={`ct-chip ct-res--${r}`} disabled={pick.length >= 2 || view.bank[r] < 1 + pick.filter((x) => x === r).length} onClick={() => setPick([...pick, r])}><span aria-hidden="true"><ResIcon r={r} /></span> {tx(RES_T[r])}</button>)}
-                  </div>
-                  <p>انتخاب: {pick.map((r) => tx(RES_T[r])).join(' + ') || '—'}</p>
-                  <div className="row">
-                    <Button disabled={busy || pick.length !== 2} onClick={() => { act({ type: 'playPlenty', a: pick[0]!, b: pick[1]! }); setDevPick(null); }}>گرفتن</Button>
-                    <Button variant="ghost" size="sm" onClick={() => { setDevPick(null); setPick([]); }}>انصراف</Button>
-                  </div>
-                </Panel>
-              )}
-              {devPick === 'monopoly' && (
-                <Panel title={`${tx(terms.monopoly)}: کدام ${tx(terms.resource)}؟`} tone="decide">
-                  <div className="ct-choice">
-                    {RESOURCES.map((r) => <button key={r} type="button" className={`ct-chip ct-res--${r}`} disabled={busy} onClick={() => { act({ type: 'playMonopoly', res: r }); setDevPick(null); }}><span aria-hidden="true"><ResIcon r={r} /></span> {tx(RES_T[r])}</button>)}
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={() => setDevPick(null)}>انصراف</Button>
-                </Panel>
-              )}
-            </section>
-          )}
+          {!bga && handSection}
 
           {myTurn && has('endTurn') && <DockSlot><Button variant="secondary" disabled={busy} onClick={() => act({ type: 'endTurn' })}><T t={terms.endTurn} /></Button></DockSlot>}
 
-          {!framed && <details className="ct-log" open>
+          {!framed && !dedupe && <details className="ct-log" open>
             <summary>رویدادها</summary>
             <ol>{view.log.slice(-8).reverse().map((e) => <li key={e.seq}>{describe(e, view, seatName)}</li>)}</ol>
           </details>}
         </div>
+
+        {bga && (
+          <div className="ct-right">
+            {diceEl || <span className="ct-dice" aria-label={`${tx(terms.dice)} هنوز ریخته نشده`}><span className="ct-die ct-die--blank" aria-hidden="true" /><span className="ct-die ct-die--blank" aria-hidden="true" /></span>}
+            <span className="ct-deck" data-flip-anchor="devdeck"><img src={CARD_BACK} alt="" aria-hidden="true" draggable={false} /><T t={terms.devCard} /> در <T t={terms.deck} />: {fa(view.devDeckCount)}</span>
+            {bank}
+            {mySeat !== null && (
+              <span className="ct-supply" aria-label={`${tx(terms.supply)}: ${fa(mySupply(mySeat).road)} ${tx(terms.road)}، ${fa(mySupply(mySeat).settlement)} ${tx(terms.settlement)}، ${fa(mySupply(mySeat).city)} ${tx(terms.city)}`}>
+                {(['road', 'settlement', 'city'] as const).map((k) => (
+                  <span key={k} className="ct-supply__slot"><Piece kind={k} seat={mySeat} /><b>{fa(mySupply(mySeat)[k])}</b><small>/{fa(LIMITS[k])} {tx(PIECE_T[k])}</small></span>
+                ))}
+              </span>
+            )}
+            {view.myHand && <CostCard />}
+          </div>
+        )}
       </div>
+      {bga && handSection}
     </div>
   );
 }

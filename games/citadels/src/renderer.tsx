@@ -3,7 +3,7 @@
 // its own small panel during your character's turn.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, usePop, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, TurnIndicator, tx, useFlip, useInBar, useInFrame, usePop, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import { CHAR_T, DISTRICT_T, terms } from './terms.ts';
 import { DISTRICTS, type CitadelsView } from './rules.ts';
 // Handoff art: characters (cit-c-1..8) and district cards are full printed faces (cost and name included).
@@ -82,6 +82,7 @@ export default function CitadelsRenderer({ view: real, legalActions: realLegal, 
   const hint = expected as unknown as { type: string; take?: string; card?: number; char?: number } | null;
   const who = (s: number) => (s === mySeat ? 'شما' : seatName(s));
   const framed = useInFrame() !== null; // the shell draws seats, scores, turn and events
+  const inBar = useInBar(); // BGA table: status in the merged top bar
   const others = view.cities.map((_, k) => k).filter((k) => k !== me);
   const status = view.outcome ? null
     // My own move is queued or in flight: the legal actions are stale, so it is not "my turn" until the result.
@@ -91,7 +92,29 @@ export default function CitadelsRenderer({ view: real, legalActions: realLegal, 
         : keep ? { tone: 'mine' as const, text: `یکی از دو ${tx(terms.card)} را ${tx(terms.keepImp)}` }
           : canEnd ? { tone: 'mine' as const, text: `${tx(terms.district)} ${tx(terms.buildImp)}${ability ? ` یا از ${tx(terms.ability)} استفاده کنید` : ''}، بعد نوبت را تمام کنید` }
             : { tone: 'wait' as const, text: view.phase === 'draft' ? `${tx(terms.draft)}…` : `${tx(CHAR_T[view.calling]!)} بازی می‌کند` };
+  const STATE_FA: Record<string, string> = { 'is-out': 'کنار گذاشته (رو)', 'is-dead': 'کشته شد', 'is-now': 'اکنون', 'is-done': 'بازی کرد' };
+  /** The character a player holds, as far as this client may know (own picks, or a revealed call). */
+  const charOf = (s: number) => {
+    const cs = s === me ? view.myPicks : [1, 2, 3, 4, 5, 6, 7, 8].filter((c) => view.holders[c] === s);
+    return cs.length ? cs.map((c) => tx(CHAR_T[c]!)).join('، ') : 'پنهان';
+  };
   const charState = (c: number) => (view.faceUp.includes(c) ? 'is-out' : c === view.killed ? 'is-dead' : view.calling === c && view.phase !== 'draft' ? 'is-now' : view.revealed.includes(c) ? 'is-done' : '');
+
+  const handBlock = view.hand && !view.outcome && (
+        <section className="ct2__me" aria-label={`${tx(terms.hand)} شما`}>
+          {view.myPicks.length > 0 && <div className="ct2__mine"><T t={terms.characters} /> شما: {view.myPicks.map((c) => <CharToken key={c} c={c} from="pool" />)}</div>}
+          <div className="ct2__hand" data-flip-anchor="hand">
+            {view.hand.map((id) => {
+              const selecting = ability?.char === 3;
+              return builds.has(id) && !selecting
+                ? <button key={id} type="button" className={`ct2-pick ct2-pick--can ${hint?.card === id ? 'ct2-hint' : ''}`} disabled={busy} onClick={() => onAction({ type: 'build', card: id })} aria-label={`${tx(terms.build)} ${distName(DISTRICTS[id]!.name)}`}><DistrictCard id={id} from="deck" exit="deck" /></button>
+                : selecting ? <button key={id} type="button" className={`ct2-pick ${redraw.includes(id) ? 'ct2-pick--on' : ''}`} aria-pressed={redraw.includes(id)} onClick={() => setRedraw(redraw.includes(id) ? redraw.filter((x) => x !== id) : [...redraw, id])}><DistrictCard id={id} from="deck" exit="deck" /></button>
+                  : <span key={id} className="ct2-pick"><DistrictCard id={id} from="deck" exit="deck" /></span>;
+            })}
+          </div>
+          {canEnd && <DockSlot><Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'end' ? 'ct2-hint' : ''} onClick={() => onAction({ type: 'end' })}><T t={terms.endTurn} /></Button></DockSlot>}
+        </section>
+      );
 
   return (
     <div className="ct2" ref={root} data-seq={view.seq} data-phase={view.phase}>
@@ -101,14 +124,25 @@ export default function CitadelsRenderer({ view: real, legalActions: realLegal, 
           <p><T t={terms.round} /> {fa(view.round)}<span className="bgv-sep" /> <T t={terms.crown} />: <bdi>{who(view.crown)}</bdi><span className="bgv-sep" /> <T t={terms.deck} />: {fa(view.deckCount)}. هر <T t={terms.district} /> به اندازهٔ قیمتش امتیاز دارد؛ با ساختن هشتمین <T t={terms.district} /> بازی در پایان همین دور تمام می‌شود.</p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      <p className={framed ? 'visually-hidden' : 'ct2__round'} data-flip-anchor="deck"><T t={terms.round} /> {fa(view.round)}، <T t={terms.crown} />: <bdi>{who(view.crown)}</bdi>، <T t={terms.deck} />: {fa(view.deckCount)}</p>
+      {!framed && status && (inBar
+        ? <BarSlot><b className="ct2__status" data-tone={status.tone}>{status.text}</b></BarSlot>
+        : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
+      {framed
+        ? <p className="visually-hidden" data-flip-anchor="deck"><T t={terms.round} /> {fa(view.round)}، <T t={terms.crown} />: <bdi>{who(view.crown)}</bdi>، <T t={terms.deck} />: {fa(view.deckCount)}</p>
+        : (
+          <div className="ct2__center">
+            <span className="ct2-deckcard" data-flip-anchor="deck" aria-label={`${fa(view.deckCount)} کارت بنا`}><b>{fa(view.deckCount)}</b><small>کارت بنا</small></span>
+            <p className="ct2__round"><T t={terms.round} /> {fa(view.round)}<span className="bgv-sep" /> <T t={terms.crown} />: <bdi>{who(view.crown)}</bdi><br />هر <T t={terms.district} /> به اندازهٔ قیمتش امتیاز دارد؛ با ساختن هشتمین <T t={terms.district} /> بازی در پایان همین دور تمام می‌شود.</p>
+          </div>
+        )}
 
       {/* While you pick, the pool is the character strip; showing the full 1–8 track too duplicated it. */}
-      {!(pick && view.pool) && <section className="ct2__track" aria-label={tx(terms.characters)}>
+      {!(pick && view.pool) && <section data-fit-board="" className="ct2__track" aria-label={tx(terms.characters)}>
         {[1, 2, 3, 4, 5, 6, 7, 8].map((c) => (
           <span key={c} className={c === view.killed ? 'ct2-slot bg-hit' : 'ct2-slot'}>
             <CharToken c={c} state={charState(c)} />
+            {!framed && <small className="ct2-slot__name">{tx(CHAR_T[c]!)}</small>}
+            {!framed && charState(c) && <small className="ct2-slot__st">{STATE_FA[charState(c)]}{charState(c) === 'is-now' && view.holders[c] !== undefined && view.holders[c]! >= 0 ? `، ${who(view.holders[c]!)}` : ''}</small>}
             {view.holders[c] !== undefined && view.holders[c]! >= 0 && <bdi className="ct2-slot__who">{who(view.holders[c]!)}</bdi>}
             {view.robbed?.char === c && <small className="ct2-slot__tag"><T t={terms.robbed} /></small>}
           </span>
@@ -149,11 +183,19 @@ export default function CitadelsRenderer({ view: real, legalActions: realLegal, 
       <ul className="ct2__cities" aria-label={tx(terms.cities)}>
         {(view.outcome ? view.outcome.placements.map((x) => x.seat) : view.cities.map((_, k) => k)).map((s) => (
           <li key={s} data-flip-anchor={s === me ? 'hand' : `seat-${s}`} className={['ct2-city', s === me ? 'ct2-city--me' : '', view.outcome?.placements[0]?.seat === s ? 'ct2-city--win' : ''].join(' ')}>
+            {s === me && handBlock}
             <div className="ct2-city__head">
               {view.crown === s && <img className="ct2-crown" src={crown} alt={tx(terms.crown)} title={tx(terms.crown)} />}
               <bdi className="ct2-city__name">{who(s)}</bdi>
               {!framed && <Pop n={view.gold[s]!} className="ct2-gold"><img src={coin} alt="" />{fa(view.gold[s]!)} <T t={terms.gold} /></Pop>}
-              {!framed && <Pop n={view.handCount[s]!}>{fa(view.handCount[s]!)} <T t={terms.card} /></Pop>}
+              {!framed && s !== me && (
+                <span className="ct2-backs" aria-label={`${fa(view.handCount[s]!)} کارت در دست`}>
+                  {Array.from({ length: view.handCount[s]! }, (_, i) => <i key={i} className="ct2-back" aria-hidden="true" />)}
+                  <small>{fa(view.handCount[s]!)} <T t={terms.card} /> در دست</small>
+                </span>
+              )}
+              {!framed && s === me && <Pop n={view.handCount[s]!}>{fa(view.handCount[s]!)} <T t={terms.card} /></Pop>}
+              {!framed && !view.outcome && <span className="ct2-city__char">شخصیت: {charOf(s)}</span>}
               {!framed && <Pop n={view.scores[s]!} className="ct2-score">{fa(view.scores[s]!)} امتیاز</Pop>}
               <span>{fa(view.cities[s]!.length)}/۸</span>
             </div>
@@ -162,21 +204,6 @@ export default function CitadelsRenderer({ view: real, legalActions: realLegal, 
         ))}
       </ul>
 
-      {view.hand && !view.outcome && (
-        <section className="ct2__me" aria-label={`${tx(terms.hand)} شما`}>
-          {view.myPicks.length > 0 && <div className="ct2__mine"><T t={terms.characters} /> شما: {view.myPicks.map((c) => <CharToken key={c} c={c} from="pool" />)}</div>}
-          <div className="ct2__hand" data-flip-anchor="hand">
-            {view.hand.map((id) => {
-              const selecting = ability?.char === 3;
-              return builds.has(id) && !selecting
-                ? <button key={id} type="button" className={`ct2-pick ct2-pick--can ${hint?.card === id ? 'ct2-hint' : ''}`} disabled={busy} onClick={() => onAction({ type: 'build', card: id })} aria-label={`${tx(terms.build)} ${distName(DISTRICTS[id]!.name)}`}><DistrictCard id={id} from="deck" exit="deck" /></button>
-                : selecting ? <button key={id} type="button" className={`ct2-pick ${redraw.includes(id) ? 'ct2-pick--on' : ''}`} aria-pressed={redraw.includes(id)} onClick={() => setRedraw(redraw.includes(id) ? redraw.filter((x) => x !== id) : [...redraw, id])}><DistrictCard id={id} from="deck" exit="deck" /></button>
-                  : <span key={id} className="ct2-pick"><DistrictCard id={id} from="deck" exit="deck" /></span>;
-            })}
-          </div>
-          {canEnd && <DockSlot><Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'end' ? 'ct2-hint' : ''} onClick={() => onAction({ type: 'end' })}><T t={terms.endTurn} /></Button></DockSlot>}
-        </section>
-      )}
     </div>
   );
 }

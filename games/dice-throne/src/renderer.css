@@ -2,18 +2,18 @@
 .dt { display: grid; gap: var(--space-3); inline-size: 100%; color: var(--felt-ink); text-align: center; justify-items: center; }
 .dt-board { display: grid; justify-items: center; inline-size: 100%; }
 .dt-side { display: flex; gap: 10px; align-items: center; direction: ltr; max-inline-size: 100%; }
-.dt-b { --bw: 340px; position: relative; inline-size: min(var(--bw), 100%); flex: 0 1 auto; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-piece); }
-.dt-b--opp { --bw: 260px; }
+.dt-b { --bw: 1012px; position: relative; inline-size: min(var(--bw), 100%); flex: 0 1 auto; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-piece); }
+.dt-b--opp { --bw: 1012px; }
 .dt-b > img:first-child { display: block; inline-size: 100%; block-size: auto; }
 .dt-box { position: absolute; box-sizing: border-box; padding: 0; border: 0; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--felt-gold) 14%, transparent); outline: 3px solid var(--felt-gold); outline-offset: -3px; }
 .dt-box.is-pick { outline-color: var(--felt-ink); }
 button.dt-box { cursor: pointer; }
 button.dt-box:disabled { cursor: default; }
 .dt-box b { position: absolute; inset-block-end: 4px; inset-inline-start: 6px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--felt-gold); color: var(--brand-ink); font-size: 12px; direction: rtl; white-space: nowrap; }
-.dt-stats { display: grid; gap: 6px; justify-items: center; inline-size: 84px; direction: rtl; color: var(--felt-ink); }
-.dt-hp { display: grid; justify-items: center; align-content: center; inline-size: 72px; block-size: 72px; border-radius: 50%; background: var(--felt-plate); outline: 4px solid var(--danger); outline-offset: -4px; }
+.dt-stats { display: grid; gap: 6px; justify-items: center; inline-size: 104px; direction: rtl; color: var(--felt-ink); }
+.dt-hp { display: grid; justify-items: center; align-content: center; inline-size: 88px; block-size: 88px; border-radius: 50%; background: var(--felt-plate); outline: 4px solid var(--danger); outline-offset: -4px; }
 .dt-hp b { font-size: 26px; line-height: 1; } .dt-hp small, .dt-cp small { font-size: 11px; color: var(--felt-muted); }
-.dt-cp { display: grid; justify-items: center; } .dt-cp b { font-size: 18px; line-height: 1.1; }
+.dt-cp { display: grid; justify-items: center; align-content: center; inline-size: 64px; block-size: 64px; border-radius: 50%; background: var(--felt-plate); outline: 3px solid var(--felt-gold); outline-offset: -3px; } .dt-cp b { font-size: 18px; line-height: 1.1; }
 .dt-st { display: flex; gap: 4px; }
 .dt-st span { display: inline-flex; align-items: center; gap: 1px; font-size: 12px; font-weight: 800; }
 .dt-st img { inline-size: 16px; block-size: auto; } .dt-st .is-zero { opacity: 0.35; }
@@ -30,8 +30,8 @@ button.dt-box:disabled { cursor: default; }
 .dt-dice { display: flex; gap: 10px; align-items: center; justify-content: center; direction: ltr; }
 .dt-dslot { display: inline-flex; }
 .dt-dbtn { padding: 0; border: 0; background: none; border-radius: var(--radius-md); cursor: pointer; min-inline-size: 44px; min-block-size: 44px; }
-.dt-die { position: relative; display: grid; place-items: center; inline-size: 60px; block-size: 60px; border-radius: var(--radius-md); }
-.dt-die img { display: block; inline-size: 60px; block-size: 60px; }
+.dt-die { position: relative; display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: var(--radius-md); }
+.dt-die img { display: block; inline-size: 64px; block-size: 64px; }
 .dt-die.is-lock img { outline: 3px solid var(--felt-gold); outline-offset: 2px; border-radius: var(--radius-md); }
 .dt-die:not(:has(img)) { background: var(--felt-plate); box-shadow: var(--shadow-ring-felt); } /* placeholder face: pyro / paladin / shadow 4 art is pending */
 .dt-die:not(:has(img)).is-kept { outline: 3px solid var(--felt-gold); }
@@ -46,12 +46,28 @@ button.dt-box:disabled { cursor: default; }
 .dt-hint:not(.dt-box) { outline: 3px solid var(--felt-gold); }
 @keyframes dt-pulse { 50% { opacity: 0.7; } }
 
-@media (max-width: 480px) {
-  .dt-side { flex-direction: column; gap: 4px; }
-  .dt-stats { display: flex; inline-size: auto; gap: 10px; align-items: center; }
-  .dt-hp { inline-size: auto; block-size: auto; border-radius: var(--radius-pill); padding: 2px 12px; display: flex; gap: 4px; align-items: baseline; outline-width: 2px; outline-offset: -2px; }
-  .dt-hp b { font-size: 16px; } .dt-cp { display: flex; gap: 4px; align-items: baseline; } .dt-cp b { font-size: 14px; }
-  .dt-box b { font-size: 10px; padding: 0 5px; inset-block-end: 2px; }
-  .dt-dice { gap: 6px; } .dt-die, .dt-die img { inline-size: 52px; block-size: 52px; }
-}
 @media (prefers-reduced-motion: reduce) { .dt * { animation: none !important; transition: none !important; } }
+
+/* BGA table (G5): dice strip first, then the opponent, the combat strip, you (CP2 order); boards are 1012px with HP 88 / CP 64 rings.
+   Under 900px the printed board image gives way to an HTML ability list (the image text is unreadable there). */
+.dt > .dt-tray { order: 1; } .dt > .dt-heroes { order: 1; }
+.dt > .dt-board--opp { order: 2; }
+.dt > .dt-combat { order: 3; }
+.dt > .dt-board--mine { order: 4; }
+.dt > .dt-log { order: 5; }
+.dt__status { font-size: 0.875rem; font-weight: 800; }
+.dt-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; font-size: 0.875rem; }
+.dt-chip { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--felt-plate); box-shadow: var(--shadow-ring-felt); font-size: 0.75rem; }
+.dt-combat { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--felt-plate); box-shadow: var(--shadow-ring-felt); }
+.dt-combat p { margin: 0; } .dt-combat small { color: var(--felt-muted); }
+.dt-abl { display: none; }
+@media (max-width: 899px) {
+  .dt-side { flex-direction: column; align-items: stretch; }
+  .dt-b { display: none; }
+  .dt-abl { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; direction: rtl; text-align: start; }
+  .dt-abl__b { display: grid; gap: var(--space-1); inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm); background: var(--felt-plate); color: var(--felt-ink); font: inherit; text-align: start; box-shadow: var(--shadow-ring-felt); }
+  button.dt-abl__b { cursor: pointer; }
+  .dt-abl .is-lit .dt-abl__b { outline: 3px solid var(--felt-gold); }
+  .dt-abl small { color: var(--felt-muted); }
+  .dt-stats { display: flex; inline-size: auto; gap: var(--space-3); align-items: center; justify-content: center; }
+}

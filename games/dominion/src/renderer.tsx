@@ -3,7 +3,7 @@
 // a small choice tray (pick cards from hand and/or a supply pile) before the play is sent.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, TurnIndicator, tx, useFlip, useInBar, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import { CARD_EN, terms } from './terms.ts';
 import { CARDS, KINGDOM, type CardId, type DomView } from './rules.ts';
 
@@ -131,8 +131,10 @@ export default function DominionRenderer({ view: real, legalActions, mySeat, sea
         : myTurn && view.militia.some((n) => n > 0) ? { tone: 'wait' as const, text: `دیگران ${tx(terms.card)} ${tx(terms.discardPl)}…` }
           : myTurn ? { tone: 'mine' as const, text: view.phase === 'action' && playable.size ? `${tx(terms.card)} ${tx(terms.action)} ${tx(terms.playImp)} یا ${tx(terms.treasures)} را رو کنید` : 'خرید کنید یا نوبت را تمام کنید' }
             : { tone: 'wait' as const, text: `نوبت ${seatName(view.current)}` };
-  const piles: CardId[][] = [['copper', 'silver', 'gold', 'estate', 'duchy', 'province'], KINGDOM];
+  const piles: CardId[][] = [['gold', 'province', 'silver', 'duchy', 'copper', 'estate'], KINGDOM];
   const framed = useInFrame() !== null;
+  const inBar = useInBar(); // BGA table: status in the merged bar, opponents only in the rail
+  const own = framed || inBar; // own-zone extras (deck / discard piles, «در بازی» label)
 
   return (
     <div className="dm" ref={root} data-seq={view.seq} data-phase={view.phase}>
@@ -142,9 +144,11 @@ export default function DominionRenderer({ view: real, legalActions, mySeat, sea
           <p>هر نوبت: یک <T t={terms.action} />، رو کردن <T t={terms.treasures} /> و یک <T t={terms.buy} />. بازی با خالی شدن <T t={terms.pileEz} /> <T t={terms.province} /> یا سه <T t={terms.pile} /> از <T t={terms.supply} /> تمام می‌شود.</p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && (inBar
+        ? <BarSlot><b className="dm__status" data-tone={status.tone}>{status.text}</b></BarSlot>
+        : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
 
-      {!framed && <ul className="dm__players" aria-label="بازیکنان">
+      {!framed && !inBar && <ul className="dm__players" aria-label="بازیکنان">
         {view.others.map((o, k) => (
           <li key={k} data-flip-anchor={`seat-${k}`} className={['dm-player', k === view.current && !view.outcome ? 'dm-player--now' : '', k === me ? 'dm-player--me' : ''].join(' ')}>
             <bdi className="dm-player__name">{who(k)}</bdi>
@@ -158,7 +162,7 @@ export default function DominionRenderer({ view: real, legalActions, mySeat, sea
       </ul>}
 
       <div className="dm__top">
-      <section className="dm__supply" aria-label={tx(terms.supply)}>
+      <section className="dm__supply" data-fit-board="" aria-label={tx(terms.supply)}>
         <div className="dm-sup">
         {piles.map((row, r) => (
           <div key={r} className={r ? 'dm-king' : 'dm-base'}>
@@ -192,8 +196,8 @@ export default function DominionRenderer({ view: real, legalActions, mySeat, sea
       )}
       </div>
 
-      {(framed || view.inPlay.length > 0) && (
-        <div className={view.inPlay.length ? 'dm__play' : 'dm__play dm__play--empty'} aria-label={`${tx(terms.cardsEz)} بازی‌شده`}>{framed && <small className="dm__play-label"><T t={terms.inPlay} /></small>}{!view.inPlay.length && <small>هنوز <T t={terms.cardOne} /> بازی نشده</small>}{view.inPlay.map((c, i) => {
+      {(own || view.inPlay.length > 0) && (
+        <div className={view.inPlay.length ? 'dm__play' : 'dm__play dm__play--empty'} aria-label={`${tx(terms.cardsEz)} بازی‌شده`}>{own && <small className="dm__play-label"><T t={terms.inPlay} /></small>}{!view.inPlay.length && <small>هنوز <T t={terms.cardOne} /> بازی نشده</small>}{view.inPlay.map((c, i) => {
           const mine = view.current === me;
           const id = flipId(mine ? `me${gen(me)}-` : `p${view.current}t${gen(view.current)}-`, c);
           return <span key={i} className="dm__play-card" data-flip={id} data-flip-from={mine ? undefined : `seat-${view.current}`} data-flip-exit={`seat-${view.current}`}><DomCard c={c} size="sm" /></span>;
@@ -202,10 +206,10 @@ export default function DominionRenderer({ view: real, legalActions, mySeat, sea
 
       {view.hand && !view.outcome && (
         <section className="dm__me" aria-label={`${tx(terms.hand)} شما`}>
-          {(myTurn || framed) && (
+          {(myTurn || own) && (
             <div className="dm__row">
               <p className="dm__tally"><span><T t={terms.actions} /> {fa(view.actions)}</span><span><T t={terms.buys} /> {fa(view.buys)}</span><span className="dm-coins bg-pop" key={view.coins}><img className="dm-ico" src={coin} alt="" draggable={false} />{fa(view.coins)} <T t={terms.coins} /></span></p>
-              {framed && me >= 0 && view.others[me] && (
+              {own && me >= 0 && view.others[me] && (
                 <p className="dm__mine" data-flip-anchor={`seat-${me}`}>
                   <span className="dm__pile-mini" aria-label={`${tx(terms.deck)} شما: ${fa(view.others[me]!.deck)} ${tx(terms.card)}`}><img src={cardBack} alt="" draggable={false} /><b>{fa(view.others[me]!.deck)}</b></span>
                   <span className="dm__pile-mini" aria-label={`${tx(terms.discarded)} شما: ${fa(view.others[me]!.discard)} ${tx(terms.card)}`}>{view.others[me]!.top ? <img src={ART[view.others[me]!.top!]} alt="" draggable={false} /> : <i />}<b>{fa(view.others[me]!.discard)}</b></span>

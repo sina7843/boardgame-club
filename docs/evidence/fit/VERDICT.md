@@ -214,3 +214,29 @@ Rows (گروه ج۲): point-salad P1–P6, scout P1–P9 (opponent back and «st
 Fixes found by the run: two CSS files had an unclosed `@media` (the whole app failed to load); `data-fit-board` on each play area (sealed-bids: the plaque band). `e2e/fit-audit.js` honours `[data-overlap-ok]` like `[data-badge]`: Point Salad's veggie piles cascade by design.
 
 Missing art (not drawn): scout opponent hand back, sushi-go fridge, the-crew card back (a token-coloured box stands in).
+
+---
+
+# G5 group D1 (medium/heavy games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| azul | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| carcassonne | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| catan | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| century | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| citadels | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| cryptid | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| dice-throne | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| dominion | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| el-dorado | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| heat | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| king-of-tokyo | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (گروه د۱): azul, carcassonne (label «سرباز» → «پیاده» only; the 7-meeple row needs HUD data), catan C2–C5/C5b/C9, century, citadels, cryptid, dice-throne (roll/pass/defend stay in `DockSlot`, now in the top bar via the shell), dominion, el-dorado, heat (gear buttons and mat art skipped), king-of-tokyo; status in `BarSlot`, duplicate player lists and logs dropped in the BGA table.
+
+Fixes found by the run: `data-fit-board` on my own board / the play area (azul, carcassonne map box, century market, citadels track, dominion supply, el-dorado map, king-of-tokyo arena, dice-throne my board); heat track and cryptid map capped to the screen under the sticky bar.
+
+Skipped: card-face and map art rows (A0); cryptid ZoomBoard toolbar order (shared component).

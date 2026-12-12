@@ -15,7 +15,7 @@
 .kt__king { position: relative; display: grid; justify-items: center; gap: 0.1rem; padding: 0.3rem 1rem 0.4rem; font-size: 0.82rem; text-shadow: 0 2px 0 var(--ink); }
 .kt__king b { font-size: 1.1rem; padding: 0 0.6rem; background: var(--ink); border-radius: 4px; transform: skewX(-8deg); box-shadow: 2px 2px 0 hsl(var(--h) 90% 60%); }
 .kt__king .kt-art--king { inline-size: 5rem; block-size: 5rem; border-radius: 50%; box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px hsl(var(--h) 90% 62%), 0 4px 0 4px rgb(0 0 0 / 0.5); position: relative; }
-.kt__burst { position: absolute; inset-inline-start: 50%; inset-block-start: 0.1rem; inline-size: 8rem; block-size: 8rem; translate: -50% 0; opacity: 0.85;
+.kt__burst { position: absolute; inset-inline-start: auto; left: 50%; inset-block-start: 0.1rem; inline-size: 8rem; block-size: 8rem; translate: -50% 0; opacity: 0.85;
   background: repeating-conic-gradient(hsl(var(--h) 95% 62%) 0 9deg, transparent 9deg 22deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: kt-spin 14s linear infinite; }
 .kt__empty { position: relative; padding: 0.2rem 0.8rem; background: var(--ink); border-radius: 4px; color: #d8d0ff; font-weight: 800; transform: skewX(-8deg); }
 
@@ -90,7 +90,7 @@
 .kt-buy:not(:disabled):hover { transform: translateY(-3px) rotate(-1deg); }
 .kt-buy:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .kt-buy:disabled { opacity: 0.55; cursor: default; }
-.kt-card { position: relative; display: grid; gap: 0.15rem; justify-items: center; align-content: start; inline-size: 100%; min-block-size: 6rem; padding: 1.1rem 0.3rem 0.4rem; border-radius: 10px; color: var(--ink);
+.kt-card { box-sizing: border-box; position: relative; display: grid; gap: 0.15rem; justify-items: center; align-content: start; inline-size: 100%; min-block-size: 6rem; padding: 1.1rem 0.3rem 0.4rem; border-radius: 10px; color: var(--ink);
   background: radial-gradient(rgb(0 0 0 / 0.08) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(170deg, #fff6d6, #ffd75e); box-shadow: 0 0 0 3px var(--ink), 3px 4px 0 3px #000; }
 .kt-card--keep { background: radial-gradient(rgb(0 0 0 / 0.08) 1px, transparent 1.4px) 0 0 / 6px 6px, linear-gradient(170deg, #eaf9ff, #8fdcf5); }
 .kt-card__cost { position: absolute; inset-block-start: -0.45rem; inset-inline-start: -0.35rem; display: inline-flex; align-items: center; gap: 1px; padding: 0 0.45rem; border-radius: 999px; background: var(--ink); color: #3fe0ff; font-size: 0.8rem; box-shadow: 0 0 0 2px #3fe0ff; }
@@ -171,3 +171,20 @@
   .kt--framed .kt-buy { inline-size: 100%; }
   .kt--framed .kt__pile { inline-size: 4.9rem; justify-self: center; }
 }
+
+/* BGA table (G5): every monster board is the same size (300px with the dials on it), kept cards are real power cards
+   (174×185, as in the shop), dice 60px, the Tokyo board 420px on desktop; the shop has a heading, the deck count and «عوض کردن». */
+.kt__status { font-size: 0.875rem; font-weight: 800; }
+.kt__dh, .kt__mh { margin: 0; flex-basis: 100%; font-size: 0.875rem; font-weight: 800; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; }
+.kt__mh { grid-column: 1 / -1; }
+.kt:not(.kt--framed) .kt-mon, .kt:not(.kt--framed) .kt-mon--me { --dial: 5.6rem; --pic: 5.6rem; flex: 0 0 min(100%, 300px); max-inline-size: none; }
+.kt:not(.kt--framed) .kt-mon__kept { gap: var(--space-2); }
+.kt:not(.kt--framed) .kt-mon__kept .kt-card, .kt:not(.kt--framed) .kt__market .kt-card { inline-size: 174px; min-block-size: 185px; }
+.kt:not(.kt--framed) .kt-mon__kept .kt-card small, .kt:not(.kt--framed) .kt__market .kt-card small { font-size: 0.75rem; }
+.kt:not(.kt--framed) .kt__market { grid-template-columns: repeat(3, 174px) auto; inline-size: auto; justify-content: center; }
+.kt-keep[data-kept]::after { content: attr(data-kept); position: absolute; inset-inline: 0; inset-block-end: -1.1rem; font-size: 0.7rem; line-height: 1; color: var(--felt-ink); }
+@media (min-width: 900px) {
+  .kt:not(.kt--framed) .kt-die { inline-size: 60px; block-size: 60px; }
+  .kt:not(.kt--framed) .kt__arena { inline-size: min(100%, 420px); }
+}
+@media (max-width: 899px) { .kt:not(.kt--framed) .kt__market { grid-template-columns: repeat(auto-fit, minmax(0, 174px)); inline-size: 100%; } }
