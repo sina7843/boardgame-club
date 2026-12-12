@@ -12,7 +12,7 @@ test('interactive tutorial: buy, end turn, allies, outpost, scrap, final strike'
   const p = await player(browser, info.project.use.viewport ?? null, 'نوآموز');
   await p.goto('/games/star-realms');
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
-  const game = p.locator('.sr');
+  const game = p.locator('.sr[data-seq]');
   // Steps the renderer highlights use .sr-hint; buy, end turn and scrap use their own controls.
   const clicks = [
     game.locator('.sr-hint'),
@@ -35,7 +35,7 @@ test('interactive tutorial: buy, end turn, allies, outpost, scrap, final strike'
 });
 
 async function turn(p: Page, n: number): Promise<boolean> {
-  const game = p.locator('.sr');
+  const game = p.locator('.sr[data-seq]');
   const end = p.locator('.sr-bar, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت' });
   const drop = game.locator('.sr-hand .sr-pick--drop:not([disabled])');
   if (await drop.count()) { await drop.first().click(); return true; }
@@ -70,9 +70,9 @@ test('two players play «نبرد ستاره‌ها» to the result', async ({ b
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      const before = await p.locator('.sr').getAttribute('data-seq');
+      const before = await p.locator('.sr[data-seq]').getAttribute('data-seq');
       if (!(await turn(p, n))) continue;
-      await expect.poll(() => p.locator('.sr').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
+      await expect.poll(() => p.locator('.sr[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
       if (n === 2 || n === 30) for (const [i, q] of pages.entries()) await q.screenshot({ path: shot(info.project.name, `${n === 2 ? 'draft' : 'mid'}-${i}`), fullPage: true });
       acted = true;
       break;

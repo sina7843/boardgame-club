@@ -29,7 +29,7 @@ test('interactive tutorial: roll, sum, buy', async ({ browser }, info) => {
 });
 
 async function turn(p: Page): Promise<boolean> {
-  const game = p.locator('.sb');
+  const game = p.locator('.sb[data-seq]');
   const roll = p.locator('.sb, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'ریختن تاس‌ها' });
   if (await roll.count()) { await roll.click(); return true; }
   const choose = p.locator('.sb-console, .tbl-dock, .tbl-barslot').getByRole('button', { name: /^بخش/ }); // dock buttons render in the frame
@@ -60,9 +60,9 @@ test('three players play to the result', async ({ browser }, info) => {
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      const before = await p.locator('.sb').getAttribute('data-seq');
+      const before = await p.locator('.sb[data-seq]').getAttribute('data-seq');
       if (!(await turn(p))) continue;
-      await expect.poll(() => p.locator('.sb').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
+      await expect.poll(() => p.locator('.sb[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
       if (n === 40) for (const [i, q] of pages.entries()) await q.screenshot({ path: shot(info.project.name, `mid-${i}`), fullPage: true });
       acted = true;
       break;

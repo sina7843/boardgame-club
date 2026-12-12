@@ -54,7 +54,7 @@ function preview(v: JaipurView, q: Record<string, unknown> | null | undefined, m
     herds[me] = herds[me]! - give.filter((c) => c === 'camel').length;
     return { ...v, herds, market: [...without(v.market, take), ...give], hand: sorted([...without(v.hand, give.filter((c) => c !== 'camel') as Good[]), ...take]) };
   }
-  if (q.type === 'sell') return { ...v, hand: without(v.hand, Array<Good>(q.count as number).fill(q.good as Good)), discardTop: q.good as Good, discardCount: v.discardCount + (q.count as number) };
+  if (q.type === 'sell') return { ...v, hand: without(v.hand, Array<Good>(q.count as number).fill(q.good as Good)), discardTop: q.good as Good, discardCount: (v.discardCount ?? 0) + (q.count as number) };
   return v;
 }
 
@@ -160,9 +160,9 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
             ))}
           </div>
           {/* J5 D6: the face-up discard pile beside the deck; an empty dashed slot keeps the deck in place */}
-          <span className="jp__discard" data-flip-anchor="discard" aria-label={`دورریخته: ${fa(view.discardCount)} کارت`}>
+          <span className="jp__discard" data-flip-anchor="discard" aria-label={`دورریخته: ${fa(view.discardCount ?? 0)} کارت`}>
             {view.discardTop ? <GoodCard c={view.discardTop} peek /> : <span className="jp-card jp-card--md jp__discard-empty" aria-hidden="true" />}
-            <span>دورریخته: {fa(view.discardCount)}</span>
+            <span>دورریخته: {fa(view.discardCount ?? 0)}</span>
           </span>
           <span className="jp__deck" data-flip-anchor="deck"><img src={deckBack} alt="" draggable={false} /><T t={terms.deck} />: {fa(view.deckCount)}</span>
         </section>

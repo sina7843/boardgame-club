@@ -29,7 +29,7 @@ test('interactive tutorial: draft conditions, follow suit, communicate, rocket, 
 });
 
 async function turn(p: Page): Promise<boolean> {
-  const game = p.locator('.cw');
+  const game = p.locator('.cw[data-seq]');
   const task = game.locator('button.cw-task--can');
   if (await task.count()) { await task.first().click(); return true; }
   const card = game.locator('.cw-hand .cw-pick--can:not([disabled])');
@@ -55,9 +55,9 @@ test('three players fly a mission to the result', async ({ browser }, info) => {
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      const before = await p.locator('.cw').getAttribute('data-seq');
+      const before = await p.locator('.cw[data-seq]').getAttribute('data-seq');
       if (!(await turn(p))) continue;
-      await expect.poll(() => p.locator('.cw').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
+      await expect.poll(() => p.locator('.cw[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
       if (n === 4) for (const [i, q] of pages.entries()) await q.screenshot({ path: shot(info.project.name, `mid-${i}`), fullPage: true });
       acted = true;
       break;

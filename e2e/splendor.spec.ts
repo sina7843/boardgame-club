@@ -80,10 +80,10 @@ test('three players play «گوهرفروش» to the result', async ({ browser }
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      if ((await p.locator('.sp').getAttribute('data-phase')) === 'end') continue;
-      const before = await p.locator('.sp').getAttribute('data-seq');
+      if ((await p.locator('.sp[data-seq]').getAttribute('data-phase')) === 'end') continue;
+      const before = await p.locator('.sp[data-seq]').getAttribute('data-seq');
       if (!(await turn(p, n))) continue;
-      await expect.poll(() => p.locator('.sp').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
+      await expect.poll(() => p.locator('.sp[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
       if (n === 30) for (const [i, q] of pages.entries()) await q.screenshot({ path: shot(info.project.name, `mid-${i}`), fullPage: true });
       acted = true;
       break;
