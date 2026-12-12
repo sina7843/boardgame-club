@@ -102,3 +102,15 @@ Test change: `e2e/ark-nova.spec.ts` «back before confirm» looks for the played
 Rows (CODE-CHANGES H4): #6/#9 the action bar in `BarSlot` (static, one line); #7 the status may ellipsize (`data-clip-ok`, full text in `title`); #8 free conversions behind «تبدیل‌ها ▾» (native `<details>` popover, open in place on phones); #10 desktop = BGA's three tabs; #11 the research + map row fits the first screen, never under BGA's width (`--gp-top` = the real bottom of the sticky bar, measured); #12 map box without scroll at zoom 1 (map 97 %), zoomed it pans with `data-scroll-ok`; a quarter hex of margin keeps edge pieces on the board; #13 zoom buttons in a row; #15/#16/#17 board gaps, booster column 9 %, owned tiles ≥ 98, scoring 1 : 1, boosters 4 per row at BGA width, federation tokens 80; #18 tips are `HoverLayer` portals after 300 ms (the hidden source span stays for the phone zoom dock); #19 research and scoring boards eager; #20 shared 899 breakpoint; #21 phone map opens whole (zoom 1); #22 phone action stack fixed at the foot with its height reserved (`useDockHeight`); #23 phone chips in two columns; #24 tablet shows the shell rail (chips hide); #25 one faction board per row under 1880. Every board carries `data-fit-board` (my own faction board only) and is capped to the screen under the bar. #1–#5 were H0.
 
 Not done: #14 `RoundStrip` (read-only round strip): the scoring tab already shows the round tiles; left for the visual QA.
+
+---
+
+# H5 brass: verdict
+
+**PASS: 9/9 at all six sizes** (tutorial table; phone/tablet tabs map · hand · mat · players).
+
+| 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 (4 tabs) | 390×844 (4 tabs) |
+|---|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 |
+
+Rows (CODE-CHANGES H5): #6/#11 desktop bar in `BarSlot` as one non-wrapping row «نوبت شماست ⟂ اقدام n از m», the rule sentence behind an (i) `Tooltip`, costs / turn text / the other six actions give way by the bar's own width (`@container`, not a breakpoint, F5); the waiting bar too; the shortfall bar stays an in-flow card; #7 the chosen action's steps, targets, sources, Gloucester and sum are an «اقدام انتخاب‌شده» card in the map's left margin (no inner scroll); #8/#14/#15 map zone = [my mat overview | board 62 % of the column, square, capped to the screen under the sticky bar | era plate, zoom, link-cost card, action card]; new `LinkCostCard` (canal £3 · rail £5 + coal · two rails £15 + 2 coal + beer, current era lit, wild piles) and `MatOverview` (next tile per industry, «صفحهٔ کامل» opens the mat); #9 map first, hand row under it; #10 board tip = `HoverLayer` at the tip point (the in-board copy stays for touch); #12 target list never scrolls; #13 hand cards 160, wrapping; #16 phone zoom buttons are a row above the board; #17 phone board full width, cards 160, status texts wrap; #18 the check mark lets the tap through. #1–#5 were H0. The فا/EN toggle left the bar and lives in the player aid on desktop too (it was already there on phones).

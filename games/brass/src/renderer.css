@@ -46,8 +46,8 @@
 .br-zone__head small{color:var(--felt-muted);font-size:12.5px}
 
 /* hand (§9): publisher card art; legal = amber dashed ring, picked = raised + solid ring, none = no ring (never faded) */
-.br-hand{display:flex;flex-wrap:nowrap;gap:var(--space-2);justify-content:center;align-items:flex-end;padding-block-start:var(--space-3)}
-.br-card{position:relative;display:block;margin:0;padding:0;border:0;background:none;border-radius:7px;cursor:pointer;inline-size:auto;flex:1 1 0;min-inline-size:0;max-inline-size:118px;transition:transform var(--dur-base) var(--ease-out)}
+.br-hand{display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center;align-items:flex-end;padding-block-start:var(--space-3)}
+.br-card{position:relative;display:block;margin:0;padding:0;border:0;background:none;border-radius:7px;cursor:pointer;inline-size:160px;flex:0 0 160px;min-inline-size:0;transition:transform var(--dur-base) var(--ease-out)}
 .br-card>img{display:block;inline-size:100%;block-size:auto;border-radius:7px;filter:var(--br-piece)}
 .br-card[data-pick="selectable"]>img{outline:2.5px dashed var(--pick);outline-offset:3px}
 .br-card[data-pick="picked"]{transform:translateY(-10px)}
@@ -95,8 +95,12 @@
 .br-mbtn[aria-pressed="true"]{outline-style:solid;outline-width:3.5px}
 .br-slot:focus-visible,.br-linkbtn:focus-visible,.br-mbtn:focus-visible{outline-color:var(--focus-on-felt)}
 @media (pointer:coarse){.br-slot,.br-mbtn{min-inline-size:44px;min-block-size:44px}}
-.br-tip{position:absolute;z-index:calc(var(--z-felt) + 2);display:grid;inline-size:max-content;max-inline-size:250px;padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;line-height:1.55;box-shadow:var(--shadow-float);pointer-events:none}
-.br-tip b{color:var(--heading);font-weight:900}
+.br-boardtip{position:absolute;z-index:calc(var(--z-felt) + 2);display:grid;inline-size:max-content;max-inline-size:250px;padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;line-height:1.55;box-shadow:var(--shadow-float);pointer-events:none}
+.br-boardtip b,.br-tiplayer b{color:var(--heading);font-weight:900}
+/* H5 #10: on a mouse the tip is the HoverLayer copy; the in-board one stays for touch */
+@media (pointer:fine){.br-boardtip{display:none}}
+.br-tiplayer{display:grid;inline-size:max-content;max-inline-size:250px;padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-family:var(--font-fa);font-size:13px;line-height:1.55;box-shadow:var(--shadow-float)}
+.br-tipanchor{inline-size:1px;block-size:1px;pointer-events:none}
 
 /* tutorial / hint ring (shared amber pick ring) */
 .br .br-hint{animation:br-pulse 1.2s var(--ease-out) infinite;outline:3px solid var(--pick);outline-offset:2px}
@@ -246,7 +250,7 @@
 }
 
 /* picked-card check (DS Icon "check") */
-.br-check{position:absolute;inset-block-start:-9px;inset-inline-end:-9px;z-index:calc(var(--z-felt) + 1);display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;background:var(--pick);color:#1E2328}
+.br-check{pointer-events:none;position:absolute;inset-block-start:-9px;inset-inline-end:-9px;z-index:calc(var(--z-felt) + 1);display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;background:var(--pick);color:#1E2328}
 
 /* era-end sequence (§18, B5): stage list, per-player gains, points on the board, level-I tiles fading out */
 .br-eraseq{display:grid;gap:var(--space-2);padding:var(--space-3)}
@@ -263,7 +267,7 @@
 @media (prefers-reduced-motion:reduce){.br-pts,.br-tile.is-leaving{animation:none}}
 
 /* long target lists scroll inside the sticky bar, so the bar never covers the hand */
-.br-bar .br-targets{max-block-size:min(30dvh,220px);overflow:auto}
+.br-bar .br-targets{max-block-size:none;overflow:visible}
 
 /* rail card pieces (shell PlayerCard): counts, VP coin, portrait, discard badge */
 .br-box small{white-space:nowrap}
@@ -326,7 +330,7 @@
 .br-clock:empty{display:none}
 .br-hdisc .br-disc{inline-size:38px;display:block}
 .br-mapwrap{position:relative}
-.br-zoomfloat{position:absolute;inset-block-start:var(--space-2);inset-inline-end:var(--space-2);z-index:calc(var(--z-felt) + 3);display:grid;gap:var(--space-2)}
+.br-zoomfloat{display:flex;justify-content:flex-end;gap:var(--space-2);margin-block-end:var(--space-2)}
 .br-zoomfloat .bgv-btn{min-inline-size:44px;min-block-size:44px}
 .br-status{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;color:var(--felt-ink);font-size:13px}
 .br-status__info{display:inline-flex;align-items:center;flex-wrap:wrap;gap:var(--space-1)}
@@ -358,3 +362,55 @@
 .br-aiddialog__head{gap:var(--space-2)}
 .br-aiddialog__head .br-lang{margin-inline-start:auto}
 @media (max-width:899px){.br-dock{position:static}}
+
+/* ---------- BGA structure (design/fit H5, GLOBAL-SPEC v3.2) ---------- */
+/* H5 #6 #11: the bar inside the table's top bar: one non-wrapping row; costs and the turn text give way when it is tight */
+.br-barwrap{display:flex;flex:1 1 auto;min-inline-size:0;container-type:inline-size}
+.br-bar--top{position:static;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;inline-size:100%;max-block-size:none;overflow:visible;padding:0;background:none;box-shadow:none;border-radius:0}
+.br-bar--top>.br-bar__text{flex:0 1 auto;min-inline-size:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.br-bar--top>.br-kinds{display:flex;flex:0 1 auto;flex-wrap:nowrap;gap:4px}
+.br-bar--top .bgv-btn{flex:none;white-space:nowrap;padding-inline:8px}
+@container (max-width:1100px){
+  .br-bar--top .br-pill{display:none}
+  .br-bar--top:has(.br-kinds [aria-pressed="true"]) .br-kinds .bgv-btn:not([aria-pressed="true"]){display:none}
+  .br-bar--top:not(.is-waiting)>.br-bar__text{display:none}
+}
+.br-sidecard{display:grid;gap:6px;padding:var(--space-3);border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-card);font-size:13.5px;line-height:1.5}
+.br-sidecard h3{margin:0;font-size:14px;font-weight:900;color:var(--heading)}
+.br-lk{display:flex;align-items:center;gap:6px;margin:0;padding:3px 6px;border-radius:var(--radius-sm);opacity:.6}
+.br-lk.is-on{opacity:1}
+.br-lk>img{inline-size:28px;block-size:auto}
+.br-lk b{display:inline-flex;align-items:center;gap:3px;margin-inline-start:auto;font-weight:900}
+.br-lk b img{block-size:18px;inline-size:auto}
+.br-matov ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin:0;padding:0;list-style:none}
+.br-matov li{display:grid;justify-items:center;gap:3px;text-align:center}
+.br-matov li img{inline-size:min(72px,100%);block-size:auto;border-radius:4px}
+.br-matov li small{font-size:12px;line-height:1.35}
+@media (min-width:900px){
+  /* H5 #8 #14 #15: [my mat overview | board 62% of the column, square | era plate, zoom, link costs, chosen action] */
+  .br-main{container-type:inline-size;gap:12px}
+  .br-mapzone{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:12px;padding:12px}
+  .br-mapzone>.br-margin--mat{grid-column:1;grid-row:1}
+  .br-mapzone>.br-mapwrap{grid-column:2;grid-row:1;inline-size:min(62cqi,calc(100dvh - 2 * var(--gamebar-h) - 56px))} /* whole board under the sticky bar */
+  .br-mapzone>.br-margin--tools{grid-column:3;grid-row:1}
+  .br-mapzone .br-mapbox{inline-size:100%;block-size:auto;aspect-ratio:1}
+  .br-mapzone>.br-mapinfo{grid-column:1/-1;grid-row:2;justify-self:center}
+  .br-margin{display:flex;flex-direction:column;gap:10px;min-inline-size:0}
+  .br-margin .br-maptools{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
+  .br-margin .br-eraplate{order:-1;display:grid;gap:8px;block-size:auto;padding:10px 12px;border-radius:var(--radius-md)}
+  .br-margin .br-eraplate>*{display:flex;align-items:center;gap:6px}
+  .br-margin :is(.br-maptools__zoom,.br-maptools__end){margin:0;flex-wrap:wrap}
+  .br-actcard .br-targets{max-block-size:none;overflow:visible}
+}
+@media (max-width:899px){
+  /* H5 #17: the board is the full tab width; hand cards 160 in a wrapping row; texts wrap; the dock never scrolls inside */
+  .br-zone.br-mapzone{padding:4px}
+  .br-hand{display:flex;flex-wrap:wrap;justify-content:center}
+  .br-hand .br-card{inline-size:160px;flex:0 0 160px}
+  .br-dock .br-targets{max-block-size:none;overflow:visible}
+  .br-status,.br-bar__text,.br-bar__hint{white-space:normal}
+  /* status texts wrap: the info and the turn pill take their own lines instead of being cut */
+  .br-status{flex-wrap:wrap;overflow:visible}
+  .br-status__info{flex-wrap:wrap;overflow:visible;white-space:normal}
+  .br-status .br-clock{flex:0 0 auto}
+}
