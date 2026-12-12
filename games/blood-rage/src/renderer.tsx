@@ -4,7 +4,8 @@
 // «ثبت». The renderer computes no rules: targets, costs and effects come from `legalActions` (ENGINE.md §9).
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { RailSlot, getTermsLang, useTermsLang, type GameAction, type GameRendererProps } from '@bg/ui';
+import { BarSlot, HoverLayer, MenuSlot, RailSlot, getTermsLang, useDockHeight, useIsPhone, useTermsLang, type GameAction, type GameRendererProps } from '@bg/ui';
+import { Button as DsButton, Tooltip } from '@bg/ui/bgv';
 import { swapTerms } from './terms.ts';
 import IDS from './content/content-id-map.json' with { type: 'json' };
 import { CARD_BY_NUM, CLANS, FJORDS as C_FJORDS, MAP_SIZE, PROVINCES as C_PROV, SLOTS, ART_OF_DEF, RAGNAROK_GLORY } from './content/index.ts';
@@ -48,19 +49,6 @@ function usePageTheme(): 'light' | 'dark' {
     return () => o.disconnect();
   }, []);
   return theme;
-}
-/** Phone layout (layout.json `squareMap` ≤760): action sheet, auto-zoom. */
-function usePhone(): boolean {
-  const [phone, setPhone] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(max-width: 760px)');
-    const f = () => setPhone(mq.matches);
-    f();
-    mq.addEventListener('change', f);
-    return () => mq.removeEventListener('change', f);
-  }, []);
-  return phone;
 }
 
 // ---------- art lookups (content-id-map.json) ----------
@@ -146,7 +134,10 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
   }, []);
   useEffect(() => { setNudge(null); }, [mode]);
   LANG = lang;
-  const phone = usePhone();
+  const phone = useIsPhone(); // SH13: the shared 899 breakpoint
+  const [view, setView] = useState<'map' | 'sheets'>('map');
+  const [barEl, setBarEl] = useState<HTMLElement | null>(null);
+  useDockHeight(phone ? barEl : null);
   const boxRef = useRef<HTMLElement>(null);
   const seenBattles = useRef(v.battles.length);
   const lastDoom = v.log.filter((e) => e.e === 'ragnarok').at(-1)?.n ?? 0;
@@ -459,14 +450,14 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
   const battleProv = v.battle?.province ?? null;
   const lastBattle: BattleRecordView | null = v.battles.length ? v.battles[v.battles.length - 1]! : null;
 
-  const mapBox = (
-    <section ref={boxRef} className={`bdr-mapbox${zoom > 1 ? ' is-zoomed' : ''}`} dir="ltr" aria-label={t('نقشه', 'Map')} id="bdr-map"
+  const mapBox = () => (
+    <section ref={boxRef} className={`bdr-mapbox${zoom > 1 ? ' is-zoomed' : ''}`} data-view={view} dir="ltr" aria-label={t('نقشه', 'Map')} id="bdr-map"
       style={{ backgroundImage: `url(${art('backgrounds/sea-background.webp')})`, '--zoom': zoom } as CSSProperties}>
       <img src={art('branding/blood-rage-logo.webp')} className="bdr-mapbox__logo" alt="Blood Rage" />
       <div className="bdr-pager" dir="rtl">
         <button className="bdr-agebadge" type="button" data-open="ages" aria-label={S('مسیر عصرها')} onClick={() => setOpen('ages')}>{`${t('عصر', 'Age')} ${fa(v.age)}`}</button>
-        <button className="bgv-btn bgv-btn--icon bgv-btn--secondary bdr-mapbtn" type="button" aria-label={S('بخش قبلی')} onClick={() => document.getElementById('bdr-map')?.scrollIntoView({ behavior: 'smooth' })}><img src={art('ui-icons/button-page-up.webp')} alt="" /></button>
-        <button className="bgv-btn bgv-btn--icon bgv-btn--secondary bdr-mapbtn" type="button" aria-label={S('بخش بعدی')} onClick={() => document.getElementById('bdr-sheets')?.scrollIntoView({ behavior: 'smooth' })}><img src={art('ui-icons/button-page-down.webp')} alt="" /></button>
+        <button className="bgv-btn bgv-btn--icon bgv-btn--secondary bdr-mapbtn" type="button" aria-label={t('نقشه', 'Map')} aria-pressed={view === 'map'} onClick={() => setView('map')}><img src={art('ui-icons/button-page-up.webp')} alt="" /></button>
+        <button className="bgv-btn bgv-btn--icon bgv-btn--secondary bdr-mapbtn" type="button" aria-label={t('صفحه‌های قبیله', 'Clan sheets')} aria-pressed={view === 'sheets'} onClick={() => setView('sheets')}><img src={art('ui-icons/button-page-down.webp')} alt="" /></button>
       </div>
       {lastBattle && <button className="bgv-btn bgv-btn--secondary bgv-btn--sm bdr-mapbox__battle" type="button" data-open="battle" dir="rtl" onClick={() => { setShownBattle(v.battles.length - 1); setOpen('battle'); }}>{`${t('آخرین نبرد', 'Last battle')}: ${provFa(lastBattle.province)}`}</button>}
       <div className="bdr-mapbox__tools">
@@ -517,6 +508,7 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
           return <button key={`p${r.p}`} type="button" className={`bdr-prov${r.on ? ' is-on' : ''}${hintCls(isExp)}`} style={pos(p.x, p.y + 70)} data-province={r.p} aria-pressed={r.on} aria-label={S(`${provFa(p.id)}، انتخاب استان`)} disabled={busy} onClick={r.onClick}>{provFa(p.id)}</button>;
         })}
       </div>
+      {view === 'sheets' && <div className="bdr-mapsheets" dir="rtl">{order.map((s) => sheet(v.seats[s]!, true))}</div>}
     </section>
   );
 
@@ -541,7 +533,7 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
   // ---------- clan sheets ----------
   const order = mySeat !== null ? [mySeat, ...v.seats.map((s) => s.seat).filter((s) => s !== mySeat)] : v.seats.map((s) => s.seat);
   const reserveTarget = mode?.k === 'invade' ? new Set(of('invade').map((h) => h.figure as string)) : null;
-  const sheet = (s: SeatView) => {
+  const sheet = (s: SeatView, fit = false) => {
     const slug = SLUG(s.clan);
     const sh = IDS.clanSheet[slug as keyof typeof IDS.clanSheet];
     const mine = s.seat === mySeat;
@@ -563,12 +555,12 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
         : <div key={key} className="bdr-slot" data-slot-kind={kindAttr} data-card={num ?? undefined}>{content}</div>;
     };
     return (
-      <article key={s.seat} className={`bgv-felt bdr-sheet${mine ? ' is-me' : ''}`} style={cc(s.clan)} data-seat={s.seat} data-flip-anchor={`sheet-${s.seat}`}>
+      <article key={s.seat} className={`bgv-felt bdr-sheet${mine ? ' is-me' : ''}`} style={cc(s.clan)} data-seat={fit ? undefined : s.seat} data-flip-anchor={fit ? undefined : `sheet-${s.seat}`}>
         <h3 className="bdr-sheet__name" style={ink(s.clan)}><bdi>{name(s.seat)}</bdi></h3>
-        <div className="bdr-sheet__btns">
+        {!fit && <div className="bdr-sheet__btns">
           <button className="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open={`reserve-${s.seat}`} onClick={() => setOpen(`reserve-${s.seat}`)}>{`${t('ذخیره', 'Reserve')}:\u00A0${fa(s.reserve)}`}</button>
           <button className="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open={`quests-${s.seat}`} onClick={() => setOpen(`quests-${s.seat}`)}>{`${t('مأموریت‌ها', 'Quests')}:\u00A0${fa(s.questCount)}`}</button>
-        </div>
+        </div>}
         <div className="bdr-slots" dir="ltr">
           {cell('clanCard', 'clan-card', null, sh.clanCard)}
           {cell('leader', 'leader', s.upgrades.leader, sh.leader, 'leader')}
@@ -607,10 +599,18 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
       <ol className="bgv-log">{v.log.slice(-30).reverse().map((e, i) => <li key={i} className={`bgv-log__item${i === 0 ? ' is-new' : ''}`}>{e.seat >= 0 && v.seats[e.seat] && <b style={ink(v.seats[e.seat]!.clan)}><bdi>{name(e.seat)}</bdi></b>} {logText(e)}</li>)}</ol>
     </section>
   );
+  const bar = (
+    <section ref={setBarEl} className={`bdr-bar${waiting ? ' is-waiting' : ''}`} data-theme={theme} aria-label={t('نوار وضعیت', 'Status bar')} aria-live="polite">
+      <div className="bdr-bar__row"><p className="bdr-bar__text">{text}</p>{buttons}
+        {!phone && !nudge && note && <Tooltip content={note} placement="bottom" trigger={<DsButton variant="ghost" size="sm" icon="info" iconOnly aria-label={typeof note === 'string' ? note : t('توضیح', 'Details')} />} />}
+        {!phone && <span className="bdr-bar__clock" data-shell-clock="" />}</div>
+      {nudge ? <p className="bdr-bar__note is-nudge" role="alert">{nudge}</p> : phone && note && <p className="bdr-bar__note">{note}</p>}
+    </section>
+  );
   const dialog = renderDialog(open, v, mySeat, name, shownBattle, () => setOpen(null), (i) => { setShownBattle(i); setOpen('battle'); });
 
   return (
-    <div className="bdr-wrap" ref={wrapRef}>
+    <div className={`bdr-wrap${phone ? ' is-phone' : ''}`} ref={wrapRef}>
     <div className={`bdr bdr-table${inShell ? ' is-shell' : ''}`} dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang} data-age={v.age} data-phase={v.phase} data-tab={tab} data-seq={v.seq}>
       <div className="bdr-main">
         <div className="bdr-chips" role="list" aria-label={t('بازیکنان به ترتیب نوبت', 'Players in turn order')}>
@@ -627,37 +627,47 @@ export default function BloodRageRenderer({ view: v, legalActions, mySeat, seatN
           })}
         </div>
         {phone && <div className="bdr-turnrow"><span className="bdr-bar__clock" data-shell-clock="" /><span className="bdr-agechip">{`${t('عصر', 'Age')} ${fa(v.age)}`}</span></div>}
-        <div className="bdr-top">
+        {phone && <div className="bdr-top">
           <nav className="bdr-tabs" role="tablist" aria-label={t('بخش‌های میز', 'Table sections')}>
             {([['map', t('نقشه', 'Map')], ['hand', `${t('دست', 'Hand')} ${v.me ? fa(v.me.hand.length) : ''}`], ['clan', t('قبیلهٔ من', 'My clan')], ['players', t('بازیکنان', 'Players')]] as [typeof tab, string][]).map(([k, l]) =>
               <button key={k} type="button" role="tab" className="bdr-tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
           </nav>
-          <div className="bdr-lang" data-theme={theme} role="group" aria-label={t('زبان بازی', 'Game language')}>
-            <button type="button" aria-pressed={lang === 'fa'} onClick={() => switchLang('fa')}>{S('فا')}</button>
-            <button type="button" aria-pressed={lang === 'en'} onClick={() => switchLang('en')}>EN</button>
+        </div>}
+        {/* H2 #5: فا/EN lives in the table's ⋮ sheet (inline outside the table page) */}
+        <MenuSlot>
+          <div className="bdr bdr-langrow" dir="rtl">
+            <span>{S('زبان بازی')}</span>
+            <div className="bdr-lang" data-theme={theme} role="group" aria-label={t('زبان بازی', 'Game language')}>
+              <button type="button" aria-pressed={lang === 'fa'} onClick={() => switchLang('fa')}>{S('فا')}</button>
+              <button type="button" aria-pressed={lang === 'en'} onClick={() => switchLang('en')}>EN</button>
+            </div>
           </div>
-        </div>
-        <section className={`bdr-bar${waiting ? ' is-waiting' : ''}`} data-theme={theme} aria-label={t('نوار وضعیت', 'Status bar')} aria-live="polite">
-          <div className="bdr-bar__row"><p className="bdr-bar__text">{text}</p>{buttons}{!phone && <span className="bdr-bar__clock" data-shell-clock="" />}</div>
-          {nudge ? <p className="bdr-bar__note is-nudge" role="alert">{nudge}</p> : note && <p className="bdr-bar__note">{note}</p>}
-        </section>
+        </MenuSlot>
+        {phone ? bar : <BarSlot><div className="bdr bdr-barwrap" dir={lang === 'en' ? 'ltr' : 'rtl'} lang={lang} data-theme={theme}>{bar}</div></BarSlot>}
         {v.final && <FinalTable v={v} name={name} />}
-        {mapBox}
-        {draftPack.length > 0 && (
-          <section className="bgv-felt bdr-zone bdr-draftzone" aria-label={t('یک کارت نگه دارید', 'Keep a card')}>
-            <h2 className="bdr-ztitle">{draftNeed === 2 ? t('دو کارت نگه دارید', 'Keep two cards') : t('یک کارت نگه دارید', 'Keep a card')}</h2>
-            <p className="bdr-zsub">{t('دستهٔ رسیده؛ بقیه به نفر چپ می‌رود', 'The rest goes to the next player clockwise')}</p>
-            <div className="bdr-hand">{draftPack.map((c) => cardBtn(c, handPick.get(c)))}</div>
-          </section>
-        )}
-        {v.me && (
-          <section className="bgv-felt bdr-zone bdr-handzone" aria-label={S('دست من')}>
-            <h2 className="bdr-ztitle">{t('دست من', 'My hand')}</h2>
-            {v.me.hand.length === 0 && <p className="bdr-zsub">{S('دست خالی است.')}</p>}
-            <div className="bdr-hand">{v.me.hand.map((c) => cardBtn(c, kind === 'draftPick' ? undefined : handPick.get(c), discarding && !handPick.get(c)?.on))}</div>
-            {v.me.quests.length > 0 && <><p className="bdr-zsub">{S('مأموریت‌های متعهدشده')}</p><div className="bdr-hand">{v.me.quests.map((c) => cardBtn(c, undefined))}</div></>}
-          </section>
-        )}
+        {mapBox()}
+        <div className="bdr-cards">
+          {draftPack.length > 0 && (
+            <section className="bgv-felt bdr-zone bdr-draftzone" aria-label={t('یک کارت نگه دارید', 'Keep a card')}>
+              <h2 className="bdr-ztitle">{draftNeed === 2 ? t('دو کارت نگه دارید', 'Keep two cards') : t('یک کارت نگه دارید', 'Keep a card')}</h2>
+              <p className="bdr-zsub">{t('دستهٔ رسیده؛ بقیه به نفر چپ می‌رود', 'The rest goes to the next player clockwise')}</p>
+              <div className="bdr-hand">{draftPack.map((c) => cardBtn(c, handPick.get(c)))}</div>
+            </section>
+          )}
+          {v.me && (
+            <section className="bgv-felt bdr-zone bdr-handzone" aria-label={S('دست من')}>
+              <h2 className="bdr-ztitle">{t('دست من', 'My hand')}</h2>
+              {v.me.hand.length === 0 && <p className="bdr-zsub">{S('دست خالی است.')}</p>}
+              <div className="bdr-hand">{v.me.hand.map((c) => cardBtn(c, kind === 'draftPick' ? undefined : handPick.get(c), discarding && !handPick.get(c)?.on))}</div>
+              {v.me.quests.length > 0 && <><p className="bdr-zsub">{S('مأموریت‌های متعهدشده')}</p><div className="bdr-hand">{v.me.quests.map((c) => cardBtn(c, undefined))}</div></>}
+            </section>
+          )}
+          {!phone && me && mySeat !== null && <div className="bdr-cards__mine">
+            <button className="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open={`reserve-${mySeat}`} onClick={() => setOpen(`reserve-${mySeat}`)}>{`${t('ذخیره', 'Reserve')}:\u00A0${fa(me.reserve)}`}</button>
+            <button className="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open={`quests-${mySeat}`} onClick={() => setOpen(`quests-${mySeat}`)}>{`${t('مأموریت‌ها', 'Quests')}:\u00A0${fa(me.questCount)}`}</button>
+            <button className="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" aria-pressed={view === 'sheets'} onClick={() => setView((x) => (x === 'sheets' ? 'map' : 'sheets'))}>{t('صفحه‌های قبیله', 'Clan sheets')}</button>
+          </div>}
+        </div>
         <section className="bdr-sheetszone" aria-label={t('صفحه‌های قبیله', 'Clan sheets')} id="bdr-sheets">
           <div className="bdr-sheets">{order.map((s) => sheet(v.seats[s]!))}</div>
         </section>
@@ -740,17 +750,31 @@ const TRACK: Record<StatKey, number[]> = { rage: [6, 7, 8, 9, 12, 12], axe: [3, 
 
 function Tip({ c, age }: { c: number; age: number }) {
   useTermsLang();
+  // SH7 / H2 #8: the card preview is the shared HoverLayer (portal, above every bar); its trigger is the card or slot it sits in.
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger]);
   const card = CARD_BY_NUM[c];
   if (!card) return null;
   const TYPE_FA: Record<string, string> = { battle: S('نبرد'), quest: S('مأموریت'), clan: S('ارتقای قبیله'), leader: S('ارتقای سردار'), warrior: S('ارتقای جنگجو'), ship: S('ارتقای کشتی'), monster: S('هیولا') };
   const val = card.type === 'battle' ? (card.value < 0 ? S('قدرت: بالاترین کارت حریف') : S(`قدرت +${fa(card.value)}`)) : card.type === 'quest' ? S(`${fa(card.value)} افتخار`) : S(`هزینه ${fa(card.value)} خشم`);
   return (
-    <div className="bdr-tip" role="tooltip">
+    <>
+    <span ref={setAnchor} hidden />
+    <HoverLayer trigger={trigger} open={on} className="bdr bdr-tip">
       <img src={cardArt(c)} alt="" />
       <div><h3>{card.titleFa}<small dir="ltr">{card.titleEn}</small></h3>
         <p>{TYPE_FA[card.type] ?? card.type}<span className="bgv-sep" />{val}<span className="bgv-sep" />{S('عصر ')}{fa(age)}<span className="bgv-sep" />{fa(card.minPlayers)}{S('+ نفر')}</p>
         <p>{card.rulesFa}</p><p className="bdr-tip__en" dir="ltr">{card.rulesEn}</p></div>
-    </div>
+    </HoverLayer>
+    </>
   );
 }
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { type TournamentDetail, BOT_LEVEL_FA, BOT_STYLE_FA, clockClass, clockThresholds, cosmetic, EMOTE_BODY, QUICK_CHAT, parseAvatar, RATING_MODE_FA, type MessageItem, type PublicSummaryView, type TableSnapshot, type UserCard } from '@bg/contracts';
-import { BarSlotHost, DockSlotHost, FrameKindHost, RailSlotHost, useOnline, useToast, type FrameClockState, type TableFrame } from '@bg/ui';
+import { BarSlotHost, DockSlotHost, FrameKindHost, MenuSlotHost, RailSlotHost, useOnline, useToast, type FrameClockState, type TableFrame } from '@bg/ui';
 import {
   ActionDock, Avatar, CritBar, Badge, League, MoveLog, Spectators, Banner, Breadcrumbs, Button, Card, Connection, Dialog, Felt, FeltPlate, GameBar, Hud, Icon, ListItem, LobbySeat, PageHead,
   LoginSheet, ReadyCheck, Rematch, Result, Sheet, StateBlock, TableScreen, TextField, TurnPill, emojify,
@@ -565,11 +565,14 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
   // SH1: a BGA renderer's <BarSlot> (turn sentence + actions) sits in the middle of the game bar on desktop: one top bar.
   const [barNode, setBarNode] = useState<HTMLDivElement | null>(null);
   const toBar = useCallback((node: ReactNode) => (barNode ? createPortal(node, barNode) : node), [barNode]);
+  // H2 #5: a renderer's <MenuSlot> items (Blood Rage فا/EN) live in the ⋮ sheet; the sheet mounts only while open.
+  const [menuNode, setMenuNode] = useState<HTMLDivElement | null>(null);
+  const toMenu = useCallback((node: ReactNode) => (menuNode ? createPortal(node, menuNode) : null), [menuNode]);
   const [tutOpen, setTutOpen] = useState(false);
   // BGA tables put the shell's turn pill (with the clock) into their action bar: the renderer exposes `[data-shell-clock]`.
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [clockNode, setClockNode] = useState<Element | null>(null);
-  useLayoutEffect(() => { const n = confirmsInRenderer ? stageRef.current?.querySelector('[data-shell-clock]') ?? null : null; if (n !== clockNode) setClockNode(n); });
+  useLayoutEffect(() => { const n = confirmsInRenderer ? (gameRef.current ?? stageRef.current)?.querySelector('[data-shell-clock]') ?? null : null; /* the whole table: a BarSlot moves it into the top bar */ if (n !== clockNode) setClockNode(n); });
   // Game events for the table chat (DS SystemMessage lines), built from what this table view already receives:
   // public moves (games that publish them), the end of the game. Kept for this visit only.
   const [gameEvents, setGameEvents] = useState<ChatEvent[]>([]);
@@ -777,7 +780,7 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
           </> : undefined}
           stage={<div ref={stageRef} data-theme="dark" data-game={t.gameId} data-hud={g.summary ? 'on' : undefined} className={myTurn ? 'table-night tbl-stage tbl-stage--mine' : 'table-night tbl-stage'}>
             {Renderer
-              ? <BarSlotHost value={bga && notPhone ? toBar : null}><RailSlotHost value={notPhone ? toRail : null}><DockSlotHost value={g.tutorial ? null : toDock}><Renderer view={g.view as never} legalActions={g.legalActions} mySeat={t.mySeat} seatName={name} busy={busy} onAction={onAction} expected={g.tutorial?.expected ?? null} queued={s.queued?.cmd.action ?? s.pending?.action ?? null} sending={s.pending?.action ?? null} /></DockSlotHost></RailSlotHost></BarSlotHost>
+              ? <BarSlotHost value={bga && notPhone ? toBar : null}><MenuSlotHost value={bga ? toMenu : null}><RailSlotHost value={notPhone ? toRail : null}><DockSlotHost value={g.tutorial ? null : toDock}><Renderer view={g.view as never} legalActions={g.legalActions} mySeat={t.mySeat} seatName={name} busy={busy} onAction={onAction} expected={g.tutorial?.expected ?? null} queued={s.queued?.cmd.action ?? s.pending?.action ?? null} sending={s.pending?.action ?? null} /></DockSlotHost></RailSlotHost></MenuSlotHost></BarSlotHost>
               : <StateBlock kind="error" title="رابط این نسخه از بازی در دسترس نیست" text={<>این میز با نسخه <bdi dir="ltr">{t.clientBundleRef}</bdi> شروع شده است که در این نسخه از برنامه وجود ندارد.</>} />}
           </div>}>
           {finished && g.result && !hideResult && <div className="tbl-result-wrap"><ResultCard snap={snap} onHide={() => setHideResult(true)} onSnap={s.accept} /></div>}
@@ -842,6 +845,7 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
                 <span className="t-game-latin bgv-latin" lang="en" dir="ltr">{t.gameNameOriginal}</span>
                 <span className="tbl-info__meta">{(finished ? ['بازی تمام شد', COMPETITION_FA[t.competition]] : tableMeta(t)).map((m, i) => <span key={i}>{i > 0 && <span className="bgv-sep" />}{m}</span>)}</span>
               </div>}
+              {bga && <div className="tbl-menuslot" ref={setMenuNode} />}
               <Hud layout="rail" players={players} label="بازیکنان" />
               <Button variant="secondary" icon="book-open" block onClick={() => { setDrawer(false); setFullRules(true); }}>قوانین کامل بازی</Button>
               <Policies table={t} />

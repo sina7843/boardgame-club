@@ -49,3 +49,15 @@ export function BarSlot({ children }: { children: ReactNode }) {
   const toBar = useContext(BarCtx);
   return <>{toBar ? toBar(children) : children}</>;
 }
+
+/**
+ * Extra items for the table's ⋮ sheet (design/fit CODE-CHANGES H2 #5: Blood Rage's فا/EN toggle). The sheet exists only
+ * while open, so the host renders the content there or nowhere; without a host (other pages) it stays inline.
+ */
+const MenuCtx = createContext<((node: ReactNode) => ReactNode) | null>(null);
+export const MenuSlotHost = MenuCtx.Provider;
+
+export function MenuSlot({ children }: { children: ReactNode }) {
+  const toMenu = useContext(MenuCtx);
+  return <>{toMenu ? toMenu(children) : children}</>;
+}

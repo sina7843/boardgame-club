@@ -58,3 +58,19 @@ Rows (REPORT §6.2): C1 bar in `BarSlot`; C1b status short + (i) `Tooltip`; C1c 
 Also: shell top-bar row is `auto` (the bar was 2 px taller than `--gamebar-h` and overlapped the rail); `fit-audit.js` no longer treats the largest image as a board when the real board is only hidden on another tab.
 
 Regression: `e2e/terraforming-mars.spec.ts` 6/6 (360 + 1440; 1920/768 skipped by design). Known: at 1920 the bar wraps «پایان نوبت» to a second row; «بیشتر ▾» is an inline toggle, not a `--z-pop` menu.
+
+---
+
+# H2 blood-rage: verdict
+
+**PASS: 9/9 at all six sizes** (tutorial table; on the phone/tablet hand, clan and players tabs there is no board, so the spec skips the board checks there by its own rule).
+
+| 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 (map · hand · clan · players) | 390×844 (map · hand · clan · players) |
+|---|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 |
+
+Rows (CODE-CHANGES H2): #1/#2 map box 82dvh, board fills its height; #3 status row in `BarSlot`, the cost note behind an (i) `Tooltip`, the tutorial nudge as a plate under the bar; #5 فا/EN in the ⋮ sheet through a new shared `MenuSlot` (no `.bdr-top` row on desktop; meta/Latin under 1800 was H0); #6 one card row (draft + hand, 150 px, legends) with my reserve / quests / clan-sheets at its end; #7 pager = pressed toggle map ⇄ clan sheets fitted to the map box; #8 card tips = `HoverLayer`; #11 shared 899 breakpoint (`useIsPhone`; the phone tab CSS is keyed to `.is-phone`, not a 700 px container), so 768 gets the four tabs; #13 hand/draft 3 full columns (phone), 4 × 150 (tablet), clan sheet 3 / 5 × 150; #14 pieces on a selectable space let the tap through. #4 #9 #10 #12 were H0.
+
+Shell: the turn pill's `[data-shell-clock]` is looked up in the whole table (a `BarSlot` moves it into the top bar); without that the pill sat in its own row under the bar.
+
+Deviation (GLOBAL-SPEC wins): row 9 asked for a sticky rail whose log scrolls; GLOBAL-SPEC v3.2 SH4 (H0) keeps the panels whole and sticky only when they fit.
