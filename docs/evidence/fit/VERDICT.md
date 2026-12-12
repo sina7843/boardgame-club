@@ -140,3 +140,25 @@ Rows (CODE-CHANGES §3 گروه الف): every game's turn text and controls in 
 Shared (this stage): all group games join `BGA_LAYOUT` stage by stage (`FIT_GROUPS` in `renderers.tsx`); B1 ZoomBoard toolbar is a column at the board's left edge on BGA tables (`zoom.css`); on BGA tables `DockSlot` content goes into the top bar on desktop and stays inline on phones (`Table.tsx`; the shell dock is hidden there, so 33 group games would have lost their action buttons).
 
 Skipped: asset rows (A0); BG6 needs cube-4…64 art that is not in the repo; ON4 needs the 9 card faces (not in the repo). Tak/line-three board caps leave room for the sticky bar when centred; line-three carries `data-fit-board`.
+
+---
+
+# G2 group B (dice and race games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| amlak | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| battleship | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| camel-up | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| ludo | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| risk | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| snakes-ladders | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| yahtzee | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (گروه ب): Ludo L1–L4, Snakes & Ladders S1–S6, Yahtzee Y1–Y4/Y6/Y7 (one score table, rule caption in `HoverLayer`), Battleship B1–B6 (one paper sheet), Camel Up C1–C6, Risk R1–R6 (cards), Amlak A1–A7. The turn sentence is back in the top bar (`BarSlot` + `TurnIndicator`) where the rows dropped it (GLOBAL-SPEC §0.5).
+
+Fixes found by the run: the old phone «bleed» rules (`+24px` / `-12px`) pushed boards off screen now that the BGA shell is edge to edge (SH9); Yahtzee's sheet no longer scrolls, so its label column is no longer sticky; `data-fit-board` on Battleship (enemy chart, my chart while placing) and the Yahtzee dice table.
+
+Open (leader): Y5 / R2 asked for 2 px gutters «or accept»; the shell's SH9 8 px stands. Skipped: asset rows; L5/L6 (optional); S7, R6 armies and A6 pawns (SVG pieces have no HTML trigger for `HoverLayer`).

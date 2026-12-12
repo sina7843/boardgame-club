@@ -162,6 +162,7 @@ const HEAVY = ['gaia-project', 'terraforming-mars', 'brass', 'ark-nova', 'blood-
 /** Group stages of design/fit (CODE-CHANGES §0): each stage moves its games onto the BGA shell. */
 const FIT_GROUPS: Record<string, string[]> = {
   G1: ['abalone', 'backgammon', 'checkers', 'go', 'hive', 'line-three', 'onitama', 'othello', 'quoridor', 'santorini', 'tak'],
+  G2: ['amlak', 'battleship', 'camel-up', 'ludo', 'risk', 'snakes-ladders', 'yahtzee'],
 };
 export const BGA_LAYOUT = new Set([...HEAVY, ...Object.values(FIT_GROUPS).flat()].map((g) => `${g}@1.0.0`));
 /** Games that draw their own table frame (design/games/chess): the shell passes `frame` and keeps only the game bar and chat. */

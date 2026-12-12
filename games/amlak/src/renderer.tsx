@@ -1,9 +1,9 @@
 // «املاک» renderer: square board (vector, literal coordinates), tokens, ownership, buildings; a decision panel driven by
 // the phase; property management, trade composer and responder; players and log. All state shown is public.
 import './renderer.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Icon, RailSlot, T, TurnIndicator, ZoomBoard, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
-import { AmlakBoard, Landmarks, SEAT_COLORS, Token } from './board-art.tsx';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Button, Icon, RailSlot, T, HoverLayer, ZoomBoard, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { AmlakBoard, Landmarks } from './board-art.tsx';
 import { BOARD, BAIL, GROUP_COLOR, GROUP_FA, STATION_RENT, cardById, priceOf } from './board.ts';
 import { sqName as sqn, terms } from './terms.ts';
 import { unmortgageCost, type AmlakView, type LogEntry, type TradeSide } from './rules.ts';
@@ -268,7 +268,6 @@ export default function AmlakRenderer({ view: real, legalActions, mySeat, seatNa
   return (
     <div className="am" ref={root}>
       <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
       <div className="am-main">
         <div className="am-boardcol">
           <ZoomBoard label={tx(terms.boardAmlak)}>
@@ -368,41 +367,27 @@ export default function AmlakRenderer({ view: real, legalActions, mySeat, seatNa
             </>
           )}
 
-          {!framed && <ul className="am-wallets" aria-label="بازیکنان">
-            {view.order.map((seat) => {
-              const pl = view.p[seat]!;
-              const owned = view.owner.map((o, i) => (o === seat ? i : -1)).filter((i) => i >= 0);
-              return (
-                <li key={seat} data-flip-anchor={`seat-${seat}`} className={['am-wallet', seat === view.current && !view.outcome ? 'am-wallet--turn' : '', pl.bankrupt ? 'am-wallet--out' : ''].join(' ')} style={{ ['--seat' as string]: SEAT_COLORS[seat] }}>
-                  <span className="am-wallet__pawn" aria-hidden="true"><svg viewBox="-20 -19 40 36"><Token seat={seat} /></svg><i>{fa(seat + 1)}</i></span>
-                  <span className="am-wallet__who">
-                    <bdi className="am-wallet__name">{seatName(seat)}</bdi>{seat === mySeat && <span className="am-wallet__me"> (شما)</span>}
-                    {pl.inJail && <span className="am-tag"><T t={terms.jail} /></span>}
-                    {pl.jailCards.length > 0 && <span className="am-tag am-tag--card"><T t={terms.jailCardShort} /></span>}
-                    {pl.bankrupt && <span className="am-tag am-tag--out"><T t={terms.bankruptEd} /></span>}
-                  </span>
-                  <span className="am-wallet__cash" aria-label={money(pl.cash)}><b className="bg-pop" key={pl.cash}>{fa(pl.cash)}</b><small>هزار تومان</small></span>
-                  {owned.length > 0 && (
-                    <span className="am-wallet__deeds" aria-label={`${tx(terms.properties)}: ${owned.map((i) => sqn(BOARD[i]!.nameFa)).join('، ')}`}>
-                      {owned.map((i) => {
-                        const b = BOARD[i]!;
-                        const bg = b.kind === 'street' ? GROUP_COLOR[b.group] : b.kind === 'station' ? '#2b2f36' : '#6b7c8f';
-                        return <span key={i} className={view.mortgaged[i] ? 'am-deedchip am-deedchip--mortgaged' : 'am-deedchip'} style={{ background: bg }} title={sqn(b.nameFa)} />;
-                      })}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>}
           {!framed && <p className="am-help"><T t={terms.round} /> {fa(view.round)}{view.rules.rounds ? ` از ${fa(view.rules.rounds)}` : ''}، <T t={terms.housesEz} /> <T t={terms.bank} /> {fa(view.housesLeft)}، <T t={terms.hotels} /> {fa(view.hotelsLeft)}</p>}
 
-          {!framed && <details className="am-log" open>
-            <summary>رویدادها</summary>
-            <ol>{view.log.slice(-8).reverse().map((e) => <li key={e.seq}>{describe(e, seatName)}</li>)}</ol>
-          </details>}
         </div>
       </div>
+      {/* A3: your deeds as full cards in a row that wraps (no fan, no overlap); complete colour sets are outlined in gold. */}
+      {!framed && mySeat !== null && myProps.length > 0 && (
+        <section className="am-hand" aria-label={tx(terms.yourDeeds)}>
+          <h3><T t={terms.yourDeeds} /><span className="am-hand__sets">{holdings(view, mySeat).slice(1).join('، ')}</span></h3>
+          <div className="am-hand__row">
+            {myProps.map((i) => {
+              const b = BOARD[i]!;
+              const full = b.kind === 'street' && BOARD.every((x, j) => !(x.kind === 'street' && x.group === b.group) || view.owner[j] === mySeat);
+              return (
+                <button key={i} type="button" className={full ? 'am-hand__card is-set' : 'am-hand__card'} aria-pressed={selected === i} aria-label={`${tx(terms.deed)} ${sqn(b.nameFa)}`} onClick={() => setSelected(i === selected ? null : i)}>
+                  <Deed view={view} i={i} seatName={seatName} />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -417,7 +402,7 @@ function SquareCard({ view, i, seatName, onClose }: { view: AmlakView; i: number
 }
 
 /** Title deed («سند مالکیت»): colour header, rent table with leaders, price / mortgage / house cost, owner. */
-function Deed({ view, i, seatName, compact }: { view: AmlakView; i: number; seatName: (s: number) => string; compact?: boolean }) {
+function Deed({ view, i, seatName, compact, tip = true }: { view: AmlakView; i: number; seatName: (s: number) => string; compact?: boolean; tip?: boolean }) {
   useTermsLang();
   const b = BOARD[i]!;
   const head = b.kind === 'street' ? GROUP_COLOR[b.group] : b.kind === 'station' ? '#2b2f36' : b.kind === 'utility' ? '#5d6f84' : '#8a6b12';
@@ -442,6 +427,7 @@ function Deed({ view, i, seatName, compact }: { view: AmlakView; i: number; seat
           )}
         </footer>
       )}
+      {tip && <DeedTip view={view} i={i} seatName={seatName} />}
     </article>
   );
 }
@@ -532,5 +518,29 @@ function TradeComposer({ view, mySeat, partners, seatName, busy, send }: { view:
       <p className="am-help"><T t={terms.propertiesThat} /> که در رنگشان ساختمان هست قابل <T t={terms.trade} /> نیستند. گیرنده <T t={terms.property} /> در <T t={terms.mortgage} /> ۱۰٪ بهره می‌پردازد.</p>
       <Button disabled={busy || empty} onClick={() => send({ type: 'offer', to, give, get })}><T t={terms.sendOffer} /></Button>
     </div>
+  );
+}
+
+// A6 / SH7: the deed at 340 on hover or focus of a deed (side panel, square card, deeds row), in the shared HoverLayer.
+// The hidden anchor's parent is the trigger; inside a button (the deeds row) the button is, so keyboard focus works.
+function DeedTip({ view, i, seatName }: { view: AmlakView; i: number; seatName: (s: number) => string }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const id = useId();
+  const parent = anchor?.parentElement ?? null;
+  const trigger = parent?.closest('button') ?? parent;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `am-deed${id}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, id]);
+  return (
+    <>
+      <span ref={setAnchor} hidden />
+      <HoverLayer trigger={trigger} open={on} className="am-tip-layer"><Deed view={view} i={i} seatName={seatName} tip={false} /></HoverLayer>
+    </>
   );
 }

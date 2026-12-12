@@ -2,8 +2,8 @@
 // beside the roll button) above a paper score sheet with one column per player. Open boxes of the active player show
 // the points the current dice would score; a box is chosen and then confirmed with «ثبت».
 import './renderer.css';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { Button, DockSlot, Icon, RailSlot, T, TurnIndicator, tx, useInFrame, useFlip, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
+import { useEffect, useRef, useState } from 'react';
+import { TurnIndicator, BarSlot, Button, DockSlot, HoverLayer, Icon, RailSlot, T, tx, useInFrame, useFlip, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
 import { LOWER, UPPER, UPPER_TARGET, isYahtzee, type Cat, type YahtzeeView } from './rules.ts';
 import { terms } from './terms.ts';
 import cup from './art/cup.webp';
@@ -82,120 +82,34 @@ export default function YahtzeeRenderer({ view, legalActions, mySeat, seatName, 
   const head = view.sheets.map((_, k) => (
     <th scope="col" key={k} className={[view.current === k && !view.outcome ? 'yz-col--turn' : '', k === me ? 'yz-col--me' : ''].join(' ')}><i className="yz-seatdot" style={{ background: `var(--seat-${k + 1})` }} aria-hidden="true" /><bdi title={who(k)}>{who(k)}</bdi></th>
   ));
-  const round = Math.min(13, Object.keys(view.sheets[view.current] ?? {}).length + 1);
   const last = view.last;
   const framed = useInFrame() !== null;
 
-  return (
-    <div className={framed ? 'yz yz--framed' : 'yz'} data-seq={view.seq} ref={root}>
-      {framed && (
-        <RailSlot>
-          {mySeat !== null && view.totals[mySeat] && (
-            <section className="yz-rail" aria-label={tx(terms.upperBonus)}>
-              <h3><T t={terms.upperBonus} /></h3>
-              <div className="yz-rail__pills">
-                <span className="bgv-chip"><T t={terms.upperTotal} />: {fa(view.totals[mySeat]!.upper)} از {fa(UPPER_TARGET)}</span>
-                <span className="bgv-chip">{view.totals[mySeat]!.upperBonus ? `${tx(terms.bonus)} گرفتید` : `${fa(Math.max(0, UPPER_TARGET - view.totals[mySeat]!.upper))} تا ${tx(terms.bonus)}`}</span>
-              </div>
-            </section>
-          )}
-          <p className="yz-rail__tip"><Icon name="book" size={18} />
-            <span>{myTurn && view.rolls > 0 && view.rolls < 3 ? <><T t={terms.diceThat} /> را که می‌خواهید نگه دارید و بقیه را دوباره بریزید، یا همین حالا یک <T t={terms.box} /> را پر کنید.</> : <>هر نوبت تا ۳ بار می‌ریزید و با پر کردن یک <T t={terms.box} /> نوبت تمام می‌شود.</>} جمع بالای ۶۳ یعنی ۳۵ امتیاز <T t={terms.bonus} />.</span>
-          </p>
-        </RailSlot>
-      )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {!framed && (
-      <p className="yz__live" aria-live="polite">
-        {!view.outcome && <span><T t={terms.round} /> {fa(round)} از ۱۳</span>}
-        {last && <span key={view.seq}><bdi>{who(last.seat)}</bdi> در «{catName(last.cat)}» {fa(last.points)} امتیاز نوشت{last.bonus ? ` و ۱۰۰ امتیاز ${tx(terms.bonus)} ${tx(terms.yahtzee)} گرفت` : ''}.</span>}
-      </p>
-      )}
-
-
-      <div className="yz__sheets">
-        <div className="yz__sheetwrap">
-          <table className="yz__sheet">
-            <caption className="visually-hidden"><T t={terms.upperSection} /></caption>
-            <colgroup><col />{view.sheets.map((_, k) => <col key={k} className={k === me ? 'yz-colbg--me' : undefined} />)}</colgroup>
-            <thead><tr className="yz-row--names"><th scope="col"><span className="yz-homelabel"><T t={terms.box} /></span></th>{head}</tr></thead>
-            <tbody>
-              <tr className="yz-row--section"><th scope="colgroup" colSpan={view.sheets.length + 1}><T t={terms.upperSection} /></th></tr>
-              {UPPER.map((cat) => (
-                <Fragment key={cat}>
-              <tr >
-                <th scope="row"><span>{catName(cat)}</span><small>{tx(CAT_HINT[cat])}</small></th>
-                {view.sheets.map((sheet, k) => {
-                  const v = sheet[cat];
-                  const fresh = last && last.seat === k && last.cat === cat;
-                  if (k === me && pendingCat === cat && v === undefined) return <td key={k} className="yz-cell--fresh"><b className="bg-pop">{fa(options.get(cat) ?? 0)}</b></td>;
-                  if (v !== undefined) return <td key={k} className={fresh ? 'yz-cell--fresh' : ''}><b key={fresh ? view.seq : 0} className={fresh ? 'bg-pop' : ''}>{fa(v)}</b></td>;
-                  if (k === me && options.has(cat)) {
-                    const pts = options.get(cat)!;
-                    return (
-                      <td key={k}>
-                        <button type="button" disabled={busy || !!queued} aria-pressed={pick === cat} aria-label={`${catName(cat)}: ${fa(pts)} امتیاز`}
-                          className={['yz-opt', pick === cat ? 'yz-opt--on' : '', pts === 0 ? 'yz-opt--zero' : '', hint?.type === 'score' && hint.cat === cat && pick !== cat ? 'yz-hint' : ''].join(' ')}
-                          onClick={() => setPick(pick === cat ? null : cat)}>{fa(pts)}</button>
-                      </td>
-                    );
-                  }
-                  return <td key={k} className="yz-cell--open" aria-label="خالی">–</td>;
-                })}
-              </tr>
-                </Fragment>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr><th scope="row"><T t={terms.upperTotal} /></th>{view.totals.map((t, k) => <td key={k}>{fa(t.upper)}<small> / {fa(UPPER_TARGET)}</small></td>)}</tr>
-              <tr className="yz-row--bonus"><th scope="row"><T t={terms.bonus} /> (۳۵)</th>{view.totals.map((t, k) => <td key={k}>{t.upperBonus ? <b className="yz-ok">✓ {fa(t.upperBonus)}</b> : UPPER.every((c) => view.sheets[k]![c] !== undefined) ? '۰' : '…'}</td>)}</tr>
-            </tfoot>
-          </table>
-        </div>
-        <div className="yz__sheetwrap">
-          <table className="yz__sheet">
-            <caption className="visually-hidden"><T t={terms.lowerSection} /></caption>
-            <colgroup><col />{view.sheets.map((_, k) => <col key={k} className={k === me ? 'yz-colbg--me' : undefined} />)}</colgroup>
-            <thead><tr className="yz-row--names"><th scope="col"><span className="yz-homelabel"><T t={terms.box} /></span></th>{head}</tr></thead>
-            <tbody>
-              <tr className="yz-row--section"><th scope="colgroup" colSpan={view.sheets.length + 1}><T t={terms.lowerSection} /></th></tr>
-              {LOWER.map((cat) => (
-                <Fragment key={cat}>
-              <tr >
-                <th scope="row"><span>{catName(cat)}</span><small>{tx(CAT_HINT[cat])}</small></th>
-                {view.sheets.map((sheet, k) => {
-                  const v = sheet[cat];
-                  const fresh = last && last.seat === k && last.cat === cat;
-                  if (k === me && pendingCat === cat && v === undefined) return <td key={k} className="yz-cell--fresh"><b className="bg-pop">{fa(options.get(cat) ?? 0)}</b></td>;
-                  if (v !== undefined) return <td key={k} className={fresh ? 'yz-cell--fresh' : ''}><b key={fresh ? view.seq : 0} className={fresh ? 'bg-pop' : ''}>{fa(v)}</b></td>;
-                  if (k === me && options.has(cat)) {
-                    const pts = options.get(cat)!;
-                    return (
-                      <td key={k}>
-                        <button type="button" disabled={busy || !!queued} aria-pressed={pick === cat} aria-label={`${catName(cat)}: ${fa(pts)} امتیاز`}
-                          className={['yz-opt', pick === cat ? 'yz-opt--on' : '', pts === 0 ? 'yz-opt--zero' : '', hint?.type === 'score' && hint.cat === cat && pick !== cat ? 'yz-hint' : ''].join(' ')}
-                          onClick={() => setPick(pick === cat ? null : cat)}>{fa(pts)}</button>
-                      </td>
-                    );
-                  }
-                  return <td key={k} className="yz-cell--open" aria-label="خالی">–</td>;
-                })}
-              </tr>
-                </Fragment>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="yz-row--bonus"><th scope="row"><T t={terms.bonus} /> <T t={terms.yahtzee} /></th>{view.totals.map((t, k) => <td key={k}>{t.yahtzeeBonus ? <b className="yz-ok" key={t.yahtzeeBonus}>+{fa(t.yahtzeeBonus)}</b> : '۰'}</td>)}</tr>
-              <tr className="yz-row--total"><th scope="row"><T t={terms.grandTotal} /></th>{view.totals.map((t, k) => <td key={k}><b key={t.total} className="bg-pop">{fa(t.total)}</b></td>)}</tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-
-      {/* Frame: the dice tray with the roll / record buttons is the dock row under the score sheets (design §1/§3). */}
-      {(() => { const trayEl = (
+  const row = (cat: Cat) => (
+    <tr key={cat}>
+      <th scope="row" id={`yz-cat-${cat}`}><span>{catName(cat)}</span><small>{tx(CAT_HINT[cat])}</small><CatTip cat={cat} /></th>
+      {view.sheets.map((sheet, k) => {
+        const v = sheet[cat];
+        const fresh = last && last.seat === k && last.cat === cat;
+        if (k === me && pendingCat === cat && v === undefined) return <td key={k} className="yz-cell--fresh"><b className="bg-pop">{fa(options.get(cat) ?? 0)}</b></td>;
+        if (v !== undefined) return <td key={k} className={fresh ? 'yz-cell--fresh' : ''}><b key={fresh ? view.seq : 0} className={fresh ? 'bg-pop' : ''}>{fa(v)}</b></td>;
+        if (k === me && options.has(cat)) {
+          const pts = options.get(cat)!;
+          return (
+            <td key={k}>
+              <button type="button" disabled={busy || !!queued} aria-pressed={pick === cat} aria-label={`${catName(cat)}: ${fa(pts)} امتیاز`}
+                className={['yz-opt', pick === cat ? 'yz-opt--on' : '', pts === 0 ? 'yz-opt--zero' : '', hint?.type === 'score' && hint.cat === cat && pick !== cat ? 'yz-hint' : ''].join(' ')}
+                onClick={() => setPick(pick === cat ? null : cat)}>{fa(pts)}</button>
+            </td>
+          );
+        }
+        return <td key={k} className="yz-cell--open" aria-label="خالی">–</td>;
+      })}
+    </tr>
+  );
+  const trayEl = (
       <section className={framed ? 'yz__tray yz__tray--dock' : 'yz__tray'} aria-label={tx(terms.dice)}>
-        <div className="yz__felt">
+        <div className="yz__felt" data-fit-board="">
           {view.dice.length === 0 && !rollingKeep
             ? <span className="yz__empty">هنوز <T t={terms.dieAny} /> ریخته نشده</span>
             : (rollingKeep ? Array.from({ length: 5 }, (_, i) => view.dice[i] ?? 1) : view.dice).map((v, i) => (tumbling(i)
@@ -225,14 +139,84 @@ export default function YahtzeeRenderer({ view, legalActions, mySeat, seatName, 
           )}
         </div>
       </section>
-      ); return framed ? <DockSlot>{trayEl}</DockSlot> : trayEl; })()}
-
-
-      {myTurn && view.rolls > 0 && isYahtzee(view.dice) && view.sheets[me]?.yahtzee !== undefined && (
+  );
+  const jokerEl = (
+      myTurn && view.rolls > 0 && isYahtzee(view.dice) && view.sheets[me]?.yahtzee !== undefined && (
         <p className="yz__joker" role="note">
           <T t={terms.yahtzee} /> اضافه{view.sheets[me]!.yahtzee === 50 ? ` (+۱۰۰ ${tx(terms.bonus)})` : ''}؛ <T t={terms.jokerRule} />: فقط <T t={terms.boxesThat} /> که امتیازشان نمایش داده شده مجازند.
         </p>
+      )
+  );
+
+  return (
+    <div className={framed ? 'yz yz--framed' : 'yz'} data-seq={view.seq} ref={root}>
+      {status && <BarSlot><TurnIndicator tone={status.tone}>{status.text}</TurnIndicator></BarSlot>}
+      {framed && (
+        <RailSlot>
+          {mySeat !== null && view.totals[mySeat] && (
+            <section className="yz-rail" aria-label={tx(terms.upperBonus)}>
+              <h3><T t={terms.upperBonus} /></h3>
+              <div className="yz-rail__pills">
+                <span className="bgv-chip"><T t={terms.upperTotal} />: {fa(view.totals[mySeat]!.upper)} از {fa(UPPER_TARGET)}</span>
+                <span className="bgv-chip">{view.totals[mySeat]!.upperBonus ? `${tx(terms.bonus)} گرفتید` : `${fa(Math.max(0, UPPER_TARGET - view.totals[mySeat]!.upper))} تا ${tx(terms.bonus)}`}</span>
+              </div>
+            </section>
+          )}
+          <p className="yz-rail__tip"><Icon name="book" size={18} />
+            <span>{myTurn && view.rolls > 0 && view.rolls < 3 ? <><T t={terms.diceThat} /> را که می‌خواهید نگه دارید و بقیه را دوباره بریزید، یا همین حالا یک <T t={terms.box} /> را پر کنید.</> : <>هر نوبت تا ۳ بار می‌ریزید و با پر کردن یک <T t={terms.box} /> نوبت تمام می‌شود.</>} جمع بالای ۶۳ یعنی ۳۵ امتیاز <T t={terms.bonus} />.</span>
+          </p>
+        </RailSlot>
       )}
+      {/* Fit (Y1): outside the frame the dice tray comes first, then the one score sheet (BGA). */}
+      {!framed && trayEl}
+      {!framed && jokerEl}
+
+      {/* One sheet (Y2): one header, no section bands, upper rows, upper totals, lower rows, lower totals. */}
+      <div className="yz__sheets">
+        <div className="yz__sheetwrap">
+          <table className="yz__sheet">
+            <caption className="visually-hidden"><T t={terms.upperSection} />، <T t={terms.lowerSection} /></caption>
+            <colgroup><col />{view.sheets.map((_, k) => <col key={k} className={k === me ? 'yz-colbg--me' : undefined} />)}</colgroup>
+            <thead><tr className="yz-row--names"><th scope="col"><span className="yz-homelabel"><T t={terms.box} /></span></th>{head}</tr></thead>
+            <tbody>{UPPER.map(row)}</tbody>
+            <tbody className="yz-foot">
+              <tr><th scope="row"><T t={terms.upperTotal} /></th>{view.totals.map((t, k) => <td key={k}>{fa(t.upper)}<small> / {fa(UPPER_TARGET)}</small></td>)}</tr>
+              <tr className="yz-row--bonus"><th scope="row"><T t={terms.bonus} /> (۳۵)</th>{view.totals.map((t, k) => <td key={k}>{t.upperBonus ? <b className="yz-ok">✓ {fa(t.upperBonus)}</b> : UPPER.every((c) => view.sheets[k]![c] !== undefined) ? '۰' : '…'}</td>)}</tr>
+            </tbody>
+            <tbody>{LOWER.map(row)}</tbody>
+            <tbody className="yz-foot">
+              <tr className="yz-row--bonus"><th scope="row"><T t={terms.bonus} /> <T t={terms.yahtzee} /></th>{view.totals.map((t, k) => <td key={k}>{t.yahtzeeBonus ? <b className="yz-ok" key={t.yahtzeeBonus}>+{fa(t.yahtzeeBonus)}</b> : '۰'}</td>)}</tr>
+              <tr className="yz-row--total"><th scope="row"><T t={terms.grandTotal} /></th>{view.totals.map((t, k) => <td key={k}><b key={t.total} className="bg-pop">{fa(t.total)}</b></td>)}</tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Frame: the dice tray with the roll / record buttons is the dock row under the score sheet (design §1/§3). */}
+      {framed && <DockSlot>{trayEl}</DockSlot>}
+      {framed && jokerEl}
     </div>
+  );
+}
+
+// Y7 / SH7: the rule caption of a score row on hover or focus, in the shared HoverLayer (portal above every bar).
+// The anchor is a hidden span; its parent (the row label cell) is the trigger.
+function CatTip({ cat }: { cat: Cat }) {
+  useTermsLang();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger]);
+  return (
+    <>
+      <span ref={setAnchor} hidden />
+      <HoverLayer trigger={trigger} open={on} className="yz-tip"><strong>{catName(cat)}</strong><span>{tx(CAT_HINT[cat])}</span></HoverLayer>
+    </>
   );
 }
