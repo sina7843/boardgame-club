@@ -34,7 +34,7 @@ test('interactive tutorial: water, jungle, buy, rubble, arrive', async ({ browse
 const BUY = ['پیشگام', 'راه‌گشا', 'ماجراجو', 'ناخدا', 'پیشاهنگ', 'همه‌کاره'];
 /** Clicks a lit hex in a higher row than the pawn (rows grow toward El Dorado); false when none. */
 async function advance(p: Page, row: number) {
-  const lit = p.locator('.ed .ed-hex--can');
+  const lit = p.locator('.ed .ed-hex--can, .tbl-barslot .ed-hex--can');
   for (let i = 0; i < await lit.count(); i++) {
     const hex = Number(await lit.nth(i).getAttribute('data-hex'));
     if (Math.floor(hex / 6) > row) { await lit.nth(i).click(); return true; }

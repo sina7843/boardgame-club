@@ -20,20 +20,20 @@ test('interactive tutorial: Countess rule, Handmaid protection, Priest, Prince o
       await expect(p.locator('.ll__seen')).toContainText('شاهزاده‌خانم');
       await p.screenshot({ path: shot(info.project.name, 'tutorial-seen'), fullPage: true });
     }
-    await p.locator('.ll .ll-card--hint').click();
-    if (step === '۳' || step === '۴') await p.locator('.ll .ll-target--hint').click();
+    await p.locator('.ll .ll-card--hint, .tbl-barslot .ll-card--hint').click();
+    if (step === '۳' || step === '۴') await p.locator('.ll .ll-target--hint, .tbl-barslot .ll-target--hint').click();
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
   await p.context().close();
 });
 
 async function turn(p: Page, n: number): Promise<boolean> {
-  const cards = p.locator('.ll .ll__hand button.ll-card:not([disabled])');
+  const cards = p.locator('.ll .ll__hand button.ll-card:not([disabled]), .tbl-barslot .ll__hand button.ll-card:not([disabled])');
   if (!(await cards.count())) return false;
   await cards.nth(n % (await cards.count())).click();
-  const targets = p.locator('.ll .ll-pl button');
+  const targets = p.locator('.ll .ll-pl button, .tbl-barslot .ll-pl button');
   if (await targets.count()) await targets.nth(n % (await targets.count())).click();
-  const guesses = p.locator('.ll .ll-guess');
+  const guesses = p.locator('.ll .ll-guess, .tbl-barslot .ll-guess');
   if (await guesses.count()) await guesses.nth(n % 7).click();
   return true;
 }
@@ -80,7 +80,7 @@ test('undo window: the played card flies to my discards at once, and undo flies 
   await expect(p.getByText(/آموزش: مرحله ۱ از ۴/)).toBeVisible();
   await p.evaluate(() => localStorage.setItem('bg.undoMs', '4000'));
   await p.waitForTimeout(800);
-  const card = p.locator('.ll .ll__hand .ll-card--hint');
+  const card = p.locator('.ll .ll__hand .ll-card--hint, .tbl-barslot .ll__hand .ll-card--hint');
   const id = await card.getAttribute('data-flip');
   const inHand = p.locator(`.ll .ll__hand [data-flip="${id}"]`), discarded = p.locator(`.ll .ll-pl__discards [data-flip="${id}"]`);
   await motionLog(p);

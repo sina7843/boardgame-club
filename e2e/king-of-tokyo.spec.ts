@@ -30,7 +30,7 @@ async function turn(p: Page, n: number): Promise<boolean> {
   const resolve = p.getByRole('button', { name: 'همین‌ها' });
   if (await resolve.count()) { await resolve.click(); return true; }
   if (await roll.count()) { await roll.click(); return true; }
-  const buy = p.locator('.kt .kt-buy:not([disabled])');
+  const buy = p.locator('.kt .kt-buy:not([disabled]), .tbl-barslot .kt-buy:not([disabled])');
   if (await buy.count()) { await buy.first().click(); return true; }
   const end = p.locator('.kt__bar, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت' });
   if (await end.count()) { await end.click(); return true; }
