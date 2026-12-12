@@ -338,6 +338,8 @@
   .an-bar .bgv-btn{min-block-size:44px}
   .an-bar .an-options{flex-wrap:wrap}
   .an-bar .an-options>*{flex:none}
+  /* long option labels (card + enclosure + cost) take the full row and wrap: a nowrap button wider than the phone pushed the page sideways and put «تأیید» under the row */
+  .an-bar .an-options>.bgv-btn{flex:1 1 100%;min-inline-size:0;max-inline-size:100%;white-space:normal;block-size:auto;text-align:start}
   .an-bar__hint{display:none}
   .an-phonestat{display:flex;flex-wrap:wrap;gap:6px;padding:2px var(--space-2)}
   .an[data-stage="draft"] .an-bar{position:static}
