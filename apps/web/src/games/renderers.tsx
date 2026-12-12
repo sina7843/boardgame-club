@@ -158,7 +158,12 @@ export const CONFIRMS_IN_RENDERER = new Set(['gaia-project@1.0.0', 'terraforming
  * through GameView's BGA variant (`tbl-screen--bga tbl-screen--<game>`: one top bar, a 240 rail that is sticky only when it
  * fits, page scroll), never through FrameView. Each group stage (G1…G6) adds its games here.
  */
-export const BGA_LAYOUT = new Set(['gaia-project@1.0.0', 'terraforming-mars@1.0.0', 'brass@1.0.0', 'ark-nova@1.0.0', 'blood-rage@1.0.0']);
+const HEAVY = ['gaia-project', 'terraforming-mars', 'brass', 'ark-nova', 'blood-rage'];
+/** Group stages of design/fit (CODE-CHANGES §0): each stage moves its games onto the BGA shell. */
+const FIT_GROUPS: Record<string, string[]> = {
+  G1: ['abalone', 'backgammon', 'checkers', 'go', 'hive', 'line-three', 'onitama', 'othello', 'quoridor', 'santorini', 'tak'],
+};
+export const BGA_LAYOUT = new Set([...HEAVY, ...Object.values(FIT_GROUPS).flat()].map((g) => `${g}@1.0.0`));
 /** Games that draw their own table frame (design/games/chess): the shell passes `frame` and keeps only the game bar and chat. */
 export const OWN_FRAME = new Set(['chess@1.0.0']);
 

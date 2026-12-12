@@ -3,7 +3,7 @@
 // card first narrows the targets to that card.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, usePieceIds, usePrevious, useTermsLang, tx, T, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, useIsPhone, usePieceIds, usePrevious, useTermsLang, tx, T, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 // Board, pieces and cards: design/games/group-a/art/onitama, copied as-is (the design ships 7 of the 16 card faces).
 import rM from './art/onitama-red-master.png';
@@ -38,6 +38,7 @@ function preview(v: OnitamaView, seat: number, q: GameRendererProps<OnitamaView>
 
 export default function OnitamaRenderer({ view: served, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<OnitamaView>) {
   useTermsLang(); // re-render when the terms language changes
+  const phone = useIsPhone();
   const framed = useInFrame() !== null; // the shell draws players, clocks, whose-turn and the move log
   const me = mySeat ?? 0;
   // Undo window: my move (piece, capture, card swap) shows at once; undo clears `queued` and it all glides back.
@@ -93,12 +94,13 @@ export default function OnitamaRenderer({ view: served, legalActions, mySeat, se
 
   return (
     <div className="oni" data-turn={turnNo} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {framed && (
+      {/* SH1: the turn sentence sits in the merged top bar (tutorials too); inline on phones */}
+      {!framed && status && <BarSlot><TurnIndicator tone={status.tone}>{status.text}</TurnIndicator></BarSlot>}
+      {(framed || !phone) && (
         <RailSlot>
-          <p>{view.current === mySeat && !view.outcome
+          {framed && <p>{view.current === mySeat && !view.outcome
             ? <>اول <b>یک <T t={terms.piece} /></b> و بعد یک خانهٔ روشن را بزنید، یا اول <b><T t={terms.card} /></b> را بزنید تا فقط حرکت‌های همان <T t={terms.card} /> پیدا شود.</>
-            : <>برنده کسی است که <b>{tx(terms.master)} حریف را بزند</b> یا {tx(terms.master)} خود را به <b>{tx(terms.temple)} حریف</b> برساند.</>}</p>
+            : <>برنده کسی است که <b>{tx(terms.master)} حریف را بزند</b> یا {tx(terms.master)} خود را به <b>{tx(terms.temple)} حریف</b> برساند.</>}</p>}
           <div className="oni-kinds">
             <div><img src={ART[mine('M')]} alt="" /><span><b>{tx(terms.master)}</b>زدنش یعنی برد</span></div>
             <div><img src={ART[mine('S')]} alt="" /><span><b>{tx(terms.student)}</b>{fa(students(me))} {tx(terms.student)} شما<span className="oni-sep" aria-hidden />{fa(students(1 - me))} {tx(terms.student)} حریف</span></div>

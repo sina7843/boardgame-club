@@ -114,3 +114,29 @@ Not done: #14 `RoundStrip` (read-only round strip): the scoring tab already show
 | 9 | 9 | 9 | 9 | 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 |
 
 Rows (CODE-CHANGES H5): #6/#11 desktop bar in `BarSlot` as one non-wrapping row «نوبت شماست ⟂ اقدام n از m», the rule sentence behind an (i) `Tooltip`, costs / turn text / the other six actions give way by the bar's own width (`@container`, not a breakpoint, F5); the waiting bar too; the shortfall bar stays an in-flow card; #7 the chosen action's steps, targets, sources, Gloucester and sum are an «اقدام انتخاب‌شده» card in the map's left margin (no inner scroll); #8/#14/#15 map zone = [my mat overview | board 62 % of the column, square, capped to the screen under the sticky bar | era plate, zoom, link-cost card, action card]; new `LinkCostCard` (canal £3 · rail £5 + coal · two rails £15 + 2 coal + beer, current era lit, wild piles) and `MatOverview` (next tile per industry, «صفحهٔ کامل» opens the mat); #9 map first, hand row under it; #10 board tip = `HoverLayer` at the tip point (the in-board copy stays for touch); #12 target list never scrolls; #13 hand cards 160, wrapping; #16 phone zoom buttons are a row above the board; #17 phone board full width, cards 160, status texts wrap; #18 the check mark lets the tap through. #1–#5 were H0. The فا/EN toggle left the bar and lives in the player aid on desktop too (it was already there on phones).
+
+---
+
+# G1 group A (two-player board games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| abalone | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| backgammon | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| checkers | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| go | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| hive | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| line-three | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| onitama | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| othello | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| quoridor | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| santorini | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| tak | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (CODE-CHANGES §3 گروه الف): every game's turn text and controls in `BarSlot` (tutorials too), sides/counts/reserves as one `RailSlot` card, board `min(100%, max(<BGA px>, screen height × ratio))`, `--gf-b` caps gone. Per game: AB1–3, B2–5, CK1–4, GO1–3, HV1–3, LT1–2, ON1–3, OT1–2, QD1–3, SA1–4, TK1–3.
+
+Shared (this stage): all group games join `BGA_LAYOUT` stage by stage (`FIT_GROUPS` in `renderers.tsx`); B1 ZoomBoard toolbar is a column at the board's left edge on BGA tables (`zoom.css`); on BGA tables `DockSlot` content goes into the top bar on desktop and stays inline on phones (`Table.tsx`; the shell dock is hidden there, so 33 group games would have lost their action buttons).
+
+Skipped: asset rows (A0); BG6 needs cube-4…64 art that is not in the repo; ON4 needs the 9 card faces (not in the repo). Tak/line-three board caps leave room for the sticky bar when centred; line-three carries `data-fit-board`.

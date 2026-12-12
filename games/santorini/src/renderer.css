@@ -7,7 +7,7 @@
 .sto-side__name { font-weight: 800; }
 .sto__supply { font-size: 0.78rem; color: var(--felt-muted); }
 
-.sto-board { display: block; inline-size: min(100%, calc(var(--gf-b, 700px) * 712 / 742)); block-size: auto; margin-inline: auto; user-select: none; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 10px 16px var(--felt-rim)); }
+.sto-board { display: block; inline-size: 100%; block-size: auto; margin-inline: auto; user-select: none; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 10px 16px var(--felt-rim)); }
 .sto-sq { outline: none; }
 .sto-tile { fill: transparent; }
 .sto-sq--lit { cursor: pointer; }
@@ -22,7 +22,8 @@
 .sto-level circle { fill: var(--felt-plate); fill-opacity: 0.85; }
 .sto-level text { font: 800 13px/1 var(--font-fa); fill: var(--felt-ink); text-anchor: middle; }
 
-.sto__actions { display: flex; justify-content: center; min-block-size: 2.25rem; }
+.sto__actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-2); min-inline-size: 0; }
+.sto__actions:empty { display: none; }
 .sto__end { margin: 0; color: var(--felt-gold); font-weight: 800; }
 
 @keyframes sto-pulse { 50% { opacity: 0.55; } }
@@ -32,3 +33,12 @@
   .sto-litmark, .sto-sq--hint .sto-tile { animation: none; }
 }
 .sto-coord text { font: 800 19px/1 var(--font-latin); fill: var(--felt-ink); paint-order: stroke; stroke: var(--felt-plate); stroke-width: 4px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
+
+/* SA2: desktop island = the free column, capped by the first screen ((100dvh − bar − 48) × 712/742), never under 660 (nor wider than the column). */
+@media (min-width: 900px) { .sto-board { inline-size: min(100%, max(660px, calc((100dvh - var(--gamebar-h) - 48px) * 712 / 742))); } }
+/* SA1: the board box is a full-width sea stage with the island centred in it (flat sea token on phones' narrow box too) */
+.sto > .zb { justify-self: stretch; padding-inline: var(--space-3); border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 45%, #5fb3d9 0%, #2f86b8 45%, #155a85 100%); /* ds-check-ignore: the sea of the island art, leader-approved gradient (design/fit santorini REPORT) */ }
+/* SA3: workers + supply as light cards in the rail; on phones the same blocks sit under the board on the felt */
+.tbl-rail .sto__bar, .tbl-rail .sto__supply { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); font-size: 13px; }
+.tbl-rail .sto-side { background: var(--surface-sunken); color: var(--text); }
+.tbl-rail .sto-side--turn { box-shadow: var(--shadow-ring-strong); }

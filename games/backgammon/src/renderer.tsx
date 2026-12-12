@@ -13,7 +13,7 @@ import cube1 from './art/backgammon-cube-1.png';
 import cube2 from './art/backgammon-cube-2.png';
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, usePieceIds, usePop, useTermsLang, tx, T, type GameRendererProps, DockSlot } from '@bg/ui';
+import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, usePieceIds, usePop, useTermsLang, tx, T, type GameRendererProps, BarSlot } from '@bg/ui';
 import { terms } from './terms.ts';
 import { CHECKERS, nextSteps, pipCount, step as applyStep, target, type BgView, type From, type LogEntry, type Pos, type Step } from './rules.ts';
 
@@ -166,29 +166,12 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
 
   return (
     <div className="bgm" data-seq={lastSeq} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
           <p>{view.phase === 'cube' ? `${tx(terms.take)} یعنی بازی با ${tx(terms.cube)} دو برابر ادامه می‌یابد؛ ${tx(terms.drop)} یعنی همین حالا یک امتیاز می‌دهید.` : `هر عدد تاس یک حرکت جدا است. اگر ${tx(terms.checkerIndef)} روی ${tx(terms.bar)} دارید، اول باید آن را وارد کنید. ${tx(terms.bearOff)} فقط وقتی همهٔ ${tx(terms.checkers)} در ${tx(terms.homeBoard)} باشند.`}</p>
         </RailSlot>
       )}
-      {!framed && <div className="bgm__players">
-        {[me, 1 - me].map((s) => (
-          <div key={s} className={['bgm-pl', s === view.current && !view.outcome ? 'bgm-pl--turn' : ''].join(' ')}>
-            <span className={`bgm-pl__chip bgm-pl__chip--${s === 0 ? 'ivory' : 'ebony'}`} aria-hidden="true" />
-            <bdi className="bgm-pl__name">{name(s)}</bdi>
-            <span className="bgm-pl__stat" title={`مجموع فاصله تا ${tx(terms.bearOff)}`}>{tx(terms.pip)} {fa(pips[s]!)}</span>
-            <span key={pos.off[s]} className={`bgm-pl__stat ${offPop[s]}`}><T t={terms.off} /> {fa(pos.off[s]!)} از {fa(CHECKERS)}</span>
-          </div>
-        ))}
-        {view.rules.cube && (
-          <div className="bgm-cube" aria-label={`${tx(terms.cube)} ${fa(view.cube.value)}${view.cube.owner === null ? '، وسط' : view.cube.owner === me ? '، دست شما' : '، دست حریف'}`}>
-            <span key={view.cube.value} className={`bgm-cube__face ${cubePop}`} aria-hidden="true">{fa(view.cube.value === 1 ? 64 : view.cube.value)}</span>
-            <small>{view.cube.owner === null ? `${tx(terms.cube)} وسط` : view.cube.owner === me ? `${tx(terms.cube)} دست شما` : `${tx(terms.cube)} دست حریف`}</small>
-          </div>
-        )}
-      </div>}
 
       <ZoomBoard label="صفحه تخته‌نرد">
         <svg className="bgm-board" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="صفحه تخته‌نرد" style={{ direction: 'ltr' }}>
@@ -322,19 +305,33 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
           )}
         </svg>
       </ZoomBoard>
+      {!framed && <RailSlot><div className="bgm__players">
+        {[me, 1 - me].map((s) => (
+          <div key={s} className={['bgm-pl', s === view.current && !view.outcome ? 'bgm-pl--turn' : ''].join(' ')}>
+            <span className={`bgm-pl__chip bgm-pl__chip--${s === 0 ? 'ivory' : 'ebony'}`} aria-hidden="true" />
+            <bdi className="bgm-pl__name">{name(s)}</bdi>
+            <span className="bgm-pl__stat" title={`مجموع فاصله تا ${tx(terms.bearOff)}`}>{tx(terms.pip)} {fa(pips[s]!)}</span>
+            <span key={pos.off[s]} className={`bgm-pl__stat ${offPop[s]}`}><T t={terms.off} /> {fa(pos.off[s]!)} از {fa(CHECKERS)}</span>
+          </div>
+        ))}
+        {view.rules.cube && (
+          <div className="bgm-cube" aria-label={`${tx(terms.cube)} ${fa(view.cube.value)}${view.cube.owner === null ? '، وسط' : view.cube.owner === me ? '، دست شما' : '، دست حریف'}`}>
+            <span key={view.cube.value} className={`bgm-cube__face ${cubePop}`} aria-hidden="true">{fa(view.cube.value === 1 ? 64 : view.cube.value)}</span>
+            <small>{view.cube.owner === null ? `${tx(terms.cube)} وسط` : view.cube.owner === me ? `${tx(terms.cube)} دست شما` : `${tx(terms.cube)} دست حریف`}</small>
+          </div>
+        )}
+      </div></RailSlot>}
 
-      {/* Turn buttons go to the frame's dock row (they used to push the board below the stage); outside the frame they stay here. */}
-      <div className="bgm__actions">
-        <DockSlot>
-          {myMove && steps.length > 0 && !busy && <Button key="undo" size="sm" variant="ghost" onClick={undoStep}>برگرداندن حرکت</Button>}
-          {complete && !busy && !sent && <Button key="send" size="sm" onClick={() => send(steps)}>ثبت حرکت</Button>}
-          {has('roll') && <Button key="roll" disabled={busy} onClick={() => { setRollAsked(true); onAction({ type: 'roll' }); }}><T t={terms.roll} /></Button>}
-          {has('double') && <Button key="double" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'double' })}>{tx(terms.double)} (×۲)</Button>}
-          {has('take') && <Button key="take" disabled={busy} onClick={() => onAction({ type: 'take' })}><T t={terms.take} /> ({fa(view.cube.value * 2)} امتیاز)</Button>}
-          {has('drop') && <Button key="drop" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'drop' })}><T t={terms.drop} /> ({fa(view.cube.value)} امتیاز)</Button>}
-        </DockSlot>
-        {!framed && myMove && !steps.length && <p className="bgm__help"><T t={terms.checkerIndef} /> را بزنید تا حرکت کند؛ اگر دو مقصد داشته باشد، مقصد روشن را بزنید.</p>}
-      </div>
+      {/* B4 / SH1: the turn sentence and the turn buttons are the renderer's part of the merged top bar (tutorials too); inline on phones. B5: no help line, the status says it. */}
+      <BarSlot><div className="bgm__actions">
+        {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {myMove && steps.length > 0 && !busy && <Button key="undo" size="sm" variant="ghost" onClick={undoStep}>برگرداندن حرکت</Button>}
+        {complete && !busy && !sent && <Button key="send" size="sm" onClick={() => send(steps)}>ثبت حرکت</Button>}
+        {has('roll') && <Button key="roll" size="sm" disabled={busy} onClick={() => { setRollAsked(true); onAction({ type: 'roll' }); }}><T t={terms.roll} /></Button>}
+        {has('double') && <Button key="double" size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'double' })}>{tx(terms.double)} (×۲)</Button>}
+        {has('take') && <Button key="take" size="sm" disabled={busy} onClick={() => onAction({ type: 'take' })}><T t={terms.take} /> ({fa(view.cube.value * 2)} امتیاز)</Button>}
+        {has('drop') && <Button key="drop" size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'drop' })}><T t={terms.drop} /> ({fa(view.cube.value)} امتیاز)</Button>}
+      </div></BarSlot>
 
       {view.win && (
         <p className="bgm__win" role="status">

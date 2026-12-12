@@ -726,7 +726,6 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
   const isMe = zp?.seat === mySeat;
   const mapText = zmap?.textFa ? `${zmap.nameFa}: ${tl(zmap.textFa)}${zmap.turnAbility ? `؛ توانایی نوبت: ${tl(zmap.turnAbility)}` : ''}` : '';
   const played = zp && <div className="an-t-cards an-playedwrap"><Played p={zp} me={isMe} finals={isMe ? view.me?.finals ?? null : null} onZoom={setZoom} /></div>;
-  const isMe0 = mySeat !== null;
   const zooZone = zp && (
     <section className={`bgv-felt an-zone an-t-zoo an-t-table an-zoo an-player${isMe ? ' an-player--me' : ''}`} style={seatStyle(zp.seat)} data-seat={zp.seat} aria-label={`${tx(terms.zoo)} ${who(zp.seat)}`}>
       <div className="an-viewer">
