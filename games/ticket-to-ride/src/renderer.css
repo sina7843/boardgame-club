@@ -300,3 +300,43 @@
 .ttr-ticketdlg { color: var(--text); }
 .gf-stage .ttr .ttr-ticketdlg .ttr-tickets { grid-template-columns: minmax(0, 1fr); }
 .ttr-ticket__pts { inline-size: 46px; block-size: 46px; align-content: center; gap: 1px; flex: none; }
+
+/* G6 / BGA fit (ticket-to-ride P1-P7): map height-led beside a strip column (LTR: map left, strip right): deck first, then the 5 face-up cards stacked
+   (172 wide; 238 at >=2400, 136 at <=1599); hand + tickets under the map; the decide panel full width under the map row. No size containment. */
+.ttr { --ttr-sw: 196px; --ttr-cw: 172px; }
+@media (min-width: 2400px) { .ttr { --ttr-sw: 262px; --ttr-cw: 238px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .ttr { --ttr-sw: 152px; --ttr-cw: 136px; } }
+.ttr-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-inline-size: 0; }
+.ttr-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.ttr-peek { inline-size: 320px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); }
+.ttr-peek .ttr-cardart { inline-size: 100%; max-inline-size: none; }
+.ttr-peek .ttr-ticket { min-block-size: 92px; }
+@media (min-width: 900px) {
+  .ttr .ttr-main { display: grid; direction: ltr; grid-template-columns: auto var(--ttr-sw); justify-content: center; align-items: start; gap: 12px; }
+  .ttr .ttr-board-wrap { grid-column: 1; grid-row: 1; inline-size: auto; min-inline-size: 0; }
+  .ttr .ttr-map { block-size: calc(100dvh - 2 * var(--gamebar-h) - 56px); /* centred, it clears the sticky bar */ inline-size: auto; min-inline-size: 0; }
+  .ttr .ttr-side { display: contents; }
+  .ttr .ttr-side > * { grid-column: 1 / -1; direction: rtl; }
+  .ttr .ttr-side > .ttr-market { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: var(--space-2); padding: 10px 0; }
+  .ttr .ttr-market > h3 { margin: 0; text-align: center; font-size: 12.5px; }
+  .ttr .ttr-cards { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-2); padding: 10px 8px 14px; }
+  .ttr .ttr-cards > li:last-child { order: -1; }
+  .ttr .ttr-card { inline-size: var(--ttr-cw); }
+  .ttr .ttr-cards .ttr-cardart, .ttr .ttr-deck { inline-size: var(--ttr-cw); max-inline-size: none; }
+  .ttr .ttr-market > .row { flex-direction: column; align-items: stretch; gap: 6px; padding-inline: 8px; }
+  .ttr .ttr-duo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .ttr .ttr-handcards { gap: 16px 14px; }
+  .ttr .ttr-handcard { inline-size: var(--ttr-cw); block-size: calc(var(--ttr-cw) * 16 / 25 + 26px); }
+  .ttr .ttr-handcard__layer { inline-size: var(--ttr-cw); }
+  .ttr .ttr-tickets { grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); }
+  .ttr .ttr-ticket { min-block-size: 92px; font-size: 1rem; }
+  .ttr .ttr-mini { inline-size: 80px; }
+}
+@media (max-width: 899px) {
+  .ttr .ttr-board-wrap { margin-inline: 0; }
+  .ttr .ttr-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ttr .ttr-cardart, .ttr .ttr-deck { max-inline-size: none; }
+  .ttr .ttr-handcard { inline-size: 104px; block-size: 94px; }
+  .ttr .ttr-handcard__layer { inline-size: 104px; }
+  .ttr .ttr-tickets { grid-template-columns: minmax(0, 1fr); }
+}

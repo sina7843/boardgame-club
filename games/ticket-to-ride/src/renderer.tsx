@@ -2,12 +2,12 @@
 // ZoomBoard, plus panels driven by the phase and legal actions: ticket choice, face-up cards and deck, claiming a route
 // (colour + locomotives), own hand and tickets, players, final scores and log. Shows only the projection.
 import './renderer.css';
-import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, T as TermT, tx as termTx, useTermsLang, useFlip, useInFrame, usePrevious, type GameRendererProps, DockSlot } from '@bg/ui';
+import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { BarSlot, Button, HoverLayer, RailSlot, ZoomBoard, T as TermT, tx as termTx, useTermsLang, useFlip, useInFrame, usePrevious, type GameRendererProps, DockSlot } from '@bg/ui';
 import { terms } from './terms.ts';
-import { BOARDS, COLORS, COLOR_FA, LOCO, ROUTE_POINTS, TRAINS, type Board, type MapId } from './board.ts';
+import { BOARDS, COLORS, COLOR_FA, LOCO, ROUTE_POINTS, type Board, type MapId } from './board.ts';
 import { CAR_H, CITY_R, layoutOf, type Pt } from './geometry.ts';
-import { Car, CardArt, CardBack, Cartouche, Compass, GRAY, INK, MapDefs, ON, SEAT_COLOR, SEAT_FA, SEAT_INK, SEAT_TRAIN, SHADES, colorIx } from './art.tsx';
+import { Car, CardArt, CardBack, Cartouche, Compass, GRAY, INK, MapDefs, ON, SEAT_COLOR, SEAT_FA, SEAT_INK, SHADES, colorIx } from './art.tsx';
 import type { LogEntry, TtrView } from './rules.ts';
 import { Dialog } from '@bg/ui/bgv';
 
@@ -243,7 +243,29 @@ function MiniMap({ map, a, b }: { map: MapId; a: number; b: number }) {
   );
 }
 
-function Ticket({ board, id, done, checked, onToggle, disabled, flip, from, exit }: { board: Board; id: number; done?: boolean; checked?: boolean; onToggle?: () => void; disabled?: boolean; flip?: string; from?: string; exit?: string }) {
+/** P6: hover/focus on the parent (or the button holding it) shows `children` large in the shared HoverLayer (portal, --z-pop). */
+function Peek({ children }: { children: ReactNode }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `ttr-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="ttr-peek">{children}</HoverLayer></>;
+}
+
+/** Turn buttons go to the table dock in a frame; in the BGA shell they stay beside the strip. */
+function Dk({ framed, children }: { framed: boolean; children: ReactNode }) {
+  return framed ? <DockSlot>{children}</DockSlot> : <>{children}</>;
+}
+
+function Ticket({ board, id, done, checked, onToggle, disabled, flip, from, exit, peek = true }: { board: Board; id: number; done?: boolean; checked?: boolean; onToggle?: () => void; disabled?: boolean; flip?: string; from?: string; exit?: string; peek?: boolean }) {
   useTermsLang();
   const t = board.tickets[id]!;
   const text = `${termTx(terms.ticket)} ${ticketName(board, id)}، ${fa(t.points)} ${termTx(terms.pts)}${done === undefined ? '' : done ? '، کامل شده' : '، هنوز کامل نشده'}`;
@@ -257,6 +279,7 @@ function Ticket({ board, id, done, checked, onToggle, disabled, flip, from, exit
       </span>
       <span className="ttr-ticket__pts" aria-hidden="true"><b>{fa(t.points)}</b><small><TermT t={terms.pts} /></small></span>
       {done !== undefined && <span className={done ? 'ttr-ticket__stamp ttr-ticket__stamp--done' : 'ttr-ticket__stamp'} aria-hidden="true">{done ? 'کامل' : 'باز'}</span>}
+      {peek && <Peek><Ticket board={board} id={id} done={done} peek={false} /></Peek>}
     </>
   );
   return onToggle
@@ -265,15 +288,6 @@ function Ticket({ board, id, done, checked, onToggle, disabled, flip, from, exit
 }
 
 /** Small stat icons for the player boards. */
-function Icon({ kind }: { kind: 'card' | 'ticket' | 'path' }) {
-  return (
-    <svg className="ttr-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      {kind === 'card' && <><rect x="2.5" y="3" width="7" height="10.5" rx="1.4" fill="#c42a2a" stroke="currentColor" strokeWidth="1" transform="rotate(-10 6 8)" /><rect x="6.5" y="2.5" width="7" height="10.5" rx="1.4" fill="#2f6fd0" stroke="currentColor" strokeWidth="1" transform="rotate(8 10 8)" /></>}
-      {kind === 'ticket' && <><path d="M1.5 4.5 H14.5 V7 a1.4 1.4 0 0 0 0 2.6 V12 H1.5 V9.6 a1.4 1.4 0 0 0 0 -2.6 Z" fill="#f3e2b4" stroke="currentColor" strokeWidth="1" /><path d="M5 8.3 H11" stroke="#b3261e" strokeWidth="1.2" strokeDasharray="1.6 1.2" /></>}
-      {kind === 'path' && <><path d="M2 12 L6 6 L10 10 L14 4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M2 12 L6 6 L10 10 L14 4" fill="none" stroke="#e2a91e" strokeWidth="1.2" strokeDasharray="1.8 1.2" strokeLinecap="round" strokeLinejoin="round" /></>}
-    </svg>
-  );
-}
 
 // ---------- renderer ----------
 
@@ -412,24 +426,16 @@ export default function TtrRenderer({ view: served, legalActions, mySeat, seatNa
       )}
       <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
 
-      {!framed && <div className="ttr__meta">
-        <span className="ttr-chipmeta ttr-chipmeta--turn">نقشه {board.nameFa}{view.phase === 'play' ? `، نوبت ${fa(view.turn)}` : ''}</span>
-        <span className={`ttr-chipmeta ${pop(before?.deckCount, view.deckCount)}`} key={`d${view.deckCount}`}>{termTx(terms.card)} در {termTx(terms.deck)}: {fa(view.deckCount)}</span>
-        <span className={`ttr-chipmeta ${pop(before?.ticketDeckCount, view.ticketDeckCount)}`} key={`t${view.ticketDeckCount}`}>{termTx(terms.ticket)} در {termTx(terms.deck)}: {fa(view.ticketDeckCount)}</span>
-        {view.finalLeft && !view.outcome && <span className="ttr-chipmeta ttr-chipmeta--final"><TermT t={terms.finalRound} />: {fa(view.finalLeft.length)} نوبت مانده</span>}
-      </div>}
-
       <div className="ttr-main">
         <div className="ttr-board-wrap">
           <ZoomBoard label={`نقشه ${board.nameFa}`}>
             <TtrMap view={view} board={board} claimable={myTurn && view.drew === 0 ? new Set(claims.keys()) : new Set()} selected={sel} hinted={hintedRoute}
               cityMarks={cityMarks} label={routeLabel} onPick={pickRoute} seatName={seatName} wasOwner={before?.owner} />
           </ZoomBoard>
-          {!framed && <p className="ttr-help">مسیرهای قابل ساخت برجسته‌اند؛ روی یکی بزنید. حلقه سبز: شهر <TermT t={terms.ticket} /> کامل‌شده شما، حلقه طلایی: شهر <TermT t={terms.ticket} /> باز.</p>}
         </div>
 
         <div className="ttr-side">
-          {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+          {!framed && status && <BarSlot><div className="ttr-barwrap"><span className="ttr-barwrap__text" data-clip-ok title={status.text}>{status.text}</span></div></BarSlot>}
 
           {keepHint && view.myOffer && (
             framed ? (
@@ -512,6 +518,7 @@ export default function TtrRenderer({ view: served, legalActions, mySeat, seatNa
                       <button type="button" className={['ttr-card', exp?.type === 'drawMarket' && exp.slot === i ? 'ttr-hintbtn' : ''].join(' ')}
                         aria-label={`${termTx(terms.takeN)} ${termTx(terms.card)} ${CARD_FA(c)}${c === LOCO ? ` (جای هر دو ${termTx(terms.card)})` : ''}`} disabled={busy || !myTurn || !slots.has(i)} onClick={() => act({ type: 'drawMarket', slot: i })}>
                         <CardArt c={c} /><span className="ttr-card__name">{CARD_FA(c)}</span>
+                        <Peek><CardArt c={c} /></Peek>
                       </button>
                     )}
                   </li>
@@ -524,8 +531,8 @@ export default function TtrRenderer({ view: served, legalActions, mySeat, seatNa
                 </li>
               </ul>
               <div className="row" data-flip-anchor="tickets">
-                {view.phase === 'play' && <DockSlot><Button size="sm" variant="secondary" disabled={busy || !has('drawTickets')} onClick={() => act({ type: 'drawTickets' })}><TermT t={terms.drawN} /> ۳ <TermT t={terms.destinationTicket} /></Button></DockSlot>}
-                {has('pass') && <DockSlot><Button size="sm" variant="ghost" disabled={busy} onClick={() => act({ type: 'pass' })}><TermT t={terms.passTurn} /></Button></DockSlot>}
+                {view.phase === 'play' && <Dk framed={framed}><Button size="sm" variant="secondary" disabled={busy || !has('drawTickets')} onClick={() => act({ type: 'drawTickets' })}><TermT t={terms.drawN} /> ۳ <TermT t={terms.destinationTicket} /></Button></Dk>}
+                {has('pass') && <Dk framed={framed}><Button size="sm" variant="ghost" disabled={busy} onClick={() => act({ type: 'pass' })}><TermT t={terms.passTurn} /></Button></Dk>}
               </div>
             </section>
           )}
@@ -587,54 +594,6 @@ export default function TtrRenderer({ view: served, legalActions, mySeat, seatNa
             </section>
           )}
 
-          {!framed && <ul className="ttr-players" aria-label="بازیکنان">
-            {Array.from({ length: view.players }, (_, s) => {
-              const turn = view.phase === 'play' && view.current === s && !view.outcome;
-              const trains = view.trains[s] ?? TRAINS;
-              return (
-                <li key={s} data-flip-anchor={`seat-${s}`} className={['ttr-player', turn ? 'ttr-player--turn' : '', view.status[s] !== 'active' ? 'ttr-player--out' : ''].join(' ')} style={{ ['--pc' as string]: SEAT_COLOR[s] }}>
-                  <span className="ttr-player__top">
-                    <span className="ttr-seal" aria-hidden="true"><img src={SEAT_TRAIN[s]} alt="" /></span>
-                    <span className="ttr-player__head">
-                      <bdi className="ttr-player__name">{seatName(s)}</bdi>
-                      <span className="ttr-player__color">{SEAT_FA[s]}، صندلی {fa(s + 1)}{s === mySeat ? '، شما' : ''}</span>
-                    </span>
-                    <span className={`ttr-player__score ${pop(before?.routePoints[s], view.routePoints[s])}`} key={`s${view.routePoints[s]}`} aria-label={`${fa(view.routePoints[s] ?? 0)} ${termTx(terms.pts)} ${termTx(terms.route)}`}>{fa(view.routePoints[s] ?? 0)}</span>
-                  </span>
-                  <span className="ttr-player__badges">
-                    {turn && <span className="ttr-badge">نوبت</span>}
-                    {view.choosing[s] && !view.outcome && <span className="ttr-badge ttr-badge--soft">انتخاب <TermT t={terms.ticket} /></span>}
-                    {view.status[s] === 'abandoned' && <span className="ttr-badge ttr-badge--out">کنار رفته</span>}
-                    {view.finalLeft?.includes(s) && !view.outcome && <span className="ttr-badge ttr-badge--final">نوبت آخر</span>}
-                  </span>
-                  <span className="ttr-stock" role="img" aria-label={`${fa(trains)} ${termTx(terms.wagon)} از ${fa(TRAINS)}`}>
-                    <span className="ttr-stock__bar" style={{ ['--p' as string]: `${(trains / TRAINS) * 100}%` }} />
-                    <span className="ttr-stock__t">{fa(trains)} <TermT t={terms.wagon} /></span>
-                  </span>
-                  <span className="ttr-player__counts">
-                    <span className={`ttr-stat ${pop(before?.handCounts[s], view.handCounts[s])}`} key={`c${view.handCounts[s]}`}><Icon kind="card" />{fa(view.handCounts[s] ?? 0)}<small><TermT t={terms.card} /></small></span>
-                    <span className={`ttr-stat ${pop(before?.ticketCounts[s], view.ticketCounts[s])}`} key={`k${view.ticketCounts[s]}`}><Icon kind="ticket" />{fa(view.ticketCounts[s] ?? 0)}<small><TermT t={terms.ticket} /></small></span>
-                    <span className="ttr-stat"><Icon kind="path" />{fa(view.longest[s] ?? 0)}<small><TermT t={terms.longest} /></small></span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>}
-
-          {!framed && <details className="ttr-log" open>
-            <summary>رویدادها</summary>
-            <ol>
-              {view.log.slice(-10).reverse().map((e) => {
-                const seat = 'seat' in e ? e.seat : null;
-                return (
-                  <li key={e.seq} className={`ttr-log__${e.t}`}>
-                    <span className="ttr-log__dot" style={seat !== null ? { ['--pc' as string]: SEAT_COLOR[seat] } : undefined} aria-hidden="true" />
-                    <span>{describe(e, board, seatName)}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </details>}
           {!framed && <p className="ttr-legend" aria-label={`${termTx(terms.pts)} ${termTx(terms.routes)} بر اساس طول`}>
             {[1, 2, 3, 4, 5, 6, 8].map((n) => (
               <span key={n} className="ttr-legend__i"><span className="ttr-legend__cars" aria-hidden="true">{Array.from({ length: Math.min(n, 4) }, (_, i) => <i key={i} />)}{n > 4 ? <small>×{fa(n)}</small> : null}</span>{fa(ROUTE_POINTS[n] ?? 0)}</span>

@@ -117,3 +117,42 @@ img.kd-king { inline-size: 24px; block-size: 24px; object-fit: contain; backgrou
 .kd-line .kd-dom:not(.kd-dom--img) { align-items: center; }
 .kd-line .kd-dom:not(.kd-dom--img) .kd-dom__n { position: static; translate: none; order: -1; margin-inline: var(--space-1); background: none; color: var(--felt-ink); font-size: 12px; }
 .kd--framed .kd-player--turn .kd-player__head { outline: 0; }
+
+/* G6 / BGA fit (design/fit kingdomino P1–P6): kingdoms (own first, one size for everyone, wrapping) in column 1, the 440 pick board
+   «این دور | دور بعد» in column 2 (LTR outer order), dominoes 200×100, buttons in the merged bar, no tally, hover preview. */
+.kd:not(.kd--framed) { --kd-c: 100px; --kd-d: 200px; }
+.kd:not(.kd--framed) .kd-kingdom .kd-sq { inline-size: var(--kd-c); block-size: var(--kd-c); border-radius: 3px; }
+.kd:not(.kd--framed) .kd-kingdom .kd-crowns { inset: 5px auto auto 5px; gap: 3px; }
+.kd:not(.kd--framed) .kd-kingdom .kd-crowns i { inline-size: 20px; block-size: 16px; }
+.kd:not(.kd--framed) .kd-player { padding: var(--space-3); gap: var(--space-2); }
+.kd:not(.kd--framed) .kd-player__head { font-size: 14.5px; }
+.kd:not(.kd--framed) .kd-player__head .kd-king { inline-size: 30px; block-size: 30px; }
+.kd:not(.kd--framed) .kd-line .kd-dom--img img, .kd:not(.kd--framed) .kd__mine .kd-dom--img img { inline-size: var(--kd-d); }
+.kd:not(.kd--framed) .kd-dom.kd-dom--md .kd-sq.kd-sq--md { inline-size: calc(var(--kd-d) / 2); block-size: calc(var(--kd-d) / 2); }
+.kd:not(.kd--framed) .kd-line .kd-dom .kd-dom__n { position: absolute; inset-block-start: -8px; inset-inline-end: -8px; translate: none; order: 0; margin: 0; display: grid; place-items: center; min-inline-size: 26px; block-size: 26px; border-radius: var(--radius-pill); background: var(--surface); color: var(--heading); font-size: 13px; font-weight: 900; }
+.kd:not(.kd--framed) .kd-line i.kd-king { inset: 50% auto auto 50%; translate: -50% -50%; inline-size: 40px; block-size: 40px; border-width: 3px; }
+.kd:not(.kd--framed) .kd__lines { display: grid; grid-template-columns: repeat(2, minmax(0, var(--kd-d))); justify-content: center; align-items: start; gap: var(--space-3) var(--space-4); padding: var(--space-3); border-radius: var(--radius-md); background: var(--felt-plate); color: var(--felt-ink); }
+.kd:not(.kd--framed) .kd-line { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-3); padding: 0; background: none; }
+.kd:not(.kd--framed) .kd-line__label { text-align: start; font-size: 13.5px; font-weight: 900; color: var(--felt-ink); }
+.kd:not(.kd--framed) .kd-pick { padding: 0; }
+.kd:not(.kd--framed) .kd__deck { grid-column: 1 / -1; padding-block-start: var(--space-2); border-block-start: 1px solid var(--line); font-size: 13px; color: var(--felt-muted); }
+.kd:not(.kd--framed) .kd__realm, .kd:not(.kd--framed) .kd__others { align-items: flex-start; justify-content: flex-start; }
+.kd:not(.kd--framed) .kd__tools { justify-content: flex-start; }
+@media (min-width: 900px) {
+  .kd:not(.kd--framed) { direction: ltr; grid-template-columns: minmax(0, 1fr) 440px; grid-template-rows: auto auto 1fr; align-items: start; gap: var(--space-4); text-align: start; }
+  .kd:not(.kd--framed) > * { direction: rtl; justify-self: stretch; }
+  .kd:not(.kd--framed) .kd__realm { grid-column: 1; grid-row: 1 / 4; gap: var(--space-4); }
+  .kd:not(.kd--framed) .kd__others { display: contents; }
+  .kd:not(.kd--framed) .kd__lines { grid-column: 2; grid-row: 1; box-sizing: border-box; inline-size: 440px; }
+  .kd:not(.kd--framed) .kd__tools { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 899px) {
+  .kd:not(.kd--framed) { --kd-c: min(100px, calc((100% - 64px) / 5)); --kd-d: min(200px, calc((100% - 64px) / 2)); }
+  .kd:not(.kd--framed) .kd__realm, .kd:not(.kd--framed) .kd__others { flex-direction: column; align-items: center; }
+}
+/* merged-bar strip (BarSlot) */
+.kd-bar { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: var(--space-2); min-inline-size: 0; }
+.kd-bar__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.kd-peek { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); color: var(--text); text-align: center; }
+.kd-peek img { inline-size: 400px; max-inline-size: 100%; border-radius: var(--radius-xs); }
+.kd-peek p { margin: 0; font-size: 14px; }
