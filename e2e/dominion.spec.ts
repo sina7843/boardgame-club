@@ -33,16 +33,16 @@ async function turn(p: Page, n: number): Promise<boolean> {
     await discard.click();
     return true;
   }
-  if (!(await p.locator('.dm__bar, .tbl-dock').getByRole('button', { name: 'پایان نوبت' }).count())) return false;
+  if (!(await p.locator('.dm__bar, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت' }).count())) return false;
   const action = game.locator('.dm-hand--can').filter({ hasText: SIMPLE });
   if (await action.count()) { await action.first().click(); return true; }
-  const treasures = p.locator('.dm__bar, .tbl-dock').getByRole('button', { name: 'رو کردن گنج‌ها' }); // the dock row renders outside .dm
+  const treasures = p.locator('.dm__bar, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'رو کردن گنج‌ها' }); // the dock row renders outside .dm
   if (await treasures.count()) { await treasures.click(); return true; }
   for (const name of ['ایالت', 'طلا', n % 3 ? 'نقره' : 'آهنگری', 'سپاه محلی', 'روستا', 'نقره']) {
     const pile = game.locator('.dm-pile--can').filter({ hasText: name });
     if (await pile.count()) { await pile.first().click(); return true; }
   }
-  await p.locator('.dm__bar, .tbl-dock').getByRole('button', { name: 'پایان نوبت' }).click();
+  await p.locator('.dm__bar, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت' }).click();
   return true;
 }
 

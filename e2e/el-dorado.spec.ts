@@ -44,7 +44,7 @@ async function advance(p: Page, row: number) {
 
 async function turn(p: Page, n: number): Promise<boolean> {
   const game = p.locator('.ed');
-  const end = p.locator('.ed, .tbl-dock').getByRole('button', { name: 'پایان نوبت', exact: true });
+  const end = p.locator('.ed, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت', exact: true });
   if (!(await end.count())) return false;
   // The mover is this page's own seat (only the mover has «پایان نوبت»): the frame's own bar / seat cards carry data-turn.
   const mover = p.locator('.gf-bar[data-turn], .gf-seat[data-turn], .tbl-rail .bgv-pcard.is-turn');
@@ -62,7 +62,7 @@ async function turn(p: Page, n: number): Promise<boolean> {
     const buy = game.locator('.ed-buy.is-can:not([disabled])').filter({ hasText: name });
     if (await buy.count()) { await buy.first().click(); return true; }
   }
-  const dump = p.locator('.ed, .tbl-dock').getByRole('button', { name: 'پایان نوبت و دور ریختن دست' });
+  const dump = p.locator('.ed, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت و دور ریختن دست' });
   await (await dump.count() ? dump : end).click({ timeout: 5000 }).catch(() => undefined); // an earlier click may already have ended the turn
   return true;
 }
