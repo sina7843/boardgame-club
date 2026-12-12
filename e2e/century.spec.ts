@@ -16,7 +16,7 @@ test('interactive tutorial: spices, rest, trade, upgrade, hire, the order', asyn
   await step('۱');
   await p.locator('.ct .ct-slot.ct-hint, .tbl-barslot .ct-slot.ct-hint').click(); // spice card: plays on tap
   await step('۲');
-  await p.locator('.ct .ct-hint', { hasText: 'استراحت' }).click();
+  await p.locator('.ct .ct-hint, .tbl-barslot .ct-hint', { hasText: 'استراحت' }).click();
   await step('۳');
   await p.locator('.ct .ct-slot.ct-hint, .tbl-barslot .ct-slot.ct-hint').click(); // trade card: choose the count
   await p.locator('.ct__tool').getByRole('button', { name: '+', exact: true }).click();

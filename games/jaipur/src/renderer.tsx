@@ -77,8 +77,8 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
   const hint = expected as unknown as { type: string; good?: Good; count?: number } | null;
   const who = (s: number) => (s === mySeat ? 'شما' : seatName(s));
   const hand = view.hand ?? [];
-  const takeG = mk.map((i) => view.market[i]!).filter((c) => c !== 'camel') as Good[];
-  const give = hd.map((i) => hand[i]!);
+  const takeG = mk.map((i) => view.market[i]).filter((c) => c && c !== 'camel') as Good[];
+  const give = hd.map((i) => hand[i]).filter(Boolean) as Good[];
   const sellGood = give.length && !mk.length && !cam && give.every((g) => g === give[0]) ? give[0]! : null;
   const action = (() => {
     if (!myTurn) return null;
@@ -200,7 +200,7 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
                 </button>
               ))}
               {summary && <span className="jp__summary">{summary}</span>}
-              <Button size="sm" disabled={busy || !confirm} className={['jp-confirm', hint && confirm && hint.type === confirm.type ? 'jp-hint' : ''].join(' ')} onClick={() => confirm && onAction(confirm)}>تأیید</Button>
+              <Button size="sm" disabled={busy || !confirm} className={['jp-confirm', hint && confirm && hint.type === confirm.type ? 'jp-hint' : ''].join(' ')} onClick={() => { if (!confirm) return; onAction(confirm); setMk([]); setHd([]); setCam(0); setMode(null); }}>تأیید</Button>
             </div></BarSlot>
           )}
         </section>

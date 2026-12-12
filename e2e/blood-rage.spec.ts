@@ -6,7 +6,8 @@ import { player } from './helpers.ts';
 test.describe.configure({ mode: 'serial', timeout: 300_000 });
 const shot = (project: string, name: string) => `design/qa/blood-rage/shots/${project}-${name}.png`;
 const only = (name: string) => test.skip(!['mobile-360', 'desktop-1440'].includes(name), 'game flows run at 360 and 1440');
-const ROOT = '.bdr[data-seq]'; // the table root (seat cards in the shell rail also carry .bdr)
+const ROOT = '.bdr[data-seq]';
+const TABLE = '.bdr-table[data-seq]'; // the table itself (desktop also has the top-bar wrapper) // the table root (seat cards in the shell rail also carry .bdr)
 /** Battle and end-of-Age windows open on their own (§21, §22) and are modal: close them before acting. */
 async function closeDialogs(p: Page) {
   for (let i = 0; i < 3; i++) {
@@ -145,8 +146,8 @@ test('two players play «بلاد ریج» through three ages to the result', as
   await pages[1].goto(invite);
   await pages[1].getByRole('button', { name: 'پیوستن به میز' }).click();
   await pages[0].getByRole('button', { name: 'آماده‌ام' }).click();
-  await expect(host.locator(ROOT)).toBeVisible();
-  await expect(pages[1].locator(ROOT)).toBeVisible();
+  await expect(host.locator(TABLE)).toBeVisible();
+  await expect(pages[1].locator(TABLE)).toBeVisible();
   // the draft is secret: each client sees only its own pack
   await expect(host.getByRole('heading', { name: /کارت نگه دارید/ })).toBeVisible();
   await host.screenshot({ path: shot(info.project.name, 'draft'), fullPage: true });
@@ -156,9 +157,9 @@ test('two players play «بلاد ریج» through three ages to the result', as
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      const before = await p.locator(ROOT).getAttribute('data-seq');
+      const before = await p.locator(TABLE).getAttribute('data-seq');
       if (!(await play(p))) continue;
-      await expect.poll(() => p.locator(ROOT).getAttribute('data-seq'), { timeout: 15_000 }).not.toBe(before);
+      await expect.poll(() => p.locator(TABLE).getAttribute('data-seq'), { timeout: 15_000 }).not.toBe(before);
       acted = true;
       if (n % 60 === 30 && shots < 4) { await host.screenshot({ path: shot(info.project.name, `mid-${shots++}`), fullPage: true }); }
     }
