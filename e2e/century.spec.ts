@@ -23,7 +23,7 @@ test('interactive tutorial: spices, rest, trade, upgrade, hire, the order', asyn
   await p.getByRole('button', { name: 'معاوضه', exact: true }).click();
   await step('۴');
   await p.locator('.ct .ct-slot.ct-hint, .tbl-barslot .ct-slot.ct-hint').click(); // upgrade card: raise two saffron
-  for (let k = 0; k < 2; k++) await p.getByRole('button', { name: 'ارتقای زعفران' }).click();
+  for (let k = 0; k < 2; k++) await p.getByRole('button', { name: /^ارتقای? زعفران$/ }).click();
   await p.getByRole('button', { name: 'ارتقا', exact: true }).click();
   await step('۵');
   await p.getByRole('button', { name: 'استخدام تاجر ۳' }).click();
