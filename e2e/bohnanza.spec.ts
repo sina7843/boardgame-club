@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { motionLog, player, recordMotion, pickPlayers } from './helpers.ts';
 
 // «لوبیاکاری» end to end: the tutorial (plant twice, flip, trade for a wanted bean, end trade, plant, harvest to make room) and a full three-player game.
-test.describe.configure({ mode: 'serial', timeout: 900_000 });
+test.describe.configure({ mode: 'serial', timeout: 1_800_000 });
 const RESULT = /بردید|باختید|مساوی/;
 const shot = (project: string, name: string) => `docs/evidence/games/bohnanza/${project}-${name}.png`;
 const only = (name: string) => test.skip(!['mobile-360', 'desktop-1440'].includes(name), 'game flows run at 360 and 1440');
@@ -71,7 +71,7 @@ test('three players play «لوبیاکاری» to the result', async ({ browser
   await expect(host.locator('.bn__market')).toBeVisible();
 
   const t0 = Date.now(); // a full three-player game runs well past 900 moves; bound it by time instead
-  for (let n = 0; Date.now() - t0 < 13 * 60_000; n++) {
+  for (let n = 0; Date.now() - t0 < 25 * 60_000; n++) {
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {

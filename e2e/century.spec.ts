@@ -98,7 +98,8 @@ test('undo window: the played card flies to the played pile at once, and undo fl
   await p.waitForTimeout(800);
   const card = p.locator('.ct__hand .ct-slot.ct-hint');
   const id = await card.getAttribute('data-flip');
-  const inHand = p.locator(`.ct__hand [data-flip="${id}"]`), played = p.locator(`.ct__played [data-flip="${id}"]`);
+  // design/fit G5: played cards stay faded in the hand row (BGA), as `.ct-slot--played`
+  const inHand = p.locator(`.ct__hand .ct-slot:not(.ct-slot--played)[data-flip="${id}"]`), played = p.locator(`.ct-slot--played[data-flip="${id}"]`);
   await motionLog(p);
   await card.click();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();
