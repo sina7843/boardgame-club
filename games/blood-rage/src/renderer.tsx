@@ -32,10 +32,10 @@ const PROV_KEY = ['ygg', 'myr', 'elv', 'ang', 'mus', 'hor', 'utg', 'and', 'gim']
 const provOfKey = (k: string | undefined) => (k === undefined ? -1 : PROV_KEY.indexOf(k));
 const provFa = (n: number) => ((LANG === 'en' || bgMode()) ? C_PROV[n]?.nameEn : C_PROV[n]?.nameFa) ?? '';
 const STAT_L: Record<StatKey, [string, string]> = { rage: ['خشم', 'Rage'], axe: ['تبر', 'Axes'], horn: ['شاخ', 'Horns'] };
-const STAT_FA = new Proxy({} as Record<StatKey, string>, { get: (_, k: StatKey) => t(...STAT_L[k]) });
+const STAT_FA = new Proxy({} as Record<StatKey, string>, { get: (_, k) => (typeof k === 'string' && Object.hasOwn(STAT_L, k) ? t(...STAT_L[k as StatKey]) : undefined) });
 const KIND_L: Record<string, [string, string]> = { leader: ['سردار', 'Leader'], warrior: ['جنگجو', 'Warrior'], ship: ['کشتی', 'Ship'], monster: ['هیولا', 'Monster'] };
 const REWARD_L: Record<string, [string, string]> = { yggdrasil: ['هر سه ویژگی قبیله یک پله', 'All three clan stats +1'], rage: ['ویژگی خشم یک پله', 'Rage stat +1'], axe: ['ویژگی تبر یک پله', 'Axes stat +1'], horn: ['ویژگی شاخ یک پله', 'Horns stat +1'], glory: ['۵ افتخار', '5 Glory'] };
-const REWARD_FA = new Proxy({} as Record<string, string>, { get: (_, k: string) => (REWARD_L[k] ? t(...REWARD_L[k]!) : '') });
+const REWARD_FA = new Proxy({} as Record<string, string>, { get: (_, k) => (typeof k === 'string' && Object.hasOwn(REWARD_L, k) ? t(...REWARD_L[k]!) : '') });
 const PHASES: [string, string, string][] = [['draft', 'هدایای خدایان', "Gods' Gifts"], ['action', 'اقدام', 'Action'], ['discard', 'دور ریختن', 'Discard'], ['quest', 'مأموریت‌ها', 'Quests'], ['ragnarok', 'راگناروک', 'Ragnarök'], ['valhalla', 'آزادی از والهالا', 'Release Valhalla']];
 const readLang = (): 'fa' | 'en' => { try { return localStorage.getItem('bdr-lang') === 'en' ? 'en' : 'fa'; } catch { return 'fa'; } };
 /** The page theme (html data-theme): the status bar, dialogs and sheet are DS boards on the page theme, not on the night stage. */
