@@ -54,7 +54,7 @@ function preview(v: JaipurView, q: Record<string, unknown> | null | undefined, m
     herds[me] = herds[me]! - give.filter((c) => c === 'camel').length;
     return { ...v, herds, market: [...without(v.market, take), ...give], hand: sorted([...without(v.hand, give.filter((c) => c !== 'camel') as Good[]), ...take]) };
   }
-  if (q.type === 'sell') return { ...v, hand: without(v.hand, Array<Good>(q.count as number).fill(q.good as Good)) };
+  if (q.type === 'sell') return { ...v, hand: without(v.hand, Array<Good>(q.count as number).fill(q.good as Good)), discardTop: q.good as Good, discardCount: v.discardCount + (q.count as number) };
   return v;
 }
 
@@ -159,6 +159,11 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
                 disabled={!myTurn || busy || c === 'camel'} aria-pressed={mk.includes(i)} onClick={() => setMk(mk.includes(i) ? mk.filter((x) => x !== i) : [...mk, i])}><GoodCard c={c} peek flip={`c-${ids[HAND + i]}`} flipFrom={arriveFrom(c)} exit={leaveTo(c)} /></button>
             ))}
           </div>
+          {/* J5 D6: the face-up discard pile beside the deck; an empty dashed slot keeps the deck in place */}
+          <span className="jp__discard" data-flip-anchor="discard" aria-label={`دورریخته: ${fa(view.discardCount)} کارت`}>
+            {view.discardTop ? <GoodCard c={view.discardTop} peek /> : <span className="jp-card jp-card--md jp__discard-empty" aria-hidden="true" />}
+            <span>دورریخته: {fa(view.discardCount)}</span>
+          </span>
           <span className="jp__deck" data-flip-anchor="deck"><img src={deckBack} alt="" draggable={false} /><T t={terms.deck} />: {fa(view.deckCount)}</span>
         </section>
       )}
@@ -172,7 +177,7 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
           <div className="jp__hand" data-flip-anchor="hand-me" style={{ '--n': hand.length } as CSSProperties}>
             {hand.map((g, i) => (
               <button key={ids[i]} type="button" className={['jp-pick', hd.includes(i) ? 'jp-pick--on' : '', hint?.type === 'sell' && hint.good === g && !hd.includes(i) ? 'jp-hint' : ''].join(' ')}
-                disabled={!myTurn || busy} aria-pressed={hd.includes(i)} onClick={() => setHd(hd.includes(i) ? hd.filter((x) => x !== i) : [...hd, i])}><GoodCard c={g} peek flip={`c-${ids[i]}`} flipFrom="market" exit="tokens" /></button>
+                disabled={!myTurn || busy} aria-pressed={hd.includes(i)} onClick={() => setHd(hd.includes(i) ? hd.filter((x) => x !== i) : [...hd, i])}><GoodCard c={g} peek flip={`c-${ids[i]}`} flipFrom="market" exit="discard" /></button>
             ))}
             {!hand.length && <span className="jp__empty"><T t={terms.handYour} /> خالی است</span>}
           </div>

@@ -143,3 +143,7 @@ img.jp-coin { object-fit: contain; border-radius: 50%; }
   .jp__hand { --w: 124px; }
   .jp__hand .jp-card--md { inline-size: 124px; }
 }
+/* J5 D6: discard pile beside the deck (same card size; empty = dashed slot) */
+.jp__discard { display: inline-flex; flex-direction: column; align-items: center; gap: 0.4rem; color: var(--felt-muted); font-size: 0.75rem; }
+.jp__discard-empty { border: 2px dashed var(--felt-line, var(--line)); border-radius: 6px; background: none; }
+@media (max-width: 599px) { .jp__discard { flex-direction: row; } }
