@@ -1,0 +1,1562 @@
+[
+ {
+  "slug": "othello",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      2254,
+      1111
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.805,
+     "heightVsVp": 0.914,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/VRRG4Z",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     536
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1111
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      2254,
+      1111
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.973,
+     "clipBy": null,
+     "screenShare": 0.805,
+     "heightVsVp": 0.914,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      2254,
+      1336
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.817,
+     "heightVsVp": 0.928,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/VRRG4Z",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     536
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1336
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      2254,
+      1336
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.978,
+     "clipBy": null,
+     "screenShare": 0.817,
+     "heightVsVp": 0.928,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      1614,
+      976
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.76,
+     "heightVsVp": 0.904,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/VRRG4Z",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     62
+    ],
+    "rail": [
+     1672,
+     80,
+     240,
+     536
+    ],
+    "stage": [
+     8,
+     134,
+     1656,
+     976
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      1614,
+      976
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.969,
+     "clipBy": null,
+     "screenShare": 0.76,
+     "heightVsVp": 0.904,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      1134,
+      796
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.697,
+     "heightVsVp": 0.884,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/VRRG4Z",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     62
+    ],
+    "rail": [
+     1192,
+     80,
+     240,
+     536
+    ],
+    "stage": [
+     8,
+     134,
+     1176,
+     796
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      1134,
+      796
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.962,
+     "clipBy": null,
+     "screenShare": 0.697,
+     "heightVsVp": 0.884,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "bot",
+  "vp": "2560x1215",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      2254,
+      1111
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.805,
+     "heightVsVp": 0.914,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2FZDSR",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     406
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1111
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      2254,
+      1111
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.973,
+     "clipBy": null,
+     "screenShare": 0.805,
+     "heightVsVp": 0.914,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "bot",
+  "vp": "2560x1440",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      2254,
+      1336
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.817,
+     "heightVsVp": 0.928,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2FZDSR",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     406
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1336
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      2254,
+      1336
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.978,
+     "clipBy": null,
+     "screenShare": 0.817,
+     "heightVsVp": 0.928,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "bot",
+  "vp": "1920x1080",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      1614,
+      976
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.76,
+     "heightVsVp": 0.904,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2FZDSR",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     62
+    ],
+    "rail": [
+     1672,
+     80,
+     240,
+     406
+    ],
+    "stage": [
+     8,
+     134,
+     1656,
+     976
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      1614,
+      976
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.969,
+     "clipBy": null,
+     "screenShare": 0.76,
+     "heightVsVp": 0.904,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "bot",
+  "vp": "1440x900",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 38,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      96,
+      1134,
+      796
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.697,
+     "heightVsVp": 0.884,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2FZDSR",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     62
+    ],
+    "rail": [
+     1192,
+     80,
+     240,
+     406
+    ],
+    "stage": [
+     8,
+     134,
+     1176,
+     796
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      50,
+      134,
+      1134,
+      796
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.962,
+     "clipBy": null,
+     "screenShare": 0.697,
+     "heightVsVp": 0.884,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 38,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 16,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 460,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      12,
+      140,
+      744,
+      744
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.704,
+     "heightVsVp": 0.727,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/GR2AJ4",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     168
+    ],
+    "stage": [
+     12,
+     316,
+     744,
+     846
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      12,
+      418,
+      744,
+      744
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.814,
+     "clipBy": null,
+     "screenShare": 0.704,
+     "heightVsVp": 0.727,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 460,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 14,
+   "offscreen": 3,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 368,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      4,
+      231,
+      382,
+      382
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.443,
+     "heightVsVp": 0.453,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/GR2AJ4",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "rail": [
+     4,
+     72,
+     382,
+     168
+    ],
+    "stage": [
+     4,
+     308,
+     382,
+     484
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      4,
+      410,
+      382,
+      382
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.443,
+     "heightVsVp": 0.453,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 368,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 14,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "bot",
+  "vp": "768x1024",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 187,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      12,
+      260,
+      744,
+      744
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.704,
+     "heightVsVp": 0.727,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/FR2MTU",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     197
+    ],
+    "stage": [
+     12,
+     345,
+     744,
+     846
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      12,
+      447,
+      744,
+      744
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.776,
+     "clipBy": null,
+     "screenShare": 0.704,
+     "heightVsVp": 0.727,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 187,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 13,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "othello",
+  "kind": "bot",
+  "vp": "390x844",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      4,
+      439,
+      382,
+      382
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.443,
+     "heightVsVp": 0.453,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/FR2MTU",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "rail": [
+     4,
+     72,
+     382,
+     197
+    ],
+    "stage": [
+     4,
+     337,
+     382,
+     484
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.zb__viewport",
+     "rect": [
+      4,
+      439,
+      382,
+      382
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.443,
+     "heightVsVp": 0.453,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 13,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ }
+]

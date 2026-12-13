@@ -3,8 +3,8 @@
 // cost, sector, blue/red rewards and purchase bonus. Rivals appear as compact strips of their red income per sector.
 import './renderer.css';
 import ships from './art/ships.webp';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Button, RailSlot, TurnIndicator, T, tx, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { BarSlot, Button, HoverLayer, RailSlot, T, tx, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
 import back1 from './art/sb-back1.png';
 import back50 from './art/sb-back50.png';
 import back99 from './art/sb-back99.png';
@@ -58,12 +58,30 @@ function Num({ v, className, children }: { v: number; className: string; childre
   return <span className={`${className} ${pop}`} key={v}>{children}</span>;
 }
 
-export function ShipCard({ id, size = 'md' }: { id: number; size?: 'sm' | 'md' }) {
+/** P8: hover/focus on a shop ship or bay shows the ship at 200 px in the shared HoverLayer (portal, --z-pop). */
+function Peek({ id }: { id: number }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `sb-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="sb sb-peek"><ShipCard id={id} peek={false} /></HoverLayer></>;
+}
+
+export function ShipCard({ id, size = 'md', peek = true }: { id: number; size?: 'sm' | 'md'; peek?: boolean }) {
   useTermsLang();
   const x = SHIPS[id]!;
   return (
     <span className={`sb-ship sb-ship--${size} sb-l--${x.level}`} aria-label={`${x.name}، ${tx(terms.sector)} ${fa(x.sector)}${x.cost ? `، ${fa(x.cost)} ${tx(terms.credits)}` : ''}`}>
       <span className="sb-ship__art" style={shipArt(x)} aria-hidden="true" />
+      {peek && <Peek id={id} />}
       <b className="sb-ship__sec">{fa(x.sector)}</b>
       {x.cost > 0 && <b className="sb-ship__cost">{fa(x.cost)}</b>}
       <span className="sb-ship__name">{x.name}</span>
@@ -75,7 +93,6 @@ export function ShipCard({ id, size = 'md' }: { id: number; size?: 'sm' | 'md' }
 }
 
 type Hint = { type: string; use?: string; ship?: number } | null;
-const wideScreen = () => (typeof matchMedia === 'function' ? matchMedia('(min-width: 720px)').matches : true);
 
 export default function SpaceBaseRenderer({ view: served, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<SbView>) {
   useTermsLang();
@@ -109,7 +126,6 @@ export default function SpaceBaseRenderer({ view: served, legalActions, mySeat, 
         : has('pass') ? { tone: 'mine' as const, text: `یک ${tx(terms.ship)} ${tx(terms.buyYou)} یا نوبت را تمام کنید` }
           : { tone: 'wait' as const, text: `نوبت ${seatName(view.current)}` };
   const gain = (s: number) => view.gains.find((g) => g.seat === s);
-  const [open] = useState(wideScreen);
   const framed = useInFrame() !== null; // the shell draws the seat strip, scores, credits and whose turn
 
   // A bought ship keeps its motion id (s<id>) from the shop card to its bay, so it glides into its sector; the station
@@ -123,7 +139,7 @@ export default function SpaceBaseRenderer({ view: served, legalActions, mySeat, 
   const Bays = ({ seat, compact }: { seat: number; compact?: boolean }) => {
     const b = view.boards[seat]!;
     return (
-      <div className={`sb-bays ${compact ? 'sb-bays--compact' : 'sb-bays--board'}`} dir="ltr" role="list" aria-label={`${tx(terms.sectorsPl)} ۱ تا ۱۲`}>
+      <div data-fit-board={compact || seat !== me ? undefined : ''} className={`sb-bays ${compact ? 'sb-bays--compact' : 'sb-bays--board'}`} dir="ltr" role="list" aria-label={`${tx(terms.sectorsPl)} ۱ تا ۱۲`}>
         {b.station.map((st, i) => {
           const x = SHIPS[st]!, dep = b.deployed[i]!;
           const label = `${tx(terms.sector)} ${fa(i + 1)}: ${x.name}، آبی ${rw(x.blue)}${dep.length ? `، ${fa(dep.length)} ${tx(terms.ship)} ${tx(terms.deployed)}، قرمز ${rw(redSum(dep))}` : ''}`;
@@ -137,14 +153,15 @@ export default function SpaceBaseRenderer({ view: served, legalActions, mySeat, 
                 </>
               ) : (
                 <>
-                  <span className={`sb-station sb-l--${x.level}`} title={x.name} data-flip={flipOf(st)}>
+                  <span className={`sb-station sb-l--${x.level}`} data-flip={flipOf(st)}>
+                    <Peek id={st} />
                     <span className="sb-station__art" style={shipArt(x)} aria-hidden="true" />
                     <span className="sb-station__name">{x.name}</span>
                     <b className="sb-bay__blue">{rw(x.blue)}</b>
                   </span>
                   <span className="sb-tuck">
                     {dep.map((id, k) => (
-                      <span key={`${id}-${k}`} className={`sb-tuck__card sb-l--${SHIPS[id]!.level} ${k === dep.length - 1 ? 'bg-land' : ''}`} data-flip={flipOf(id)} title={SHIPS[id]!.name}>{rw(SHIPS[id]!.red)}</span>
+                      <span key={`${id}-${k}`} className={`sb-tuck__card sb-l--${SHIPS[id]!.level} ${k === dep.length - 1 ? 'bg-land' : ''}`} data-flip={flipOf(id)}><Peek id={id} />{rw(SHIPS[id]!.red)}</span>
                     ))}
                   </span>
                   <span className="sb-bay__red" key={dep.length}>{dep.length > 1 ? `Σ ${rw(redSum(dep))}` : ''}</span>
@@ -177,23 +194,29 @@ export default function SpaceBaseRenderer({ view: served, legalActions, mySeat, 
     );
   };
 
+  const btns = <>
+    {has('roll') && <Button size="sm" disabled={busy} className={hint?.type === 'roll' ? 'sb-hint' : ''} onClick={() => onAction({ type: 'roll' })}><T t={terms.rollGer} /> <T t={terms.dicePl} /></Button>}
+    {has('choose') && view.dice && <>
+      <Button size="sm" variant="secondary" disabled={busy} className={hint?.use === 'separate' ? 'sb-hint' : ''} onClick={() => onAction({ type: 'choose', use: 'separate' })}><T t={terms.sector} /> {fa(view.dice[0])} و {fa(view.dice[1])}</Button>
+      <Button size="sm" disabled={busy} className={hint?.use === 'sum' ? 'sb-hint' : ''} onClick={() => onAction({ type: 'choose', use: 'sum' })}><T t={terms.sector} /> {fa(view.dice[0] + view.dice[1])} (<T t={terms.sum} />)</Button>
+    </>}
+    {has('pass') && <Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'pass' })}>پایان نوبت بدون <T t={terms.buy} /></Button>}
+  </>;
+
   return (
     <div className="sb" ref={root} data-seq={view.seq} data-phase={view.phase}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p>{`${tx(terms.die)} ${tx(terms.rollYou)} و ${tx(terms.sectorPl)} را ${tx(terms.activate)}؛ آبی در نوبت شما و قرمز در نوبت رقیبان پرداخت می‌شود. اول به ${fa(GOAL)} ${tx(terms.vp)} برسد می‌برد.`}</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && (status || has('roll') || has('choose') || has('pass')) && <BarSlot><div className="sb-barwrap">
+        {status && <span className="sb-barwrap__text" data-clip-ok title={status.text}>{status.text}</span>}
+        {btns}
+      </div></BarSlot>}
 
       {!framed && <ul className="sb-rivals" aria-label="بازیکنان">
         {view.boards.map((b, k) => (k === me ? null : (
-          <li key={k} className={`sb-rival sb-board ${k === view.current && !view.outcome ? 'sb-rival--now' : ''}`}>
-            <details className="sb-fold" open={open}>
-              <summary className="sb-rival__head">
-                <bdi>{who(k)}</bdi>
-                <span>★ {fa(b.vp)}<span className="bgv-sep" />{fa(b.credits)}¢<span className="bgv-sep" /><T t={terms.income} /> {fa(b.income)}</span>
-                {gain(k) && (gain(k)!.credits || gain(k)!.vp) ? <span className="sb-gain">+{rw(gain(k))}</span> : null}
-              </summary>
-              <Ledger seat={k} compact />
-              <Bays seat={k} compact />
-            </details>
+          <li key={k} className={`sb-rival sb-me sb-board ${k === view.current && !view.outcome ? 'sb-me--now' : ''}`}>
+            <div className="sb-me__head"><bdi>{who(k)}</bdi></div>
+            <Ledger seat={k} />
+            <Bays seat={k} />
           </li>
         )))}
       </ul>}
@@ -201,12 +224,7 @@ export default function SpaceBaseRenderer({ view: served, legalActions, mySeat, 
       <section className="sb-console" aria-label={tx(terms.dicePl)}>
         {rolling ? <span className="sb-dice" key="pending"><Die n={null} /><Die n={null} i={1} /></span>
           : view.dice ? <span className="sb-dice" key={roll.current.n}><Die n={view.dice[0]} /><Die n={view.dice[1]} i={1} /></span> : <small>هنوز <T t={terms.diceOne} /> ریخته نشده</small>}
-        {has('roll') && <DockSlot><Button size="sm" disabled={busy} className={hint?.type === 'roll' ? 'sb-hint' : ''} onClick={() => onAction({ type: 'roll' })}><T t={terms.rollGer} /> <T t={terms.dicePl} /></Button></DockSlot>}
-        {has('choose') && view.dice && <>
-          <DockSlot><Button size="sm" variant="secondary" disabled={busy} className={hint?.use === 'separate' ? 'sb-hint' : ''} onClick={() => onAction({ type: 'choose', use: 'separate' })}><T t={terms.sector} /> {fa(view.dice[0])} و {fa(view.dice[1])}</Button></DockSlot>
-          <DockSlot><Button size="sm" disabled={busy} className={hint?.use === 'sum' ? 'sb-hint' : ''} onClick={() => onAction({ type: 'choose', use: 'sum' })}><T t={terms.sector} /> {fa(view.dice[0] + view.dice[1])} (<T t={terms.sum} />)</Button></DockSlot>
-        </>}
-        {has('pass') && <DockSlot><Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'pass' })}>پایان نوبت بدون <T t={terms.buy} /></Button></DockSlot>}
+        {framed && <DockSlot>{btns}</DockSlot>}
       </section>
 
       <section className="sb-yard" aria-label={`${tx(terms.yard)} ${tx(terms.ship)}`}>

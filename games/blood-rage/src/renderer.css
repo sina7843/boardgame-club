@@ -84,8 +84,7 @@ button.bdr-tok{cursor:pointer}
 .bdr-card:disabled{cursor:default}
 .bdr-check{position:absolute;inset-block-start:-9px;inset-inline-end:-9px;inline-size:26px;block-size:26px;border-radius:var(--radius-pill);background:var(--pick);color:var(--ink-felt);display:grid;place-items:center;font-weight:900;z-index:calc(var(--z-felt) + 2)}
 .bdr-cardtag{position:absolute;inset-block-end:6px;inset-inline-start:50%;transform:translateX(-50%);max-inline-size:94%;padding:1px 7px;border-radius:var(--radius-pill);background:var(--bdr-plate);color:#FFFFFF;font-size:11.5px;font-weight:700;white-space:nowrap}
-.bdr-tip{position:absolute;inset-block-end:calc(100% + 8px);inset-inline-start:50%;transform:translateX(-50%);display:none;grid-template-columns:auto 1fr;gap:12px;inline-size:min(420px,90vw);padding:12px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-float);color:var(--text);font-size:14px;line-height:1.7;text-align:start;z-index:var(--z-hud)}
-.bdr-hcard:hover>.bdr-tip,.bdr-hcard:focus-within>.bdr-tip,.bdr-slot:hover>.bdr-tip{display:grid}
+.bdr-tip{display:grid;grid-template-columns:auto 1fr;gap:12px;inline-size:min(420px,90vw);padding:12px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-float);color:var(--text);font-size:14px;line-height:1.7;text-align:start} /* SH7: HoverLayer places it (fixed, --z-pop) */
 .bdr-tip img{inline-size:150px;border-radius:var(--radius-xs)}
 .bdr-tip h3{margin:0;font-size:16px;font-weight:900;color:var(--heading)}
 .bdr-tip h3 small{display:block;font-family:var(--font-latin);font-size:12.5px;font-weight:700;color:var(--text-muted)}
@@ -237,34 +236,101 @@ button.bdr-slot{cursor:pointer}
  .bdr-sheetszone .bdr-slots{--cols:3}
  .bdr-sheetszone .bdr-slot.is-void{display:none}
 }
-@container (max-width:700px){
- .bdr-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
- .bdr-mapbox{block-size:auto;aspect-ratio:1}
- .bdr-map{inline-size:calc((100% - 12px) * var(--zoom,1));inset-block-start:6px}
- .bdr-mapbox__logo{display:none}
- .bdr-mapbox__tools{top:10px;transform:none;display:flex;gap:6px}
- .bdr-mapbox__tools .bdr-mapbtn:first-child{display:none}
+/* phone + tablet (<900, useIsPhone → .is-phone; SH13 / H2 #11) */
+ .bdr-wrap.is-phone .bdr-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+ .bdr-wrap.is-phone .bdr-mapbox{block-size:auto;aspect-ratio:1}
+ .bdr-wrap.is-phone .bdr-map{inline-size:calc((100% - 12px) * var(--zoom,1));inset-block-start:6px}
+ .bdr-wrap.is-phone .bdr-mapbox__logo{display:none}
+ .bdr-wrap.is-phone .bdr-mapbox__tools{top:10px;transform:none;display:flex;gap:6px}
+ .bdr-wrap.is-phone .bdr-mapbox__tools .bdr-mapbtn:first-child{display:none}
  /* §27: three columns of ~104px cards */
- .bdr-hand{display:grid;grid-template-columns:repeat(3,minmax(0,104px));gap:10px 8px;justify-content:center}
- .bdr-hand .bdr-card{--cw:100%}
- .bdr-tip{display:none!important}
- .bdr-bline{grid-template-columns:1fr 56px 60px}
- .bdr-bline__figs{grid-column:1/-1}
+ .bdr-wrap.is-phone .bdr-hand{display:grid;grid-template-columns:repeat(3,minmax(0,104px));gap:10px 8px;justify-content:center}
+ .bdr-wrap.is-phone .bdr-hand .bdr-card{--cw:100%}
+ .bdr-wrap.is-phone .bdr-bline{grid-template-columns:1fr 56px 60px}
+ .bdr-wrap.is-phone .bdr-bline__figs{grid-column:1/-1}
  /* phone (§25–§30): tabs map / hand / my clan / players */
- .bdr-top{flex-wrap:wrap}
- .bdr-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1 1 100%;min-inline-size:0;padding:4px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card)}
- .bdr-table.is-shell[data-tab="players"]>.bdr-rail{display:grid}
- [data-hud="on"] .bdr-table[data-tab="players"] .bdr-rail>.bdr-panel{display:grid}
- .bdr-table[data-tab="map"] .bdr-handzone,.bdr-table[data-tab="map"] .bdr-draftzone,.bdr-table[data-tab="map"] .bdr-sheetszone,.bdr-table[data-tab="map"] .bdr-rail{display:none}
- .bdr-table[data-tab="hand"] .bdr-mapbox,.bdr-table[data-tab="hand"] .bdr-sheetszone,.bdr-table[data-tab="hand"] .bdr-rail{display:none}
- .bdr-table[data-tab="clan"] .bdr-mapbox,.bdr-table[data-tab="clan"] .bdr-handzone,.bdr-table[data-tab="clan"] .bdr-draftzone,.bdr-table[data-tab="clan"] .bdr-rail{display:none}
- .bdr-table[data-tab="players"] .bdr-mapbox,.bdr-table[data-tab="players"] .bdr-handzone,.bdr-table[data-tab="players"] .bdr-draftzone,.bdr-table[data-tab="players"] .bdr-sheetszone{display:none}
- .bdr-table[data-tab="players"] .bdr-rail{display:grid;overflow:visible}
- .bdr-bar .bgv-btn,.bdr-spot{min-block-size:44px}
+ .bdr-wrap.is-phone .bdr-top{flex-wrap:wrap}
+ .bdr-wrap.is-phone .bdr-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1 1 100%;min-inline-size:0;padding:4px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card)}
+ .bdr-wrap.is-phone .bdr-table.is-shell[data-tab="players"]>.bdr-rail{display:grid}
+ [data-hud="on"] .bdr-wrap.is-phone .bdr-table[data-tab="players"] .bdr-rail>.bdr-panel{display:grid}
+ .bdr-wrap.is-phone .bdr-table[data-tab="map"] .bdr-handzone,.bdr-wrap.is-phone .bdr-table[data-tab="map"] .bdr-draftzone,.bdr-wrap.is-phone .bdr-table[data-tab="map"] .bdr-sheetszone,.bdr-wrap.is-phone .bdr-table[data-tab="map"] .bdr-rail{display:none}
+ .bdr-wrap.is-phone .bdr-table[data-tab="hand"] .bdr-mapbox,.bdr-wrap.is-phone .bdr-table[data-tab="hand"] .bdr-sheetszone,.bdr-wrap.is-phone .bdr-table[data-tab="hand"] .bdr-rail{display:none}
+ .bdr-wrap.is-phone .bdr-table[data-tab="clan"] .bdr-mapbox,.bdr-wrap.is-phone .bdr-table[data-tab="clan"] .bdr-handzone,.bdr-wrap.is-phone .bdr-table[data-tab="clan"] .bdr-draftzone,.bdr-wrap.is-phone .bdr-table[data-tab="clan"] .bdr-rail{display:none}
+ .bdr-wrap.is-phone .bdr-table[data-tab="players"] .bdr-mapbox,.bdr-wrap.is-phone .bdr-table[data-tab="players"] .bdr-handzone,.bdr-wrap.is-phone .bdr-table[data-tab="players"] .bdr-draftzone,.bdr-wrap.is-phone .bdr-table[data-tab="players"] .bdr-sheetszone{display:none}
+ .bdr-wrap.is-phone .bdr-table[data-tab="players"] .bdr-rail{display:grid;overflow:visible}
+ .bdr-wrap.is-phone .bdr-bar .bgv-btn,.bdr-wrap.is-phone .bdr-spot{min-block-size:44px}
  /* §25/§27: the main action is a bottom sheet (sticky at the bottom of the screen), full-width amber button */
- .bdr-bar{position:fixed;inset-inline:0;inset-block-start:auto;inset-block-end:0;inline-size:auto;padding:10px 12px calc(14px + env(safe-area-inset-bottom));font-size:14px;border-radius:var(--radius-xl) var(--radius-xl) 0 0;box-shadow:var(--shadow-float)}
- .bdr-main{padding-block-end:150px}
- .bdr-bar__row .bgv-btn--primary{flex:1 1 100%;order:5}
- .bdr-dlg{align-self:end;inline-size:100%;border-end-start-radius:0;border-end-end-radius:0}
-}
+ .bdr-wrap.is-phone .bdr-bar{position:fixed;inset-inline:0;inset-block-start:auto;inset-block-end:0;inline-size:auto;padding:10px 12px calc(14px + env(safe-area-inset-bottom));font-size:14px;border-radius:var(--radius-xl) var(--radius-xl) 0 0;box-shadow:var(--shadow-float)}
+ .bdr-wrap.is-phone .bdr-bar__row .bgv-btn--primary{flex:1 1 100%;order:5}
+ .bdr-wrap.is-phone .bdr-dlg{align-self:end;inline-size:100%;border-end-start-radius:0;border-end-end-radius:0}
 @media (prefers-reduced-motion:reduce){.bdr-card[data-pick="picked"]{transform:none}}
+
+/* ---------- BGA structure (design/fit H2, GLOBAL-SPEC v3.2; the fit proof rebuilt in JSX) ---------- */
+/* #14: a piece or image on a selectable space lets the tap through to the space */
+.bdr-spot img,.bdr-map:has(.bdr-spot) .bdr-at:not(button){pointer-events:none}
+/* #5: فا/EN in the ⋮ sheet */
+.bdr-langrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);font-size:14px;font-weight:700;color:var(--heading)}
+/* #3: the status row inside the table's top bar: one row, no card of its own */
+.bdr-barwrap{display:flex;flex:1 1 auto;min-inline-size:0;justify-content:center}
+.bdr-barwrap .bdr-bar{position:relative;inset:auto;z-index:auto;inline-size:100%;padding:0;background:none;box-shadow:none;border-radius:0}
+.bdr-barwrap .bdr-bar__row{flex-wrap:nowrap;gap:8px;min-inline-size:0}
+.bdr-barwrap .bdr-bar__text{min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.bdr-barwrap .bdr-bar__row>*{flex:none}
+.bdr-barwrap .bdr-bar__row>.bdr-bar__text{flex:0 1 auto}
+/* the tutorial nudge hangs under the bar as a plate over the map's sea */
+.bdr-barwrap .bdr-bar__note{position:absolute;inset-block-start:calc(100% + 18px);inset-inline-start:50%;transform:translateX(-50%);inline-size:max-content;max-inline-size:min(880px,100%);padding:3px 12px;border-radius:var(--radius-pill);background:var(--bdr-plate);color:#FFFFFF;font-size:13px} /* ds-check-ignore: the plate sits on the game's night sea art */
+@media (max-width:1799px){.bdr-barwrap .bdr-bar__text{font-size:14px}}
+/* D3 #7: the clan-sheet view of the map box: every sheet fitted to the box (header + 9 slots per row) */
+.bdr-mapbox[data-view="sheets"] .bdr-map{visibility:hidden}
+.bdr-mapsheets{position:absolute;inset:0;z-index:calc(var(--z-felt) + 2);display:grid;grid-auto-rows:minmax(0,1fr);gap:var(--space-2);padding:var(--space-16);overflow:hidden} /* clears the map buttons on every edge */
+.bdr-mapsheets .bdr-sheet{grid-template-rows:auto minmax(0,1fr);min-block-size:0;gap:4px;padding:6px 10px}
+.bdr-mapsheets .bdr-sheet__name{font-size:14px}
+.bdr-mapsheets .bdr-slots{display:flex;justify-content:center;gap:6px;block-size:100%;min-block-size:0}
+.bdr-mapsheets .bdr-slot{block-size:100%;inline-size:auto;flex:none}
+.bdr-mapsheets .bdr-slot.is-void{display:none}
+@media (min-width:900px){
+ /* #1 #2: map box = BGA #o-map (82dvh, the board fills its height, nothing overflows) */
+ .bdr-mapbox{block-size:82dvh}
+ .bdr-mapbox:not(.is-zoomed) .bdr-map{inline-size:min(100%,82dvh);top:50%;transform:translate(-50%,-50%)} /* ds-check-ignore: the map box is fixed LTR game art (BGA) */
+ .bdr-mapbox.is-zoomed .bdr-map{inline-size:calc(min(100%,82dvh) * var(--zoom,1))}
+ .bdr-mapbox__logo{inline-size:clamp(110px,7vw,180px)}
+ /* #6: ONE card row: draft pack + hand (150×230) side by side, titles as legends on the row's edge; my reserve / quests / sheets at its end */
+ .bdr-cards{display:flex;flex-wrap:wrap;align-items:stretch;gap:26px 8px;padding-block-start:10px}
+ .bdr-cards>.bdr-zone{position:relative;flex:0 1 auto;flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;padding:16px 10px 10px}
+ .bdr-cards>.bdr-handzone{flex-grow:1}
+ .bdr-cards>.bdr-zone>.bdr-ztitle{position:absolute;inset-block-start:0;inset-inline-start:10px;transform:translateY(-50%);padding:1px 10px;border-radius:var(--radius-pill);background:var(--bdr-plate);color:#FFFFFF;font-size:12.5px;line-height:1.6;white-space:nowrap;z-index:calc(var(--z-felt) + 2)} /* ds-check-ignore: legend plate on the felt (BGA) */
+ .bdr-cards>.bdr-draftzone>.bdr-zsub{display:none}
+ .bdr-cards>.bdr-handzone>.bdr-zsub{align-self:center;margin:0;font-size:12px}
+ .bdr-cards .bdr-hand{gap:6px;padding:0;justify-content:flex-start}
+ .bdr-cards .bdr-card{--cw:150px}
+ .bdr-cards__mine{display:flex;flex-direction:column;justify-content:center;gap:8px}
+}
+@media (min-width:900px) and (max-width:1799px){.bdr-mapbox__logo{display:none}}
+/* phone + tablet (#13): the map tab fits above the fixed bar; tab cards as large as the tab allows */
+@media (max-width:899px){
+ .bdr-wrap.is-phone .bdr-mapbox{aspect-ratio:auto;block-size:auto;margin-inline:auto;inline-size:min(100%,calc(100dvh - var(--fit-above,200px) - var(--fit-dock-h,112px) - 8px + 64px));display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px;padding:8px}
+ .bdr-wrap.is-phone .bdr-mapbox>*:not(.bdr-map):not(.bdr-mapsheets){position:static;transform:none;inset:auto}
+ .bdr-wrap.is-phone .bdr-mapbox__tools{order:1;display:flex;gap:6px}
+ .bdr-wrap.is-phone .bdr-mapbox__tools .bdr-mapbtn:first-child{display:inline-flex}
+ .bdr-wrap.is-phone .bdr-mapbox__bottom{order:2}
+ .bdr-wrap.is-phone .bdr-pager{order:4;display:flex;margin-inline-start:auto}
+ .bdr-wrap.is-phone .bdr-mapbox::after{content:"";order:5;flex-basis:100%;block-size:0}
+ .bdr-wrap.is-phone .bdr-mapbox .bdr-map{order:6;position:relative;left:auto;top:auto;transform:none;margin-inline:auto;inline-size:min(100%,calc(100dvh - var(--fit-above,200px) - var(--fit-dock-h,112px) - 8px - 64px))} /* ds-check-ignore: the map box is fixed LTR game art (BGA) */
+ .bdr-wrap.is-phone .bdr-chip small{white-space:normal;overflow:visible;text-overflow:clip}
+ .bdr-wrap.is-phone :is(.bdr-handzone,.bdr-draftzone,.bdr-sheetszone){padding-inline:8px;overflow:visible;max-block-size:none}
+ .bdr-wrap.is-phone .bdr-sheetszone .bdr-slot{inline-size:100%}
+ .bdr-wrap.is-phone .bdr-sheetszone .bdr-slot.is-void{display:none}
+ .bdr-wrap.is-phone .bdr-rail{order:-1}
+}
+@media (max-width:599px){
+ .bdr-wrap{--fit-above:250px}
+ .bdr-wrap.is-phone .bdr-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px}
+ .bdr-wrap.is-phone .bdr-sheetszone .bdr-slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .bdr-wrap.is-phone :is(.bdr-handzone,.bdr-draftzone){padding-inline:6px}
+ .bdr-wrap.is-phone :is(.bdr-sheetszone,.bdr-sheet){padding-inline:4px}
+}
+@media (min-width:600px) and (max-width:899px){
+ .bdr-wrap{--fit-above:210px}
+ .bdr-wrap.is-phone .bdr-hand{grid-template-columns:repeat(4,minmax(0,150px))}
+ .bdr-wrap.is-phone .bdr-sheetszone .bdr-slots{grid-template-columns:repeat(5,minmax(0,150px));justify-content:center}
+}

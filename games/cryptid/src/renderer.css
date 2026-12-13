@@ -26,7 +26,7 @@
 .cr-help { margin: 0; font-size: 0.85rem; opacity: 0.85; }
 .cr-confirm-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: center; }
 
-.cr-zoom { inline-size: 100%; max-inline-size: 52rem; justify-self: center; border-radius: 12px; background: #16201a; }
+.cr-zoom { inline-size: 100%; max-inline-size: 1113px; justify-self: center; border-radius: 12px; background: #16201a; }
 .cr-board { display: block; inline-size: 100%; block-size: auto; }
 .cr-coord { fill: #cfc4a6; font-size: 9px; font-weight: 700; }
 .cr-hex { stroke: #1b241c; stroke-width: 1; }
@@ -68,7 +68,7 @@ button.cr-hint, .cr-confirm.cr-hint { animation: cr-pulse 1s ease-in-out infinit
 .cr-dot { display: inline-block; inline-size: 0.85rem; block-size: 0.85rem; border-radius: 50%; border: 1px solid #111; vertical-align: middle; }
 
 .cr-log { justify-self: center; inline-size: min(100%, 40rem); text-align: start; font-size: 0.82rem; }
-.cr-log ol { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: 0.15rem; max-block-size: 10rem; overflow-y: auto; }
+.cr-log ol { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: 0.15rem ; }
 
 @media (prefers-reduced-motion: reduce) { .cr-pop, .cr-hint .cr-hex, button.cr-hint { animation: none; } }
 
@@ -88,3 +88,16 @@ button.cr-hint, .cr-confirm.cr-hint { animation: cr-pulse 1s ease-in-out infinit
 .cr-railpl { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 .cr-railpl li { display: flex; align-items: center; gap: var(--space-2); }
 .cr-railpl li > span:last-child { margin-inline-start: auto; color: var(--text-muted); font-size: 12.5px; }
+
+/* BGA table (G5): the map is 1113px (1240 on the widest screens), 100% under 900px; the action row lives in the top bar. */
+@media (min-width: 2400px) { .cr:not(.cr--framed) .cr-zoom { max-inline-size: 1240px; } }
+.cr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.cr__status { font-size: 0.875rem; font-weight: 800; }
+.cr-notes { justify-self: center; text-align: start; font-size: 0.85rem; }
+.cr-notes h3 { margin: 0 0 var(--space-1); font-size: 0.875rem; }
+.cr-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.cr-notes li { display: flex; align-items: center; gap: var(--space-2); }
+.cr-notes img { inline-size: 1.25rem; block-size: 1.25rem; object-fit: contain; }
+
+/* the map fits the screen under the sticky bar (design/fit G5) */
+@media (min-width: 900px) { .cr:not(.cr--framed) .cr-zoom { max-inline-size: min(1113px, calc((100dvh - 2 * var(--gamebar-h) - 56px) * var(--cr-ar, 1.117))); } }

@@ -30,7 +30,10 @@
       "note": "shell built; per-game 9/9 lands in H1-H5"
     },
     "heavy": {
-      "status": "not-started"
+      "status": "in-progress",
+      "branch": "fit/H1-terraforming-mars",
+      "evidence": "docs/evidence/fit/VERDICT.md",
+      "note": "H1 TM 9/9 at six sizes; H2-H5 next"
     },
     "groups": {
       "status": "not-started"
@@ -38,7 +41,7 @@
   },
   "fit": {
     "H0": "in-progress",
-    "H1": "not-started",
+    "H1": "verified",
     "H2": "not-started",
     "H3": "not-started",
     "H4": "not-started",

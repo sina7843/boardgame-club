@@ -9,8 +9,8 @@
 .bs-report.is-hit { background: color-mix(in srgb, var(--flame) 30%, transparent); box-shadow: inset 0 0 0 1px var(--flame); }
 .bs-report.is-sunk { background: #b8322a; box-shadow: 0 0 18px -4px #ff5a3a; animation: bs-rise 0.35s ease-out both, bs-shake 0.5s 0.1s ease-in-out; }
 
-.bs-seas { margin-inline: auto; inline-size: 100%; max-inline-size: 64rem; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; }
-.bs-seas > :only-child { max-inline-size: 30rem; justify-self: center; inline-size: 100%; }
+.bs-seas { margin-inline: auto; inline-size: 100%; display: contents; }
+.bs-mine { display: contents; }
 .bs-chart { display: grid; gap: 0.35rem; }
 .bs-chart__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; padding-inline: 0.2rem; }
 .bs-chart__head b { font-size: 0.95rem; }
@@ -81,28 +81,64 @@ button.bs-cell:hover, button.bs-cell:focus-visible { background: rgb(255 210 122
 @keyframes bs-flash2 { 25% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bs-shell.is-spent { display: none; } }
 
-/* Shared frame (QA round 2): the charts fit the stage height (desktop stage is a size container; on phones cqb falls back
-   to the viewport and the width wins), so the fleet tray and the fleets row stay inside the felt. The header sits
-   right above its own chart: title, then the afloat count beside it. */
-.bs-chart { inline-size: 100%; max-inline-size: var(--bs-w, none); justify-self: center; }
+/* The header sits right above its own chart: title, then the afloat count beside it. */
+.bs-chart { inline-size: 100%; justify-self: center; }
 .bs-chart__head { justify-content: flex-start; }
-.bs[data-phase="place"] .bs-chart { --bs-w: max(16rem, calc(100cqb - 11rem)); }
-.bs[data-phase="fire"] .bs-seas { align-items: center; }
-.bs[data-phase="fire"] .bs-chart--enemy { --bs-w: max(16rem, calc(100cqb - 9rem)); }
-.bs[data-phase="fire"] .bs-chart--mine { --bs-w: max(12rem, calc((100cqb - 9rem) * 0.6)); }
-@media (min-width: 900px) {
-  .bs[data-phase="fire"] .bs-seas { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-}
 /* Round 3: one row of five ships under the chart (the buttons are in the dock). */
-.bs-tray__ships { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; scrollbar-width: none; }
+.bs-tray__ships { flex-wrap: wrap; justify-content: center; }
 .bs-tray__ship { flex: none; min-block-size: 44px; padding: 0.3rem 0.45rem; }
 .bs-tray__bar { align-items: center; }
-.bs[data-phase="place"] .bs-chart { --bs-w: max(15rem, calc(100cqb - 8.5rem)); }
-/* The phone page scrolls: charts take the full width, no height-derived cap. */
-@media (max-width: 899px) {
-  .bs[data-phase="place"] .bs-chart, .bs[data-phase="fire"] .bs-chart--enemy, .bs[data-phase="fire"] .bs-chart--mine { --bs-w: none; }
-}
-
 /* QA round 6: the placement buttons wrap inside the felt on phones. */
 .bs-tray__bar { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); max-inline-size: 100%; min-inline-size: 0; }
 @media (max-width: 899px) { .bs-tray__ships { flex-wrap: wrap; overflow: visible; justify-content: center; } .bs-tray { padding-block-end: var(--space-3); } } /* all five ships stay reachable on phones */
+
+/* BGA fit (B1-B6): the paper sheet with dark ink. FIRE: one sheet 752x852, contain-fit from viewport units (capped by the
+   column), own chart small top-left, both fleets top-right, enemy chart big bottom-right, last shot bottom-left. PLACE: own
+   chart large with the ship tray as a column beside it. No container query or size containment; no inner scroller. */
+.bs { --bs-paper: #fdfbf6; --bs-ink: #22303b; --bs-note: #eef3f7; --bs-rule: #c9d6e0; color: var(--bs-ink); }
+.bs-chart__head small { color: var(--text-muted); }
+.bs-chart--enemy .bs-chart__head b { color: var(--danger); }
+.bs-chart--mine .bs-chart__head b { color: var(--info); }
+.bs-report { text-align: start; line-height: 1.6; border-radius: var(--radius-sm); background: var(--bs-note); box-shadow: inset 0 0 0 1px var(--bs-rule); color: var(--bs-ink); }
+.bs-report.is-hit { background: color-mix(in srgb, var(--flame) 22%, var(--bs-paper)); box-shadow: inset 0 0 0 1px var(--flame); }
+.bs-report.is-sunk { background: var(--danger); color: var(--on-primary); }
+.bs-fleets { font-size: 0.9rem; }
+.bs-fleets b { color: var(--bs-ink); }
+.bs-fleets li { align-items: stretch; }
+.bs-fleets li > span { display: flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-2); border-radius: var(--radius-sm); background: rgb(34 48 59 / 0.08); color: var(--bs-ink); text-align: start; }
+.bs-fleets li > span.is-sunk { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); text-decoration: none; }
+.bs-fleets li > span.is-sunk .bs-fleets__name { text-decoration: line-through; }
+.bs-fleets__art { block-size: auto; max-block-size: 1.5rem; object-fit: contain; flex: none; }
+.bs-fleets__name { flex: 1; min-inline-size: 0; }
+.bs-fleets small { flex: none; color: var(--text-muted); }
+.bs-tray { background: var(--bs-note); box-shadow: inset 0 0 0 1px var(--bs-rule); color: var(--bs-ink); }
+.bs-tray__ship { background: var(--bs-paper); color: var(--bs-ink); box-shadow: inset 0 0 0 1px var(--bs-rule); }
+.bs-tip { display: grid; gap: var(--space-1); justify-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); }
+.bs-tip img { inline-size: 240px; max-inline-size: 60vw; block-size: auto; }
+@media (min-width: 900px) {
+  .bs { --bs-sheet: min(max(752px, calc((100vh - 110px) * 0.8826)), 100%); margin-inline: auto; border-radius: var(--radius-sm); background: var(--bs-paper) linear-gradient(var(--bs-rule) 1px, transparent 1px) 0 0 / 18px 18px; box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .bs[data-phase="fire"] { display: block; position: relative; inline-size: var(--bs-sheet); aspect-ratio: 752 / 852; }
+  .bs[data-phase="fire"] .bs-chart { position: absolute; }
+  .bs[data-phase="fire"] .bs-chart--mine { inset-inline-start: 3.5%; inset-block-start: 1.6%; inline-size: 38.4%; }
+  .bs[data-phase="fire"] .bs-chart--enemy { inset-inline-end: 5.2%; inset-block-start: 41%; inline-size: 58.8%; }
+  .bs[data-phase="fire"] > .bs-fleets { position: absolute; inset-inline-end: 4%; inset-block-start: 3.4%; inline-size: 50%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-5); font-size: 14px; }
+  .bs[data-phase="fire"] > .bs-report { position: absolute; inset-inline-start: 3.5%; inset-block-end: 3%; inline-size: 30%; padding: var(--space-2) var(--space-3); font-size: 14px; }
+  .bs-fleets > li { flex-direction: column; flex-wrap: nowrap; gap: var(--space-1); }
+  .bs-fleets b { font-size: 15px; text-align: start; }
+  .bs-chart__head b { font-size: 17px; }
+  .bs-chart__head small { font-size: 13px; }
+  .bs[data-phase="place"] { grid-template-columns: minmax(0, max(441px, calc(100vh - 170px))) minmax(0, 260px); justify-content: center; align-items: start; column-gap: var(--space-5); padding: var(--space-4); }
+  .bs[data-phase="place"] .bs-chart--mine { grid-column: 1; grid-row: 1; }
+  .bs[data-phase="place"] > .bs-tray { grid-column: 2; grid-row: 1; }
+  .bs[data-phase="place"] .bs-tray__ships { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+}
+/* phone + tablet tabs: one sea per tab, whole at the tab width; the report under the target sea, the fleets under mine */
+@media (max-width: 899px) {
+  .bs { display: flex; flex-direction: column; gap: var(--space-2); }
+  .bs-chart, .bs-fleets { box-sizing: border-box; padding: var(--space-2); border-radius: var(--radius-md); background: var(--bs-paper); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .bs-chart--enemy { order: 1; }
+  .bs-report { order: 2; align-self: stretch; padding: var(--space-2) var(--space-3); font-size: 13.5px; }
+  .bs-chart--mine { order: 3; }
+  .bs-fleets { order: 4; font-size: 13.5px; }
+  .bs-tray { order: 5; }
+}

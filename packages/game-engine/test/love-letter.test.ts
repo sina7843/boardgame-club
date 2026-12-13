@@ -81,6 +81,7 @@ describe('love letter rules', () => {
     expect(v).not.toHaveProperty('hands');
     expect(v).not.toHaveProperty('deck');
     expect(v).not.toHaveProperty('setAside');
+    expect(v.asideFaceDown).toBe(true); // only that a card lies face down, never which
   });
 
   it('rounds award tokens; timeouts play a legal card; tutorial ends in a win', () => {

@@ -3,7 +3,7 @@
 // effect and lights up the ones your dice make. The defender gets a single «دفاع» roll.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, TurnIndicator, tx, useFlip, useInBar, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import { terms } from './terms.ts';
 import boardWarrior from './art/dice-throne-board-warrior.png';
 import boardShadow from './art/dice-throne-board-shadow.png';
@@ -66,7 +66,15 @@ function HeroBoard({ seat, label, active, mine, ctx }: { seat: number; label: st
   const attacking = view.current === seat && view.phase !== 'pick' && view.rolled;
   const tokens = [{ key: 'wound', src: wound, fa: tx(terms.wound), n: f.wound }, { key: 'stun', src: stun, fa: tx(terms.stun), n: f.stun ? 1 : 0 }, { key: 'shield', src: shieldArt, fa: tx(terms.shield), n: f.shield ? 1 : 0 }];
   return (
-    <section className={`dt-banner dt-board ${mine ? 'dt-board--mine' : 'dt-board--opp'} ${hero ? `dt-h--${hero.key}` : ''} ${active ? 'dt-banner--now' : ''}`} aria-label={`${tx(terms.board)} ${label}${hero ? `، ${hero.name}` : ''}`}>
+    <section data-fit-board={mine ? '' : undefined} className={`dt-banner dt-board ${mine ? 'dt-board--mine' : 'dt-board--opp'} ${hero ? `dt-h--${hero.key}` : ''} ${active ? 'dt-banner--now' : ''}`} aria-label={`${tx(terms.board)} ${label}${hero ? `، ${hero.name}` : ''}`}>
+      {hero && (
+        <header className="dt-head">
+          <b>{label}</b><span>{hero.name}</span>
+          {f.wound > 0 && <span className="dt-chip">{tx(terms.wound)} ×{fa(f.wound)}</span>}
+          {f.stun && <span className="dt-chip">{tx(terms.stun)}</span>}
+          {f.shield && <span className="dt-chip">{tx(terms.shield)} ×{fa(1)}</span>}
+        </header>
+      )}
       {hero ? (
         <div className="dt-side">
           <div key={hit.current.at} className={`${hit.current.at ? 'bg-hit ' : ''}dt-b ${mine ? '' : 'dt-b--opp'}`}>
@@ -84,6 +92,20 @@ function HeroBoard({ seat, label, active, mine, ctx }: { seat: number; label: st
                 : null;
             })}
           </div>
+          <ul className="dt-abl" aria-label={tx(terms.ability)}>
+            {hero.abilities.map((a, i) => {
+              const met = attacking && !!abilityEffect(hero, a, view.dice);
+              const can = mine && ctx.attacks.has(i);
+              const body = <><b>{a.name}</b><small>{needText(hero, a)}</small><span>{a.tiers.map(effText).join(' | ')}</span></>;
+              return (
+                <li key={i} className={met ? 'is-lit' : undefined}>
+                  {can
+                    ? <button type="button" disabled={ctx.busy} onClick={() => ctx.onAction({ type: 'attack', ability: i })} className={['dt-abl__b', mine && ctx.hint?.type === 'attack' && ctx.hint.ability === i ? 'dt-hint' : ''].join(' ')}>{body}</button>
+                    : <div className="dt-abl__b">{body}</div>}
+                </li>
+              );
+            })}
+          </ul>
           <div className="dt-stats">
             <div className="dt-hp" role="meter" aria-valuemin={0} aria-valuemax={MAX_HP} aria-valuenow={Math.max(0, f.hp)} aria-label={tx(terms.health)}><b>{fa(Math.max(0, f.hp))}</b><small><T t={terms.health} /></small></div>
             <div className="dt-cp" aria-label={tx(terms.combatPoints)}><b>{fa(f.cp)}</b><small>CP</small></div>
@@ -147,11 +169,15 @@ export default function DiceThroneRenderer({ view, legalActions, mySeat, seatNam
 
   const ctx: AbCtx = { attacks, busy, hint, onAction, view };
   const framed = useInFrame() !== null;
+  const inBar = useInBar(); // BGA table: the status line is in the merged top bar
+  const lastLog = view.log[view.log.length - 1];
 
   return (
     <div className="dt" ref={root} data-seq={view.seq} data-phase={view.phase}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p>تا سه بار <T t={terms.die} /> <T t={terms.rollImp} /> و <T t={terms.diceYi} /> را که می‌خواهید <T t={terms.keepImp} />؛ هر <T t={terms.extraRoll} /> ۲ CP خرج دارد. جور شدن <T t={terms.combo} />، <T t={terms.ability} /> را روشن می‌کند.</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && (inBar
+        ? <BarSlot><b className="dt__status" data-tone={status.tone}>{status.text}</b></BarSlot>
+        : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
       <HeroBoard seat={opp} label={who(opp)} active={view.current === opp && !view.outcome} mine={false} ctx={ctx} />
 
       {view.phase === 'pick' ? (
@@ -198,8 +224,16 @@ export default function DiceThroneRenderer({ view, legalActions, mySeat, seatNam
         </section>
       )}
 
+      {!framed && view.phase !== 'pick' && atkHero && (
+        <section className="dt-combat" aria-label="نبرد">
+          {view.pending
+            ? <p><bdi>{who(view.current)}</bdi>: <b>{atkHero.abilities[view.pending.ability]!.name}</b><span> {tx(terms.defense)} با تاس‌های دفاع</span></p>
+            : lastLog ? <p><bdi>{who(lastLog.seat)}</bdi>: {lastLog.text}</p> : <p>هنوز حمله‌ای نشده است</p>}
+          <small><bdi>{who(1 - view.current)}</bdi> بعد از حمله با تاس‌های دفاع جواب می‌دهد</small>
+        </section>
+      )}
       <HeroBoard seat={me} label={who(me)} active={view.current === me && !view.outcome} mine ctx={ctx} />
-      {!framed && view.log.length > 0 && <ol className="dt-log" aria-label="رویدادها">{view.log.slice(-3).map((l, i) => <li key={`${view.seq}-${i}`}><bdi>{who(l.seat)}</bdi>: {l.text}</li>)}</ol>}
+      {!framed && !inBar && view.log.length > 0 && <ol className="dt-log" aria-label="رویدادها">{view.log.slice(-3).map((l, i) => <li key={`${view.seq}-${i}`}><bdi>{who(l.seat)}</bdi>: {l.text}</li>)}</ol>}
     </div>
   );
 }

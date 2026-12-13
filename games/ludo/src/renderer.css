@@ -1,8 +1,7 @@
 /* Ludo (منچ). The board keeps its own physical palette (wood frame, card stock) in both themes; pieces show a number as well as colour. */
-.ld { display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%; container-type: inline-size; }
+.ld { display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%;}
 .ld-main { display: grid; gap: var(--sp-4); }
-@container (min-width: 820px) { .ld-main { grid-template-columns: minmax(0, 560px) minmax(220px, 1fr); align-items: start; } }
-.ld-board { inline-size: min(100%, 560px); block-size: auto; touch-action: manipulation; }
+.ld-board { inline-size: 100%; block-size: auto; touch-action: manipulation; }
 
 .ld-target { fill: none; stroke: var(--heading); stroke-width: 3; stroke-dasharray: 5 4; }
 
@@ -40,10 +39,6 @@
 @media (prefers-reduced-motion: reduce) { .ld-piece--movable .ld-pawn, .ld-yard--turn { animation: none; } }
 :root[data-motion='reduce'] .ld-piece--movable .ld-pawn, :root[data-motion='reduce'] .ld-yard--turn { animation: none; }
 
-/* Phone held sideways: board and panel side by side, board fits the screen height. */
-@media (orientation: landscape) and (max-height: 560px) {
-  .ld-main { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-}
 
 /* Shared frame (design Ludo §1/§3): the board centred on white card stock in a dark frame; one turn card in the dock row. */
 .ld-board { display: block; margin-inline: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-ring-strong); }
@@ -64,3 +59,24 @@
 .ld-rail__tip { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: 13.5px; line-height: 1.8; color: var(--text); }
 .ld-rail__tip > svg { flex: none; color: var(--info); margin-block-start: 4px; }
 .ld-rail h3 { font-weight: 800; }
+
+/* BGA fit (L1/L2/L3): [margin | board | dice column], physical LTR. The board track is capped at max(700, viewport - 120) and
+   shrinks with the column (the 1fr tracks keep their minimums), so no container query or size containment is needed. */
+@media (min-width: 900px) {
+  .ld-main { grid-template-columns: minmax(44px, 1fr) minmax(0, max(700px, calc(100vh - 120px))) minmax(236px, 1fr); column-gap: 28px; align-items: center; direction: ltr; }
+  .ld-main > .zb { grid-column: 2; grid-row: 1; margin: 0; }
+  .ld-main > .zb > .zb__controls { position: absolute; inset-inline-end: calc(100% + 8px); inset-block-start: 0; flex-direction: column; }
+  .ld-side { grid-column: 3; grid-row: 1; direction: rtl; justify-self: start; inline-size: 236px; max-inline-size: 100%; }
+  .ld-roll { flex-direction: column; align-items: center; }
+  .ld-die { inline-size: 84px; block-size: 84px; }
+  .ld-choices .bgv-btn { inline-size: 100%; block-size: auto; min-block-size: 46px; white-space: normal; text-align: start; }
+}
+/* phone + tablet: dice and moves above the board, board whole at the column width */
+@media (max-width: 899px) {
+  .ld-main { display: flex; flex-direction: column; }
+  .ld-side { order: -1; }
+  .ld-die { inline-size: 64px; block-size: 64px; }
+  .ld-choices { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .ld-choices .bgv-btn { block-size: auto; min-block-size: 44px; white-space: normal; }
+  .ld-main > .zb { inline-size: min(750px, 100%); margin-inline: auto; }
+}

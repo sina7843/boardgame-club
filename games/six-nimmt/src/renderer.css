@@ -1,6 +1,5 @@
 /* گاو شش: white cards with bull heads, colour by penalty; four rows with a red sixth slot. */
-.sn { display: grid; gap: 0.8rem; text-align: center; color: #f6efe2; inline-size: 100%; }
-.sn > :first-child { justify-self: center; }
+.sn { display: grid; gap: 0.8rem; text-align: center; color: var(--text); inline-size: 100%; }
 .sn__scores { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
 .sn-score { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: rgb(0 0 0 / 0.28); font-size: 0.85rem; }
 .sn-score--ready { box-shadow: inset 0 0 0 1px rgb(143 224 163 / 0.6); }
@@ -47,12 +46,6 @@ button.sn-card:hover, button.sn-card:focus-visible { transform: translateY(-8px)
 .sn-rev--waiting { opacity: 0.6; }
 .sn-rev--took small { color: #ff8f80; font-weight: 800; }
 /* Hand: one overlapping fan (QA round 2: it wrapped); the chosen card rises above its neighbours. */
-.sn__hand { --w: 4.2rem; display: flex; justify-content: center; direction: ltr; inline-size: 100%; padding-block: 0.9rem 0.2rem; }
-.sn__hand > .sn-card { position: relative; }
-.sn__hand > .sn-card + .sn-card { margin-inline-start: min(0.35rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
-.sn__hand > .sn-card:hover, .sn__hand > .sn-card:focus-visible { z-index: 1; }
-.sn__hand > .sn-card--up { z-index: 2; }
-@media (max-width: 480px) { .sn__hand { --w: 3.4rem; } }
 .sn__meta { margin: 0; font-size: 0.78rem; color: #c9b998; }
 
 @keyframes sn-pulse { 50% { box-shadow: 0 0 0 2px transparent; } }
@@ -75,29 +68,51 @@ button.sn-card:hover, button.sn-card:focus-visible { transform: translateY(-8px)
 img.sn-slot { border: 0; object-fit: fill; }
 .sn-row__pick { inline-size: 1.4rem; block-size: auto; }
 button.sn-card { min-inline-size: 44px; }
-.sn--framed .sn-row { background: rgb(8 20 28 / 0.28); box-shadow: inset 0 0 0 1px rgb(250 245 236 / 0.1); }
-.sn--framed .sn-row--take, .sn--framed .sn-card--hint { box-shadow: 0 0 0 2px var(--felt-gold); }
-.sn--framed .sn-card--up { box-shadow: 0 0 0 3px var(--felt-gold); }
-.sn--framed .sn-row__heads, .sn--framed .sn-rev, .sn--framed .sn-rev--took small { color: var(--felt-muted); }
 
-/* Framed desktop (reference): this turn's cards as a column at the inline-start, the four rows filling the rest, hand below. */
-@media (min-width: 900px) {
-  .sn--framed { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'rev rows' 'hand hand'; align-items: start; column-gap: var(--space-4); }
-  .sn--framed .sn__rows { grid-area: rows; }
-  .sn--framed .sn__reveal { grid-area: rev; flex-direction: column; flex-wrap: nowrap; align-items: center; }
-  .sn--framed .sn__hand { grid-area: hand; }
-  .sn--framed .sn-row .sn-card--small, .sn--framed .sn-slot { inline-size: 3.6rem; block-size: 5rem; }
-  .sn--framed .sn-row { justify-content: flex-start; padding: var(--space-2); }
-  .sn--framed .sn-rev .sn-card--small { inline-size: 3.2rem; block-size: 4.4rem; }
-}
 
-/* QA round 3: the chosen card rises by itself (no ring that made it read larger); phones keep a margin from the felt edge. */
-.sn-card--up, .sn--framed .sn-card--up { transform: translateY(-0.9rem); box-shadow: none; }
-@media (max-width: 600px) { .sn--framed { padding-inline: var(--space-3); box-sizing: border-box; } }
-
-/* QA round 4: a published face lays out as a block filling the card box (as a grid row its image took its own, taller
-   height and stuck out below the row); the hand is an overlapping fan on a felt panel. */
+/* Fit v3.2 (BGA structure): row board on the felt at the inline-start, hand + this turn at its right. */
+.sn { --rw: 80px; --cw: 92px; text-align: start; }
+.sn-card { inline-size: var(--cw); block-size: auto; aspect-ratio: 66 / 102; padding: 0; }
+.sn-card--small, .sn-slot, .sn-row .sn-card--small { inline-size: var(--rw); block-size: auto; aspect-ratio: 66 / 102; }
+.sn-card--small .sn-card__n { font-size: calc(var(--rw) * 0.25); }
+.sn-slot--danger { position: relative; display: grid; place-items: center; border: 0; }
+.sn-slot--danger > img { display: block; inline-size: 100%; block-size: 100%; object-fit: fill; border-radius: var(--radius-sm); }
+.sn-slot--danger .sn-row__heads { position: absolute; inset: auto 0 var(--space-1); justify-content: center; margin: 0; padding: 0; color: var(--on-primary); text-shadow: none; font-size: 0.95rem; }
+.sn__rows { gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--felt); box-shadow: var(--shadow-felt); color: var(--felt-ink); }
+.sn-row { gap: var(--space-2); padding: var(--space-2); background: var(--felt-plate); box-shadow: var(--shadow-ring-felt); justify-content: flex-start; }
+.sn-row--take { box-shadow: var(--shadow-ring-strong); }
+.sn-row--hint, .sn-card--hint { box-shadow: var(--shadow-ring-strong); }
+.sn-card--up { transform: translateY(-0.9rem); box-shadow: var(--shadow-ring-strong); }
 .sn-card--img { display: block; }
 .sn-card--img > .sn-card__img { inline-size: 100%; block-size: 100%; }
-.sn__hand { box-sizing: border-box; padding: 1.1rem 0 var(--space-2); } /* round 5: directly on the felt, no panel */
-.sn__hand > .sn-card + .sn-card { margin-inline-start: min(-1rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
+.sn__side { display: grid; gap: var(--space-3); align-content: start; }
+.sn__hand { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-start; direction: ltr; padding: var(--space-3); border-radius: var(--radius-lg); background: var(--felt); box-shadow: var(--shadow-ring-strong); }
+.sn__turn { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.sn__scores { justify-content: flex-start; }
+.sn-score { background: var(--surface-sunken); }
+.sn-score--ready { box-shadow: var(--shadow-ring); }
+.sn-score--turn { box-shadow: var(--shadow-ring-strong); }
+.sn-score__n { color: var(--heading); }
+.sn-score__state { color: var(--success); }
+.sn__reveal { justify-content: flex-start; }
+.sn-rev { color: var(--text-muted); }
+.sn-rev--took small { color: var(--danger); }
+.sn-rev__took .sn-card--small { inline-size: 3rem; block-size: auto; aspect-ratio: 66 / 102; }
+.sn__meta { color: var(--text-muted); }
+.sn-peek { --cw: 300px; inline-size: 300px; }
+.sn-peek .sn-card { box-shadow: var(--shadow-float); }
+.sn-peek .sn-card__n { font-size: 4rem; }
+@media (min-width: 900px) {
+  .sn { grid-template-columns: max-content minmax(0, 1fr); align-items: start; gap: var(--space-4); direction: ltr; }
+  .sn > * { direction: rtl; }
+  .sn__rows { direction: ltr; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .sn { --rw: 80px; --cw: 92px; } }
+@media (min-width: 1800px) { .sn { --rw: 92px; --cw: 104px; } }
+@media (min-width: 2400px) { .sn { --rw: 112px; --cw: 124px; } }
+@media (max-width: 899px) {
+  .sn { container-type: inline-size; }
+  .sn > * { --rw: calc((100cqi - var(--space-3) * 2 - var(--space-2) * 7) / 6); --cw: calc((100cqi - var(--space-3) * 2 - var(--space-3) * 3) / 4); }
+  .sn__rows { order: 1; }
+  .sn__side { order: 2; }
+}

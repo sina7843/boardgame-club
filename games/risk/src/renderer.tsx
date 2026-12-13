@@ -3,7 +3,7 @@
 // attack with dice tray, occupation, fortification, players and log. Shows only the projection: other hands are counts.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { Button, Icon, RailSlot, T as Tm, TurnIndicator, ZoomBoard, tx, useFlip, useInFrame, usePop, useTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
+import { Button, Icon, RailSlot, T as Tm, HoverLayer, ZoomBoard, tx, useFlip, useInFrame, usePop, useTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
 import { cardTerm, continentTerm, territoryTerm, terms } from './terms.ts';
 import {
   CONTINENTS, CONTINENT_OF, T, TERRITORY_IDS, cardKind, cardTerritory, isSet, setValue,
@@ -12,7 +12,7 @@ import {
 import {
   CONTINENT_LABEL, MAP_H, MAP_W, REGIONS, type Pt
 } from './geometry.ts';
-import { ArmyToken, CARD_ART, CARD_BACK, CardIcon, DieFace, INK, MapDefs, MapImage, SEAT_COLOR, SEAT_FA, SEAT_WASH, StatIcon } from './art.tsx';
+import { ArmyToken, CARD_ART, CARD_BACK, CardIcon, DieFace, INK, MapDefs, MapImage, SEAT_COLOR, SEAT_FA, SEAT_WASH } from './art.tsx';
 import { income, ownsContinent, territoriesOf, type LogEntry, type Phase, type RiskView } from './rules.ts';
 
 /** Desktop frame (≥900): the rail is visible, so your cards can live there; on phones it is a collapsed line. */
@@ -504,8 +504,6 @@ export default function RiskRenderer({ view, legalActions, mySeat, seatName, bus
         </div>
 
         <div className="rk-side">
-          {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-
           {/* Frame: the turn panel is the dock row under the map (the map shrinks to fit), your cards go into the rail on desktop. */}
           {(() => { const turnPanels = (<>
           {myTurn && (view.phase === 'setup' || view.phase === 'reinforce') && (
@@ -610,7 +608,7 @@ export default function RiskRenderer({ view, legalActions, mySeat, seatName, bus
                     const owned = t !== null && view.owner[t] === mySeat;
                     const text = `${tx(cardTerm[k])}${t !== null ? `، ${tFa(t)}${owned ? ` (${tx(terms.territory)} شما)` : ''}` : ''}`;
                     return (
-                      <li key={c} data-flip={`card-${c}`} data-flip-from="deck" data-flip-exit="deck" style={{ ['--i' as string]: idx }}>
+                      <li key={c} id={`rk-card-${c}`} data-flip={`card-${c}`} data-flip-from="deck" data-flip-exit="deck" style={{ ['--i' as string]: idx }}>
                         <button type="button" className={`rk-card rk-card--${k}`} aria-pressed={on} aria-label={text} disabled={busy || tradeSets.length === 0}
                           onClick={() => setPicked((p) => (on ? p.filter((x) => x !== c) : p.length < 3 ? [...p, c] : p))}>
                           {CARD_ART[c] ? <img src={CARD_ART[c]} alt="" aria-hidden="true" className="rk-card__img" draggable={false} /> : <>
@@ -618,6 +616,7 @@ export default function RiskRenderer({ view, legalActions, mySeat, seatName, bus
                           <span className="rk-card__art" aria-hidden="true">{t !== null ? <Silhouette t={t} /> : null}<CardIcon kind={k} /></span>
                           {t !== null ? <span className="rk-card__terr">{tFa(t)}{owned ? ' ★' : ''}</span> : <span className="rk-card__terr"><Tm t={terms.wild} /></span>}</>}
                         </button>
+                        <CardTip c={c} text={text} />
                       </li>
                     );
                   })}
@@ -636,41 +635,33 @@ export default function RiskRenderer({ view, legalActions, mySeat, seatName, bus
           )}
 
           </>); return framed && wide ? <RailSlot>{handPanel}</RailSlot> : handPanel; })()}
-          {!framed && <ul className="rk-players" aria-label="بازیکنان">
-            {Array.from({ length: view.players }, (_, s) => {
-              const turn = view.current === s && !view.outcome;
-              const terr = territoriesOf(view, s);
-              const armies = view.armies.reduce((a, k, t) => a + (view.owner[t] === s ? k : 0), 0);
-              const conts = CONTINENTS.filter((c) => ownsContinent(view, s, c.id));
-              return (
-                <li key={s} className={['rk-player', turn ? 'rk-player--turn' : '', view.status[s] !== 'active' ? 'rk-player--out' : ''].join(' ')} style={{ ['--pc' as string]: SEAT_COLOR[s] }}>
-                  <span className="rk-seal" aria-hidden="true">{fa(s + 1)}</span>
-                  <span className="rk-player__body">
-                    <span className="rk-player__head">
-                      <bdi className="rk-player__name">{seatName(s)}</bdi>
-                      <span className="rk-player__color">({SEAT_FA[s]}{s === mySeat ? '، شما' : ''})</span>
-                      {turn && <span className="rk-badge">نوبت</span>}
-                      {view.status[s] === 'abandoned' && <span className="rk-badge rk-badge--out">کنار رفته</span>}
-                      {view.status[s] === 'out' && <span className="rk-badge rk-badge--out"><Tm t={terms.eliminated} /></span>}
-                    </span>
-                    <span className="rk-player__counts" aria-label={`${fa(terr)} ${tx(terms.territory)}، ${fa(armies)} ${tx(terms.army)}، ${fa(view.handCounts[s] ?? 0)} ${tx(terms.card)}`}>
-                      <span className="rk-stat" aria-hidden="true"><StatIcon kind="terr" /><Pop v={terr} /><small><Tm t={terms.territory} /></small></span>
-                      <span className="rk-stat" aria-hidden="true"><StatIcon kind="army" /><Pop v={armies} /><small><Tm t={terms.army} /></small></span>
-                      <span className="rk-stat" aria-hidden="true"><StatIcon kind="card" /><Pop v={view.handCounts[s] ?? 0} /><small><Tm t={terms.card} /></small></span>
-                    </span>
-                    {conts.length > 0 && <span className="rk-player__conts">{conts.map((c) => <span key={c.id} role="img" aria-label={`${contName(c.id)} +${fa(c.bonus)}`} className={`rk-flag rk-flag--${c.id}`}>+{fa(c.bonus)}</span>)}</span>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>}
-
-          {!framed && <details className="rk-log" open>
-            <summary>رویدادها</summary>
-            <ol>{view.log.slice(-10).reverse().map((e) => <li key={e.seq}>{describe(e, seatName)}</li>)}</ol>
-          </details>}
         </div>
       </div>
     </div>
+  );
+}
+
+// R6 / SH7: the card at 230 on hover or focus, in the shared HoverLayer (portal above every bar). The hidden anchor's
+// parent (the card's li) is the trigger.
+function CardTip({ c, text }: { c: number; text: string }) {
+  useTermsLang();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger]);
+  return (
+    <>
+      <span ref={setAnchor} hidden />
+      <HoverLayer trigger={trigger} open={on} className="rk-tip">
+        {CARD_ART[c] ? <img src={CARD_ART[c]} alt="" /> : null}
+        <p>{text}</p>
+      </HoverLayer>
+    </>
   );
 }

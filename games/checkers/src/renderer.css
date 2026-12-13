@@ -16,7 +16,7 @@
 .ck-cap--l { background: url('./art/checkers-white-man.png') center / cover; }
 .ck__variant { font-size: 0.75rem; color: #c9b998; }
 
-.ck-board { display: block; inline-size: 100%; max-inline-size: min(720px, var(--gf-b, 720px)); margin-inline: auto; block-size: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ck-board { display: block; inline-size: 100%; margin-inline: auto; block-size: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
 .ck-sq { outline: none; }
 .ck-sq--movable, .ck-sq--next { cursor: pointer; }
 .ck-sq:focus-visible rect:first-child { stroke: #ffd27a; stroke-width: 5px; }
@@ -30,11 +30,10 @@
 .ck-pc--crowned .ck-crown { transform-box: fill-box; transform-origin: center; animation: ck-crown 0.66s calc(var(--hops, 1) * 380ms) cubic-bezier(.2, 1.5, .4, 1) both; }
 .ck-ghost { animation: ck-ghost 0.62s 0.2s ease-in both; }
 
-.ck__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; min-block-size: 2.5rem; }
+.ck__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; min-inline-size: 0; }
 .ck-offer { display: inline-flex; gap: 0.4rem; align-items: center; font-size: 0.85rem; color: #d9ccb4; }
 .ck__note { font-size: 0.85rem; color: #ffd27a; }
 .ck__end { margin: 0; font-weight: 800; color: #ffd27a; }
-.ck__history { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; justify-content: center; font-size: 0.8rem; color: #c9b998; }
 
 @keyframes ck-crown { from { transform: scale(0.7); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @keyframes ck-ghost { to { opacity: 0; transform: scale(0.6); transform-box: fill-box; transform-origin: center; } }
@@ -60,3 +59,16 @@ p.ck-ml__note, span.ck-ml__note { margin: 0; }
 .ck-ml__m { font: 700 15px/1.2 var(--font-latin); color: var(--text); padding: 5px var(--space-2); border-radius: var(--radius-xs); text-align: start; }
 .ck-ml__m.is-cur { background: var(--selected); color: var(--on-selected); }
 .ck-drawbtn { justify-self: start; }
+
+/* CK1 + CK2: board and the sides side by side. Desktop: board = the free column minus the 122px pile column, capped by the first
+   screen (100dvh − bar − 48), never under 636; the sides are a column at the board's physical right (BGA pile). Phones: strip under the board. */
+.ck__row { display: grid; gap: var(--space-3); inline-size: 100%; min-inline-size: 0; }
+.ck__actions:empty { display: none; }
+.ck__row > .zb { inline-size: 100%; }
+@media (min-width: 900px) {
+  .ck__row { display: flex; direction: ltr; justify-content: center; align-items: flex-start; gap: var(--space-3); }
+  .ck__row > .zb { flex: 0 1 max(636px, calc(100dvh - var(--gamebar-h) - 48px)); inline-size: auto; }
+  .ck__row > .ck__bar { flex: none; inline-size: 110px; direction: rtl; display: grid; gap: var(--space-3); align-content: start; }
+  .ck__row .ck-side { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-1); border-radius: var(--radius-md); }
+  .ck__row .ck-side__caps { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+}

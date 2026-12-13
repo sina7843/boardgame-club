@@ -4,7 +4,7 @@
 // (WebP cut from a generated sheet, see DECISIONS.md).
 import './renderer.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, Icon, MOTION, RailSlot, T, TurnIndicator, ZoomBoard, motionOff, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { Button, Icon, MOTION, RailSlot, T, ZoomBoard, motionOff, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import board from './art/board.png';
 import dieArt from './art/die-6.png';
 import pawnRed from './art/pawn-red.png';
@@ -171,7 +171,6 @@ export default function LudoRenderer({ view, legalActions, mySeat, seatName, bus
           </p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
       <div className="ld-main">
         <ZoomBoard label={tx(terms.board)}>
         <svg className="ld-board" viewBox="0 0 750 750" role="group" aria-label={tx(terms.board)} style={{ direction: 'ltr' }}>
@@ -235,19 +234,6 @@ export default function LudoRenderer({ view, legalActions, mySeat, seatName, bus
             )}
             </>
           )}
-          {!framed && <ul className="ld-players" aria-label="بازیکنان">
-            {view.slots.map((slot, seat) => (
-              <li key={seat} className={[view.current === seat && !view.outcome ? 'ld-player--turn' : '', view.active[seat] ? '' : 'ld-player--out'].join(' ')}>
-                <span className="ld-dot" style={{ background: SLOT_COLORS[slot] }} aria-hidden="true" />
-                <bdi>{seatName(seat)}</bdi>{seat === mySeat ? ' (شما)' : ''}
-                <span className="ld-players__info">{SLOT_FA[slot]}، در <T t={terms.homeWord} /> {fa(view.pieces[seat]!.filter((p) => p >= FINAL).length)}/۴{view.active[seat] ? '' : '، بیرون'}</span>
-              </li>
-            ))}
-          </ul>}
-          {!framed && <details className="ld-log" open>
-            <summary>رویدادها</summary>
-            <ol>{view.log.slice(-6).reverse().map((e) => <li key={e.seq}>{describe(e, seatName)}</li>)}</ol>
-          </details>}
         </div>
       </div>
     </div>

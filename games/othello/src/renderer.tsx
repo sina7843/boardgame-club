@@ -2,7 +2,7 @@
 // the outflanked discs turn over one after another, rippling out from the new disc.
 import './renderer.css';
 import { useRef } from 'react';
-import { RailSlot, T, TurnIndicator, ZoomBoard, tx, useInFrame, usePop, useTermsLang, type GameRendererProps } from '@bg/ui';
+import { BarSlot, RailSlot, T, TurnIndicator, ZoomBoard, tx, useInFrame, usePop, useTermsLang, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 import discB from './art/othello-black-disc.png';
 import discW from './art/othello-white-disc.png';
@@ -68,7 +68,11 @@ export default function OthelloRenderer({ view: real, legalActions, mySeat, seat
 
   return (
     <div className="oth" data-moves={view.history.length}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* SH1: turn sentence + pass note in the merged top bar; inline on phones */}
+      {!framed && (status || passNote) && <BarSlot><div className="oth__top">
+        {status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {passNote && <span className="oth__note" role="status">{passNote}</span>}
+      </div></BarSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -76,16 +80,6 @@ export default function OthelloRenderer({ view: real, legalActions, mySeat, seat
           {passNote && <p role="status">{passNote}</p>}
         </RailSlot>
       )}
-      {!framed && <div className="oth__score" role="group" aria-label={`سیاه ${fa(view.counts.b)}، سفید ${fa(view.counts.w)}`}>
-        {(['b', 'w'] as Disc[]).map((d) => (
-          <div key={d} className={['oth-side', `oth-side--${d}`, view.turn === d && !view.outcome ? 'oth-side--turn' : ''].join(' ')}>
-            <img className="oth-side__disc" src={DISC[d]} alt="" aria-hidden="true" />
-            <bdi className="oth-side__name">{who(d)}</bdi>
-            <Count n={view.counts[d]} />
-          </div>
-        ))}
-        <div className="oth__bar" aria-hidden="true"><span style={{ inlineSize: `${(view.counts.b / Math.max(1, total)) * 100}%` }} /></div>
-      </div>}
 
       <ZoomBoard label="صفحه اتللو">
         <svg className="oth-board" viewBox={`0 0 ${SIZE} ${SIZE}`} role="grid" aria-label="صفحه اتللو" style={{ direction: 'ltr' }}>
@@ -144,7 +138,16 @@ export default function OthelloRenderer({ view: real, legalActions, mySeat, seat
         </svg>
       </ZoomBoard>
 
-      {!framed && passNote && <p className="oth__note" role="status">{passNote}</p>}
+      {!framed && <RailSlot><div className="oth__score" role="group" aria-label={`سیاه ${fa(view.counts.b)}، سفید ${fa(view.counts.w)}`}>
+        {(['b', 'w'] as Disc[]).map((d) => (
+          <div key={d} className={['oth-side', `oth-side--${d}`, view.turn === d && !view.outcome ? 'oth-side--turn' : ''].join(' ')}>
+            <img className="oth-side__disc" src={DISC[d]} alt="" aria-hidden="true" />
+            <bdi className="oth-side__name">{who(d)}</bdi>
+            <Count n={view.counts[d]} />
+          </div>
+        ))}
+        <div className="oth__bar" aria-hidden="true"><span style={{ inlineSize: `${(view.counts.b / Math.max(1, total)) * 100}%` }} /></div>
+      </div></RailSlot>}
       {view.end?.kind === 'board' && view.end.score && (
         <p className="oth__end" role="status">نتیجه نهایی (خانه‌های خالی به برنده می‌رسد): <bdi>{seatName(0)}</bdi> {fa(view.end.score[0])} — <bdi>{seatName(1)}</bdi> {fa(view.end.score[1])}</p>
       )}

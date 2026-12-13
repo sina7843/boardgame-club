@@ -56,16 +56,19 @@ function bgvFitAuditInstall(W, opts = {}) {
   function visibleRect(el) {
     const r = el.getBoundingClientRect();
     let box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    let clipBy = null; // the first ancestor whose overflow cuts the element (diagnostic)
     for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
       const cs = getComputedStyle(p);
       if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
         const pr = p.getBoundingClientRect();
-        box = { left: Math.max(box.left, pr.left), top: Math.max(box.top, pr.top), right: Math.min(box.right, pr.right), bottom: Math.min(box.bottom, pr.bottom) };
+        const nb = { left: Math.max(box.left, pr.left), top: Math.max(box.top, pr.top), right: Math.min(box.right, pr.right), bottom: Math.min(box.bottom, pr.bottom) };
+        if (nb.right - nb.left < box.right - box.left - 1 || nb.bottom - nb.top < box.bottom - box.top - 1) clipBy = clipBy ?? name(p);
+        box = nb;
       }
     }
     box = { left: Math.max(box.left, 0), top: Math.max(box.top, 0), right: Math.min(box.right, innerWidth), bottom: Math.min(box.bottom, innerHeight) };
     const w = Math.max(0, box.right - box.left), h = Math.max(0, box.bottom - box.top);
-    return { w, h, box, frac: (w * h) / Math.max(1, r.width * r.height) };
+    return { w, h, box, clipBy, frac: (w * h) / Math.max(1, r.width * r.height) };
   }
 
   // the audited trees: the table root plus any visible overlay that is not inside it
@@ -76,7 +79,9 @@ function bgvFitAuditInstall(W, opts = {}) {
     let list = all(BOARD_SEL).filter(vis);
     // zoom viewport wraps the real board: keep the outer one only
     list = list.filter((el) => !list.some((o) => o !== el && o.contains(el)));
-    if (!list.length) {
+    // no visible board: if the game has a board element that is only hidden (it lives on another phone tab), this tab has
+    // no board — do not fall back to the largest image (a corporation card is not a board)
+    if (!list.length && !all(BOARD_SEL).length) {
       // fallback: the largest svg / canvas / img / *board* element inside the stage
       const stage = ROOTS[0].querySelector('.gf-stage, .tbl-stage, .tbl-own__body') || ROOTS[0];
       const cands = [...stage.querySelectorAll('svg, canvas, img, [class*="board"], [class*="Board"]')].filter(vis)
@@ -99,7 +104,7 @@ function bgvFitAuditInstall(W, opts = {}) {
         el: name(el), rect: R(r),
         obstructed: +ob.frac.toFixed(3), obstructedBy: ob.by,
         inViewport: r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1,
-        visibleFrac: +v.frac.toFixed(3),
+        visibleFrac: +v.frac.toFixed(3), clipBy: v.clipBy,
         screenShare: +((r.width * r.height) / (innerWidth * innerHeight)).toFixed(3),
         heightVsVp: +(r.height / innerHeight).toFixed(3),
         scroller: sc ? { el: name(sc), over: [sc.scrollWidth - sc.clientWidth, sc.scrollHeight - sc.clientHeight] } : null
@@ -184,6 +189,8 @@ function bgvFitAuditInstall(W, opts = {}) {
       if (parent.closest(BOARD_SEL + ', svg, .zb__content')) continue;
       const kids = [...parent.children].filter((k) => inflow(k) && vis(k));
       if (kids.length < 1) continue;
+      // a counter marked [data-badge] draws its number on or against its icon by design (CODE-CHANGES H3 #26)
+      const isBadge = !!parent.closest('[data-badge], [data-overlap-ok]'); // [data-overlap-ok]: a drawn pile (cascade) overlaps by design
       const pr = parent.getBoundingClientRect(); const pcs = getComputedStyle(parent);
       for (let i = 0; i < kids.length; i++) {
         const a = kids[i].getBoundingClientRect();
@@ -193,7 +200,7 @@ function bgvFitAuditInstall(W, opts = {}) {
           // a small label stacked fully on an icon (amount ON a resource icon) is a design pattern, not a bug
           const small = Math.min(a.width * a.height, b.width * b.height);
           const badge = o.area >= small * 0.9 && Math.max(Math.min(a.width, b.width), Math.min(a.height, b.height)) <= 64;
-          if (o.x > 3 && o.y > 3 && o.area > 64 && !badge) ov.push({ a: name(kids[i]), b: name(kids[j]), px: [Math.round(o.x), Math.round(o.y)] });
+          if (o.x > 3 && o.y > 3 && o.area > 64 && !badge && !isBadge) ov.push({ a: name(kids[i]), b: name(kids[j]), px: [Math.round(o.x), Math.round(o.y)] });
         }
         if (pcs.overflowX === 'visible' && pcs.overflowY === 'visible' && parent !== document.body) {
           const out = Math.max(pr.left - a.left, a.right - pr.right, pr.top - a.top, a.bottom - pr.bottom);

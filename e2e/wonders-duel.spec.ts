@@ -17,7 +17,7 @@ test('interactive tutorial: chain, trade, science pair, wonder, sell, military a
     await expect(label).toBeVisible();
     if (step === '۳') await p.screenshot({ path: shot(info.project.name, 'tutorial-progress'), fullPage: true });
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.wd .wd-hint:not([disabled])').first();
+      const h = p.locator('.wd .wd-hint:not([disabled]), .tbl-barslot .wd-hint:not([disabled])').first();
       if (!(await h.count())) {
         // The wonder buttons carry no hint class: step 4 builds the only affordable wonder.
         const w = p.locator('.wd-acts').getByRole('button', { name: /^بنای/ });
@@ -25,7 +25,7 @@ test('interactive tutorial: chain, trade, science pair, wonder, sell, military a
         break;
       }
       await h.click();
-      await expect(p.locator('.wd .wd-hint[disabled]')).toHaveCount(0);
+      await expect(p.locator('.wd .wd-hint[disabled], .tbl-barslot .wd-hint[disabled]')).toHaveCount(0);
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
