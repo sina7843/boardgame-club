@@ -1,0 +1,1661 @@
+[
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 713,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      193,
+      1288,
+      830
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.344,
+     "heightVsVp": 0.683,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/8Z88JU",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     1065
+    ],
+    "stage": [
+     8,
+     78,
+     2296,
+     1842
+    ],
+    "actionbar": [
+     8,
+     78,
+     2296,
+     60
+    ],
+    "hand": [
+     1319,
+     789,
+     976,
+     305
+    ],
+    "panels": [
+     8,
+     572,
+     1290,
+     1349
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      682,
+      1288,
+      830
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.643,
+     "screenShare": 0.344,
+     "heightVsVp": 0.683,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 713,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 8,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 15,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "span.an-bpi",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "span.an-bpa",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "div.an-bpicons",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "span.an-bpi",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 488,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      305,
+      1288,
+      830
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.29,
+     "heightVsVp": 0.576,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/8Z88JU",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     1065
+    ],
+    "stage": [
+     8,
+     78,
+     2296,
+     1842
+    ],
+    "actionbar": [
+     8,
+     78,
+     2296,
+     60
+    ],
+    "hand": [
+     1319,
+     789,
+     976,
+     305
+    ],
+    "panels": [
+     8,
+     572,
+     1290,
+     1349
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      682,
+      1288,
+      830
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.914,
+     "screenShare": 0.29,
+     "heightVsVp": 0.576,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 488,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 5,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 15,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "span.an-bpi",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "span.an-bpa",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "div.an-bpicons",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "span.an-bpi",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 418,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      241,
+      927,
+      597
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.267,
+     "heightVsVp": 0.553,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/8Z88JU",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     62
+    ],
+    "rail": [
+     1672,
+     78,
+     240,
+     1065
+    ],
+    "stage": [
+     8,
+     78,
+     1656,
+     1412
+    ],
+    "actionbar": [
+     8,
+     78,
+     1656,
+     60
+    ],
+    "hand": [
+     958,
+     650,
+     697,
+     221
+    ],
+    "panels": [
+     8,
+     475,
+     929,
+     1015
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      585,
+      927,
+      597
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.829,
+     "screenShare": 0.267,
+     "heightVsVp": 0.553,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 418,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 7,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 15,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "span.an-bpi",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "span.an-bpa",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "div.an-bpicons",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "span.an-bpi",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 304,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      239,
+      656,
+      422
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.214,
+     "heightVsVp": 0.469,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/8Z88JU",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     62
+    ],
+    "rail": [
+     1192,
+     78,
+     240,
+     1065
+    ],
+    "stage": [
+     8,
+     78,
+     1176,
+     1118
+    ],
+    "actionbar": [
+     8,
+     78,
+     1176,
+     60
+    ],
+    "hand": [
+     687,
+     545,
+     488,
+     175
+    ],
+    "panels": [
+     8,
+     432,
+     658,
+     764
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      9,
+      542,
+      656,
+      422
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.848,
+     "screenShare": 0.214,
+     "heightVsVp": 0.469,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 304,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 9,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 19,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 28
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 19
+    },
+    {
+     "child": "div.an-folder__tab",
+     "parent": "div.an-folder.is-range",
+     "px": 18
+    },
+    {
+     "child": "button.an-card",
+     "parent": "div.an-folder.is-range",
+     "px": 15
+    },
+    {
+     "child": "span.an-bpi",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    },
+    {
+     "child": "span.an-bpa",
+     "parent": "div.an-sc.an-bp",
+     "px": 11
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1134,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      13,
+      273,
+      742,
+      478
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.451,
+     "heightVsVp": 0.467,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     1719
+    ],
+    "actionbar": [
+     12,
+     80,
+     744,
+     318
+    ],
+    "panels": [
+     12,
+     894,
+     744,
+     905
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      13,
+      1025,
+      742,
+      478
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0,
+     "screenShare": 0.451,
+     "heightVsVp": 0.467,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 1134,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 10,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 6,
+   "spill": [
+    {
+     "child": "div.an-folder__tab",
+     "parent": "div.an-folder.is-range",
+     "px": 6
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 361,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     954
+    ],
+    "actionbar": [
+     12,
+     80,
+     744,
+     318
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 361,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 572,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     1165
+    ],
+    "actionbar": [
+     12,
+     80,
+     744,
+     318
+    ],
+    "hand": [
+     27,
+     585,
+     714,
+     199
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 572,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 3,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab4",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 315,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     908
+    ],
+    "actionbar": [
+     12,
+     80,
+     744,
+     318
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 315,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 26,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 5
+    },
+    {
+     "child": "span.an-bc.an-bc--hand",
+     "parent": "span.an-bpi",
+     "px": 5
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1451,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      5,
+      300,
+      380,
+      245
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.283,
+     "heightVsVp": 0.29,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     1740
+    ],
+    "actionbar": [
+     4,
+     72,
+     382,
+     335
+    ],
+    "panels": [
+     4,
+     1133,
+     382,
+     680
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.an-map.an-board__map",
+     "rect": [
+      5,
+      1352,
+      380,
+      245
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0,
+     "screenShare": 0.283,
+     "heightVsVp": 0.29,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 1451,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 15,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 6,
+   "spill": [
+    {
+     "child": "div.an-folder__tab",
+     "parent": "div.an-folder.is-range",
+     "px": 6
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    },
+    {
+     "child": "b.an-num",
+     "parent": "span.an-icn",
+     "px": 5
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 662,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     959
+    ],
+    "actionbar": [
+     4,
+     72,
+     382,
+     335
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 662,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1026,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     1323
+    ],
+    "actionbar": [
+     4,
+     72,
+     382,
+     335
+    ],
+    "hand": [
+     19,
+     681,
+     352,
+     190
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 1026,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 5,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "ark-nova",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab4",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1002,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/KFDXVZ",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     1299
+    ],
+    "actionbar": [
+     4,
+     72,
+     382,
+     335
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 1002,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 26,
+   "offscreen": 3,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ }
+]

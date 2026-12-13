@@ -1,0 +1,813 @@
+[
+ {
+  "slug": "citadels",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 89,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      460,
+      284,
+      648,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.1,
+     "heightVsVp": 0.397,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/ESY8BM",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     435
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1162
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      460,
+      284,
+      648,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.1,
+     "heightVsVp": 0.397,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 89,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 12,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "citadels",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      460,
+      284,
+      648,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.085,
+     "heightVsVp": 0.335,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/ESY8BM",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     435
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1162
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      460,
+      284,
+      648,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.085,
+     "heightVsVp": 0.335,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 12,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "citadels",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 224,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      140,
+      284,
+      648,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.151,
+     "heightVsVp": 0.446,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/ESY8BM",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     62
+    ],
+    "rail": [
+     1672,
+     80,
+     240,
+     435
+    ],
+    "stage": [
+     8,
+     134,
+     1656,
+     1162
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      140,
+      284,
+      648,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.151,
+     "heightVsVp": 0.446,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 224,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 12,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "citadels",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 752,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      8,
+      209,
+      1176,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.437,
+     "heightVsVp": 0.536,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/ESY8BM",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     62
+    ],
+    "rail": [
+     1192,
+     80,
+     240,
+     435
+    ],
+    "stage": [
+     8,
+     134,
+     1176,
+     1510
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      8,
+      284,
+      1176,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.437,
+     "heightVsVp": 0.536,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 752,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 12,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "citadels",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1563,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      12,
+      270,
+      744,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.456,
+     "heightVsVp": 0.471,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2ZA78E",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     155
+    ],
+    "stage": [
+     12,
+     303,
+     744,
+     1962
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      12,
+      510,
+      744,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.456,
+     "heightVsVp": 0.471,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 1563,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 10,
+   "offscreen": 4,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "citadels",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1351,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      0,
+      502,
+      632,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.348,
+     "heightVsVp": 0.35,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2ZA78E",
+   "vp": [
+    636,
+    1377
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     250,
+     4,
+     382,
+     56
+    ],
+    "rail": [
+     250,
+     72,
+     382,
+     155
+    ],
+    "stage": [
+     250,
+     295,
+     382,
+     1962
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.ct2__track",
+     "rect": [
+      0,
+      502,
+      632,
+      482
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.348,
+     "heightVsVp": 0.35,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 1351,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 10,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 6,
+   "spill": [
+    {
+     "child": "div.ct2__center",
+     "parent": "div.ct2",
+     "px": 250
+    },
+    {
+     "child": "section.ct2__track",
+     "parent": "div.ct2",
+     "px": 250
+    },
+    {
+     "child": "div.ct2__bar",
+     "parent": "div.ct2",
+     "px": 250
+    },
+    {
+     "child": "section.ct2__ability",
+     "parent": "div.ct2",
+     "px": 250
+    },
+    {
+     "child": "ul.ct2__cities",
+     "parent": "div.ct2",
+     "px": 250
+    },
+    {
+     "child": "div.turn.inline-flex",
+     "parent": "div.ct2",
+     "px": 86
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ }
+]

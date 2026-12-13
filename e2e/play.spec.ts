@@ -109,7 +109,7 @@ test('undo window cancels a tapped move; table chat alerts the other player', as
   await mover.getByRole('button', { name: 'انصراف', exact: true }).click();
   await mover.waitForTimeout(2500);
   await expect(other.locator('.lt__cell').nth(4)).toHaveText('');
-  await expect(mover.getByText('حرکت با شماست')).toBeVisible();
+  await expect(mover.locator('.tbl-stage--mine, .gf-stage--mine')).toHaveCount(1); // the stage marks my turn (the shell dock is hidden on BGA tables)
 
   // Tap and wait: the move is sent when the window ends.
   await expect(mover.locator('.lt__cell').nth(4)).not.toHaveAttribute('aria-disabled', 'true');

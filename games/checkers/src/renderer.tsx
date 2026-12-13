@@ -2,7 +2,7 @@
 // if it has one move it plays at once, otherwise tap the highlighted squares (jump by jump) until the move is unique.
 import './renderer.css';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Button, DockSlot, MOTION, RailSlot, TurnIndicator, ZoomBoard, motionOff, useFresh, useInFrame, usePop, useTermsLang, tx, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, DockSlot, MOTION, RailSlot, TurnIndicator, ZoomBoard, motionOff, useFresh, useInFrame, usePop, useTermsLang, tx, type GameRendererProps } from '@bg/ui';
 import { Button as DsButton } from '@bg/ui/bgv';
 import manD from './art/checkers-black-man.png';
 import kingD from './art/checkers-black-king.png';
@@ -150,7 +150,16 @@ export default function CheckersRenderer({ view, legalActions, mySeat, seatName,
 
   return (
     <div className="ck" data-moves={moveCount}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* CK3 / SH1: status and turn controls in the merged top bar, tutorials too (inline on phones) */}
+      {!framed && <BarSlot><div className="ck__actions">
+        {status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {myTurn && !busy && (
+          <label className="ck-offer"><input type="checkbox" checked={offer} onChange={(e) => setOffer(e.target.checked)} /> پیشنهاد {tx(terms.drawAlt)} همراه حرکت</label>
+        )}
+        {legalActions.some((a) => a.type === 'acceptDraw') && <Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'acceptDraw' })}>پذیرفتن {tx(terms.drawAlt)}</Button>}
+        {view.drawOffer !== null && view.drawOffer === mySeat && !view.outcome && <span className="ck__note">پیشنهاد {tx(terms.drawAlt)} شما ارسال شد</span>}
+        {prefix.length > 0 && !busy && <Button size="sm" variant="ghost" onClick={() => setPrefix([])}>انتخاب دوباره</Button>}
+      </div></BarSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -170,20 +179,8 @@ export default function CheckersRenderer({ view, legalActions, mySeat, seatName,
         </RailSlot>
       )}
       {framed && (!wide ? <DockSlot>{drawBtn}{acceptBtn}{redoBtn}</DockSlot> : <DockSlot>{acceptBtn}{redoBtn}</DockSlot>)}
-      {!framed && <div className="ck__bar">
-        {(['d', 'l'] as Color[]).map((c) => (
-          <div key={c} className={['ck-side', view.turn === c && !view.outcome ? 'ck-side--turn' : ''].join(' ')}>
-            <span className={`ck-side__chip ck-side__chip--${c}`} aria-hidden="true" />
-            <bdi className="ck-side__name">{who(c)}</bdi>
-            <Stat n={view.counts[c] + view.counts[c.toUpperCase() as 'D' | 'L']}>{fa(view.counts[c] + view.counts[c.toUpperCase() as 'D' | 'L'])} {tx(terms.piece)}{view.counts[c.toUpperCase() as 'D' | 'L'] ? `، ${fa(view.counts[c.toUpperCase() as 'D' | 'L'])} ${tx(terms.king)}` : ''}</Stat>
-            <span className="ck-side__caps" aria-label={`${fa(captured[c === 'd' ? 'l' : 'd'])} ${tx(terms.piece)} زده`}>
-              <Caps n={captured[c === 'd' ? 'l' : 'd']} color={c === 'd' ? 'l' : 'd'} />
-            </span>
-          </div>
-        ))}
-        <span className="ck__variant">{view.variant === 'brazilian' ? 'قوانین برزیلی' : 'قوانین انگلیسی'}</span>
-      </div>}
 
+      <div className="ck__row">
       <ZoomBoard label="صفحه چکرز">
         <svg ref={svg} className="ck-board" viewBox={`0 0 ${SIZE} ${SIZE}`} role="grid" aria-label="صفحه چکرز" style={{ direction: 'ltr' }}>
           <defs>
@@ -244,21 +241,22 @@ export default function CheckersRenderer({ view, legalActions, mySeat, seatName,
           })}
         </svg>
       </ZoomBoard>
-
-      {!framed && <div className="ck__actions">
-        {myTurn && !busy && (
-          <label className="ck-offer"><input type="checkbox" checked={offer} onChange={(e) => setOffer(e.target.checked)} /> پیشنهاد {tx(terms.drawAlt)} همراه حرکت</label>
-        )}
-        {legalActions.some((a) => a.type === 'acceptDraw') && <Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'acceptDraw' })}>پذیرفتن {tx(terms.drawAlt)}</Button>}
-        {view.drawOffer !== null && view.drawOffer === mySeat && !view.outcome && <span className="ck__note">پیشنهاد {tx(terms.drawAlt)} شما ارسال شد</span>}
-        {prefix.length > 0 && !busy && <Button size="sm" variant="ghost" onClick={() => setPrefix([])}>انتخاب دوباره</Button>}
-      </div>}
-      {!framed && endText && <p className="ck__end" role="status">{endText}</p>}
-      {!framed && <ol className="ck__history" aria-label="حرکت‌ها">
-        {view.history.slice(-8).map((h, k) => (
-          <li key={view.history.length - 8 + k}><bdi dir="ltr">{h.path.map(name).join(h.captured.length ? '×' : '-')}{h.crowned ? ' ♛' : ''}</bdi></li>
+      {!framed && <div className="ck__bar">
+        {(['d', 'l'] as Color[]).map((c) => (
+          <div key={c} className={['ck-side', view.turn === c && !view.outcome ? 'ck-side--turn' : ''].join(' ')}>
+            <span className={`ck-side__chip ck-side__chip--${c}`} aria-hidden="true" />
+            <bdi className="ck-side__name">{who(c)}</bdi>
+            <Stat n={view.counts[c] + view.counts[c.toUpperCase() as 'D' | 'L']}>{fa(view.counts[c] + view.counts[c.toUpperCase() as 'D' | 'L'])} {tx(terms.piece)}{view.counts[c.toUpperCase() as 'D' | 'L'] ? `، ${fa(view.counts[c.toUpperCase() as 'D' | 'L'])} ${tx(terms.king)}` : ''}</Stat>
+            <span className="ck-side__caps" aria-label={`${fa(captured[c === 'd' ? 'l' : 'd'])} ${tx(terms.piece)} زده`}>
+              <Caps n={captured[c === 'd' ? 'l' : 'd']} color={c === 'd' ? 'l' : 'd'} />
+            </span>
+          </div>
         ))}
-      </ol>}
+        <span className="ck__variant">{view.variant === 'brazilian' ? 'قوانین برزیلی' : 'قوانین انگلیسی'}</span>
+      </div>}
+      </div>
+
+      {!framed && endText && <p className="ck__end" role="status">{endText}</p>}
     </div>
   );
 }

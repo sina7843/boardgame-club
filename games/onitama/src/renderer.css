@@ -7,8 +7,7 @@
 .oni__middle { display: grid; grid-template-columns: var(--cw) minmax(0, 1fr) var(--cw); gap: var(--space-3); align-items: center; }
 .oni__middle > .zb { grid-column: 2; grid-row: 1; }
 .oni__middle > .oni__side { grid-column: 1; grid-row: 1; }
-/* The board is sized by height: stage minus both hands and the zoom toolbar; never wider than its column. */
-.oni-board { max-inline-size: calc(var(--gf-b, 572px) - 2 * var(--hand-h) - 44px - 3 * var(--space-2)); margin-inline: auto; }
+.oni-board { margin-inline: auto; }
 @media (max-width: 899px) {
   /* Phone (reference §3): opponent hand, the board at full width, then one row of three equal cards: my two and the side card.
      The phone frame sets --gf-b to 100 %, so card widths here are fractions of their own row, not of --gf-b. */
@@ -75,13 +74,22 @@ button.oni-card:focus-visible { outline: 3px solid var(--focus-on-felt); outline
 :root[data-motion='reduce'] .oni-sq--hint rect:first-child { animation: none; }
 :root[data-motion='reduce'] .oni-gone { animation: none; opacity: 0; }
 
-/* Desktop frame (QA round 3): fill the stage height. Cards are a share of the stage width (capped), the board takes what the
-   two hands leave of the stage height; the 5×5 board needs no zoom buttons at this size, so they are hidden here (phone keeps them). */
+/* Desktop (BGA layout): ONE group = the board | a card column (theirs, the spare, yours, the choice). ON3: cards 170 (<1600), 220 (≥1600), 260 (≥2400);
+   ON1: board = the free column minus the card column, capped by the first screen (100dvh − bar − 48), never under 628 (nor wider than its column).
+   The 5×5 board needs no zoom buttons at this size, so they are hidden here (phones keep them). */
 @media (min-width: 900px) {
-  .gf-stage .oni { --cw: min(140px, 18cqi); --hand-h: calc(var(--cw) * 276 / 471 + 24px); inline-size: 100%; }
-  .gf-stage .oni-board { max-inline-size: calc(100cqb - 2 * var(--hand-h) - 2 * var(--space-2) - var(--space-3)); }
-  .gf-stage .oni .zb__controls { display: none; }
+  .oni { --cw: 170px; inline-size: 100%; grid-template-columns: minmax(0, 1fr) calc(2 * var(--cw) + var(--space-3)); direction: ltr; align-items: start; column-gap: var(--space-3); }
+  .oni > * { direction: rtl; grid-column: 2; }
+  .oni__middle { display: contents; }
+  .oni__middle > .zb { grid-column: 1; grid-row: 1 / span 5; direction: ltr; }
+  .oni__middle > .oni__side { grid-column: 2; grid-row: auto; inline-size: auto; }
+  .oni__hand { flex-wrap: wrap; }
+  .oni__hand::before { content: attr(aria-label); flex-basis: 100%; font-size: 13.5px; font-weight: 800; color: var(--felt-ink); }
+  .oni-board { inline-size: min(100%, max(628px, calc(100dvh - var(--gamebar-h) - 48px))); max-inline-size: none; }
+  .oni .zb__controls { display: none; }
 }
+@media (min-width: 1600px) { .oni { --cw: 220px; } }
+@media (min-width: 2400px) { .oni { --cw: 260px; } }
 
 /* Rail card «استاد / شاگرد» (light shell). */
 .oni-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); border-block-start: 1px solid var(--line); padding-block-start: var(--space-2); }

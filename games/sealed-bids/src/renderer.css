@@ -1,28 +1,20 @@
 /* Sealed Bids (root `.sb-bids`: the bare `.sb` collided with space-base, which painted its nebula here; QA round 2): bid chips, envelopes and prize plaques are the published art; this file only lays them out. */
 .sb-bids { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 .sb-bids > * { min-inline-size: 0; }
-.sb__round { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .sb__prize { display: grid; }
-.sb__prize strong { font-size: var(--text-xl, 1.25rem); color: var(--felt-gold); }
 .sb__history summary { cursor: pointer; min-block-size: 44px; display: flex; align-items: center; font-weight: 700; }
 
 .sb-tok { padding: 0; border: 0; background: none; border-radius: 50%; line-height: 0; cursor: pointer; min-inline-size: 44px; min-block-size: 44px; transition: transform var(--dur-fast) var(--ease-out); }
 .sb-tok:not(:disabled):hover { transform: translateY(-3px); }
 .sb-tok:disabled { cursor: default; filter: grayscale(0.7); opacity: 0.55; }
-.sb-tok:focus-visible { outline: 3px solid var(--focus-on-felt); outline-offset: 3px; }
-.sb-chip__img { display: block; inline-size: 3.75rem; block-size: 3.75rem; }
+.sb-tok:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .sb-bids .hand { gap: 10px; padding-block: 10px 4px; }
 .sb-slot { display: inline-flex; }
-.sb-plaque { display: block; inline-size: min(10rem, 100%); block-size: auto; }
-.sb-seats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
-.sb-seat { display: grid; justify-items: center; gap: var(--space-1); min-inline-size: 4.5rem; color: var(--felt-ink); font-size: 0.85rem; }
-.sb-seat__env, .sb-seat__empty { inline-size: 4.25rem; block-size: 3.25rem; }
-.sb-seat__empty { border-radius: var(--radius-xs); background: var(--felt-plate); box-shadow: var(--shadow-ring-felt); }
+.sb-seat__env { inline-size: 4.25rem; block-size: auto; }
 
 /* Revealed round: chips flip in from the sealed envelopes; the winner sits on a gold ring with a star. */
-.sb-reveal { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); padding: var(--space-3); }
 .sb-chip { position: relative; display: inline-block; border-radius: 50%; line-height: 0; }
-.sb-chip--win { box-shadow: 0 0 0 3px var(--felt-gold); }
+.sb-chip--win { box-shadow: var(--shadow-ring-strong); }
 .sb-env { display: inline-block; inline-size: 56px; flex: none; line-height: 0; }
 .sb-env img { display: block; inline-size: 100%; block-size: auto; }
 
@@ -36,14 +28,42 @@
   .sb-tok:not(:disabled):hover { transform: none; }
 }
 :root[data-motion='reduce'] .sb__history tbody tr:last-child { animation: none; }
-.sb-chip__star { position: absolute; inset-block-start: -10px; inset-inline-end: -6px; font-size: 1.1rem; color: var(--felt-gold); text-shadow: 0 1px 2px #000; }
+.sb-chip__star { position: absolute; inset-block-start: -10px; inset-inline-end: -6px; font-size: 1.1rem; color: var(--primary); }
 .sb-bids .num > .bg-pop { display: inline-block; }
 
 /* Five-round prize strip: past rounds dimmed with their winner, the current round large, the rest «بعدی». */
-.sb-prizes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; align-items: end; }
-.sb-prize { display: grid; justify-items: center; gap: var(--space-1); font-size: 0.75rem; color: var(--felt-muted); }
-.sb-prize .sb-plaque { inline-size: 5.5rem; }
-.sb-prize--done .sb-plaque { opacity: 0.45; filter: grayscale(1); }
-.sb-prize--now .sb-plaque { inline-size: min(10rem, 40vw); }
-.sb-prize--now .sb-prize__cap { color: var(--felt-gold); font-weight: 800; }
+.sb-prize .sb-prize--done .sb-prize--now .sb-prize--now .sb-prize__cap { color: var(--felt-gold); font-weight: 800; }
 @media (max-width: 600px) { .sb-prize .sb-plaque { inline-size: 3.5rem; } }
+/* Fit v3.2: band (five plaques + this-round box), bid boxes 3 per row, token row 88 */
+.sb-bids { --plaque-w: 160px; --chip-w: 60px; --tok-w: 88px; color: var(--text); }
+.sb-band { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: stretch; }
+.sb-prizes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; flex: 1 1 auto; }
+.sb-prize { display: grid; justify-items: center; gap: var(--space-1); font-size: 0.8rem; color: var(--text-muted); border-radius: var(--radius-sm); }
+.sb-plaque { display: block; inline-size: var(--plaque-w); block-size: auto; border-radius: var(--radius-sm); }
+.sb-prize--done .sb-plaque { opacity: 0.45; filter: grayscale(1); }
+.sb-prize--now .sb-plaque { box-shadow: var(--shadow-ring-strong); }
+.sb-prize--now .sb-prize__cap { color: var(--heading); font-weight: 800; }
+.sb__round { display: grid; gap: var(--space-2); align-content: center; justify-items: start; inline-size: min(300px, 100%); box-sizing: border-box; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.sb__prize strong { font-size: 1.6rem; color: var(--heading); }
+.sb-envs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sb-envs .sb-seat__env { inline-size: 3rem; }
+.sb-chip__img { display: block; inline-size: var(--chip-w); block-size: var(--chip-w); }
+.sb-boxes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.sb-box { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.sb-box--me { box-shadow: var(--shadow-ring-strong); }
+.sb-box__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-sunken); font-weight: 900; color: var(--heading); }
+.sb-box__score { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); }
+.sb-box__rounds { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; min-block-size: var(--chip-w); }
+.sb-box__wait { color: var(--text-muted); font-size: 0.85rem; }
+.sb-box__left { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.sb-box__left img { inline-size: 1.75rem; block-size: 1.75rem; opacity: 0.8; }
+.sb-bids .sb-tok .sb-chip__img { inline-size: var(--tok-w); block-size: var(--tok-w); }
+.sb-peek { inline-size: 300px; }
+.sb-peek img { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 0 0 transparent); }
+.sb-peek--wide { inline-size: 480px; }
+@media (min-width: 2400px) { .sb-bids { --plaque-w: 192px; --tok-w: 96px; } }
+@media (max-width: 899px) {
+  .sb-bids { --plaque-w: 5.5rem; --tok-w: 4rem; --chip-w: 3rem; }
+  .sb-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) { .sb-boxes { grid-template-columns: minmax(0, 1fr); } }

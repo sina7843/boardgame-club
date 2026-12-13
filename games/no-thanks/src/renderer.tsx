@@ -2,9 +2,10 @@
 // lowest of a run scores), and two big buttons. Others' chip counts are secret until the end.
 import './renderer.css';
 import { useMemo, useRef } from 'react';
-import { Button, DockSlot, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps } from '@bg/ui';
+import { Button, DockSlot, RailSlot, T, tx, useFlip, useInBar, useInFrame, useTermsLang, type GameRendererProps } from '@bg/ui';
 import { cardPoints, runs, type NoThanksView } from './rules.ts';
 import cardsArt from './art/cards.webp';
+import { Preview } from './preview.tsx';
 import { terms } from './terms.ts';
 
 const GC = import.meta.glob<string>('./art/gc/no-thanks-*.png', { eager: true, import: 'default' });
@@ -13,6 +14,8 @@ const gc = (n: string | number) => GC[`./art/gc/no-thanks-${n}.png`];
 /** cards.webp (BGA No Thanks! client art): 10 × 4 cells, card n at cell n (cell 0 is the back). */
 const cardArt = (n: number) => ({ backgroundImage: `url(${cardsArt})`, backgroundPosition: `${((n % 10) / 9) * 100}% ${(Math.floor(n / 10) / 3) * 100}%` });
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
+/** One card face: the delivered picture when there is one, else the BGA sprite (every card has art). */
+const face = (n: number) => (gc(n) ? { backgroundImage: `url(${gc(n)})`, backgroundSize: '100% 100%', backgroundPosition: 'center' } : { ...cardArt(n), backgroundSize: '1000% 400%' });
 /** Warm-to-hot card colours: low cards cool, high cards red. */
 const hue = (c: number) => 200 - ((c - 3) / 32) * 200;
 
@@ -45,18 +48,19 @@ export default function NoThanksRenderer({ view: real, legalActions, mySeat, sea
       : { tone: 'wait' as const, text: `نوبت ${view.current === null ? '' : seatName(view.current)}` };
 
   const framed = useInFrame() !== null; // the shell draws seats, scores, whose-turn and the events log
+  const inBar = useInBar();
+  const railOn = framed || inBar; // the rail hosts the hint in the frame and in the BGA table
 
   return (
     <div className="nt" ref={root} data-seq={last?.seq ?? 0}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {framed && (
+      {railOn && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
           <p><T t={terms.cards} /> امتیاز منفی‌اند. از هر <T t={terms.runEz} /> عدد پشت‌سرهم فقط کوچک‌ترین <T t={terms.card} /> حساب می‌شود و هر <T t={terms.chip} /> یک امتیاز کم می‌کند. <T t={terms.chipsEz} /> دیگران مخفی است.</p>
         </RailSlot>
       )}
 
-      <div className="nt__middle">
+      <div data-fit-board="" className="nt__middle">
         <div className="nt-deck" data-flip-anchor="deck" aria-label={`${fa(view.deckCount)} ${tx(terms.card)} در ${tx(terms.deck)}`}>
           {Array.from({ length: Math.min(5, view.deckCount) }, (_, k) => <span key={k} className="nt-deck__card" style={{ ['--k' as string]: k, backgroundImage: `url(${gc('back')})` }} />)}
           <span className="nt-deck__n">{fa(view.deckCount)}</span>
@@ -65,6 +69,7 @@ export default function NoThanksRenderer({ view: real, legalActions, mySeat, sea
           <div key={view.card} data-flip={`c-${view.card}`} data-flip-from="deck" className="nt-card nt-card--big nt-card--art" style={{ ['--h' as string]: hue(view.card), ...(gc(view.card) ? { backgroundImage: `url(${gc(view.card)})`, backgroundSize: '100% 100%', backgroundPosition: 'center' } : cardArt(view.card)) }} aria-label={`${tx(terms.card)} ${fa(view.card)} با ${fa(view.pot)} ${tx(terms.chip)} رویش`}>
             <span className="nt-card__corner">{fa(view.card)}</span>
             <strong className="nt-card__n">{fa(view.card)}</strong>
+            <Preview className="nt-zoom"><span className="nt-card nt-card--art" style={face(view.card)} /></Preview>
             <span className="nt-pot" aria-hidden="true">
               {Array.from({ length: Math.min(view.pot, 12) }, (_, k) => <i key={k} style={{ ['--k' as string]: k, backgroundImage: `url(${gc('chip')})` }} data-flip={`chip-${k}`}
                 data-flip-from={passer !== null && k === view.pot - 1 ? `seat-${passer}` : undefined} data-flip-exit={view.current === null ? 'drop' : `seat-${view.current}`} />)}
@@ -72,6 +77,7 @@ export default function NoThanksRenderer({ view: real, legalActions, mySeat, sea
             </span>
           </div>
         ) : <div className="nt-card nt-card--empty">{pending ? '' : 'پایان'}</div>}
+        {view.card !== null && <p className="nt__offer">{fa(view.card)} با {fa(view.pot)} <T t={terms.chip} /></p>}
       </div>
 
       {myTurn && (() => { const btns = (
@@ -101,7 +107,7 @@ export default function NoThanksRenderer({ view: real, legalActions, mySeat, sea
                 {runs(cs).map((run) => (
                   <span key={run[0]} className="nt-run">
                     {run.map((c, k) => (
-                      <span key={c} className={['nt-card', 'nt-card--small', k === 0 ? 'nt-card--counts' : ''].join(' ')} data-flip={`c-${c}`} style={{ ['--h' as string]: hue(c), ...(gc(c) ? { backgroundImage: `url(${gc(c)})`, backgroundSize: '100% 100%', color: 'transparent' } : {}) }}>{fa(c)}</span>
+                      <span key={c} className={['nt-card', 'nt-card--small', 'nt-card--art', k === 0 ? 'nt-card--counts' : ''].join(' ')} data-flip={`c-${c}`} aria-label={fa(c)} style={{ ['--h' as string]: hue(c), ...face(c), color: 'transparent' }}>{fa(c)}<Preview className="nt-zoom"><span className="nt-card nt-card--art" style={face(c)} /></Preview></span>
                     ))}
                   </span>
                 ))}
@@ -111,7 +117,6 @@ export default function NoThanksRenderer({ view: real, legalActions, mySeat, sea
           );
         })}
       </ul>
-      {!framed && last && !view.outcome && <p className="nt__last" role="status">{last.t === 'take' ? `${who(last.seat)} ${fa(last.card!)} را برداشت` : last.t === 'pass' || last.t === 'timeout' ? `${who(last.seat)}: «${tx(terms.noThanks)}»` : `${who(last.seat)} کنار رفت`}</p>}
     </div>
   );
 }

@@ -2,8 +2,8 @@
 // (deck tile + four cards) under the visiting nobles, rival ledgers with bonuses and tokens, and your own reserved
 // cards. Tap gems to pick (three different, or the same gem twice for a pair); tap a card to buy or reserve it.
 import './renderer.css';
-import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, T, tx, type Term, useTermsLang, useFlip, useInFrame, type GameAction, type GameRendererProps, DockSlot } from '@bg/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { BarSlot, Button, HoverLayer, RailSlot, T, tx, type Term, useTermsLang, useFlip, useInFrame, type GameAction, type GameRendererProps, DockSlot } from '@bg/ui';
 import gemW from './art/splendor-token-w.png';
 import gemU from './art/splendor-token-u.png';
 import gemG from './art/splendor-token-g.png';
@@ -90,6 +90,23 @@ function preview(v: SplendorView, me: number, q: GameAction | null | undefined):
   }
 }
 
+/** P5: hover/focus on a market or reserved card shows it large in the shared HoverLayer (portal, --z-pop); the button (or parent) is the trigger. */
+function Peek({ id }: { id: number }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `sp-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="sp sp-peek"><DevCard id={id} /></HoverLayer></>;
+}
+
 export default function SplendorRenderer({ view: served, legalActions, mySeat, seatName, busy, onAction: send, expected, queued }: GameRendererProps<SplendorView>) {
   useTermsLang();
   const me = mySeat ?? -1;
@@ -143,7 +160,7 @@ export default function SplendorRenderer({ view: served, legalActions, mySeat, s
     const can = buyable.has(id) || reservable.has(id);
     return (
       <button key={id} type="button" data-flip={`card-${id}`} data-flip-from={`deck-${CARDS[id]!.level}`} className={['sp-slot', sel_ ? 'sp-slot--on' : '', buyable.has(id) ? 'sp-slot--buy' : '', cardHint(id) && !sel_ ? 'sp-hint' : ''].join(' ')}
-        disabled={!can || busy} onClick={() => { setSel([]); setCard(sel_ ? null : id); }} aria-pressed={sel_}><DevCard id={id} /></button>
+        disabled={!can || busy} onClick={() => { setSel([]); setCard(sel_ ? null : id); }} aria-pressed={sel_}><DevCard id={id} /><Peek id={id} /></button>
     );
   };
 
@@ -179,7 +196,7 @@ export default function SplendorRenderer({ view: served, legalActions, mySeat, s
               {view.reserved[s]!.length > 0 && (
                 <div className="sp-pl__res" aria-label={tx(terms.reserves)}>
                   {view.reserved[s]!.map((r, i) => (typeof r === 'number'
-                    ? (isMe ? cardBtn(r) : <span key={i} data-flip={`card-${r}`} data-flip-from={`deck-${CARDS[r]!.level}`}><DevCard id={r} size="sm" /></span>)
+                    ? (isMe ? cardBtn(r) : <span key={i} data-flip={`card-${r}`} data-flip-from={`deck-${CARDS[r]!.level}`}><DevCard id={r} size="sm" /><Peek id={r} /></span>)
                     : <span key={i} data-flip={`blind-${s}-${i}`} data-flip-from={`deck-${r.level}`} className={`sp-deck sp-deck--sm sp-l--${r.level}`}><span>{levelName(r.level)}</span></span>))}
                 </div>
               )}
@@ -188,7 +205,7 @@ export default function SplendorRenderer({ view: served, legalActions, mySeat, s
         };
   return (
     <div className={framed ? 'sp sp--framed' : 'sp'} ref={root} data-seq={served.seq} data-phase={view.phase}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && <BarSlot><div className="sp-barwrap"><span className="sp-barwrap__text" data-clip-ok title={status.text}>{status.text}</span></div></BarSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -213,7 +230,7 @@ export default function SplendorRenderer({ view: served, legalActions, mySeat, s
           })}
           {last?.kind === 'return' && last.gems?.map((g, i) => gemImg(g, `back-${last.seat}-${g}-${i}`, `seat-${last.seat}`))}
         </section>
-      <section className="sp__market" aria-label={tx(terms.cards)}>
+      <section data-fit-board="" className="sp__market" aria-label={tx(terms.cards)}>
         {[2, 1, 0].map((l) => (
           <div key={l} className="sp__row">
             <button type="button" data-flip-anchor={`deck-${l + 1}`} className={`sp-deck sp-l--${l + 1}`} disabled={!blindLevels.has(l + 1) || busy || card !== null || sel.length > 0}

@@ -1,72 +1,76 @@
 /* خدمه: a mission console. Space theme (Planet Nine) — violet/navy; sea theme (Deep Sea) — teal depths. */
-.cw { --bg1: #1a1440; --bg2: #070a1f; --accent: #b8a4ff; display: grid; gap: 0.6rem; inline-size: 100%; color: #eef0ff; text-align: center; padding: 0.5rem; border-radius: 16px;
-  /* Backdrop is cut from a generated sheet (see DECISIONS.md); the deep-sea edition passes its own via --cw-bd. */
-  background: linear-gradient(rgb(7 10 31 / 0.55), rgb(7 10 31 / 0.75)), var(--cw-bd, url('./art/bd-space.webp')) center / cover var(--bg2); }
-.cw--sea { --bg1: #0f5a6a; --bg2: #031a26; --accent: #7fe3d0; }
-.cw > :first-child { justify-self: center; }
+.cw { --bg1: #1a1440; --bg2: #070a1f; --accent: var(--primary); --cw: 96px; --tw: 76px; display: grid; gap: var(--space-3); inline-size: 100%; color: var(--text); text-align: start; }
+.cw--sea { --accent: var(--primary); }
 .cw-s--p { --s: #e85a9b; } .cw-s--b { --s: #3a7bd5; } .cw-s--g { --s: #3fae5a; } .cw-s--y { --s: #f2c230; } .cw-s--r { --s: #23233a; }
 
-.cw-card { position: relative; display: grid; place-items: center; border-radius: 8px; line-height: 1; color: #fff; font-style: normal;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--s) 85%, white 15%), color-mix(in srgb, var(--s) 80%, black 20%)); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55), 0 3px 6px -2px #000; }
-.cw-s--r { box-shadow: inset 0 0 0 2px #ff7a6b, 0 3px 6px -2px #000; color: #ffb3a8; }
-.cw-card--md { inline-size: 2.9rem; block-size: 4.1rem; }
-.cw-card--sm { inline-size: 1.8rem; block-size: 2.5rem; border-radius: 5px; }
-.cw-card b { font-size: 1.3rem; font-weight: 900; text-shadow: 0 1px 2px rgb(0 0 0 / 0.4); }
-.cw-card--sm b { font-size: 0.85rem; }
+/* cards: the BGA aspect 100 / 157; sizes by tier (--cw), the small card is the task-size one (--tw) */
+.cw-card { position: relative; display: grid; place-items: center; border-radius: var(--radius-sm); line-height: 1; color: #fff; font-style: normal;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--s) 85%, white 15%), color-mix(in srgb, var(--s) 80%, black 20%)); box-shadow: var(--shadow-ring); }
+.cw-card--md { inline-size: var(--cw); block-size: auto; aspect-ratio: 100 / 157; }
+.cw-card--sm { inline-size: calc(var(--cw) * 0.5); block-size: auto; aspect-ratio: 100 / 157; border-radius: var(--radius-xs); }
+.cw-card b { font-size: calc(var(--cw) * 0.3); font-weight: 900; }
+.cw-card--sm b { font-size: calc(var(--cw) * 0.16); }
 .cw-card i { position: absolute; inset-block-start: 0.2rem; inset-inline-start: 0.25rem; font-size: 0.55rem; font-style: normal; opacity: 0.85; }
 .cw-card--sm i { display: none; }
 
-.cw-tasks { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
-.cw-task { position: relative; display: grid; justify-items: center; gap: 0.2rem; min-inline-size: 5.4rem; max-inline-size: 11rem; padding: 0.45rem 0.5rem; border: 0; border-radius: 12px; color: inherit; font: inherit;
-  background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); }
-.cw-task--can { cursor: pointer; box-shadow: inset 0 0 0 2px var(--accent), 0 0 14px -4px var(--accent); }
+/* mission book: tasks nobody owns yet */
+.cw-tasks { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-3); justify-content: flex-start; align-content: flex-start; padding: var(--space-4) var(--space-3) var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.cw-book__h { flex: 0 0 100%; margin: 0; font-size: 0.95rem; color: var(--heading); }
+.cw-task { position: relative; display: grid; justify-items: center; gap: var(--space-1); min-inline-size: var(--tw); max-inline-size: 11rem; padding: var(--space-2); border: 0; border-radius: var(--radius-sm); color: var(--text); font: inherit; background: var(--surface); box-shadow: var(--shadow-ring); }
+.cw-task--can { cursor: pointer; box-shadow: var(--shadow-ring-strong); }
 .cw-task--can:hover { transform: translateY(-3px); }
-.cw-task--mine { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.cw-task--done { box-shadow: inset 0 0 0 2px #5fd38a; }
-.cw-task--failed { box-shadow: inset 0 0 0 2px #ff6b6b; opacity: 0.75; }
-.cw-task__what { font-size: 0.72rem; font-weight: 700; line-height: 1.35; }
-.cw-task__who, .cw-task__diff { font-size: 0.62rem; color: #c7cbe8; }
-.cw-task__st { position: absolute; inset-block-start: 0.2rem; inset-inline-end: 0.35rem; font-size: 0.8rem; }
-.cw-task--done .cw-task__st { color: #5fd38a; animation: cw-pop 0.4s ease-out; }
-.cw-task--failed .cw-task__st { color: #ff6b6b; animation: cw-pop 0.4s ease-out; }
+.cw-task--mine { box-shadow: var(--shadow-ring-strong); }
+.cw-task--done { box-shadow: var(--shadow-ring-strong); }
+.cw-task--failed { opacity: 0.75; }
+.cw-task__what { font-size: 0.78rem; font-weight: 700; line-height: 1.35; }
+.cw-task__who, .cw-task__diff { font-size: 0.68rem; color: var(--text-muted); }
+.cw-task__st { position: absolute; inset-block-start: 0.2rem; inset-inline-end: 0.35rem; font-size: 0.85rem; }
+.cw-task--done .cw-task__st { color: var(--success); animation: cw-pop 0.4s ease-out; }
+.cw-task--failed .cw-task__st { color: var(--danger); animation: cw-pop 0.4s ease-out; }
 .cw-order { position: absolute; inset-block-start: -0.45rem; inset-inline-start: -0.35rem; inline-size: 1.3rem; block-size: 1.3rem; display: grid; place-items: center; border-radius: 50%;
-  background: var(--accent); color: #140f30; font-style: normal; font-weight: 900; font-size: 0.7rem; }
+  background: var(--primary); color: var(--on-primary); font-style: normal; font-weight: 900; font-size: 0.7rem; }
 
-.cw-crew { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
-.cw-mate { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; padding: 0.3rem 0.6rem; border-radius: 999px; background: rgb(0 0 0 / 0.25); font-size: 0.75rem; transition: box-shadow 0.25s; }
-.cw-mate small { color: #c7cbe8; }
-.cw-mate--now { box-shadow: inset 0 0 0 2px var(--accent); }
-.cw-mate--me { background: color-mix(in srgb, var(--accent) 12%, rgb(0 0 0 / 0.25)); }
-.cw-mate__name { font-weight: 800; }
-.cw-mate__cmd { color: #ffd75a; }
-.cw-comm { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.35rem; border-radius: 8px; background: rgb(255 255 255 / 0.1); animation: cw-pop 0.4s ease-out; }
+/* corner areas: one box per player */
+.cw-crew { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; direction: ltr; }
+.cw-mate { direction: rtl; display: grid; gap: var(--space-2); align-content: start; inline-size: min(402px, 100%); box-sizing: border-box; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); font-size: 0.8rem; }
+.cw-mate small { color: var(--text-muted); }
+.cw-mate--now { box-shadow: var(--shadow-ring-strong); }
+.cw-mate--me { outline: 2px solid var(--seat-1); outline-offset: -2px; }
+.cw-mate__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.cw-mate__name { font-weight: 900; color: var(--heading); }
+.cw-mate__cmd { color: var(--heading); }
+.cw-mate__hand { display: inline-flex; align-items: center; gap: var(--space-2); }
+.cw-back { display: inline-block; inline-size: calc(var(--cw) * 0.5); aspect-ratio: 100 / 157; border-radius: var(--radius-xs); background: var(--surface-sunken) url('./art/the-crew-back.png') center / 100% 100% no-repeat; box-shadow: var(--shadow-ring); }
+.cw-mate__tasks { display: flex; flex-wrap: wrap; gap: var(--space-3); direction: ltr; }
+.cw-comm { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); animation: cw-pop 0.4s ease-out; }
 .cw-comm--used { opacity: 0.6; }
 
-.cw-trick { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: center; min-block-size: 6rem; padding: 0.6rem; border-radius: 50% / 40%;
-  background: radial-gradient(ellipse at center, rgb(255 255 255 / 0.08), transparent 70%); }
-.cw-play { display: grid; gap: 0.25rem; justify-items: center; font-size: 0.7rem; }
-.cw-last { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; justify-content: center; font-size: 0.72rem; color: #c7cbe8; animation: cw-fade 0.4s ease-out both; }
-.cw-empty, .cw-aside { font-size: 0.75rem; color: #c7cbe8; }
-.cw-aside { inline-size: 100%; }
+/* trick mat: 2 x 2 by seat, «نوبت شما» in your empty slot */
+.cw-trick { display: grid; grid-template-columns: repeat(2, var(--cw)); gap: var(--space-3) var(--space-4); align-content: center; justify-content: center; min-inline-size: calc(2 * var(--cw) + var(--space-4) * 2); min-block-size: calc(var(--cw) * 157 / 100 + var(--space-4) * 2); padding: var(--space-4); border-radius: var(--radius-md); background: var(--felt); color: var(--felt-ink); box-shadow: var(--shadow-card); }
+.cw-play { display: grid; gap: var(--space-1); justify-items: center; font-size: 0.75rem; }
+.cw-slot { display: grid; place-items: center; inline-size: var(--cw); aspect-ratio: 100 / 157; border: 2px dashed var(--felt-ink); border-radius: var(--radius-sm); font-weight: 800; text-align: center; }
+.cw-last { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; font-size: 0.78rem; animation: cw-fade 0.4s ease-out both; }
+.cw-empty, .cw-aside { grid-column: 1 / -1; font-size: 0.8rem; text-align: center; }
 
-.cw-me { display: grid; gap: 0.45rem; justify-items: center; padding-block-start: 0.5rem; border-block-start: 1px dashed rgb(255 255 255 / 0.2); }
-/* Hand (QA round 3, also used by crew-deep-sea): one overlapping row at every width; playable cards lift on hover. */
-.cw-hand { --w: 2.9rem; display: flex; justify-content: center; inline-size: 100%; padding-block-start: 0.4rem; }
-.cw-hand > .cw-pick { position: relative; flex: none; }
-.cw-hand > .cw-pick + .cw-pick { margin-inline-start: min(-0.7rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
-.cw-hand > .cw-pick--can:hover, .cw-hand > .cw-pick:focus-visible { z-index: 1; }
-@media (max-width: 480px) { .cw-hand { --w: 44px; } }
-.cw-pick { padding: 0; border: 0; background: none; border-radius: 9px; line-height: 0; transition: transform 0.18s, opacity 0.2s; }
+/* hand: whole cards side by side, wraps, never overlaps */
+.cw-me { display: grid; gap: var(--space-2); justify-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-ring-strong); }
+.cw-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); direction: ltr; padding-block-start: var(--space-2); }
+.cw-pick { padding: 0; border: 0; background: none; border-radius: var(--radius-sm); line-height: 0; transition: transform 0.18s, opacity 0.2s; }
 .cw-pick:disabled { opacity: 0.5; cursor: default; }
 .cw-pick--can { cursor: pointer; opacity: 1 !important; }
 .cw-pick--can:hover, .cw-pick--can:focus-visible { transform: translateY(-5px); }
-.cw-hint { animation: cw-pulse 1s ease-in-out infinite; box-shadow: 0 0 0 3px #ffd27a !important; }
+.cw-hint { animation: cw-pulse 1s ease-in-out infinite; outline: 3px solid var(--focus); outline-offset: 2px; }
 
 @keyframes cw-fade { from { opacity: 0; } }
 @keyframes cw-pop { 40% { transform: scale(1.4); } }
-@keyframes cw-pulse { 50% { box-shadow: 0 0 0 3px transparent; } }
-@media (max-width: 480px) { .cw-card--md { inline-size: 2.45rem; block-size: 3.5rem; } .cw-task { min-inline-size: 4.6rem; } }
+@keyframes cw-pulse { 50% { outline-color: transparent; } }
 @media (prefers-reduced-motion: reduce) { .cw * { animation: none !important; transition: none !important; } }
+
+/* hover/focus preview (HoverLayer portal on <body>) at 300 px */
+.cw-peek { --cw: 300px; --tw: 300px; display: block; inline-size: 300px; padding: 0; background: none; }
+.cw-peek .cw-card { box-shadow: var(--shadow-float); }
+.cw-peek .cw-task__img { inline-size: 300px; }
+.cw-peek__what { display: block; padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); font-size: 1.1rem; font-weight: 700; }
 
 /* v2: BGA card pictures. Space: 11 × 4 (columns 1–9, rockets in column 10 by rank). Deep sea: 9 × 5 (submarines in row 5). */
 .cw--space .cw-card { background: url("./art/cards-space.webp") calc(var(--k) * 10%) calc(var(--row) * 33.333%) / 1100% 400% no-repeat; }
@@ -81,5 +85,23 @@
 .cw-order--img { background: none; inline-size: 28px; block-size: 28px; border-radius: 0; }
 .cw-radio { inline-size: 28px; block-size: 28px; }
 .cw-mate__cmd--img { inline-size: 28px; block-size: auto; }
-.cw--framed { background: none; padding: 0; }
 .cw-pick, .cw-task--can { min-block-size: 44px; min-inline-size: 44px; }
+
+.cw-task__img { inline-size: var(--tw); }
+@media (min-width: 900px) {
+  .cw { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: 'crew crew' 'tasks trick' 'me me'; align-items: start; gap: var(--space-3) var(--space-4); direction: ltr; }
+  .cw > * { direction: rtl; }
+  .cw-crew { grid-area: crew; } .cw-tasks { grid-area: tasks; } .cw-trick { grid-area: trick; } .cw-me { grid-area: me; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .cw { --cw: 96px; --tw: 76px; } }
+@media (min-width: 1800px) { .cw { --cw: 110px; --tw: 84px; } }
+@media (min-width: 2400px) { .cw { --cw: 128px; --tw: 96px; } }
+@media (max-width: 899px) {
+  .cw { display: flex; flex-direction: column; align-items: stretch; --tw: 6rem; container-type: inline-size; }
+  .cw > * { --cw: min(110px, 22cqi); }
+  .cw-trick { order: 1; grid-template-columns: repeat(2, minmax(0, 120px)); min-inline-size: 0; justify-content: center; }
+  .cw-me { order: 2; } .cw-tasks { order: 3; } .cw-crew { order: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-hand { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+  .cw-hand > .cw-pick { inline-size: 100%; }
+  .cw-hand .cw-card--md { inline-size: 100%; }
+}

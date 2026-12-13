@@ -1,30 +1,20 @@
 // Original UNO-style card faces: vector numbers/corners, painted centre art for action and wild cards (WebP cut from a
 // generated sprite sheet, see DECISIONS.md). Colour is never the only signal: every face carries
 // the colour's Persian initial and a full spoken label.
-import type { CSSProperties } from 'react';
-import { tx, useTermsLang } from '@bg/ui';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { HoverLayer, tx, useTermsLang } from '@bg/ui';
 import { terms } from './terms.ts';
 import type { Card, Color } from './rules.ts';
+import backPng from './art/uno-back.png';
 import skipArt from './art/uno-skip.webp';
 import reverseArt from './art/uno-reverse.webp';
 import draw2Art from './art/uno-draw2.webp';
 import wildArt from './art/uno-wild.webp';
 import wild4Art from './art/uno-wild4.webp';
-import backPng from './art/uno-back.png';
-import bNum8 from './art/uno-b-num-8.png';
-import bRev from './art/uno-b-rev.png';
-import gNum1 from './art/uno-g-num-1.png';
-import gNum5 from './art/uno-g-num-5.png';
-import rNum3 from './art/uno-r-num-3.png';
-import rNum5 from './art/uno-r-num-5.png';
-import rSkip from './art/uno-r-skip.png';
-import wd4Png from './art/uno-wd4.png';
-import wildPng from './art/uno-wild.png';
-import yD2 from './art/uno-y-d2.png';
 
-// Delivered card faces (design/games/group-c/art/uno). The handoff ships only these 10 faces; every other face keeps the
-// vector fallback below until its art arrives (listed in the report).
-const FACE_ART: Record<string, string> = { 'b-num-8': bNum8, 'b-rev': bRev, 'g-num-1': gNum1, 'g-num-5': gNum5, 'r-num-3': rNum3, 'r-num-5': rNum5, 'r-skip': rSkip, wd4: wd4Png, wild: wildPng, 'y-d2': yD2 };
+// Delivered card faces (art/): the full deck `uno-<r|g|b|y>-num-0..9 | d2 | skip | rev`, `uno-wild` and `uno-wd4` (264x368), keyed by file name.
+const FILES = import.meta.glob('./art/uno-*.png', { eager: true, import: 'default' }) as Record<string, string>;
+const FACE_ART: Record<string, string> = Object.fromEntries(Object.entries(FILES).map(([p, u]) => [p.slice(10, -4), u]));
 const faceKey = (c: Card) => (c.kind === 'wild' || c.kind === 'wd4' ? c.kind : `${c.color}-${c.kind === 'num' ? `num-${c.value}` : c.kind}`);
 
 const CENTRE_ART: Partial<Record<Card['kind'], string>> = { skip: skipArt, rev: reverseArt, d2: draw2Art, wild: wildArt, wd4: wild4Art };
@@ -80,8 +70,24 @@ function Symbol({ card, big }: { card: Card; big: boolean }) {
   }
 }
 
+/** P6: hover/focus preview at 300 px. Trigger = the button the card sits in, else its parent; the layer carries the `.uno` colour variables. */
+function Peek({ card }: { card: Card }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="uno uno-peek"><CardFace card={card} size="lg" peek={false} /></HoverLayer></>;
+}
+
 /** A face-up card. `as="button"` makes it a hand card; otherwise it is a static picture with a label. */
-export function CardFace({ card, size = 'md', state, onClick, disabled, hint, style, flip, flipFrom }: {
+export function CardFace({ card, size = 'md', state, onClick, disabled, hint, style, flip, flipFrom, peek = size !== 'sm' }: {
+  peek?: boolean;
   /** Shared motion: stable id so the card glides between zones, and where a new card comes from. */
   flip?: string;
   flipFrom?: string;
@@ -95,6 +101,7 @@ export function CardFace({ card, size = 'md', state, onClick, disabled, hint, st
 }) {
   useTermsLang();
   const art = FACE_ART[faceKey(card)];
+  const peekEl = peek ? <Peek card={card} /> : null;
   const cls = ['uno-card', `uno-card--${size}`, art ? 'uno-card--img' : '', card.color ? `uno-card--${card.color}` : 'uno-card--wild', state ? `uno-card--${state}` : '', hint ? 'uno-card--hint' : ''].join(' ');
   const inner = art ? <img className="uno-face" src={art} alt="" draggable={false} /> : (
     <>
@@ -105,11 +112,11 @@ export function CardFace({ card, size = 'md', state, onClick, disabled, hint, st
       <span className="uno-card__sheen" aria-hidden="true" />
     </>
   );
-  if (!onClick) return <span className={cls} role="img" aria-label={cardLabel(card)} style={style} data-flip={flip} data-flip-from={flipFrom}>{inner}</span>;
+  if (!onClick) return <span className={cls} role="img" aria-label={cardLabel(card)} style={style} data-flip={flip} data-flip-from={flipFrom}>{inner}{peekEl}</span>;
   return (
     <button type="button" className={cls} style={style} data-flip={flip} data-flip-from={flipFrom} onClick={onClick} aria-disabled={disabled || undefined} aria-pressed={state === 'selected'}
       aria-label={`${cardLabel(card)}${disabled ? tx(terms.notPlayable) : ''}`}>
-      {inner}
+      {inner}{peekEl}
     </button>
   );
 }

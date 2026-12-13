@@ -4,7 +4,7 @@
 // hand is empty.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, usePieceIds, usePop, useTermsLang, tx, type Term, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, usePieceIds, usePop, useTermsLang, tx, type Term, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 // Board and stones: design/games/group-a/art/tak, copied as-is.
 import bF from './art/tak-b-F.png';
@@ -161,24 +161,16 @@ export default function TakRenderer({ view: served, legalActions, mySeat, seatNa
 
   return (
     <div className="tak" data-ply={view.ply} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* TK3 / SH1: the turn sentence and the stone-kind / lift tools sit in the merged top bar (tutorials too); inline on phones */}
+      <BarSlot><div className="tak__barrow">
+        {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        </div></BarSlot>
       {framed && (
         <RailSlot>
           <p>{opening ? <>اولین نوبت: یک <b>{tx(terms.flat)} حریف</b> را بگذارید.</>
             : sel ? <>{tx(terms.stones)} را در یک خط پخش کنید؛ <b>هر خانه دست‌کم یک {tx(terms.stone)}</b> می‌گیرد.</>
               : <>{tx(terms.roadIndef)} از دو لبهٔ روبه‌رو با {tx(terms.flats)} و {tx(terms.cap)} بسازید. {tx(terms.wall)} {tx(terms.road)} نیست و روی آن فقط {tx(terms.cap)} می‌نشیند.</>}</p>
         </RailSlot>
-      )}
-      {!framed && (
-        <div className="tak__bar">
-          {(['w', 'b'] as Color[]).map((c) => (
-            <div key={c} className={['tak-side', view.turn === c && !view.outcome ? 'tak-side--turn' : ''].join(' ')}>
-              <img className="tak-side__chip" src={STONE[c].F} alt="" aria-hidden="true" />
-              <bdi className="tak-side__name">{who(c)}</bdi>
-              <Stat n={view.reserve[c].stones * 100 + view.reserve[c].caps}>{fa(view.reserve[c].stones)} {tx(terms.stone)}{view.reserve[c].caps ? <><span className="bgv-sep" />{fa(view.reserve[c].caps)} {tx(terms.cap)}</> : null}</Stat>
-            </div>
-          ))}
-        </div>
       )}
 
       <ZoomBoard label="صفحه تاک">
@@ -203,6 +195,17 @@ export default function TakRenderer({ view: served, legalActions, mySeat, seatNa
           })}
         </svg>
       </ZoomBoard>
+      {!framed && (
+        <RailSlot><div className="tak__bar">
+          {(['w', 'b'] as Color[]).map((c) => (
+            <div key={c} className={['tak-side', view.turn === c && !view.outcome ? 'tak-side--turn' : ''].join(' ')}>
+              <img className="tak-side__chip" src={STONE[c].F} alt="" aria-hidden="true" />
+              <bdi className="tak-side__name">{who(c)}</bdi>
+              <Stat n={view.reserve[c].stones * 100 + view.reserve[c].caps}>{fa(view.reserve[c].stones)} {tx(terms.stone)}{view.reserve[c].caps ? <><span className="bgv-sep" />{fa(view.reserve[c].caps)} {tx(terms.cap)}</> : null}</Stat>
+            </div>
+          ))}
+        </div></RailSlot>
+      )}
 
       {tools}
       {view.end && <p className="tak__end" role="status">{view.end.kind === 'road' ? `${tx(terms.road)} کامل شد!` : view.end.kind === 'flats' ? `شمارش ${tx(terms.flats)}: سفید ${fa(view.end.flats!.w)} — سیاه ${fa(view.end.flats!.b)}` : view.end.kind === 'resign' ? 'انصراف' : 'اتمام زمان'}</p>}

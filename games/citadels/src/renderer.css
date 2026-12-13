@@ -16,11 +16,11 @@
 .ct2-d__name { font-size: 0.66rem; font-weight: 800; line-height: 1.2; padding-inline: 0.15rem; }
 .ct2-d--sm .ct2-d__name { font-size: 0.5rem; }
 
-.ct2__track { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.25rem; }
+.ct2__track { display: grid; grid-template-columns: repeat(4, 149px); gap: var(--space-3); justify-content: center; }
 .ct2-slot { display: grid; justify-items: center; gap: 0.1rem; font-size: 0.6rem; }
 .ct2-slot__who { font-weight: 800; color: #ffe1a0; }
 .ct2-slot__tag { color: #ffb3a8; }
-.ct2-ch { position: relative; display: grid; justify-items: center; gap: 0; inline-size: 100%; max-inline-size: 4rem; padding: 0.25rem 0.1rem; border-radius: 10px; background: radial-gradient(circle at 50% 30%, #5a3d22, #2a1a0c); box-shadow: inset 0 0 0 2px #c9a46a; }
+.ct2-ch { position: relative; display: grid; justify-items: center; gap: 0; inline-size: 100%; max-inline-size: 149px; padding: 0.25rem 0.1rem; border-radius: 10px; background: radial-gradient(circle at 50% 30%, #5a3d22, #2a1a0c); box-shadow: inset 0 0 0 2px #c9a46a; }
 .ct2-ch__art { inline-size: 88%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 1.5px #c9a46a; }
 .ct2-ch b { position: absolute; inset-block-start: 0.1rem; inset-inline-start: 0.2rem; min-inline-size: 1.1rem; border-radius: 999px; background: rgb(26 15 6 / 0.8); font-size: 0.75rem; line-height: 1.1rem; color: #ffe1a0; }
 .ct2-ch small { font-size: 0.56rem; color: #f2e4c4; }
@@ -39,7 +39,7 @@ button.ct2-pick { cursor: pointer; }
 .ct2__ability button { padding: 0.25rem 0.55rem; border-radius: 8px; border: 1px solid #c9a46a; background: rgb(201 164 106 / 0.12); color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
 .ct2__ability button:disabled { opacity: 0.45; cursor: default; }
 
-.ct2__cities { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.ct2__cities { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
 .ct2-city { display: grid; gap: 0.35rem; padding: 0.45rem; border-radius: 12px; background: rgb(0 0 0 / 0.25); }
 .ct2-city--me { background: rgb(201 164 106 / 0.12); }
 .ct2-city--win { box-shadow: 0 0 0 2px #ffd98a; }
@@ -61,7 +61,7 @@ button.ct2-pick { cursor: pointer; }
 @keyframes ct2-drop { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes ct2-pulse { 50% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .ct2 * { animation: none !important; transition: none !important; } }
-.ct2 > .ct2__track { inline-size: min(100%, 36rem); justify-self: center; }
+.ct2 > .ct2__track { inline-size: 100%; justify-self: center; }
 .ct2-thumb { inline-size: 1.4rem; block-size: 1.4rem; margin-inline-end: 0.3rem; vertical-align: middle; object-fit: cover; border-radius: 50%; }
 
 .ct2-score { display: inline-block; }
@@ -69,8 +69,34 @@ button.ct2-pick { cursor: pointer; }
 /* Handoff art: district and character cards are full printed faces. */
 .ct2-d { background: none; box-shadow: none; padding: 0; }
 .ct2-d__face { inline-size: 100%; block-size: auto; display: block; }
-.ct2-d--md { inline-size: 4.2rem; block-size: auto; }
-.ct2-d--sm { inline-size: 2.9rem; block-size: auto; }
+.ct2-d--md, .ct2-d--sm { inline-size: 149px; block-size: auto; }
 .ct2-ch__art { inline-size: 100%; aspect-ratio: auto; object-fit: contain; border-radius: 0; box-shadow: none; }
 .ct2-ch b, .ct2-ch small { display: none; }
 .ct2-pick, .ct2-ability button { min-block-size: 44px; }
+
+/* BGA table (G5): a 720 city column beside a 648 centre block (deck, character track); one block per player, hand first. */
+.ct2__status { font-size: 0.875rem; font-weight: 800; }
+.ct2__center { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: center; }
+.ct2__center .ct2__round { max-inline-size: 24rem; text-align: start; color: var(--felt-ink); }
+.ct2-deckcard { box-sizing: border-box; display: grid; place-content: center; gap: var(--space-1); inline-size: 100px; aspect-ratio: 563 / 876; border-radius: var(--radius-sm); background: var(--surface-sunken) url('./art/cit-back-d.png') center / 100% 100% no-repeat; color: var(--text); box-shadow: var(--shadow-ring); }
+.ct2-deckcard b, .ct2-deckcard small { padding-inline: var(--space-2); border-radius: var(--radius-pill); background: var(--surface); }
+.ct2-deckcard b { font-size: 1.5rem; }
+.ct2-deckcard small { font-size: 0.75rem; font-weight: 800; }
+.ct2-slot__name { font-size: 0.8rem; font-weight: 800; color: var(--felt-ink); }
+.ct2-slot__st { font-size: 0.75rem; color: var(--felt-muted); }
+.ct2-backs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.ct2-back { display: inline-block; inline-size: 1.25rem; aspect-ratio: 563 / 876; border-radius: var(--radius-xs); background: var(--surface-sunken) url('./art/cit-back-d.png') center / 100% 100% no-repeat; box-shadow: var(--shadow-ring); }
+.ct2-city__char { font-size: 0.8rem; color: var(--felt-ink); }
+.ct2-city .ct2__me { border-block-start: 0; padding-block-start: 0; }
+.ct2-d__face { image-rendering: auto; }
+@media (min-width: 1540px) {
+  .ct2 { grid-template-columns: minmax(0, 720px) minmax(0, 648px); justify-content: center; align-items: start; column-gap: var(--space-6); }
+  .ct2 > * { grid-column: 2; }
+  .ct2 > .ct2__cities { grid-column: 1; grid-row: 1 / span 8; }
+}
+/* G5 phone (design/fit citadels proof lines 73–82): three 94 px characters per row so the track never widens the column past the phone */
+@media (max-width: 599px) {
+  .ct2__track { grid-template-columns: repeat(3, 94px); gap: var(--space-2); padding: var(--space-2); }
+  .ct2__track .ct2-ch, .ct2__track .ct2-slot { inline-size: 94px; }
+  .ct2__ability { box-sizing: border-box; max-inline-size: 100%; flex-wrap: wrap; margin-inline: 0; }
+}

@@ -14,13 +14,13 @@ test('interactive tutorial: rule, vegetables, flip', async ({ browser }, info) =
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
   await expect(p.getByText(/آموزش: مرحله ۱ از ۳/)).toBeVisible();
   await p.screenshot({ path: shot(info.project.name, 'tutorial-rule'), fullPage: true });
-  await p.locator('.ps .ps-pile.ps-hint').click();
+  await p.locator('.ps .ps-pile.ps-hint, .tbl-barslot .ps-pile.ps-hint').click();
   for (const step of ['۲', '۳']) {
     await expect(p.getByText(new RegExp(`آموزش: مرحله ${step} از ۳`))).toBeVisible();
     // Step 3 flips the «most lettuce» rule first (flipping is not hinted by the renderer).
     if (step === '۳') await p.locator('.ps .ps-pl--me .ps-flip', { hasText: 'بیشترین' }).click();
-    await p.locator('.ps .ps-slot.ps-hint').first().click();
-    await p.locator('.ps .ps-slot.ps-hint').first().click();
+    await p.locator('.ps .ps-slot.ps-hint, .tbl-barslot .ps-slot.ps-hint').first().click();
+    await p.locator('.ps .ps-slot.ps-hint, .tbl-barslot .ps-slot.ps-hint').first().click();
     await p.getByRole('button', { name: /^برداشتن .* سبزی$/ }).click();
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
@@ -28,11 +28,11 @@ test('interactive tutorial: rule, vegetables, flip', async ({ browser }, info) =
 });
 
 async function turn(p: Page, n: number): Promise<boolean> {
-  const piles = p.locator('.ps .ps-pile:not([disabled]):not(.ps-pile--empty)');
-  const slots = p.locator('.ps .ps-slot:not([disabled]):not(.ps-slot--empty)');
+  const piles = p.locator('.ps .ps-pile:not([disabled]):not(.ps-pile--empty), .tbl-barslot .ps-pile:not([disabled]):not(.ps-pile--empty)');
+  const slots = p.locator('.ps .ps-slot:not([disabled]):not(.ps-slot--empty), .tbl-barslot .ps-slot:not([disabled]):not(.ps-slot--empty)');
   const take = p.getByRole('button', { name: /^برداشتن .* سبزی$/ });
   if (!(await piles.count()) && !(await slots.count())) return false;
-  if (n % 6 === 3) { const f = p.locator('.ps .ps-flip'); if (await f.count()) await f.first().click(); }
+  if (n % 6 === 3) { const f = p.locator('.ps .ps-flip, .tbl-barslot .ps-flip'); if (await f.count()) await f.first().click(); }
   if ((n % 3 === 0 || !(await slots.count())) && await piles.count()) { await piles.nth(n % (await piles.count())).click(); return true; }
   const k = await slots.count();
   await slots.nth(0).click();
@@ -82,7 +82,7 @@ test('undo window: the taken rule flies to my row at once, and undo flies it bac
   await expect(p.getByText(/آموزش: مرحله ۱ از ۳/)).toBeVisible();
   await p.evaluate(() => localStorage.setItem('bg.undoMs', '4000'));
   await p.waitForTimeout(800);
-  const pile = p.locator('.ps .ps-pile.ps-hint');
+  const pile = p.locator('.ps .ps-pile.ps-hint, .tbl-barslot .ps-pile.ps-hint');
   const id = await pile.locator('[data-flip]').getAttribute('data-flip');
   const inMarket = p.locator(`.ps .ps__market [data-flip="${id}"]`), mine = p.locator(`.ps .ps-pl--me [data-flip="${id}"]`);
   await motionLog(p);

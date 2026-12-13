@@ -53,7 +53,7 @@ const report: Record<string, unknown>[] = [];
 
 async function ctx(browser: Browser, touch: boolean): Promise<{ c: BrowserContext; p: Page }> {
   const c = await browser.newContext({
-    viewport: touch ? TOUCH[1] : DESKTOP[0], locale: 'fa-IR', timezoneId: 'Asia/Tehran', reducedMotion: 'reduce',
+    viewport: touch ? { width: TOUCH[1]!.w, height: TOUCH[1]!.h } : { width: DESKTOP[0]!.w, height: DESKTOP[0]!.h }, locale: 'fa-IR', timezoneId: 'Asia/Tehran', reducedMotion: 'reduce',
     hasTouch: touch, isMobile: touch, baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173'
   });
   await c.addInitScript(() => { try { localStorage.setItem('bg.undoMs', '0'); } catch { /* storage unavailable */ } });
@@ -71,10 +71,11 @@ async function games(p: Page): Promise<{ id: string; botAvailable: boolean }[]> 
 
 async function tables(p: Page, g: { id: string; botAvailable: boolean }): Promise<{ kind: string; id: string }[]> {
   const out: { kind: string; id: string }[] = [];
-  const t = await p.request.post(`/api/tutorials/${g.id}/start`, { data: { restart: false } });
+  const origin = new URL(p.url()).origin; // the API's origin guard rejects state-changing requests without an Origin header
+  const t = await p.request.post(`/api/tutorials/${g.id}/start`, { data: { restart: false }, headers: { origin } });
   if (t.ok()) out.push({ kind: 'tutorial', id: ((await t.json()) as { tableId: string }).tableId });
   if (g.botAvailable) {
-    const b = await p.request.post('/api/tables/bot', { data: { gameId: g.id, level: 'easy', playerCount: 2 } });
+    const b = await p.request.post('/api/tables/bot', { data: { gameId: g.id, level: 'easy', playerCount: 2 }, headers: { origin } });
     if (b.ok()) out.push({ kind: 'bot', id: ((await b.json()) as { id: string }).id });
   }
   return out;
@@ -166,7 +167,8 @@ async function audit(p: Page, touch: boolean): Promise<Verdict & { raw: Audit }>
 async function settle(p: Page) {
   await p.locator('.tbl-stage, .gf-stage, .tbl-own__body').first().waitFor({ timeout: 30_000 });
   await p.waitForLoadState('networkidle').catch(() => {});
-  await p.evaluate(() => Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; }))));
+  // lazy images below the fold never load: wait for the rest at most 5 s instead of forever
+  await p.evaluate(() => Promise.race([Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; }))), new Promise((r) => setTimeout(r, 5000))]));
   await p.waitForTimeout(500);
 }
 
@@ -184,7 +186,8 @@ async function runViewport(p: Page, slug: string, kind: string, id: string, vp: 
   await p.goto(`/tables/${id}`);
   await settle(p);
   const dir = join(OUT, slug); mkdirSync(dir, { recursive: true });
-  const tabs = p.locator('.tbl-stage [role="tab"], .gf-stage [role="tab"], .tbl-own [role="tab"]');
+  // only visible tabs: a renderer may keep its phone tab strip in the DOM but hidden at desktop sizes
+  const tabs = p.locator('.tbl-stage [role="tab"], .gf-stage [role="tab"], .tbl-own [role="tab"]').filter({ visible: true });
   const nTabs = await tabs.count(); // Gaia keeps BGA's tabs on desktop too
   if (!nTabs) {
     record(slug, kind, vp, 'all', await audit(p, touch));
@@ -193,7 +196,7 @@ async function runViewport(p: Page, slug: string, kind: string, id: string, vp: 
   }
   for (let i = 0; i < nTabs; i++) {
     const tab = tabs.nth(i);
-    await tab.click();
+    await tab.click({ timeout: 10_000 });
     await p.waitForTimeout(400);
     const name = (await tab.getAttribute('data-tab')) ?? `tab${i + 1}`;
     record(slug, kind, vp, name, await audit(p, touch));
@@ -222,7 +225,7 @@ test('every game table follows the BGA structure at six sizes: whole components,
 test('board zoom: zoom 1 shows the whole board, zoom in pans inside the box, back to zoom 1 leaves no inner scroll', async ({ browser }) => {
   const { c, p } = await ctx(browser, false);
   for (const slug of (process.env.FIT_ZOOM_GAMES ?? 'terraforming-mars,gaia-project,ark-nova').split(',')) {
-    const t = await p.request.post(`/api/tutorials/${slug}/start`, { data: { restart: false } });
+    const t = await p.request.post(`/api/tutorials/${slug}/start`, { data: { restart: false }, headers: { origin: new URL(p.url()).origin } });
     const id = ((await t.json()) as { tableId: string }).tableId;
     await p.setViewportSize({ width: 1920, height: 1080 });
     await p.goto(`/tables/${id}`);
