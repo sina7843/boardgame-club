@@ -98,3 +98,29 @@
   .hs__fan { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: 0.6rem 0.3rem; justify-content: center; }
   .hs__fan > .hs-pick + .hs-pick { margin-inline-start: 0; }
 }
+
+/* v2 fit (design/fit high-society H1-H6): the offer band (card 134x176, counter and terms beside it, the deck on the right),
+   one box per player (3 per row: name, then the bid notes 92x64 and the won cards 100x132 side by side), a flat wrapping
+   strip of notes 92x64 with a 10px gap and no overlap, hover preview 240px. */
+.hs__beside { display: grid; gap: 0.5rem; justify-items: start; text-align: start; align-content: center; }
+.hs__back { display: block; inline-size: 134px; block-size: 176px; object-fit: contain; }
+.hs__deck { display: grid; justify-items: center; gap: 4px; }
+.hs-zoom { inline-size: 240px; line-height: 0; }
+.hs-zoom img { display: block; inline-size: 100%; block-size: auto; }
+.hs__stage .hs-card--img.hs-card--md { inline-size: 134px; block-size: 176px; }
+@media (min-width: 900px) {
+  .hs__stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 16px; padding: 12px; border-radius: var(--radius-lg); }
+  .hs__beside { flex: 1 1 14rem; }
+  .hs__deck { margin-inline-start: auto; }
+  .hs__players { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.hs-pl { align-content: start; justify-items: start; text-align: start; }
+.hs-pl__head { justify-content: flex-start; }
+.hs-pl > .hs-pl__bid, .hs-pl > .hs-pl__won { display: flex; flex-wrap: wrap; gap: 8px; }
+.hs-pl__bid .hs-note--sm { inline-size: 92px; block-size: auto; aspect-ratio: 66 / 46; }
+.hs-pl__won .hs-card--sm, .hs-pl__won .hs-card--img.hs-card--sm { inline-size: 100px; block-size: 132px; }
+.hs__fan, .hs__fan { display: flex; flex-wrap: wrap; gap: 10px; row-gap: 10px; justify-content: flex-start; padding-block-start: 0.6rem; --w: 92px; }
+.hs__fan > .hs-pick + .hs-pick { margin-inline-start: 0; }
+.hs__fan .hs-note--img.hs-note--md, .hs__fan .hs-note:not(.hs-note--img) { inline-size: 92px; block-size: 64px; margin: 0; box-sizing: border-box; }
+.hs__fan .hs-note--img.hs-note--md { aspect-ratio: auto; }
+@media (max-width: 899px) { .hs__fan { display: flex; grid-template-columns: none; justify-content: center; } }

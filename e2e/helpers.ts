@@ -1,9 +1,9 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { expect, type Browser, type Page } from '@playwright/test';
 
-let seq = 0;
 /** Unique mobile per call within a run (per-mobile resend limits are real). */
-export const freshMobile = () => `0916${String(Date.now() % 1_000_000).padStart(6, '0')}${seq++ % 10}`.slice(0, 11);
+// Random, not clock-based: the clock form repeated every 16.7 minutes and across parallel runs, signing two players into one account.
+export const freshMobile = () => `0916${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}`;
 
 export async function signIn(page: Page, displayName: string, next = '/'): Promise<string> {
   const mobile = freshMobile();

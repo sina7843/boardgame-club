@@ -14,22 +14,22 @@ test('interactive tutorial: spices, rest, trade, upgrade, hire, the order', asyn
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
   const step = (n: string) => expect(p.getByText(new RegExp(`آموزش: مرحله ${n} از ۶`))).toBeVisible();
   await step('۱');
-  await p.locator('.ct .ct-slot.ct-hint').click(); // spice card: plays on tap
+  await p.locator('.ct .ct-slot.ct-hint, .tbl-barslot .ct-slot.ct-hint').click(); // spice card: plays on tap
   await step('۲');
-  await p.locator('.ct .ct-hint', { hasText: 'استراحت' }).click();
+  await p.locator('.ct .ct-hint, .tbl-barslot .ct-hint', { hasText: 'استراحت' }).click();
   await step('۳');
-  await p.locator('.ct .ct-slot.ct-hint').click(); // trade card: choose the count
+  await p.locator('.ct .ct-slot.ct-hint, .tbl-barslot .ct-slot.ct-hint').click(); // trade card: choose the count
   await p.locator('.ct__tool').getByRole('button', { name: '+', exact: true }).click();
   await p.getByRole('button', { name: 'معاوضه', exact: true }).click();
   await step('۴');
-  await p.locator('.ct .ct-slot.ct-hint').click(); // upgrade card: raise two saffron
-  for (let k = 0; k < 2; k++) await p.getByRole('button', { name: 'ارتقای زعفران' }).click();
+  await p.locator('.ct .ct-slot.ct-hint, .tbl-barslot .ct-slot.ct-hint').click(); // upgrade card: raise two saffron
+  for (let k = 0; k < 2; k++) await p.getByRole('button', { name: /^ارتقای? زعفران$/ }).click();
   await p.getByRole('button', { name: 'ارتقا', exact: true }).click();
   await step('۵');
   await p.getByRole('button', { name: 'استخدام تاجر ۳' }).click();
   await step('۶');
   await p.screenshot({ path: shot(info.project.name, 'tutorial-claim'), fullPage: true });
-  await p.locator('.ct .ct-slot.ct-hint').click();
+  await p.locator('.ct .ct-slot.ct-hint, .tbl-barslot .ct-slot.ct-hint').click();
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
   await p.context().close();
 });
@@ -98,7 +98,8 @@ test('undo window: the played card flies to the played pile at once, and undo fl
   await p.waitForTimeout(800);
   const card = p.locator('.ct__hand .ct-slot.ct-hint');
   const id = await card.getAttribute('data-flip');
-  const inHand = p.locator(`.ct__hand [data-flip="${id}"]`), played = p.locator(`.ct__played [data-flip="${id}"]`);
+  // design/fit G5: played cards stay faded in the hand row (BGA), as `.ct-slot--played`
+  const inHand = p.locator(`.ct__hand .ct-slot:not(.ct-slot--played)[data-flip="${id}"]`), played = p.locator(`.ct-slot--played[data-flip="${id}"]`);
   await motionLog(p);
   await card.click();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();

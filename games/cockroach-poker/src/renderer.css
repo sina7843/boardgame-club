@@ -46,8 +46,7 @@
 .crp-claim { display: grid; justify-items: center; gap: 0.05rem; padding: 0.2rem; border: 0; border-radius: 8px; background: rgb(0 0 0 / 0.2); color: inherit; font: inherit; cursor: pointer; }
 .crp-claim small { font-size: 0.6rem; }
 .crp-claim--on { box-shadow: 0 0 0 2px #f6e3bf; background: rgb(246 227 191 / 0.15); }
-.crp__hand { --w: 3.5rem; display: flex; justify-content: center; inline-size: 100%; padding-block-start: 0.9rem; }
-.crp__hand > .crp-pick + .crp-pick { margin-inline-start: min(-1rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
+.crp__hand { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; inline-size: 100%; padding: 0; }
 .crp-pick { position: relative; display: inline-grid; flex: none; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; transition: transform 0.15s ease-out; }
 .crp-pick:hover, .crp-pick:focus-visible { z-index: 1; }
 button.crp-pick { cursor: pointer; }
@@ -70,7 +69,46 @@ button.crp-pick { cursor: pointer; }
 .crp-card--art img, .crp-card--art.crp-card--lg img, .crp-card--art.crp-card--md img, .crp-card--art.crp-card--sm img { inline-size: 100%; block-size: 100%; object-fit: contain; display: block; }
 
 /* Phones: a big hand wraps into rows and every card keeps a 44px strip to tap (one squeezed row left about 13px per card). */
+
+
+/* v2 fit (design/fit cockroach-poker C1-C7, Sea Salt & Paper structure): the card in play is the table centre on the physical
+   left (330 wide), one table per player on the right (own first, then the own hand row); penalty stacks and hand cards 114x149. */
+.crp { gap: 10px 14px; padding: 12px; border-radius: var(--radius-md); background: var(--felt); }
+.crp__play, .crp-pl, .crp__me { border: 0; border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
+.crp-pl__hand, .crp__path { color: var(--text-muted); }
+.crp-pl__name { color: var(--heading); }
+.crp-target { color: var(--heading); }
+.crp-pl--turn { box-shadow: var(--shadow-ring-strong); }
+.crp-pl--me { box-shadow: var(--shadow-ring-strong); }
+.crp__bubble { padding: 10px 14px; background: var(--surface-sunken); color: var(--text); font-size: 14px; line-height: 1.6; }
+.crp__bubble::before { border-block-end-color: var(--surface-sunken); }
+.crp__play .crp-card--art.crp-card--lg { inline-size: 150px; block-size: 197px; }
+.crp-pl__table .crp-card--art.crp-card--sm, .crp__hand .crp-card--art.crp-card--md { inline-size: 114px; block-size: 149px; }
+.crp-pl__table { gap: 12px; justify-content: flex-start; padding-block-start: 8px; }
+.crp-stack, .crp-stack--danger { position: relative; padding: 0; background: none; box-shadow: none; animation: none; }
+.crp-stack__n { position: absolute; inset-block-start: -8px; inset-inline-end: -8px; display: grid; place-items: center; min-inline-size: 30px; block-size: 30px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--heading); color: var(--surface); font-size: 15px; font-weight: 900; box-shadow: var(--shadow-ring); pointer-events: none; }
+.crp-stack--danger .crp-stack__n { background: var(--danger); }
+.crp-pl, .crp__me { padding: 10px 12px; gap: 8px; justify-items: start; text-align: start; }
+.crp-pl__head { justify-content: flex-start; font-size: 14px; }
+.crp-pl__hand { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.crp-back { inline-size: 3.5rem; block-size: auto; }
+.crp__me { border-block-start: 0; }
+.crp__respond, .crp__claims { justify-content: flex-start; }
+.crp__players { display: contents; }
+.crp-zoom { inline-size: 200px; border-radius: var(--radius-sm); box-shadow: var(--shadow-float); }
+.crp-zoom img { display: block; inline-size: 100%; block-size: auto; }
+@media (min-width: 900px) {
+  .crp { direction: ltr; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .crp > *, .crp-pl { direction: rtl; }
+  .crp > .crp__play { grid-column: 1; grid-row: 1 / span 3; justify-self: start; inline-size: 330px; box-sizing: border-box; padding: 14px 12px; gap: 12px; }
+  .crp-pl--me { grid-column: 2; grid-row: 1; }
+  .crp > .crp__me { grid-column: 2; grid-row: 2; justify-self: stretch; }
+  .crp-pl { grid-column: 2; justify-self: stretch; }
+}
 @media (max-width: 899px) {
-  .crp__hand { flex-wrap: wrap; row-gap: 0.4rem; padding-inline-start: 0.75rem; box-sizing: border-box; }
-  .crp__hand > .crp-pick + .crp-pick { margin-inline-start: -0.75rem; }
+  .crp { padding: 8px; grid-template-columns: minmax(0, 1fr); }
+  .crp > .crp__play { order: 1; }
+  .crp-pl { order: 5; justify-self: stretch; }
+  .crp-pl--me { order: 3; }
+  .crp > .crp__me { order: 4; justify-self: stretch; }
 }

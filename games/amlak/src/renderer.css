@@ -5,14 +5,13 @@
    #0f7f86 (girih), pomegranate #9b1c31 (title), saffron #e2a53b (selection / turn). Ownership is a coloured ribbon plus
    the owner's name in every label and deed — never colour alone. */
 .am { --am-ink: #1f1a14; --am-turq: #0f7f86; --am-anar: #9b1c31; --am-saffron: #e2a53b; --am-paper: #fffaf0;
-  display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%; container-type: inline-size; }
+  display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%; }
 .am-main { display: grid; gap: var(--sp-4); }
-@container (min-width: 900px) { .am-main { grid-template-columns: minmax(0, 660px) minmax(280px, 1fr); align-items: start; } }
 .am-boardcol { display: grid; gap: var(--sp-3); min-inline-size: 0; }
 .am-side { display: grid; gap: var(--sp-3); align-content: start; min-inline-size: 0; }
 
 /* ---------- board ---------- */
-.amb { inline-size: min(100%, 660px); block-size: auto; display: block; margin-inline: auto; touch-action: manipulation;
+.amb { inline-size: 100%; block-size: auto; display: block; margin-inline: auto; touch-action: manipulation;
   filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.38)); }
 .amb-frame { stroke: #2a170a; stroke-width: 3; }
 .amb-frame__inlay { fill: none; stroke: #c9a24a; stroke-width: 3; opacity: 0.9; }
@@ -181,11 +180,6 @@
 }
 :root[data-motion='reduce'] .amb-pawn--turn, :root[data-motion='reduce'] .am-cardface { animation: none; }
 
-/* Phone held sideways: board and panel side by side. */
-@media (orientation: landscape) and (max-height: 560px) {
-  .am-main { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-}
-
 .am-wallet__cash b { display: inline-block; }
 
 /* ---------- shared frame (design/games/group-b Amlak §1, §3) ----------
@@ -234,3 +228,39 @@
 @media (max-width: 899px) {
   .am-fan { inline-size: 0; min-inline-size: 100%; justify-content: safe center; overflow-x: auto; overflow-y: hidden; }
 }
+
+/* BGA fit (A1-A5, A6): [margin | board | decision column 300] on a felt panel (LTR). The board track is capped at
+   max(700, viewport - 106) and shrinks with the column (the other tracks keep their minimums): no container query, no size
+   containment. The decision column holds the drawn card, the decision panel, then manage and trade. */
+.am-tip-layer { inline-size: 340px; max-inline-size: 90vw; }
+.am-tip-layer .am-deed { max-inline-size: none; }
+.am-hand { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--felt); color: var(--felt-ink); }
+.am-hand h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); font-size: 15px; font-weight: 800; color: var(--felt-ink); }
+.am-hand__sets { font-size: 13px; font-weight: 500; color: var(--felt-muted); }
+.am-hand__row { display: flex; flex-wrap: wrap; gap: 14px; }
+.am-hand__card { flex: 0 0 200px; max-inline-size: 100%; padding: 0; border: 0; background: none; border-radius: 12px; cursor: pointer; text-align: start; }
+.am-hand__card .am-deed { max-inline-size: none; font-size: 12px; }
+.am-hand__card .am-deed__name { font-size: 1rem; }
+.am-hand__card.is-set { outline: 3px solid var(--felt-gold, var(--am-saffron)); outline-offset: 2px; }
+.am-hand__card[aria-pressed="true"] { outline: 3px solid var(--felt-ink); outline-offset: 2px; }
+.am-hand__card:focus-visible { outline: 3px solid var(--focus-on-felt); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .am-main { grid-template-columns: minmax(44px, 1fr) minmax(0, max(700px, calc(100vh - 106px))) minmax(240px, 300px); direction: ltr; column-gap: 28px; row-gap: var(--space-3); align-items: center; padding: 10px var(--space-3); border-radius: var(--radius-md); background: var(--felt); }
+  .am-boardcol { grid-column: 2; grid-row: 1; direction: rtl; }
+  .am-boardcol > .zb > .zb__controls { position: absolute; inset-inline-end: calc(100% + 8px); inset-block-start: 0; flex-direction: column; }
+  .am-side { grid-column: 3; grid-row: 1; direction: rtl; align-content: center; }
+  .am-side .am-row .bgv-btn { flex: 1 1 auto; block-size: auto; min-block-size: 46px; white-space: normal; }
+  .am-side .am-deed { max-inline-size: none; }
+}
+/* phone + tablet: decision column above the board, board whole at the width */
+@media (max-width: 899px) {
+  .am-main { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .am-side { order: -1; }
+  .am-side .am-row .bgv-btn { flex: 1 1 140px; block-size: auto; min-block-size: 44px; white-space: normal; }
+  .am-boardcol > .zb { inline-size: min(750px, 100%); margin-inline: auto; }
+  .am-side .am-deed { max-inline-size: min(100%, 336px); justify-self: center; }
+}
+
+/* delivered deed art: the picture is the card (name, rents, prices are printed); only the owner line is live text */
+.am-deed--art { background: var(--surface); border: 0; box-shadow: none; }
+.am-deed--art > img { display: block; inline-size: 100%; block-size: auto; }

@@ -147,35 +147,47 @@ button.az-floor:hover, button.az-floor:focus-visible { box-shadow: 0 0 0 3px #ff
 .az--framed .az-center__empty { color: var(--felt-ink); }
 .az--framed .az__round { color: var(--felt-ink); }
 
-/* Factories on a ring around the centre pool (as in the reference); the bag sits under the ring. */
-.az__mkt { display: grid; justify-items: center; gap: var(--space-2); inline-size: min(100%, 30rem); justify-self: center; min-inline-size: 0; }
-.az__market { position: relative; display: block; inline-size: 100%; aspect-ratio: 1; padding: 0; direction: ltr; } /* factories use physical left/top; keep the centre pool on the same axis */
-.az-factory { position: absolute; z-index: calc(var(--z-felt) + 1); inline-size: 23%; block-size: auto; aspect-ratio: 1; transform: translate(-50%, -50%); gap: 0; }
+/* BGA table (G5): factories are a grid of discs (3 per row), the centre pool is its own plate under them, the bag sits above. */
+.az { --az-fac: 212px; --az-ft: 68px; --az-board: 804px; }
+.az__mkt { display: grid; justify-items: center; gap: var(--space-3); inline-size: 100%; min-inline-size: 0; align-content: start; }
+.az__market { display: grid; grid-template-columns: repeat(auto-fit, var(--az-fac)); justify-content: center; gap: var(--space-3); inline-size: 100%; padding: 0; background: none; box-shadow: none; }
+.az-factory { position: relative; z-index: calc(var(--z-felt) + 1); inline-size: var(--az-fac); block-size: var(--az-fac); aspect-ratio: auto; grid-template-columns: repeat(2, var(--az-ft)); gap: var(--space-3); place-content: center; }
 .az-factory { pointer-events: none; } .az-factory > * { pointer-events: auto; } /* empty factory boxes must not cover the centre */
 .az-factory .az-ftile { min-inline-size: 0; min-block-size: 0; padding: 0; }
-.az__market { container-type: inline-size; }
-.az-factory .az-tile--md { inline-size: clamp(1rem, 6.2cqi, 1.9rem); block-size: clamp(1rem, 6.2cqi, 1.9rem); }
-.az-center { position: absolute; inset-inline-start: 50%; inset-block-start: 50%; transform: translate(-50%, -50%); inline-size: 36%; min-inline-size: 0; max-block-size: 36%; overflow: auto; padding: var(--space-1); gap: 2px; }
-.az-center .az-tile--md { inline-size: clamp(0.9rem, 4.6cqi, 1.5rem); block-size: clamp(0.9rem, 4.6cqi, 1.5rem); }
+.az-factory .az-tile--md { inline-size: var(--az-ft); block-size: var(--az-ft); }
+.az-center { position: relative; grid-column: 1 / -1; inline-size: 100%; max-block-size: none; overflow: visible; min-block-size: 5rem; padding: var(--space-6) var(--space-3) var(--space-3); gap: var(--space-2); }
+.az-center::before { content: 'وسط میز'; position: absolute; inset-block-start: var(--space-2); inset-inline: 0; font-size: 0.875rem; font-weight: 900; }
+.az-center .az-tile--md { inline-size: calc(var(--az-ft) * .66); block-size: calc(var(--az-ft) * .66); }
 .az__bag { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 0.8rem; color: var(--felt-ink); }
 .az__bag img { inline-size: 2.4rem; block-size: auto; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45)); }
 .az__bag span { display: grid; }
 .az__bag small { font-size: 0.7rem; opacity: 0.8; }
 
 /* Framed: opponents' small boards sit beside the ring, your board spans the width below. */
-.az--framed { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; justify-items: stretch; }
-.az--framed > .az__mkt { grid-column: 2; grid-row: 1 / span 3; }
-.az--framed > .az__boards { display: contents; }
-.az--framed .az-board { inline-size: 100%; min-inline-size: 0; }
-.az--framed .az-board--opp { grid-column: 1; }
-.az--framed .az-board--me { grid-column: 1 / -1; grid-row: 4; inline-size: min(100%, 38rem); justify-self: center; }
 .az--framed .az-board--opp .az-board__head { font-size: 0.75rem; }
-.az--framed .az-board--opp .az-board__head, .az--framed .az-board--me .az-board__head { justify-self: start; }
 
-/* Round 2: fit to the stage height (reference: ring ~21rem, own board ~29rem wide). The own board's width follows the
-   stage height left under the ring and the action row, so its wall and floor are never cut at the bottom. */
+/* Boards: one size for every player; the header is a full-width name strip (name + «شما» start, score end, seat-colour edge). */
+.az__boards { display: contents; }
+.az-board, .az-board--me, .az-board--opp { inline-size: min(100%, var(--az-board)); justify-self: center; box-sizing: border-box; padding: 0; background: none; box-shadow: none; }
+.az-board__head { justify-self: stretch; justify-content: flex-start; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); border-inline-start: 4px solid var(--az-seat, var(--line)); background: var(--surface); color: var(--text); box-shadow: none; font-size: 0.95rem; }
+.az-board__score { margin-inline-start: auto; background: none; box-shadow: none; color: var(--text); font-size: 1rem; }
+.az-board--turn .az-pb { box-shadow: 0 0 0 3px var(--primary); }
+.az__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.az__status { font-size: 0.875rem; font-weight: 800; }
+.az__hand { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 0.875rem; }
+.az__gains { color: var(--felt-ink); }
 @media (min-width: 900px) {
-  .az--framed > .az__mkt { inline-size: min(100%, 20rem); }
-  .az--framed .az-board--me { inline-size: min(100%, 29rem, max(18rem, calc((var(--gf-b, 46rem) - 24rem) * 1.5))); }
-  .az--framed .az-board--opp { inline-size: min(100%, 14rem); justify-self: center; }
+  .az { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .az > * { min-inline-size: 0; }
 }
+/* column widths 1400 / 2150 = viewport − the 240px rail and gutters */
+@media (min-width: 900px) and (max-width: 1659px) { .az { --az-fac: 240px; --az-ft: 78px; } }
+@media (max-width: 899px) { .az { --az-fac: min(160px, calc((100vw - 4rem) / 2)); --az-ft: calc(var(--az-fac) * .3); } }
+@media (min-width: 1660px) {
+  .az { grid-template-columns: minmax(0, 1fr) minmax(0, var(--az-board)); gap: var(--space-4) var(--space-6); }
+  .az > .az__mkt, .az > .az__gains { grid-column: 1; grid-row: 1 / span 6; }
+  .az > .az__gains { grid-row: 7; }
+  .az > .az__boards, .az > .az__hand { grid-column: 2; }
+  .az-board { grid-column: 2; }
+}
+@media (min-width: 2400px) { .az { --az-fac: 272px; --az-ft: 89px; } }

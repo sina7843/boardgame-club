@@ -195,3 +195,48 @@
 .sp__players--side .sp-pl__grid { gap: 2px; }
 .sp__players--side .sp-col__bonus, .sp__players--side .sp-col__tok { inline-size: 1.15rem; block-size: 1.15rem; font-size: 0.62rem; }
 .sp__players--side .sp-col--lbl small { font-size: 10px; line-height: 1.15rem; }
+
+/* G6 / BGA fit (splendor P1-P6): desktop order = BGA: market | bank column | nobles column (LTR), action bars under it, ledgers (own first) under that.
+   Cards 136 wide (5/7), market 5 x 136 + 4 x 14, bank tokens 82, noble faces 110. Uses the proof's grid (.sp__table{display:contents}). */
+.sp-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-inline-size: 0; }
+.sp-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.sp-peek { inline-size: 240px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); display: block; gap: 0; }
+.sp.sp-peek .sp-card--md { inline-size: 100%; min-block-size: 0; aspect-ratio: 5 / 7; }
+.sp-pl--me { order: -1; }
+@media (min-width: 900px) {
+  .sp:not(.sp--framed):not(.sp-peek) { display: grid; direction: ltr; grid-template-columns: auto auto auto; justify-content: center; align-items: start; gap: 16px 36px; padding: 18px 24px; border-radius: var(--radius-md); }
+  .sp:not(.sp--framed):not(.sp-peek) > * { justify-self: auto; }
+  .sp:not(.sp--framed) .sp__table { display: contents; }
+  .sp:not(.sp--framed) .sp__market { grid-column: 1; grid-row: 1; inline-size: calc(5 * 136px + 4 * 14px); max-inline-size: none; flex: none; gap: 20px; direction: rtl; }
+  .sp:not(.sp--framed) .sp__row { gap: 14px; }
+  .sp:not(.sp--framed) .sp__market .sp-card--md { inline-size: 136px; min-block-size: 0; aspect-ratio: 5 / 7; }
+  .sp:not(.sp--framed) .sp__market .sp-cost { inline-size: 1.6rem; block-size: 1.6rem; font-size: 0.95rem; }
+  .sp:not(.sp--framed) .sp__market .sp-card__pts { font-size: 1.6rem; }
+  .sp:not(.sp--framed) .sp-deck:not(.sp-deck--sm) { inline-size: 136px; aspect-ratio: 5 / 7; }
+  .sp:not(.sp--framed) .sp-deck b { font-size: 1rem; }
+  .sp:not(.sp--framed) .sp__bank { grid-column: 2; grid-row: 1; direction: rtl; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-lg); }
+  .sp:not(.sp--framed) .sp__bank .sp-chip--md img { inline-size: 82px; block-size: 82px; }
+  .sp:not(.sp--framed) .sp__bank .sp-chip b { font-size: 1.15rem; }
+  .sp:not(.sp--framed) .sp__nobles { grid-column: 3; grid-row: 1; direction: rtl; flex-direction: column; flex-wrap: nowrap; gap: 12px; }
+  .sp:not(.sp--framed) .sp-noble { grid-template-columns: auto; justify-items: center; padding: 6px; }
+  .sp:not(.sp--framed) .sp-noble__face { inline-size: 110px; block-size: 110px; grid-row: auto; }
+  .sp:not(.sp--framed) .sp-req { inline-size: 1.5rem; block-size: 1.7rem; font-size: 0.95rem; }
+  .sp:not(.sp--framed) .sp__cardbar, .sp:not(.sp--framed) .sp__takebar { grid-column: 1 / -1; grid-row: auto; /* auto rows in DOM order: the card bar and the take bar used to share row 2 and overlap */ direction: rtl; justify-self: center; }
+  .sp:not(.sp--framed) .sp__players { grid-column: 1 / -1; grid-row: auto; direction: rtl; justify-self: stretch; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
+  .sp:not(.sp--framed) .sp-col__bonus { inline-size: 2rem; block-size: 2rem; font-size: 0.95rem; }
+  .sp:not(.sp--framed) .sp-col__tok { inline-size: 2.6rem; block-size: 2.6rem; font-size: 0.95rem; }
+  .sp:not(.sp--framed) .sp-pl__res .sp-slot { inline-size: 136px; }
+  .sp:not(.sp--framed) .sp-pl__res .sp-card--sm { inline-size: 136px; min-block-size: 0; aspect-ratio: 5 / 7; }
+  .sp:not(.sp--framed) .sp-pl__res .sp-deck--sm { inline-size: 136px; block-size: auto; aspect-ratio: 5 / 7; font-size: 0.8rem; }
+}
+@media (max-width: 899px) {
+  .sp:not(.sp--framed):not(.sp-peek) { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 4px; }
+  .sp:not(.sp--framed) .sp__table { flex-direction: column; align-items: center; gap: 12px; inline-size: 100%; }
+  .sp:not(.sp--framed) .sp__table > .sp__bank { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .sp:not(.sp--framed) .sp__table > .sp__market { inline-size: min(100%, calc(5 * 136px + 4 * 10px)); max-inline-size: none; flex: none; }
+  .sp:not(.sp--framed) .sp__row { gap: 4px; }
+  .sp:not(.sp--framed) .sp-card--md { min-block-size: 0; aspect-ratio: 5 / 7; }
+  .sp:not(.sp--framed) .sp-noble__face { inline-size: 4.4rem; block-size: 4.4rem; }
+  .sp:not(.sp--framed) .sp-pl__res .sp-slot { inline-size: 104px; }
+  .sp:not(.sp--framed) .sp-pl__res .sp-card--sm, .sp:not(.sp--framed) .sp-pl__res .sp-deck--sm { inline-size: 104px; min-block-size: 0; block-size: auto; aspect-ratio: 5 / 7; }
+}

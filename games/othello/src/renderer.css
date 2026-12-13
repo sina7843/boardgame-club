@@ -48,5 +48,13 @@
 :root[data-motion='reduce'] .oth-flip__old, :root[data-motion='reduce'] .oth-lift { animation: none; opacity: 0; }
 
 /* Inside the shared table frame (useInFrame): the board takes the frame's square edge. */
-.oth-board { max-inline-size: min(720px, var(--gf-b, 720px)); }
 .oth > .zb { justify-self: stretch; }
+
+/* OT1: desktop board = the free column, capped by the first screen (100dvh − bar − 48), never under 520 (nor wider than the column); phones 100%. */
+@media (min-width: 900px) { .oth-board { inline-size: min(100%, max(520px, calc(100dvh - var(--gamebar-h) - 48px))); } }
+.oth__top { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-2); min-inline-size: 0; }
+.oth__top .oth__note { color: inherit; }
+/* OT2: counts are one light card in the rail, the two sides stacked in one column; phones keep the 2-column strip under the board */
+.tbl-rail .oth__score { grid-template-columns: minmax(0, 1fr); margin-inline: 0; inline-size: 100%; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); }
+.tbl-rail .oth-side { border-radius: var(--radius-sm); background: var(--surface-sunken); border: 0; }
+.tbl-rail .oth-side--turn { box-shadow: var(--shadow-ring-strong); }

@@ -92,8 +92,7 @@ b.cp-tag { padding: 0 0.4rem; border-radius: 6px; background: var(--role); color
 
 /* Design art: the printed card (102:140) is the picture. */
 .cp-card__img { display: block; object-fit: contain; border-radius: 6px; }
-.cp-card--md .cp-card__img { inline-size: 4.6rem; block-size: 6.3rem; }
-.cp-card--sm .cp-card__img { inline-size: 2.6rem; block-size: 3.6rem; }
+.cp-card--md .cp-card__img, .cp-card--sm .cp-card__img { inline-size: 114px; block-size: auto; aspect-ratio: 102 / 140; }
 
 /* Felt centre in the shared frame: treasury and the court deck (design: Coup.jpg §1). */
 .cp-center { display: flex; gap: var(--space-6, 1.5rem); align-items: center; justify-content: center; }
@@ -101,10 +100,39 @@ b.cp-tag { padding: 0 0.4rem; border-radius: 6px; background: var(--role); color
 .cp-treasury b { font-size: 2rem; font-weight: 900; }
 .cp-treasury__coin { inline-size: 1.6rem; block-size: 1.6rem; border-radius: 50%; background: url('./art/coins.webp') center / cover; }
 .cp-deck { display: grid; justify-items: center; gap: 0.3rem; font-size: 0.8rem; }
-.cp-deck__img { inline-size: 4.6rem; block-size: 6.3rem; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.5)); }
+.cp-deck__img { inline-size: 114px; block-size: auto; aspect-ratio: 102 / 140; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.5)); }
 
 /* --surface is dark on the felt: action tiles use the fixed white card stock, grey when unavailable, seven in one row on desktop. */
 .cp-act { background: var(--felt-ink); color: var(--brand-ink); }
 .cp-act:disabled { background: var(--felt-muted); color: var(--brand-ink); }
 .cp-act--on { background: var(--primary); color: var(--on-primary); }
 @media (min-width: 900px) { .cp-acts { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+
+/* v2 fit (design/fit coup C1-C7): influences 114x156, the table centre (treasury, court deck, the claimed card 145x199) in
+   every table, the revealed-influence bar, own cards first, actions and answers in the merged top bar. */
+.cp { gap: 18px; padding: 18px 16px; justify-items: center; }
+.cp > .cp__court { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.cp-pl { min-inline-size: min(260px, 100%); box-sizing: border-box; }
+.cp-pl__head, .cp-me__head { font-size: 14px; gap: 10px; }
+.cp-coin { inline-size: 22px; block-size: 22px; }
+.cp-coins { font-size: 15px; }
+.cp-pl__cards, .cp-me__cards { gap: 10px; flex-wrap: wrap; }
+.cp-center { flex-wrap: wrap; }
+.cp-claim { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; text-align: start; }
+.cp-claim__card { inline-size: 145px; block-size: auto; aspect-ratio: 102 / 140; filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.5)); }
+.cp-claim__text { flex: 1 1 12rem; }
+.cp-gone { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.cp-gone__r { display: grid; justify-items: center; gap: 4px; }
+.cp-gone__r img { inline-size: 58px; block-size: auto; aspect-ratio: 102 / 140; }
+.cp-gone__pips { display: flex; gap: 4px; }
+.cp-gone__pips i { inline-size: 10px; block-size: 10px; border-radius: var(--radius-pill); background: var(--felt-ink); box-shadow: var(--shadow-ring-felt); }
+.cp-gone__pips i.is-off { background: transparent; }
+.cp-gone__r.is-out img { filter: grayscale(0.75) brightness(0.7); }
+.cp-ex__cards { gap: 10px; flex-wrap: wrap; }
+.cp-zoom { inline-size: 240px; border-radius: var(--radius-sm); box-shadow: var(--shadow-float); }
+.cp-zoom img { display: block; inline-size: 100%; block-size: auto; }
+/* in the top bar: one row, the costs fold into the tile's title */
+.cp-bar { display: flex; flex-wrap: nowrap; gap: 6px; inline-size: auto; }
+.cp-bar .cp-act { min-inline-size: 0; padding-inline: 10px; }
+.cp-bar .cp-act__note { display: none; }
+@media (min-width: 900px) { .cp-acts.cp-bar { grid-template-columns: none; } }

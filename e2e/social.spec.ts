@@ -23,7 +23,7 @@ async function acceptMatch(p: Page) {
   await p.getByRole('button', { name: 'آماده‌ام' }).click();
 }
 
-const myTurn = (p: Page) => p.getByText('حرکت با شماست', { exact: true }).first().isVisible();
+const myTurn = async (p: Page) => (await p.locator('.tbl-stage--mine, .gf-stage--mine').count()) > 0; // the stage marks my turn (BGA tables hide the shell dock)
 async function mover(a: Page, b: Page) {
   for (let i = 0; i < 60; i++) { if (await myTurn(a)) return a; if (await myTurn(b)) return b; await a.waitForTimeout(150); }
   throw new Error('no turn');
@@ -66,7 +66,7 @@ test('guest discovers a game, signs in, finishes the tutorial, queues, accepts a
     await m.locator('.lt__cell').nth(cell).click();
     await expect(m.locator('.lt__cell').nth(cell)).not.toHaveText('');
     // the move is committed after its undo window; the turn pill stays "mine" until then
-    await expect(m.getByText('حرکت با شماست', { exact: true })).toHaveCount(0, { timeout: 10_000 });
+    await expect(m.locator('.tbl-stage--mine, .gf-stage--mine')).toHaveCount(0, { timeout: 10_000 });
   }
   await expect(a.getByRole('heading', { name: /شما بردید|این دست را باختید/ })).toBeVisible();
   await a.screenshot({ path: shot('03-match-result', p), fullPage: true });

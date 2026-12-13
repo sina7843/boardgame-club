@@ -3,7 +3,7 @@
 // climb is sent at once). The choice is sent as one action.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, useTermsLang, tx, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, useTermsLang, tx, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 import { ISLAND, TOWER, WORKER_SRC } from './pieces.ts';
 import { buildTargets, moveTargets, type SantoriniView } from './rules.ts';
@@ -88,25 +88,19 @@ export default function SantoriniRenderer({ view: served, legalActions, mySeat, 
 
   return (
     <div className="sto" data-turn={turnNo} data-stage={stage} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {!framed && (
-        <div className="sto__bar">
-          {[0, 1].map((s) => (
-            <div key={s} data-flip-anchor={`side-${s}`} className={['sto-side', view.current === s && !view.outcome ? 'sto-side--turn' : ''].join(' ')}>
-              <img className="sto-side__pawn" src={WORKER_SRC[s]} alt="" />
-              <bdi className="sto-side__name">{who(s)}</bdi>
-            </div>
-          ))}
-        </div>
-      )}
-      {framed ? (
+      {/* SA4 / SH1: the turn sentence and «انتخاب دوباره» sit in the merged top bar (tutorials too); inline on phones */}
+      {!framed && <BarSlot><div className="sto__actions">
+        {status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {(from !== null || to !== null) && !busy && <Button size="sm" variant="ghost" onClick={() => { setFrom(null); setTo(null); }}>انتخاب دوباره</Button>}
+      </div></BarSlot>}
+      {framed && (
         <RailSlot>
           <p>{stage === 'place' ? <>{tx(terms.workers)} را روی <b>خانه‌های خالی</b> بگذارید.</>
             : stage === 'build' ? <>حالا روی یکی از خانه‌های کنار {tx(terms.worker)} <b>{tx(terms.buildImp)}</b>؛ {tx(terms.levelEz)} چهارم {tx(terms.dome)} است.</>
               : <>اول <b>حرکت</b> (یک خانه، حداکثر یک طبقه بالاتر)، بعد <b>{tx(terms.build)}</b>. رسیدن به {tx(terms.levelEz)} سوم یعنی برد.</>}</p>
           <p>قطعه‌های مانده: {tx(terms.levelEz)} اول {fa(view.supply[1])}، دوم {fa(view.supply[2])}، سوم {fa(view.supply[3])}، {tx(terms.dome)} {fa(view.supply.dome)}</p>
         </RailSlot>
-      ) : <span className="sto__supply">{tx(terms.blocks)}: {fa(view.supply[1])}<span className="bgv-sep" />{fa(view.supply[2])}<span className="bgv-sep" />{fa(view.supply[3])}<span className="bgv-sep" />{tx(terms.dome)} {fa(view.supply.dome)}</span>}
+      )}
 
       <ZoomBoard label="جزیره سانتورینی">
         <svg className="sto-board" viewBox={`0 0 ${W} ${H}`} role="grid" aria-label="جزیره سانتورینی" style={{ direction: 'ltr' }}>
@@ -153,9 +147,18 @@ export default function SantoriniRenderer({ view: served, legalActions, mySeat, 
         </svg>
       </ZoomBoard>
 
-      <div className="sto__actions">
-        {(from !== null || to !== null) && !busy && <Button size="sm" variant="ghost" onClick={() => { setFrom(null); setTo(null); }}>انتخاب دوباره</Button>}
-      </div>
+      {/* SA3: workers and the block supply are rail cards (inline under the board on phones) */}
+      {!framed && <RailSlot>
+        <div className="sto__bar">
+          {[0, 1].map((s) => (
+            <div key={s} data-flip-anchor={`side-${s}`} className={['sto-side', view.current === s && !view.outcome ? 'sto-side--turn' : ''].join(' ')}>
+              <img className="sto-side__pawn" src={WORKER_SRC[s]} alt="" />
+              <bdi className="sto-side__name">{who(s)}</bdi>
+            </div>
+          ))}
+        </div>
+        <span className="sto__supply">{tx(terms.blocks)}: {fa(view.supply[1])}<span className="bgv-sep" />{fa(view.supply[2])}<span className="bgv-sep" />{fa(view.supply[3])}<span className="bgv-sep" />{tx(terms.dome)} {fa(view.supply.dome)}</span>
+      </RailSlot>}
       {view.end && <p className="sto__end" role="status">{{ climb: `به ${tx(terms.level)} سوم رسید!`, stuck: 'حریف حرکتی نداشت', resign: 'انصراف', timeout: 'اتمام زمان' }[view.end.kind]}</p>}
     </div>
   );
