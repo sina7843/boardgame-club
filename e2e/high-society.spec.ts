@@ -19,7 +19,7 @@ test('interactive tutorial: bid, pass, prestige, a disgrace, the poorest is out'
     await expect(p.getByText(new RegExp(`آموزش: مرحله ${step} از ۴`))).toBeVisible();
     while (await p.locator('.hs-pick.hs-hint').count()) await p.locator('.hs-pick.hs-hint').first().click();
     if (step === '۱') await p.screenshot({ path: shot(info.project.name, 'tutorial-bid'), fullPage: true });
-    await p.locator('.hs__actions .hs-hint').click();
+    await p.locator('.hs__actions .hs-hint, .tbl-barslot .hs-hint').click();
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
   await p.context().close();
@@ -90,7 +90,7 @@ test('undo window: the bid banknote flies from the hand to the bid row at once, 
   await motionLog(p);
   const inHand = p.locator(`.hs__fan .hs-note[data-v="${v}"]`);
   const onBid = p.locator(`.hs-pl--me .hs-pl__bid .hs-note[data-v="${v}"]`);
-  await p.locator('.hs__actions .hs-hint').click();
+  await p.locator('.hs__actions .hs-hint, .tbl-barslot .hs-hint').click();
   const undo = p.getByRole('button', { name: 'انصراف', exact: true });
   await expect(undo).toBeVisible();
   await expect(onBid).toBeVisible();

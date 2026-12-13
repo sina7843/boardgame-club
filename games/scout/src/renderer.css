@@ -1,92 +1,11 @@
-/* سیرک: a circus ring — candy stripes, a sawdust ring for the show, cards with a big top number and a small upside-down
-   other number, colour rising with the value. */
-.sc { --ink: #2a1a14; display: grid; padding: 0.5rem; border-radius: 16px;
-  /* Backdrop is cut from a generated sheet (see DECISIONS.md). */
-  background: linear-gradient(rgb(28 10 8 / 0.5), rgb(28 10 8 / 0.72)), url('./art/bd-circus.webp') center / cover #2a1210; gap: 0.7rem; inline-size: 100%; color: #fbf1e3; text-align: center; }
-.sc > :first-child { justify-self: center; }
-.sc > .sc__players, .sc > .sc__me { justify-self: stretch; }
-.sc__round { margin: 0; font-size: 0.82rem; color: #e3d2b8; }
+/* سیرک: cards with a big top number and a small upside-down other number, colour rising with the value.
+   Fit v3.2 (BGA structure, no backdrop): compass grid on desktop, the hand strip full width under it. */
+.sc { --cw: 96px; display: grid; gap: var(--space-3); inline-size: 100%; color: var(--text); text-align: start; }
 
-.sc-card { position: relative; display: inline-block; border-radius: 6px; line-height: 0; }
-.sc-card img { display: block; inline-size: 100%; block-size: auto; border-radius: 6px; box-shadow: 0 2px 0 rgb(0 0 0 / 0.3), 0 10px 16px -8px rgb(0 0 0 / 0.6); }
-.sc-card--md { inline-size: 3.4rem; }
-.sc-card--sm { inline-size: 2.4rem; }
-/* Placeholder for a face with no published art. */
-.sc-card--ph { display: inline-grid; align-content: space-between; justify-items: center; aspect-ratio: 54 / 78; padding: 0.25rem 0; line-height: 1.1; background: var(--felt-ink); color: var(--felt); box-shadow: var(--shadow-ring-felt); }
-.sc-card--ph .sc-card__top { font-size: 1.4rem; font-weight: 900; }
-.sc-card--ph .sc-card__bot { font-size: 0.75rem; opacity: 0.7; transform: rotate(180deg); }
-
-.sc__players { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.sc-pl { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; justify-content: center; padding: 0.4rem 0.55rem; border-radius: 12px; background: rgb(0 0 0 / 0.28); font-size: 0.82rem; }
-.sc-pl--me { background: rgb(255 214 140 / 0.12); }
-.sc-pl--turn { box-shadow: 0 0 0 2px #ffd68c; }
-.sc-pl--win { box-shadow: 0 0 0 2px #ffd68c; background: rgb(255 214 140 / 0.18); }
-.sc-pl__name { font-weight: 800; }
-.sc-pl__score { padding: 0 0.5rem; border-radius: 999px; background: #ffd68c; color: var(--ink); font-weight: 900; }
-.sc-pl__chips { color: #ffd68c; }
-.sc-pl__ss { padding: 0 0.35rem; border-radius: 999px; border: 1px solid #ffd68c; font-size: 0.7rem; }
-
-.sc__ring { display: grid; gap: 0.35rem; justify-items: center; padding: 0.8rem 0.5rem; border-radius: 50% / 30%;
-  background: radial-gradient(ellipse at 50% 50%, #d9b77a 0 55%, #b98f4e 56% 62%, transparent 63%), repeating-conic-gradient(from 0deg, #c0392b 0 10deg, #f4ead6 10deg 20deg);
-  box-shadow: inset 0 0 0 4px #7a1f16; min-block-size: 7rem; align-content: center; }
-.sc__owner { font-size: 0.8rem; color: var(--ink); font-weight: 800; }
-.sc__show { display: flex; gap: 0.25rem; justify-content: center; direction: ltr; }
-.sc__empty { color: var(--ink); font-size: 0.85rem; font-weight: 700; }
-.sc-end { padding: 0; border: 0; background: transparent; border-radius: 9px; cursor: pointer; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7); }
-.sc-end--on { box-shadow: 0 0 0 3px #ffd68c, 0 0 12px #ffd68c; transform: translateY(-4px); }
-
-.sc__bar { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; justify-content: center; }
-.sc__ss { display: inline-flex; gap: 0.3rem; align-items: center; font-size: 0.85rem; }
-.sc__me { display: grid; gap: 0.55rem; justify-items: center; padding-block: 0.5rem 0.2rem; border-block-start: 1px dashed rgb(255 214 140 / 0.35); }
-.sc__orient { display: grid; gap: 0.4rem; justify-items: center; }
-.sc__hand { display: flex; flex-wrap: wrap; gap: 0.2rem; justify-content: center; direction: ltr; }
-.sc-slot { display: inline-flex; align-items: center; gap: 0.1rem; }
-.sc-pick { padding: 0; border: 0; background: transparent; border-radius: 9px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
-.sc-pick:disabled { cursor: default; }
-.sc-pick--on { transform: translateY(-8px); box-shadow: 0 0 0 3px #ffd68c; }
-.sc-gap { inline-size: 1.2rem; block-size: 2.4rem; border: 1px dashed #ffd68c; border-radius: 6px; background: rgb(255 214 140 / 0.12); color: #ffd68c; font: inherit; font-weight: 900; cursor: pointer; animation: sc-gap 1.2s ease-in-out infinite; }
-.sc__log { justify-self: center; border-collapse: collapse; font-size: 0.8rem; background: rgb(0 0 0 / 0.25); border-radius: 10px; overflow: hidden; }
-.sc__log th, .sc__log td { padding: 0.2rem 0.6rem; }
-.sc-hint { animation: sc-pulse 1s ease-in-out infinite; box-shadow: 0 0 0 3px #ffd27a !important; }
-
-@keyframes sc-gap { 50% { background: rgb(255 214 140 / 0.3); } }
-@keyframes sc-pulse { 50% { box-shadow: 0 0 0 3px transparent; } }
-@media (prefers-reduced-motion: reduce) { .sc * { animation: none !important; transition: none !important; } }
-
-/* Inside the table frame the felt is the shell's: no backdrop, felt colours for text, 44px touch areas on the hand. */
-.sc--framed { background: none; padding: 0; color: var(--felt-ink); }
-.sc--framed .sc__ring { background: rgb(250 245 236 / 0.06); box-shadow: inset 0 0 0 1.5px rgb(250 245 236 / 0.16); border-radius: var(--radius-md); padding: 1rem 1rem 1.4rem; }
-.sc--framed .sc__owner, .sc--framed .sc__empty { color: var(--felt-ink); }
-.sc--framed .sc-card--md { inline-size: 4.2rem; }
-.sc--framed .sc-end { box-shadow: 0 0 0 2px var(--felt-gold); }
-.sc--framed .sc-end--on { box-shadow: 0 0 0 3px var(--felt-gold); }
-.sc--framed .sc-pick--on { box-shadow: 0 0 0 3px var(--felt-gold); }
-.sc--framed .sc-gap { border-color: var(--felt-gold); color: var(--felt-gold); background: transparent; min-inline-size: 44px; block-size: 4rem; }
-.sc--framed .sc-pick { min-inline-size: 44px; }
-.sc--framed .sc__me { border-block-start: 0; }
-.sc--framed .sc-hint { box-shadow: 0 0 0 3px var(--felt-gold) !important; }
-@media (max-width: 600px) { .sc--framed .sc-card--md { inline-size: 2.6rem; } .sc--framed .sc__hand { gap: 0.1rem; } }
-
-/* Hands are one overlapping row (QA round 2: wrapped hands pushed the controls under the own plate on phones).
-   While scouting, the «+» gaps need room, so that hand may wrap. */
-.sc__hand { --w: 3.4rem; flex-wrap: nowrap; inline-size: 100%; }
-.sc--framed .sc__hand { --w: 4.2rem; }
-.sc__hand > * { flex: none; position: relative; }
-.sc__hand:not(.sc__hand--gaps) > * + * { margin-inline-start: min(0.2rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
-.sc__hand--gaps { flex-wrap: wrap; }
-.sc__hand .sc-pick--on { z-index: 1; }
-@media (max-width: 600px) {
-  .sc--framed .sc__hand { --w: 2.75rem; }
-  .sc--framed .sc__ring { min-block-size: 0; padding: var(--space-2); }
-}
-
-/* QA round 3: the orientation block is centred in `.sc__me`, so it shrank to its content and the 100%-based overlap left one
-   card and slivers. It stretches now, and a card never hides more than 60% under its neighbour (the hand wraps first). */
-.sc__orient { justify-self: stretch; inline-size: 100%; }
-.sc__hand:not(.sc__hand--gaps) { flex-wrap: wrap; row-gap: 0.4rem; }
-.sc__hand:not(.sc__hand--gaps) > * + * { margin-inline-start: max(calc(var(--w) * -0.6), min(0.2rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w)))); }
-
-/* QA round 4. Only 13 of the 45 faces are delivered; every other face is a labelled placeholder coloured like the printed
+.sc-card { position: relative; display: inline-block; inline-size: var(--cw); border-radius: var(--radius-xs); line-height: 0; }
+.sc-card img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-xs); box-shadow: var(--shadow-ring); }
+.sc-card--ph { display: inline-grid; aspect-ratio: 54 / 78; line-height: 1.1; }
+/* Only 13 of the 45 faces are delivered; every other face is a labelled placeholder coloured like the printed
    suit of each value (sampled from the delivered faces; 9 interpolated): the top half in the top value's colour with the
    number at the reading corner (it stays visible in an overlapping row), the bottom band in the other value's colour. */
 .sc-t--1 { --ct: #38a0d4; } .sc-t--2 { --ct: #39d5d5; } .sc-t--3 { --ct: #38d29f; } .sc-t--4 { --ct: #9ae6a7; } .sc-t--5 { --ct: #78d138; }
@@ -94,28 +13,87 @@
 .sc-b--1 { --cb: #38a0d4; } .sc-b--2 { --cb: #39d5d5; } .sc-b--3 { --cb: #38d29f; } .sc-b--4 { --cb: #9ae6a7; } .sc-b--5 { --cb: #78d138; }
 .sc-b--6 { --cb: #d1b838; } .sc-b--7 { --cb: #d58c39; } .sc-b--8 { --cb: #d05e37; } .sc-b--9 { --cb: #d5397a; } .sc-b--10 { --cb: #d539d5; }
 .sc-card--ph { grid-template-rows: 1fr auto; align-content: stretch; justify-items: stretch; padding: 0; overflow: hidden; border-radius: 6px; background: var(--ct); color: #1a1410; box-shadow: inset 0 0 0 1.5px #fff; }
-.sc-card--ph .sc-card__top { justify-self: start; align-self: start; padding: 0.15rem 0.3rem; font-size: 1.2rem; }
-.sc-card--ph .sc-card__bot { display: block; padding-block: 0.15rem; text-align: center; background: var(--cb); opacity: 1; }
-/* One row per orientation preview (overlap, no wrap) and a margin from the felt edge. */
-.sc__orient .sc__hand { flex-wrap: nowrap; }
-.sc__orient .sc__hand > * + * { margin-inline-start: min(0.2rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
-.sc--framed { padding-inline: var(--space-3); box-sizing: border-box; }
+.sc-card--ph .sc-card__top { justify-self: start; align-self: start; padding: 0.1em 0.25em; font-size: calc(var(--cw) * 0.4); }
+.sc-card--ph .sc-card__bot { display: block; padding-block: 0.1em; font-size: calc(var(--cw) * 0.22); text-align: center; background: var(--cb); opacity: 1; }
 
-/* QA round 5: the flex gap was added on top of the fitted overlap, so 14 cards ran past both ends. No gap, one row, and the
-   overlap alone fits the row inside the padded felt. */
-.sc__hand:not(.sc__hand--gaps), .sc--framed .sc__hand:not(.sc__hand--gaps) { flex-wrap: nowrap; gap: 0; justify-content: safe center; }
-.sc__hand:not(.sc__hand--gaps) > * + *, .sc__orient .sc__hand:not(.sc__hand--gaps) > * + * { margin-inline-start: min(0.2rem, calc((100% - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
+/* seat areas */
+.sc__players { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.sc-pl { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-2); box-sizing: border-box; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 0.85rem; box-shadow: var(--shadow-card); }
+.sc-pl--me { box-shadow: var(--shadow-ring-strong); }
+.sc-pl--turn, .sc-pl--win { box-shadow: var(--shadow-ring-strong); }
+.sc-pl__name { flex: 1 1 60%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--heading); font-size: 0.95rem; font-weight: 900; }
+.sc-pl > span { display: grid; place-items: center; flex: 1 1 5.5rem; min-block-size: 2.75rem; box-sizing: border-box; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); color: var(--text-muted); text-align: center; }
+.sc-pl > .sc-pl__score { flex: 0 0 auto; min-inline-size: 3.5rem; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); box-shadow: none; font-size: 1.05rem; font-weight: 900; }
+.sc-pl > .sc-pl__chips { color: var(--heading); font-weight: 800; }
+.sc-pl > .sc-pl__ss { border: 0; color: var(--heading); font-weight: 800; }
 
-/* QA round 6: placeholders wear the same dark card frame and shadow as the printed faces; digits stay apart on phones. */
-.sc-card--ph { box-shadow: inset 0 0 0 2px #1a1410, 0 2px 0 rgb(0 0 0 / 0.3), 0 10px 16px -8px rgb(0 0 0 / 0.6); }
-@media (max-width: 600px) { .sc-card--ph .sc-card__top { padding: 0.1rem 0.15rem; font-size: 0.8rem; } .sc-card--ph .sc-card__bot { font-size: 0.6rem; } }
+/* round book */
+.sc__round { box-sizing: border-box; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); display: grid; gap: var(--space-3); align-content: start; }
+.sc__roundh { margin: 0; font-size: 1.05rem; font-weight: 900; color: var(--heading); }
+.sc__log { inline-size: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: center; }
+.sc__log th, .sc__log td { padding: var(--space-1) var(--space-2); border-block-end: 1px solid var(--line); }
+.sc__rules { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: var(--space-1); font-size: 0.8rem; color: var(--text-muted); line-height: 1.7; }
 
-/* Final QA: on phones each orientation preview wraps into rows of whole cards, so every printed value stays readable. */
-@media (max-width: 600px) {
-  .sc__orient .sc__hand:not(.sc__hand--gaps), .sc--framed .sc__orient .sc__hand:not(.sc__hand--gaps) { flex-wrap: wrap; justify-content: center; gap: 0.15rem; --w: 2.75rem; }
-  .sc__orient .sc__hand:not(.sc__hand--gaps) > * + * { margin-inline-start: 0; }
-  /* The playing hand wraps the same way: overlapped cards left too little of each one to tap. */
-  .sc__hand.sc__hand--play:not(.sc__hand--gaps) { flex-wrap: wrap; justify-content: center; gap: 0.15rem; }
-  .sc__hand.sc__hand--play:not(.sc__hand--gaps) > * + * { margin-inline-start: 0; }
+/* show mat */
+.sc__ring { display: grid; gap: var(--space-2); align-content: start; justify-items: stretch; box-sizing: border-box; min-block-size: calc(var(--cw) * 78 / 54 + 4.5rem); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--felt); color: var(--felt-ink); box-shadow: var(--shadow-card); }
+.sc__owner { font-size: 1rem; font-weight: 900; }
+.sc__show { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; align-items: flex-start; direction: ltr; padding: var(--space-1); }
+.sc__empty { align-self: center; font-size: 0.9rem; font-weight: 700; text-align: center; }
+.sc-end, .sc-shown { position: relative; display: inline-grid; justify-items: center; gap: var(--space-1); padding: 0; border: 0; background: transparent; border-radius: var(--radius-sm); color: inherit; font: inherit; cursor: pointer; min-inline-size: 2.75rem; }
+.sc-shown { cursor: default; }
+.sc-end { box-shadow: var(--shadow-ring-felt); }
+.sc-end--on { box-shadow: var(--shadow-ring-strong); transform: translateY(-4px); }
+.sc-end__tag { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--felt-ink); color: var(--felt); font-size: 0.7rem; font-weight: 800; line-height: 1.6; }
+
+.sc__bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; }
+.sc__ss { display: inline-flex; gap: 0.3rem; align-items: center; font-size: 0.85rem; }
+
+/* hand strip: full width, whole cards side by side, order kept, wraps; never overlaps */
+.sc__me { display: grid; gap: var(--space-2); justify-items: stretch; box-sizing: border-box; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-ring-strong); container-type: inline-size; }
+.sc__orient { display: grid; gap: var(--space-2); justify-items: stretch; }
+.sc__cap { margin: 0; text-align: center; font-size: 0.85rem; font-weight: 800; color: var(--heading); }
+.sc__hand { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; direction: ltr; padding: var(--space-2); }
+.sc-slot { display: inline-flex; align-items: center; gap: var(--space-1); }
+.sc-pick { padding: 0; border: 0; background: transparent; border-radius: var(--radius-sm); cursor: pointer; min-inline-size: 2.75rem; transition: transform var(--dur-fast, 0.15s); }
+.sc-pick:disabled { cursor: default; }
+.sc-pick--on { transform: translateY(-8px); box-shadow: var(--shadow-ring-strong); }
+.sc-gap { inline-size: 1.75rem; block-size: calc(var(--cw) * 78 / 54); min-inline-size: 2.75rem; border: 1px dashed var(--primary); border-radius: var(--radius-sm); background: transparent; color: var(--primary); font: inherit; font-weight: 900; cursor: pointer; animation: sc-gap 1.2s ease-in-out infinite; }
+.sc-hint { animation: sc-pulse 1s ease-in-out infinite; outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@keyframes sc-gap { 50% { background: var(--surface-sunken); } }
+@keyframes sc-pulse { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .sc * { animation: none !important; transition: none !important; } }
+
+/* hover/focus preview (HoverLayer portal on <body>) at 300 px; the numbers follow --cw */
+.sc-peek { --cw: 300px; inline-size: 300px; }
+.sc-peek .sc-card img { box-shadow: var(--shadow-float); }
+
+@media (min-width: 900px) {
+  .sc { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; direction: ltr; }
+  .sc > * { direction: rtl; }
+  .sc__players { display: contents; }
+  .sc-pl { direction: rtl; inline-size: min(560px, 100%); }
+  .sc-pl:nth-child(1) { grid-column: 1; grid-row: 1; justify-self: start; }
+  .sc-pl:nth-child(2):not(.sc-pl--me) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .sc-pl:nth-child(3):not(.sc-pl--me) { grid-column: 1; grid-row: 3; justify-self: start; }
+  .sc-pl:nth-child(4):not(.sc-pl--me) { grid-column: 1; grid-row: 4; justify-self: start; }
+  .sc-pl.sc-pl--me { grid-column: 2; grid-row: 3; justify-self: end; }
+  .sc__round { grid-column: 1; grid-row: 2; justify-self: end; inline-size: min(520px, 100%); align-self: stretch; }
+  .sc__ring { grid-column: 2; grid-row: 2; justify-self: start; min-inline-size: min(500px, 100%); max-inline-size: 100%; }
+  .sc__me { grid-column: 1 / -1; grid-row: 5; }
 }
+@media (min-width: 900px) and (max-width: 1799px) { .sc { --cw: 96px; } }
+@media (min-width: 1800px) { .sc { --cw: 112px; } }
+@media (min-width: 2400px) { .sc { --cw: 136px; } }
 
+/* phone and tablet: show mat, hand (4 per row on a phone), seats, round book */
+@media (max-width: 899px) {
+  .sc { display: flex; flex-direction: column; align-items: stretch; }
+  .sc__ring { order: 1; min-block-size: 0; container-type: inline-size; }
+  .sc__me { order: 2; padding: var(--space-2); }
+  .sc__players { order: 3; }
+  .sc__round { order: 4; }
+  .sc-pl--me { order: -1; }
+  .sc__hand, .sc__show { --cw: min(104px, calc((100cqi - var(--space-3) * 5) / 4)); gap: var(--space-2); }
+  .sc__ring .sc__show { --cw: min(104px, calc((100cqi - var(--space-3) * 5) / 4)); }
+}

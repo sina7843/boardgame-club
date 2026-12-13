@@ -46,6 +46,8 @@ export interface LoveLetterView {
   hand: number[] | null;
   handCounts: number[];
   deckCount: number;
+  /** A card is set aside face down this round (public: that it exists, never which card). */
+  asideFaceDown: boolean;
   faceUp: number[];
   discards: number[][];
   inRound: boolean[];
@@ -264,7 +266,7 @@ export const loveLetterModule: GameModule<LoveLetterState, LoveLetterAction, Lov
   project(s, viewer: Viewer) {
     const me = viewer.kind === 'player' ? viewer.seat : -1;
     return {
-      players: s.players, hand: me >= 0 ? s.hands[me]!.slice() : null, handCounts: s.hands.map((h) => h.length), deckCount: s.deck.length,
+      players: s.players, hand: me >= 0 ? s.hands[me]!.slice() : null, handCounts: s.hands.map((h) => h.length), deckCount: s.deck.length, asideFaceDown: s.setAside !== null,
       faceUp: s.faceUp.slice(), discards: s.discards.map((d) => d.slice()), inRound: s.inRound.slice(), protectedSeats: s.protectedSeats.slice(),
       active: s.active.slice(), tokens: s.tokens.slice(), goal: s.goal, round: s.round, current: s.outcome ? null : s.current,
       seen: me >= 0 ? s.seen[me] ?? null : null, log: s.log.slice(), outcome: s.outcome

@@ -135,6 +135,8 @@ export default function LoveLetterRenderer({ view: served, legalActions, mySeat,
       </ul>
 
       <div data-fit-board="" className="ll__table">
+        {/* LL4: the set-aside card, face down (the view only says that it exists) */}
+        {view.asideFaceDown && <div className="ll__aside" aria-label="یک کارت کنار گذاشته، رو به پایین"><img className="ll-aside__back" src={gc('back')} alt="" aria-hidden="true" /></div>}
         <div className="ll-deck" data-flip-anchor="deck" aria-label={`${fa(view.deckCount)} ${tx(terms.card)} در ${tx(terms.deck)}`}>
           <img className="ll-deck__back" src={gc('back')} alt="" aria-hidden="true" /><span className="ll-deck__n">{fa(view.deckCount)}</span>
         </div>

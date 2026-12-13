@@ -944,7 +944,7 @@ export default function TerraformingMarsRenderer({ view: served, legalActions, m
         <button type="button" role="tab" aria-selected={tab === 'mars'} onClick={() => setTab('mars')}>{t('مریخ', 'Mars')}</button>
         <button type="button" role="tab" aria-selected={tab === 'players'} onClick={() => setTab('players')}>{t('بازیکنان', 'Players')}</button>
       </div>}
-      {!phone && <BarSlot><div className="tm tm-barwrap" lang={lang} dir={en ? 'ltr' : 'rtl'} data-theme={pageTheme()}>{bar}</div></BarSlot>}
+      {!phone && <BarSlot><div className="tm tm-barwrap" data-seq={view.seq} lang={lang} dir={en ? 'ltr' : 'rtl'} data-theme={pageTheme()}>{bar}</div></BarSlot>}
       {(me || pickCards) && handZone}
       {phone ? <>
         {tab === 'hand' && mySeat !== null && !pickCards && zoneOf([mySeat], true)}

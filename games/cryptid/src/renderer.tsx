@@ -4,7 +4,7 @@
 // then «ثبت». Only the projection is shown: other players' clues and the answer appear only after the game ends.
 import './renderer.css';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Button, DockSlot, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, T, tx, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
+import { BarSlot, Button, DockSlot, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInBar, useInFrame, T, tx, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
 import cubeB from './art/cryptid-cube-b.png';
 import cubeT from './art/cryptid-cube-t.png';
 import cubeY from './art/cryptid-cube-y.png';
@@ -23,7 +23,7 @@ import artStone from './art/stone.webp';
 import artShack from './art/shack.webp';
 import artParchment from './art/parchment.webp';
 import { terms } from './terms.ts';
-import { COLORS, COLS, ROWS, TERRAINS, type Clue, type CryptidView, type LogEntry, type SColor, type Terrain } from './rules.ts';
+import { COLS, ROWS, TERRAINS, type Clue, type CryptidView, type LogEntry, type SColor, type Terrain } from './rules.ts';
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 const TERRAIN_T: Record<Terrain, Term> = { forest: terms.forest, desert: terms.desert, swamp: terms.swamp, mountain: terms.mountain, water: terms.water };
@@ -115,7 +115,28 @@ export default function CryptidRenderer({ view: served, legalActions: legal, myS
       : myTurn ? { tone: 'mine' as const, text: 'نوبت شما: بپرسید یا جست‌وجو کنید' }
         : { tone: 'wait' as const, text: `نوبت ${who(view.current)}${view.phase === 'opening' ? ` (${tx(terms.startCube)})` : view.phase === 'penalty' ? ` (${tx(terms.penaltyCube)})` : ''}` };
   const framed = useInFrame() !== null; // the shell draws seats, turn and events
+  const inBar = useInBar(); // BGA table: status, modes, targets and «ثبت» live in the merged top bar; the rail has players and log
   const winner = view.outcome?.placements.find((p) => p.place === 1)?.seat;
+
+  const actions = (asks.length > 0 || search) && (
+        <div className="cr-actions" role="group" aria-label="کار این نوبت">
+          <div className="cr-modes">
+            <button type="button" className={['cr-mode', mode === 'ask' ? 'cr-on' : '', hint?.type === 'question' && mode !== 'ask' ? 'cr-hint' : ''].join(' ')} aria-pressed={mode === 'ask'} disabled={busy} onClick={() => { setMode('ask'); setSel(null); }}><T t={terms.ask} /></button>
+            <button type="button" className={['cr-mode', mode === 'search' ? 'cr-on' : '', hint?.type === 'search' && mode !== 'search' ? 'cr-hint' : ''].join(' ')} aria-pressed={mode === 'search'} disabled={busy || !search?.cells.length} onClick={() => { setMode('search'); setSel(null); }}><T t={terms.search} /></button>
+          </div>
+          {mode === 'ask' && (
+            <div className="cr-targets" role="group" aria-label="از چه کسی می‌پرسید؟">
+              {asks.map((a) => (
+                <button key={a.target} type="button" className={['cr-target', tgt === a.target ? 'cr-on' : '', hint?.type === 'question' && hint.target === a.target && tgt !== a.target ? 'cr-hint' : ''].join(' ')}
+                  aria-pressed={tgt === a.target} disabled={busy || !a.cells.length} onClick={() => { setTarget(a.target); setSel(null); }}>
+                  <span className="cr-dot" style={{ background: SEAT_COLOR[a.target] }} /><bdi>{who(a.target)}</bdi>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+  const help = mode ? (<p className="cr-help">{mode === 'search' ? `${tx(terms.spaceAny)} را انتخاب کنید که ${tx(terms.clue)} شما مجاز می‌داند؛ بقیه به ترتیب تأیید یا رد می‌کنند.` : tgt === null ? 'بازیکنی را انتخاب کنید.' : `${tx(terms.spaceAny)} بدون ${tx(terms.cube)} را انتخاب کنید؛ سرور از روی ${tx(terms.clue)} او جواب می‌دهد.`}</p>) : null;
 
   return (
     <div className={framed ? 'cr cr--framed' : 'cr'} ref={root} data-seq={view.seq} data-phase={view.phase}>
@@ -132,7 +153,15 @@ export default function CryptidRenderer({ view: served, legalActions: legal, myS
           <p>جواب «بله» <T t={terms.disc} /> و جواب «نه» <T t={terms.cube} /> است. <T t={terms.cryptid} /> جایی است که همهٔ <T t={terms.cluesPl} /> قبولش دارند؛ با <T t={terms.search} /> و <T t={terms.question} />، <T t={terms.clue} /> بقیه را بفهمید.</p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && (
+        <BarSlot>
+          <div className="cr-bar">
+            {status && (inBar ? <b className="cr__status" data-tone={status.tone}>{status.text}</b> : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
+            {actions}
+            {action && <Button disabled={busy} className={['cr-confirm', same(action) ? 'cr-hint' : ''].join(' ')} onClick={() => onAction(action)}>ثبت</Button>}
+          </div>
+        </BarSlot>
+      )}
       {!framed && view.outcome && <TurnIndicator tone="done">{winner === mySeat ? `شما ${tx(terms.cryptid)} را پیدا کردید!` : `${who(winner!)} برنده شد`}</TurnIndicator>}
 
       {view.myClue && (
@@ -152,31 +181,13 @@ export default function CryptidRenderer({ view: served, legalActions: legal, myS
         </section>
       )}
 
-      {(asks.length > 0 || search) && (
-        <div className="cr-actions" role="group" aria-label="کار این نوبت">
-          <div className="cr-modes">
-            <button type="button" className={['cr-mode', mode === 'ask' ? 'cr-on' : '', hint?.type === 'question' && mode !== 'ask' ? 'cr-hint' : ''].join(' ')} aria-pressed={mode === 'ask'} disabled={busy} onClick={() => { setMode('ask'); setSel(null); }}><T t={terms.ask} /></button>
-            <button type="button" className={['cr-mode', mode === 'search' ? 'cr-on' : '', hint?.type === 'search' && mode !== 'search' ? 'cr-hint' : ''].join(' ')} aria-pressed={mode === 'search'} disabled={busy || !search?.cells.length} onClick={() => { setMode('search'); setSel(null); }}><T t={terms.search} /></button>
-          </div>
-          {mode === 'ask' && (
-            <div className="cr-targets" role="group" aria-label="از چه کسی می‌پرسید؟">
-              {asks.map((a) => (
-                <button key={a.target} type="button" className={['cr-target', tgt === a.target ? 'cr-on' : '', hint?.type === 'question' && hint.target === a.target && tgt !== a.target ? 'cr-hint' : ''].join(' ')}
-                  aria-pressed={tgt === a.target} disabled={busy || !a.cells.length} onClick={() => { setTarget(a.target); setSel(null); }}>
-                  <span className="cr-dot" style={{ background: SEAT_COLOR[a.target] }} /><bdi>{who(a.target)}</bdi>
-                </button>
-              ))}
-            </div>
-          )}
-          {mode && <p className="cr-help">{mode === 'search' ? `${tx(terms.spaceAny)} را انتخاب کنید که ${tx(terms.clue)} شما مجاز می‌داند؛ بقیه به ترتیب تأیید یا رد می‌کنند.` : tgt === null ? 'بازیکنی را انتخاب کنید.' : `${tx(terms.spaceAny)} بدون ${tx(terms.cube)} را انتخاب کنید؛ سرور از روی ${tx(terms.clue)} او جواب می‌دهد.`}</p>}
-        </div>
-      )}
-
+      {framed && actions}
+      {help}
       {framed && action && <DockSlot><Button disabled={busy} onClick={() => onAction(action)}>ثبت</Button></DockSlot>}
       {(action || (cube && sel === null)) && (
         <div className="cr-confirm-bar">
           <span>{action ? `${action.type === 'placeCube' ? `${tx(terms.cube)} روی` : action.type === 'search' ? tx(terms.searchEz) : `${tx(terms.question)} از ${who(tgt!)} دربارهٔ`} ${cellFa(sel!)}` : `خانهٔ ${tx(terms.cube)} را روی نقشه انتخاب کنید.`}</span>
-          {action && !framed && <Button size="sm" disabled={busy} className={['cr-confirm', same(action) ? 'cr-hint' : ''].join(' ')} onClick={() => onAction(action)}>ثبت</Button>}
+          
         </div>
       )}
 
@@ -234,17 +245,14 @@ export default function CryptidRenderer({ view: served, legalActions: legal, myS
 
       {/* Framed: the legend is in the rules sheet; the rail card lists the players' markers (reference §1). */}
       {!framed && <ul className="cr-legend" aria-label="راهنمای نقشه">
-        {TERRAINS.map((t) => <li key={t}><img src={TERRAIN_ART[t]} alt="" className="cr-swatch" />{tx(TERRAIN_T[t])}</li>)}
-        <li><img src={artBear} alt="" className="cr-swatch cr-swatch--icon" /><T t={terms.territory} /> <T t={terms.bear} /> (خط‌چین قهوه‌ای)</li>
-        <li><img src={artCougar} alt="" className="cr-swatch cr-swatch--icon" /><T t={terms.territory} /> <T t={terms.cougar} /> (خط‌چین نارنجی)</li>
-        <li><img src={artStone} alt="" className="cr-swatch cr-swatch--icon" /><T t={terms.standingStone} /> (ستون رنگی)</li>
-        <li><img src={artShack} alt="" className="cr-swatch cr-swatch--icon" /><T t={terms.abandonedShack} /> (خانهٔ رنگی)</li>
-        {(view.advanced ? COLORS : COLORS.slice(0, 3)).map((c) => <li key={c}><svg className="cr-key cr-key--svg" viewBox="-6 -6 12 12" aria-hidden="true"><rect x="-6" y="-6" width="12" height="12" fill={COLOR_HEX[c]} />{colorMark(c, 0, 0)}</svg><T t={terms.structureEz} /> {COLOR_FA[c]}</li>)}
-        <li><img className="cr-swatch cr-swatch--icon" src={discB} alt="" /><T t={terms.disc} /> = بله</li>
+        <li><img className="cr-swatch cr-swatch--icon" src={discB} alt="" /><T t={terms.disc} /> = شاید</li>
         <li><img className="cr-swatch cr-swatch--icon" src={cubeB} alt="" /><T t={terms.cube} /> = نه</li>
+        <li><img src={artShack} alt="" className="cr-swatch cr-swatch--icon" /><T t={terms.abandonedShack} /></li>
+        <li><img src={artStone} alt="" className="cr-swatch cr-swatch--icon" /><T t={terms.standingStone} /></li>
+        <li><img src={artBear} alt="" className="cr-swatch cr-swatch--icon" /><T t={terms.territory} /> <T t={terms.animals} /></li>
       </ul>}
 
-      {!framed && <ul className="cr-players" aria-label="بازیکنان">
+      {!framed && !inBar && <ul className="cr-players" aria-label="بازیکنان">
         {Array.from({ length: view.players }, (_, s) => {
           const place = view.outcome?.placements.find((p) => p.seat === s)?.place;
           return (
@@ -256,8 +264,18 @@ export default function CryptidRenderer({ view: served, legalActions: legal, myS
           );
         })}
       </ul>}
+      {inBar && (
+        <section className="cr-notes" aria-label="یادداشت‌ها">
+          <h3>یادداشت‌ها</h3>
+          <ul>
+            {Array.from({ length: view.players }, (_, s) => (
+              <li key={s}><img src={DISC_ART[PIECE[s]!.i]} alt="" style={pieceStyle(s)} draggable={false} /><bdi>{who(s)}</bdi>: {fa(view.discs.filter((d) => d.includes(s)).length)} شاید، {fa(view.cubes.filter((c) => c === s).length)} نه</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      {!framed && <section className="cr-log" aria-label="رویدادها">
+      {!framed && !inBar && <section className="cr-log" aria-label="رویدادها">
         <ol>{view.log.slice().reverse().slice(0, 12).map((e, k) => <li key={view.log.length - k}>{describe(e, who)}</li>)}</ol>
       </section>}
     </div>

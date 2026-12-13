@@ -93,3 +93,42 @@
 /* Printed face (where it matches the engine card). */
 .rg-card--face { padding: 0; background: none; box-shadow: none; line-height: 0; aspect-ratio: 5 / 7; min-block-size: 0; }
 .rg-card--face > img:first-child { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: var(--radius-xs); box-shadow: var(--shadow-piece); }
+
+/* G6 / BGA fit (race-galaxy P1-P6): phase strip, hand, drawn, then one row per player (own first): 120 label column + cards in one wrapping row.
+   One card size for hand and tableau: 158x222 (1920), 200x281 (>=2400), 120x168 (<=1599), 112 on phone. */
+.rg { --cw: 158px; --ch: 222px; }
+.rg-peek { --cw: 300px; --ch: 420px; }
+@media (min-width: 2400px) { .rg { --cw: 200px; --ch: 281px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .rg { --cw: 120px; --ch: 168px; } }
+@media (max-width: 600px) { .rg { --cw: 112px; --ch: 157px; } }
+.rg-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: var(--space-2); min-inline-size: 0; }
+.rg-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.rg-peek { padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); color: #e9ecff; }
+.rg:not(.rg--framed) { gap: var(--space-3); }
+.rg:not(.rg--framed) .rg-info { font-size: 13px; }
+.rg:not(.rg--framed) .rg-empires { gap: var(--space-3); }
+.rg:not(.rg--framed) .rg-phases { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 10px 12px; border-radius: var(--radius-md); background: var(--felt-plate); }
+.rg:not(.rg--framed) .rg-phase { flex: 1 1 150px; min-inline-size: 150px; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-items: center; justify-items: start; padding: 6px 10px; text-align: start; }
+.rg:not(.rg--framed) .rg-phase__ic { grid-row: span 2; }
+.rg:not(.rg--framed) .rg-phase span { font-size: 14px; font-weight: 900; }
+.rg:not(.rg--framed) .rg-phase small { display: block; font-size: 12px; line-height: 1.4; }
+.rg:not(.rg--framed) .rg-row { justify-content: flex-start; gap: var(--space-3); }
+.rg:not(.rg--framed) .rg-hand { justify-items: stretch; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: var(--felt); }
+.rg:not(.rg--framed) .rg-drawn { gap: var(--space-3); }
+.rg .rg-card, .rg-peek .rg-card { inline-size: var(--cw); min-block-size: var(--ch); padding: calc(var(--cw) * 0.07) calc(var(--cw) * 0.05); gap: 4px; border-radius: var(--radius-sm); line-height: 1.3; }
+.rg .rg-card.rg-card--face, .rg-peek .rg-card.rg-card--face { min-block-size: 0; padding: 0; }
+.rg .rg-card__name, .rg-peek .rg-card__name { font-size: calc(var(--cw) * 0.09); }
+.rg .rg-card__tag, .rg-peek .rg-card__tag { font-size: calc(var(--cw) * 0.075); }
+.rg .rg-card__cost, .rg .rg-card__vp, .rg-peek .rg-card__cost, .rg-peek .rg-card__vp { font-size: calc(var(--cw) * 0.08); padding: 0 calc(var(--cw) * 0.03); }
+.rg .rg-card__orb, .rg-peek .rg-card__orb { inline-size: calc(var(--cw) * 0.22); block-size: calc(var(--cw) * 0.22); font-size: calc(var(--cw) * 0.14); margin-block-start: calc(var(--cw) * 0.08); }
+.rg .rg-good, .rg .rg-card__gt, .rg-peek .rg-good, .rg-peek .rg-card__gt { inline-size: calc(var(--cw) * 0.14); block-size: calc(var(--cw) * 0.14); }
+@media (min-width: 900px) {
+  .rg:not(.rg--framed) .rg-empire { display: flex; align-items: flex-start; gap: var(--space-3); padding: 10px 12px; background: var(--felt-plate); text-align: start; }
+  .rg:not(.rg--framed) .rg-empire__head { flex: none; inline-size: 120px; flex-direction: column; align-items: flex-start; gap: var(--space-1); font-size: 12.5px; }
+  .rg:not(.rg--framed) .rg-empire > .rg-row { flex: 1; min-inline-size: 0; }
+}
+@media (max-width: 899px) {
+  .rg:not(.rg--framed) .rg-phase { min-inline-size: 0; }
+  .rg:not(.rg--framed) .rg-row { justify-content: center; }
+  .rg:not(.rg--framed) .rg-empire { padding: 10px; }
+}

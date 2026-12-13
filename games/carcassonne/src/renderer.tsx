@@ -3,7 +3,7 @@
 // follower stands (or none), then place. Board coordinates are module-defined, so the map itself is LTR.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, DockSlot, RailSlot, T, TurnIndicator, useFlip, useInFrame, usePrevious, tx, useTermsLang, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, DockSlot, RailSlot, T, TurnIndicator, useFlip, useInBar, useInFrame, usePrevious, tx, useTermsLang, type GameRendererProps } from '@bg/ui';
 import tilesArt from './art/tiles.webp';
 import meepleB from './art/cc-m-b.png';
 import meepleG from './art/cc-m-g.png';
@@ -87,7 +87,18 @@ export default function CarcassonneRenderer({ view, legalActions, mySeat, seatNa
   const [meeple, setMeeple] = useState<string | null>(null);
   const framed = useInFrame() !== null; // the shell draws seats, scores, turn and events
   // Framed: tiles match the reference (~100px desktop, ~76px phone); the zoom buttons still adjust.
-  const [zoom, setZoom] = useState(() => (framed ? (typeof window !== 'undefined' && window.innerWidth < 900 ? 1.2 : 1.6) : 1));
+  // BGA table: 96px tiles on desktop (zoom 1.5), 80px on tablet; on a phone the board starts fitted to the width.
+  const inBar = useInBar();
+  const [zoom, setZoom] = useState(() => {
+    if (framed) return typeof window !== 'undefined' && window.innerWidth < 900 ? 1.2 : 1.6;
+    if (typeof window === 'undefined') return 1.5;
+    const w = window.innerWidth;
+    if (w >= 1200) return 1.5;
+    if (w >= 900) return 1.25;
+    const xs = Object.keys(view.board).map((k) => Number(k.split(',')[0]));
+    const cols = xs.length ? Math.max(...xs) - Math.min(...xs) + 3 : 3;
+    return Math.min(1.25, Math.max(0.6, Math.floor(((w - 32) / cols / 16) * 5) / 5 / 4)); // cell = zoom × 4rem; fit the columns into the width
+  });
   const mapRef = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   useFlip(root, `${view.seq}|${!!pending}`);
@@ -106,7 +117,7 @@ export default function CarcassonneRenderer({ view, legalActions, mySeat, seatNa
     const el = mapRef.current;
     if (!el) return;
     const c = el.querySelector<HTMLElement>('[data-origin]');
-    if (c) { el.scrollLeft = c.offsetLeft - el.clientWidth / 2 + c.offsetWidth / 2; el.scrollTop = c.offsetTop - el.clientHeight / 2 + c.offsetHeight / 2; }
+    if (c) { el.scrollLeft = c.offsetLeft - el.clientWidth / 2 + c.offsetWidth / 2; if (el.scrollHeight > el.clientHeight) el.scrollTop = c.offsetTop - el.clientHeight / 2 + c.offsetHeight / 2; }
   }, [zoom]);
 
   const choose = (x: number, y: number) => {
@@ -115,11 +126,16 @@ export default function CarcassonneRenderer({ view, legalActions, mySeat, seatNa
     setMeeple(null);
     if (!r.includes(rot)) setRot(hint && hint.x === x && hint.y === y && r.includes(hint.rot) ? hint.rot : r[0]!);
   };
-  const rotate = () => {
+  const rotate = (dir = 1) => {
     setMeeple(null);
     const pool = spot ? rots : [0, 1, 2, 3];
     const i = pool.indexOf(shownRot);
-    setRot(pool[(i + 1) % pool.length] ?? 0);
+    setRot(pool[(i + dir + pool.length) % pool.length] ?? 0);
+  };
+  const centre = () => {
+    const el = mapRef.current;
+    const c = el?.querySelector<HTMLElement>('[data-origin]');
+    if (el && c) el.scrollLeft = c.offsetLeft - el.clientWidth / 2 + c.offsetWidth / 2;
   };
   const free = (seg: string) => {
     if (!spot || !view.tile || !(mySeat !== null && view.meeplesLeft[mySeat])) return false;
@@ -178,7 +194,7 @@ export default function CarcassonneRenderer({ view, legalActions, mySeat, seatNa
       )}
       {framed && place && view.tile && (
         <DockSlot>
-          <Button variant="secondary" disabled={busy || (spot !== null && rots.length < 2)} onClick={rotate}><T t={terms.rotate} /></Button>
+          <Button variant="secondary" disabled={busy || (spot !== null && rots.length < 2)} onClick={() => rotate()}><T t={terms.rotate} /></Button>
           <Button variant="primary" disabled={busy || !spot} onClick={confirm}>تأیید جا</Button>
           {mySeat !== null && (
             <ul className="cc__supply" aria-label={`${fa(view.meeplesLeft[mySeat]!)} ${tx(terms.meeple)} در دست شما`}>
@@ -187,9 +203,21 @@ export default function CarcassonneRenderer({ view, legalActions, mySeat, seatNa
           )}
         </DockSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && (
+        <BarSlot>
+          <div className="cc__bar">
+            {status && (inBar ? <b className="cc__status" data-tone={status.tone}>{status.text}</b> : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
+            {place && spot && view.tile && (
+              <>
+                <Button variant="secondary" disabled={busy} aria-pressed={meeple === null} onClick={() => setMeeple(null)}>بی‌پیاده</Button>
+                <Button variant="primary" disabled={busy} onClick={confirm} className={hint && hint.rot === shownRot && (hint.meeple ?? null) === meeple ? 'cc-hint' : ''}>{inBar ? 'تأیید جا' : <>گذاشتن <T t={terms.tile} /></>}</Button>
+              </>
+            )}
+          </div>
+        </BarSlot>
+      )}
 
-      {!framed && <ul className="cc__players" aria-label="بازیکنان">
+      {!framed && !inBar && <ul className="cc__players" aria-label="بازیکنان">
         {(view.outcome ? view.outcome.placements.map((x) => x.seat) : view.scores.map((_, k) => k)).map((s) => (
           <li key={s} className={['cc-player', s === view.current && !view.outcome ? 'cc-player--now' : '', view.outcome?.placements[0]?.seat === s ? 'cc-player--win' : ''].join(' ')} style={{ ['--who' as string]: SEAT_COLORS[s] }}>
             <svg viewBox="0 0 18 21" className={`cc-player__meeple ${before && before.meeplesLeft[s] !== view.meeplesLeft[s] ? 'bg-pop' : ''}`} key={view.meeplesLeft[s]} aria-hidden><Meeple color={SEAT_COLORS[s]!} x={9} y={10} /></svg>
@@ -200,37 +228,44 @@ export default function CarcassonneRenderer({ view, legalActions, mySeat, seatNa
         ))}
       </ul>}
 
-      {!framed && last && last.scored.length > 0 && (
+      {!framed && !inBar && last && last.scored.length > 0 && (
         <p className="cc__news" key={view.seq} role="status">
           {last.scored.map((x, i) => <span key={i} style={{ ['--who' as string]: SEAT_COLORS[x.seat] }}><bdi>{who(x.seat)}</bdi> +{fa(x.pts)} {tx(x.kind === 'city' ? terms.city : x.kind === 'road' ? terms.road : terms.monastery)}</span>)}
         </p>
       )}
 
-      <div className="cc__map" ref={mapRef} dir="ltr" style={{ ['--cell' as string]: `${zoom * 4}rem` }}>
+      <div className="cc__map" ref={mapRef} dir="ltr" data-fit-board="" data-scroll-ok style={{ ['--cell' as string]: `${zoom * 4}rem`, ['--cols' as string]: maxX - minX + 1 }}>
         <div className="cc__grid" style={{ gridTemplateColumns: `repeat(${maxX - minX + 1}, var(--cell))` }}>{cells}</div>
       </div>
 
       <div className="cc__dock">
         <div className="cc__zoom">
-          <button type="button" onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} aria-label="کوچک‌نمایی">−</button>
           <button type="button" onClick={() => setZoom((z) => Math.min(2.2, z + 0.2))} aria-label="بزرگ‌نمایی">+</button>
+          <button type="button" onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} aria-label="کوچک‌نمایی">−</button>
+          {!framed && <button type="button" onClick={centre} className="cc__zoom-txt">وسط نقشه</button>}
+          {!framed && <button type="button" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void root.current?.requestFullscreen?.(); }} className="cc__zoom-txt">تمام‌صفحه</button>}
         </div>
         {view.tile && (
           <div className="cc__drawn" data-flip-anchor="drawn">
-            {framed && <small className="cc__drawn-label">{place ? `${tx(terms.tile)} شما` : `${tx(terms.tile)} ${seatName(view.current)}`}</small>}
+            {<small className="cc__drawn-label">{place ? `${tx(terms.tile)} شما` : `${tx(terms.tile)} ${seatName(view.current)}`}</small>}
             {pending ? <span className="cc__drawn-tile" /> : <span className="cc__drawn-tile" data-flip={`drawn-${view.seq}`} data-flip-from="pile"><TileArt t={view.tile} rot={shownRot} title={`${tx(terms.tile)} کشیده‌شده`} /></span>}
-            <small data-flip-anchor="pile"><img className="cc__back" src={backArt} alt="" />{fa(view.stackCount)} <T t={terms.tile} /> مانده</small>
-            {place && !framed && <Button size="sm" variant="secondary" disabled={busy || (spot !== null && rots.length < 2)} onClick={rotate} className={hint && spot && hint.rot !== shownRot ? 'cc-hint' : ''}><T t={terms.rotate} /> ↻</Button>}
+            {place && !framed && (
+              <div className="cc__rot">
+                <Button size="sm" variant="secondary" disabled={busy || (spot !== null && rots.length < 2)} onClick={() => rotate(-1)} aria-label="چرخاندن پادساعتگرد">⟲</Button>
+                <Button size="sm" variant="secondary" disabled={busy || (spot !== null && rots.length < 2)} onClick={() => rotate(1)} aria-label="چرخاندن ساعتگرد" className={hint && spot && hint.rot !== shownRot ? 'cc-hint' : ''}>⟳</Button>
+              </div>
+            )}
+            {place && !framed && <small className="cc__spots">{fa(spots.size)} جای مجاز روی نقشه نقطه‌چین شده است</small>}
+            <small className="cc__left" data-flip-anchor="pile"><img className="cc__back" src={backArt} alt="" />{fa(view.stackCount)} <T t={terms.tile} /> مانده</small>
           </div>
         )}
         {place && spot && view.tile && (
           <div className="cc__follow" role="group" aria-label={tx(terms.meeple)}>
-            <button type="button" className={`cc-chip ${meeple === null ? 'cc-chip--on' : ''}`} aria-pressed={meeple === null} onClick={() => setMeeple(null)}>بدون {tx(terms.meeple)}</button>
+            {framed && <button type="button" className={`cc-chip ${meeple === null ? 'cc-chip--on' : ''}`} aria-pressed={meeple === null} onClick={() => setMeeple(null)}>بدون {tx(terms.meeple)}</button>}
             {segments(view.tile).map((seg) => (
               <button key={seg} type="button" disabled={!free(seg)} aria-pressed={meeple === seg} onClick={() => setMeeple(seg)}
                 className={['cc-chip', meeple === seg ? 'cc-chip--on' : '', hint?.meeple === seg && meeple !== seg ? 'cc-hint' : ''].join(' ')}>{segLabel(view.tile!, shownRot, seg)}</button>
             ))}
-            {!framed && <Button size="sm" disabled={busy} onClick={confirm} className={hint && hint.rot === shownRot && (hint.meeple ?? null) === meeple ? 'cc-hint' : ''}>گذاشتن <T t={terms.tile} /></Button>}
           </div>
         )}
       </div>

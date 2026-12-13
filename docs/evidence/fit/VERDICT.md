@@ -188,3 +188,81 @@ Rows (گروه ج۱): bohnanza B1–B7, cockroach-poker C1–C7, coup C1–C7, f
 Fixes found by the run: `data-fit-board` on each game's play area (the `board` of its design config); Lost Cities' audited board is the pile row, as its REPORT says; Hanabi's top card fills its stack on phones.
 
 Pending decisions (engine state, not layout): Jaipur J5 discard pile and Love Letter LL4 set-aside flag need new view fields in `rules.ts`; not done. Skipped: asset rows; SH16 (open the tab with the expected action) is shell-side.
+
+---
+
+# G4 group C2 (card games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| point-salad | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| scout | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| sea-salt-paper | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| sealed-bids | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| set | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| six-nimmt | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| skull | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| sushi-go | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| the-crew | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| the-mind | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| uno | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (گروه ج۲): point-salad P1–P6, scout P1–P9 (opponent back and «starter» skipped), sea-salt-paper P1–P7, sealed-bids S1–S7, set T1–T6, six-nimmt P1–P7, skull K1–K8, sushi-go P1–P7 (P4b optional and fridge art skipped), the-crew P1–P7 (also drives crew-deep-sea), the-mind M1–M7, uno P1–P7; `HoverLayer` previews everywhere; `DockSlot` content moved to `BarSlot`.
+
+Fixes found by the run: two CSS files had an unclosed `@media` (the whole app failed to load); `data-fit-board` on each play area (sealed-bids: the plaque band). `e2e/fit-audit.js` honours `[data-overlap-ok]` like `[data-badge]`: Point Salad's veggie piles cascade by design.
+
+Missing art (not drawn): scout opponent hand back, sushi-go fridge, the-crew card back (a token-coloured box stands in).
+
+---
+
+# G5 group D1 (medium/heavy games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| azul | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| carcassonne | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| catan | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| century | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| citadels | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| cryptid | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| dice-throne | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| dominion | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| el-dorado | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| heat | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| king-of-tokyo | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (گروه د۱): azul, carcassonne (label «سرباز» → «پیاده» only; the 7-meeple row needs HUD data), catan C2–C5/C5b/C9, century, citadels, cryptid, dice-throne (roll/pass/defend stay in `DockSlot`, now in the top bar via the shell), dominion, el-dorado, heat (gear buttons and mat art skipped), king-of-tokyo; status in `BarSlot`, duplicate player lists and logs dropped in the BGA table.
+
+Fixes found by the run: `data-fit-board` on my own board / the play area (azul, carcassonne map box, century market, citadels track, dominion supply, el-dorado map, king-of-tokyo arena, dice-throne my board); heat track and cryptid map capped to the screen under the sticky bar.
+
+Skipped: card-face and map art rows (A0); cryptid ZoomBoard toolbar order (shared component).
+
+---
+
+# G6 group D2 (medium/heavy games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| kingdomino | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| machi-koro | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| patchwork | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| race-galaxy | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| res-arcana | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| space-base | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| splendor | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| star-realms | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| ticket-to-ride | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| unmatched | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| wonders-duel | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (گروه د۲): kingdomino P1–P6, machi-koro P1–P6, patchwork P1–P6, race-galaxy P1–P6, res-arcana P1–P3/P5/P6 (P4 partly), space-base P1–P8, splendor P1–P6, star-realms P1–P6, ticket-to-ride P1–P7, unmatched P1–P5/P7 (P6 for hand and discard cards), wonders-duel P1–P7; `HoverLayer` previews.
+
+Fixes found by the run: `data-fit-board` on my board / the market (kingdomino my kingdom, race-galaxy my empire, space-base my bays only, and the rest per their config); ticket-to-ride map height clears the sticky bar.
+
+Skipped: asset rows (A0); ticket-to-ride P8 (`zoom.tsx` MIN, optional).

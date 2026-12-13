@@ -1,5 +1,5 @@
 /* بازار سبزی: a greengrocer's stall — slatted wooden crates, chalkboard rule cards, bright vegetables. */
-.ps { --ink: #2a2116; display: grid; gap: 0.7rem; inline-size: 100%; color: #f6efdf; text-align: center; }
+.ps { display: grid; gap: 0.7rem; inline-size: 100%; color: var(--text); text-align: center; }
 .ps > :first-child { justify-self: center; }
 .ps > .ps__market, .ps > .ps__players { justify-self: stretch; }
 .ps-veg { display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4)); }
@@ -10,12 +10,12 @@
 .ps-pile { display: grid; gap: 0.2rem; justify-items: center; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; }
 .ps-pile:disabled { cursor: default; }
 .ps-pile small { font-size: 0.65rem; }
-.ps-pile--empty { display: grid; place-items: center; inline-size: 4.2rem; aspect-ratio: 112 / 152; border: 1px dashed currentColor; border-radius: var(--radius-sm); opacity: 0.5; font-size: 0.75rem; }
+.ps-pile--empty { display: grid; place-items: center; aspect-ratio: 112 / 152; border: 1px dashed currentColor; border-radius: var(--radius-sm); opacity: 0.5; font-size: 0.75rem; }
 
 .ps-slot { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; transition: transform var(--dur-fast, 0.15s); }
 .ps-slot:disabled { cursor: default; }
 .ps-slot--on { transform: translateY(-4px); outline: 3px solid var(--primary); outline-offset: 2px; }
-.ps-slot--empty { inline-size: 4.2rem; aspect-ratio: 112 / 152; border: 1px dashed var(--felt-ink, currentColor); opacity: 0.4; }
+.ps-slot--empty { aspect-ratio: 112 / 152; border: 1px dashed var(--felt-ink, currentColor); opacity: 0.4; }
 
 /* Fallback recipe card (only six printed faces were delivered): a plain token card, no drawn art. */
 .ps-rule { position: relative; display: grid; place-items: center; inline-size: 100%; min-inline-size: 5.5rem; min-block-size: 3.4rem; padding: var(--space-2, 0.5rem); border-radius: var(--radius-sm);
@@ -54,11 +54,66 @@
 .ps-slot, .ps-pile, .ps-flip { min-block-size: 2.75rem; min-inline-size: 2.75rem; }
 
 /* Delivered veg card art in the market (112 x 152). */
-.ps-vegcard { display: block; inline-size: 4.2rem; block-size: auto; aspect-ratio: 112 / 152; border-radius: 6px; }
+.ps-vegcard { display: block; block-size: auto; }
 
-/* Phone (QA round 2): smaller market cards and one-line player plates, so the felt fits above the dock and the own plate stays in view. */
+/* Fit v3.2 (BGA structure): card size per tier, one panel for the market, one area per player. */
+.ps { --cw: 108px; --vw: calc(var(--cw) * 0.5); }
+.ps-vegcard, .ps-slot--empty, .ps-pile--empty { inline-size: var(--cw); aspect-ratio: 112 / 152; border-radius: var(--radius-sm); }
+.ps-rule:not(.ps-rule--art) { inline-size: var(--cw); min-inline-size: 0; min-block-size: 0; aspect-ratio: 112 / 152; box-sizing: border-box; padding: var(--space-2); background: var(--success); color: var(--on-primary); box-shadow: var(--shadow-ring); font-size: 0.8rem; }
+.ps-rule:not(.ps-rule--art) .ps-rule__t { padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
+.ps-rule__t .ps-veg { inline-size: 1.5rem !important; block-size: 1.5rem !important; }
+.ps-rule--art { display: grid; justify-items: center; gap: var(--space-1); }
+.ps-rule__pts { inset-block-start: calc(var(--space-2) * -1); inset-inline-end: calc(var(--space-2) * -1); min-inline-size: 1.6rem; padding: 0 var(--space-2); font-size: 0.85rem; line-height: 1.6; text-align: center; }
+.ps-rule__cap { display: block; max-inline-size: var(--cw); font-size: 0.75rem; line-height: 1.5; color: var(--text); text-align: center; }
+.ps-rule__cap .ps-veg { inline-size: 1rem !important; block-size: 1rem !important; }
+.ps__market .ps-rule__cap { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* veggie row: six cascading piles of veggie cards, the count under each (data-overlap-ok: the cascade is the design) */
+.ps-pl__veg { align-items: flex-start; gap: var(--space-3); }
+.ps-vpile { display: grid; justify-items: center; gap: var(--space-1); }
+.ps-stack { display: grid; justify-items: center; }
+.ps-stack img { display: block; inline-size: var(--vw); aspect-ratio: 112 / 152; border-radius: var(--radius-xs); box-shadow: var(--shadow-ring-felt); }
+.ps-stack img + img { margin-block-start: calc(var(--vw) * -1.357 + var(--space-3)); }
+
+/* hover/focus preview (HoverLayer portal on <body>): 300 px */
+.ps-peek { --cw: 300px; inline-size: 300px; }
+.ps-peek .ps-vegcard { display: block; inline-size: 300px; aspect-ratio: 112 / 152; border-radius: var(--radius-md); box-shadow: var(--shadow-float); }
+.ps-peek .ps-rule:not(.ps-rule--art) { position: relative; display: grid; place-items: center; padding: var(--space-4); font-size: 1.3rem; box-shadow: var(--shadow-float); }
+.ps-peek .ps-veg { display: inline-block; inline-size: 3rem !important; block-size: 3rem !important; }
+
+@media (min-width: 900px) {
+  .ps { display: grid; direction: ltr; grid-template-columns: minmax(0, 820px) max-content; justify-content: center; align-items: start; gap: var(--space-3) var(--space-4); text-align: start; }
+  .ps > * { justify-self: stretch; }
+  .ps__players { grid-column: 1; grid-row: 1 / span 2; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .ps-pl--me { order: 9; } /* own area at the bottom, as BGA does for a seated player */
+  .ps-pl { direction: rtl; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); color: var(--text); box-shadow: var(--shadow-card); }
+  .ps-pl--me { box-shadow: var(--shadow-ring-strong); }
+  .ps-pl--turn { box-shadow: var(--shadow-ring-strong); }
+  .ps-pl__head { justify-content: flex-start; font-size: 0.95rem; }
+  .ps-pl__rules { direction: ltr; justify-content: flex-start; gap: var(--space-3); min-block-size: calc(var(--cw) * 152 / 112); }
+  .ps-pl__veg { direction: ltr; justify-content: flex-start; }
+  .ps__market { grid-column: 2; grid-row: 1; direction: ltr; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-ring-strong); color: var(--text); justify-self: stretch !important; }
+  .ps-pile small { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+  .ps__bar { grid-column: 2; grid-row: 2; direction: rtl; }
+  .ps-pl__rules .ps-rule--art { inline-size: var(--cw); }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .ps { --cw: 108px; } }
+@media (min-width: 1800px) { .ps { --cw: 120px; } }
+@media (min-width: 2400px) { .ps { --cw: 140px; grid-template-columns: minmax(0, 960px) max-content; } }
+
 @media (max-width: 899px) {
-  .ps-vegcard, .ps-slot--empty, .ps-pile--empty { inline-size: 3.3rem; }
-  .ps__market { gap: var(--space-1); }
-  .ps-pl { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-3); padding: var(--space-1) var(--space-2); }
+  .ps { display: flex; flex-direction: column; align-items: stretch; text-align: start; }
+  .ps__market { grid-template-columns: repeat(3, minmax(0, 1fr)); direction: ltr; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-ring-strong); color: var(--text); }
+  .ps__market .ps-vegcard, .ps__market .ps-slot, .ps__market .ps-pile, .ps__market .ps-slot--empty, .ps__market .ps-pile--empty { inline-size: 100%; block-size: auto; }
+  .ps__market .ps-pile { justify-items: stretch; }
+  .ps__market .ps-rule { inline-size: 100%; }
+  .ps-pile small { color: var(--text-muted); }
+  .ps-pl { display: grid; justify-content: stretch; padding: var(--space-2); background: var(--surface); color: var(--text); }
+  .ps-pl__head { justify-content: flex-start; }
+  .ps-pl__veg { direction: ltr; justify-content: flex-start; gap: var(--space-2); }
+  .ps { --vw: 2.6rem; }
+  .ps-pl__rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); direction: ltr; }
+  .ps-pl__rules .ps-rule, .ps-pl__rules .ps-flip { inline-size: 100%; }
+  .ps-pl__rules .ps-rule:not(.ps-rule--art) { inline-size: 100%; }
+  .ps-pl__rules .ps-rule--art .ps-vegcard { inline-size: 100%; }
 }

@@ -40,7 +40,7 @@ export function Card({ c, size = 'md', flip, flipFrom, exit, peek }: { c: Status
 }
 
 const Note = ({ v, size = 'md', flip, flipFrom, exit }: { v: number; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; exit?: string }) => {
-  const img = gc(`money-${v}`); // money-6 and money-12 are not delivered: CSS banknote fallback
+  const img = gc(`money-${v}`); // all banknotes 1–25 are delivered (CSS fallback only for an unknown value)
   return <span className={`hs-note hs-note--${size} ${img ? 'hs-note--img' : ''}`} data-v={v} aria-label={img ? fa(v) : undefined} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit}>{img ? <img src={img} alt="" draggable={false} /> : null}{!img && <b>{fa(v)}</b>}</span>;
 };
 
@@ -92,7 +92,7 @@ export default function HighSocietyRenderer({ view: served, legalActions, mySeat
   const framed = useInFrame() !== null; // the shell draws seats, scores, whose-turn and the events log
   const inBar = useInBar();
   const railOn = framed || inBar; // the rail hosts the hint in the frame and in the BGA table
-  const back = gc('back'); // the card back (asset batch); until it is copied the deck stays a counter line
+  const back = gc('back'); // the card back; the deck stays a counter line if it is missing
 
   return (
     <div className="hs" ref={root} data-seq={view.seq}>

@@ -34,11 +34,11 @@ const NBSP = String.fromCharCode(160);
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const IND_T: Record<Industry, Term> = { cotton: terms.cotton, manufacturer: terms.manufacturer, pottery: terms.pottery, coal: terms.coalMine, iron: terms.ironWorks, brewery: terms.brewery };
 // Read-through proxies: every access follows the current terms language («فارسی بردگیمی»).
-export const IND_FA = new Proxy({} as Record<Industry, string>, { get: (_, k: Industry) => tx(IND_T[k]) });
+export const IND_FA = new Proxy({} as Record<Industry, string>, { get: (_, k) => (typeof k === 'string' && Object.hasOwn(IND_T, k) ? tx(IND_T[k as Industry]) : undefined) });
 const IND_EN: Record<Industry, string> = { cotton: 'Cotton Mill', manufacturer: 'Manufacturer', pottery: 'Pottery', coal: 'Coal Mine', iron: 'Iron Works', brewery: 'Brewery' };
 const ACTS = ['build', 'network', 'develop', 'sell', 'loan', 'scout', 'pass'] as const;
 const ACT_T: Record<string, Term> = { build: terms.build, network: terms.network, develop: terms.develop, sell: terms.sell, loan: terms.loan, scout: terms.scout, pass: terms.pass };
-const ACT_FA = new Proxy({} as Record<string, string>, { get: (_, k: string) => (ACT_T[k] ? tx(ACT_T[k]!) : undefined) });
+const ACT_FA = new Proxy({} as Record<string, string>, { get: (_, k) => (typeof k === 'string' && Object.hasOwn(ACT_T, k) ? tx(ACT_T[k]!) : undefined) });
 // Exact-match Persian → Term lookup for L.t(): only whole terms switch to Latin, sentences stay Persian.
 const TERM_BY_FA = new Map<string, Term>(Object.values(terms).map((x) => [x.fa, x]));
 /** Current-language text of a term, for template strings. */
@@ -995,7 +995,7 @@ export default function BrassRenderer({ view, legalActions, mySeat, seatName, bu
   return (
     <div className="br" ref={root} data-seq={view.seq} data-era={view.era} data-round={view.round} lang={en ? 'en' : 'fa'}>
       <div className="br-main" dir={en ? 'ltr' : 'rtl'}>
-        {shortBar ?? <BarSlot><div className="br br-barwrap" lang={en ? 'en' : 'fa'} dir={en ? 'ltr' : 'rtl'}>{topBar}</div></BarSlot>}
+        {shortBar ?? <BarSlot><div className="br br-barwrap" data-seq={view.seq} lang={en ? 'en' : 'fa'} dir={en ? 'ltr' : 'rtl'}>{topBar}</div></BarSlot>}
         {seqCard}{scoreCard}
         {view.outcome && <p className="bgv-card br__result" role="status">{L.t('بازی تمام شد. برنده: ', 'Game over. Winner: ')}{view.outcome.placements.filter((x) => x.place === 1).map((x) => who(x.seat)).join(L.t('، ', ', '))}</p>}
         {mapZone}
