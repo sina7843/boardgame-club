@@ -3,8 +3,8 @@
 // middle shows the five dice: rolled ones beside it with their value, the rest still inside. Leg-bet tiles are stacked
 // per camel, the secret overall bets and the spectators' purses follow.
 import './renderer.css';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { TurnIndicator, BarSlot, Button, HoverLayer, Icon, MOTION, RailSlot, T, tx, useInFrame, motionOff, useFlip, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { TurnIndicator, BarSlot, Button, HoverLayer, Icon, MOTION, RailSlot, T, tx, useInFrame, motionOff, useFlip, usePop, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import camelBlue from './art/camel-up-camel-blue.png';
 import camelGreen from './art/camel-up-camel-green.png';
 import camelOrange from './art/camel-up-camel-orange.png';
@@ -13,22 +13,11 @@ import camelWhite from './art/camel-up-camel-white.png';
 import pyramid from './art/camel-up-pyramid.png';
 import oasisArt from './art/camel-up-oasis.png';
 import mirageArt from './art/camel-up-mirage.png';
-import dieBlue1 from './art/camel-up-die-blue-1.png';
-import dieBlue2 from './art/camel-up-die-blue-2.png';
-import dieBlue3 from './art/camel-up-die-blue-3.png';
-import bet_blue_3 from './art/camel-up-bet-blue-3.png';
-import bet_blue_5 from './art/camel-up-bet-blue-5.png';
-import bet_green_2 from './art/camel-up-bet-green-2.png';
-import bet_green_3 from './art/camel-up-bet-green-3.png';
-import bet_green_5 from './art/camel-up-bet-green-5.png';
-import bet_orange_3 from './art/camel-up-bet-orange-3.png';
-import bet_orange_5 from './art/camel-up-bet-orange-5.png';
-import bet_white_5 from './art/camel-up-bet-white-5.png';
-import bet_yellow_5 from './art/camel-up-bet-yellow-5.png';
 
-// Leg-bet tile art exists only for these colour/value pairs; the rest keep the CSS tile.
-const BET_ART: Record<string, string> = { 'blue-3': bet_blue_3, 'blue-5': bet_blue_5, 'green-2': bet_green_2, 'green-3': bet_green_3, 'green-5': bet_green_5, 'orange-3': bet_orange_3, 'orange-5': bet_orange_5, 'white-5': bet_white_5, 'yellow-5': bet_yellow_5 };
-const DIE_BLUE: Record<number, string> = { 1: dieBlue1, 2: dieBlue2, 3: dieBlue3 };
+// Leg-bet tiles (all 15: 5 colours × 2/3/5) and rolled dice (5 colours × faces 1–3) by name.
+const ART = import.meta.glob<string>('./art/camel-up-{bet,die}-*.png', { eager: true, import: 'default' });
+const BET_ART = (c: string, v: number | string) => ART[`./art/camel-up-bet-${c}-${v}.png`];
+const DIE_ART = (c: string, v: number) => ART[`./art/camel-up-die-${c}-${v}.png`];
 import { terms } from './terms.ts';
 import { CAMELS, TRACK, type Camel, type CamelView } from './rules.ts';
 
@@ -52,7 +41,7 @@ function cell(sp: number): [number, number] {
 
 const PIPS: Record<number, [number, number][]> = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]] };
 function Die({ c, v, roll }: { c: Camel | null; v?: number; roll?: boolean }) {
-  if (c === 'blue' && v) return <img src={DIE_BLUE[v]} alt="" draggable={false} className={`cu-die cu-die--art ${roll ? 'bg-roll' : ''}`} aria-hidden="true" />;
+  if (c && v && DIE_ART(c, v)) return <img src={DIE_ART(c, v)} alt="" draggable={false} className={`cu-die cu-die--art ${roll ? 'bg-roll' : ''}`} aria-hidden="true" />;
   return (
     <svg className={c ? `cu-die cu-c--${c} ${v ? '' : 'cu-die--in'} ${roll ? 'bg-roll' : ''}` : 'cu-die cu-die--pending bg-tumble'} viewBox="-12 -12 24 24" aria-hidden="true">
       <rect x="-11" y="-11" width="22" height="22" rx="5" className="cu-die__body" />
@@ -65,6 +54,11 @@ function Die({ c, v, roll }: { c: Camel | null; v?: number; roll?: boolean }) {
 
 /** Board position of each camel (camels past the finish are drawn on the last space). */
 const posOf = (spaces: CamelView['spaces']) => Object.fromEntries(Object.entries(spaces).flatMap(([k, st]) => st.map((c) => [c, Math.min(Number(k), TRACK)]))) as Record<Camel, number>;
+
+function Pop({ v, className, children }: { v: number; className: string; children?: ReactNode }) {
+  const pop = usePop(v);
+  return <span key={v} className={`${className} ${pop}`}>{children ?? fa(v)}</span>;
+}
 
 export default function CamelRenderer({ view: real, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<CamelView>) {
   useTermsLang(); // re-render when the terms language changes (module-level helpers read it through tx)
@@ -229,7 +223,7 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
                         disabled={!legs.has(c) || busy} onClick={() => onAction({ type: 'leg', camel: c })} aria-label={`${tx(terms.legBet)} روی ${CAMEL_FA[c]}${v ? `، ${fa(v)} سکه` : '، تمام شده'}`}>
                         {v ? <LegTip c={c} v={v} /> : null}
                         <span className="cu-legtile__face">
-                          {v && BET_ART[`${c}-${v}`] ? <img src={BET_ART[`${c}-${v}`]} alt="" className="cu-legtile__art" draggable={false} /> : <><CamelIcon c={c} size={1.5} /><b>{v ? fa(v) : '—'}</b></>}
+                          {v && BET_ART(c, v) ? <img src={BET_ART(c, v)} alt="" className="cu-legtile__art" draggable={false} /> : <><CamelIcon c={c} size={1.5} /><b>{v ? fa(v) : '—'}</b></>}
                         </span>
                         <small className="cu-legtile__left">{fa(left)} مانده</small>
                       </button>
@@ -295,6 +289,19 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
         return framed ? (myTurn || !view.outcome ? <DockSlot>{bar}{pick}</DockSlot> : null) : <>{bar}{pick}</>;
       })()}
 
+      {/* the players' coins and leg bets: the frame showed them on its seat cards, the BGA rail does not */}
+      {!framed && <ul className="cu__players" aria-label="تماشاگران">
+        {(view.outcome ? view.outcome.placements.map((x) => x.seat) : view.coins.map((_, k) => k)).map((s) => (
+          <li key={s} data-flip-anchor={`seat-${s}`} className={['cu-pl', view.current === s && !view.outcome ? 'cu-pl--turn' : '', s === me ? 'cu-pl--me' : '', view.outcome?.placements[0]?.seat === s ? 'cu-pl--win' : ''].join(' ')}>
+            <bdi className="cu-pl__name">{who(s)}</bdi>
+            <Pop v={view.coins[s]!} className="cu-pl__coins" />
+            <span className="cu-pl__bets">
+              {view.legBets[s]!.map((b, i) => <span key={i} data-flip={`chip-${s}-${i}`} data-flip-from={`leg-${b.camel}`} data-flip-exit={`leg-${b.camel}`} className={`cu-chip cu-c--${b.camel}`}>{fa(b.value)}</span>)}
+              {view.pyramid[s]! > 0 && <Pop v={view.pyramid[s]!} className="cu-pyr"><img src={pyramid} alt={tx(terms.pyramid)} title={tx(terms.rollFromPyramid)} draggable={false} />×{fa(view.pyramid[s]!)}</Pop>}
+            </span>
+          </li>
+        ))}
+      </ul>}
       {view.myOverall.length > 0 && !view.outcome && <p className="cu__mine"><T t={terms.overallBets} /> شما: {view.myOverall.map((b) => `${CAMEL_FA[b.camel]} (${tx(b.which === 'win' ? terms.winner : terms.loser)})`).join('، ')}</p>}
     </div>
   );
@@ -332,7 +339,7 @@ function StackTip({ sp, stack }: { sp: number; stack: Camel[] }) {
 function LegTip({ c, v }: { c: Camel; v: number }) {
   useTermsLang();
   const { setAnchor, trigger, on } = useHoverOn();
-  const art = BET_ART[`${c}-${v}`];
+  const art = BET_ART(c, v);
   return (
     <>
       <span ref={setAnchor} hidden />

@@ -103,6 +103,13 @@ async function act(p: Page, n: number): Promise<boolean> {
     await p.locator('[data-act="submit"]').click(); // select, then confirm
     return true;
   }
+  // Desktop: the turn's action is picked on the action cards (the bar shows no options there).
+  const acts = p.locator('button.an-act.is-avail');
+  if (await acts.count()) {
+    await acts.nth(n % (await acts.count())).click();
+    await p.locator('[data-act="submit"]').click();
+    return true;
+  }
   const pick = p.locator('[data-act="pick"]');
   if (await pick.count()) {
     if (canSkip && n % 3 === 0) { await skip.click(); return true; }

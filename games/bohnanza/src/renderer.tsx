@@ -15,6 +15,7 @@ import soy from './art/soy.webp';
 import blackeye from './art/blackeye.webp';
 import red from './art/red.webp';
 import garden from './art/garden.webp';
+import d_blackeye from './art/bohnanza-blackeye.png';
 import d_blue from './art/bohnanza-blue.png';
 import d_chili from './art/bohnanza-chili.png';
 import d_coffee from './art/bohnanza-coffee.png';
@@ -71,7 +72,7 @@ function useQueueIds(list: readonly string[], prefix: string): string[] {
 }
 
 // Printed card faces from design/games/group-c/art/bohnanza; «چشم‌بلبلی» has no file there, so it keeps the older art.
-const FACE: Partial<Record<Bean, string>> = { blue: d_blue, chili: d_chili, coffee: d_coffee, garden: d_garden, green: d_green, red: d_red, soy: d_soy, stink: d_stink, wax: d_wax };
+const FACE: Partial<Record<Bean, string>> = { blackeye: d_blackeye, blue: d_blue, chili: d_chili, coffee: d_coffee, garden: d_garden, green: d_green, red: d_red, soy: d_soy, stink: d_stink, wax: d_wax };
 
 export function BeanCard({ b, size = 'md', count, flip, flipFrom, flipExit }: { b: Bean; size?: 'sm' | 'md'; count?: number; flip?: string; flipFrom?: string; flipExit?: string }) {
   useTermsLang();

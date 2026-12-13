@@ -26,7 +26,7 @@ export const cardLabel = (id: number) => {
 
 export function SetCard({ id }: { id: number }) {
   const face = FACE[id];
-  // Only 15 faces are published as images; every other card keeps the rules-geometry SVG below.
+  // All 81 faces are printed images; the rules-geometry SVG below is only a safety net.
   if (face) return <img className="set-card__face" src={face} alt="" draggable={false} />;
   const [n, s, c, f] = attrs(id);
   const k = n + 1, top = (150 - (k * 44 + (k - 1) * 10)) / 2;

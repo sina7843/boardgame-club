@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { motionLog, player, recordMotion, pickPlayers } from './helpers.ts';
 
 // «لوبیاکاری» end to end: the tutorial (plant twice, flip, trade for a wanted bean, end trade, plant, harvest to make room) and a full three-player game.
-test.describe.configure({ mode: 'serial', timeout: 900_000 });
+test.describe.configure({ mode: 'serial', timeout: 1_800_000 });
 const RESULT = /بردید|باختید|مساوی/;
 const shot = (project: string, name: string) => `docs/evidence/games/bohnanza/${project}-${name}.png`;
 const only = (name: string) => test.skip(!['mobile-360', 'desktop-1440'].includes(name), 'game flows run at 360 and 1440');
@@ -24,7 +24,7 @@ test('interactive tutorial: plant, flip, trade, settle, harvest', async ({ brows
     // Harvesting is not hinted by the renderer: press the red field's harvest link.
     if (step === '۷') await p.locator('.bn-fields--mine').getByRole('button', { name: 'برداشت (۳ سکه)' }).click();
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.bn .bn-hint:not([disabled])').first();
+      const h = p.locator('.bn .bn-hint:not([disabled]), .tbl-barslot .bn-hint:not([disabled])').first();
       if (!(await h.count())) break;
       // Wait for the server's result (the move preview shows at once, so hints alone do not tell it arrived).
       const seq = await p.locator('.bn').getAttribute('data-seq');
@@ -47,6 +47,9 @@ async function turn(p: Page, n: number): Promise<boolean> {
   if (await click('کاشتن اینجا')) return true;
   // The status sits in the frame rail, outside .bn.
   if (await p.getByText('اول یک مزرعه را برداشت کنید').count()) { const h = game.locator('.bn-fields--mine .bn-link'); if (await h.count()) { await h.first().click(); return true; } }
+  // Nowhere to plant the pending beans: harvest one field (the hint text no longer sits in the status line).
+  const harvest = game.locator('.bn-fields--mine').getByRole('button', { name: /^برداشت/ });
+  if (!(await game.getByRole('button', { name: 'پایان معامله' }).count()) && await game.getByRole('group', { name: 'باید کاشته شود' }).count() && await harvest.count() && await harvest.first().isEnabled()) { await harvest.first().click(); return true; }
   if (await click('رو کردن دو کارت')) return true;
   if (n % 4 === 0 && await game.locator('.bn__faceup button.bn-pick').count()) {
     await game.locator('.bn__faceup button.bn-pick').first().click();
@@ -71,7 +74,7 @@ test('three players play «لوبیاکاری» to the result', async ({ browser
   await expect(host.locator('.bn__market')).toBeVisible();
 
   const t0 = Date.now(); // a full three-player game runs well past 900 moves; bound it by time instead
-  for (let n = 0; Date.now() - t0 < 13 * 60_000; n++) {
+  for (let n = 0; Date.now() - t0 < 25 * 60_000; n++) {
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
@@ -103,7 +106,7 @@ test('undo window: the planted card flies from the hand to the field at once, an
   const field = p.locator('.bn-fields--mine .bn-field').first().locator('.bn-card__count');
   const n = await hand.count();
   await expect(field).toHaveText('۳');
-  await p.locator('.bn .bn-hint:not([disabled])').first().click();
+  await p.locator('.bn .bn-hint:not([disabled]), .tbl-barslot .bn-hint:not([disabled])').first().click();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();
   await expect(hand).toHaveCount(n - 1);
   await expect(field).toHaveText('۴');

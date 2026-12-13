@@ -240,3 +240,29 @@ Rows (گروه د۱): azul, carcassonne (label «سرباز» → «پیاده»
 Fixes found by the run: `data-fit-board` on my own board / the play area (azul, carcassonne map box, century market, citadels track, dominion supply, el-dorado map, king-of-tokyo arena, dice-throne my board); heat track and cryptid map capped to the screen under the sticky bar.
 
 Skipped: card-face and map art rows (A0); cryptid ZoomBoard toolbar order (shared component).
+
+---
+
+# G6 group D2 (medium/heavy games): verdict
+
+**PASS: every game 9/9 at all six sizes** (tutorial table, plus the bot table where the game has a bot). Evidence: `report-<slug>.json` per game.
+
+| game | 2560×1215 | 2560×1440 | 1920×1080 | 1440×900 | 768×1024 | 390×844 |
+|---|---|---|---|---|---|---|
+| kingdomino | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| machi-koro | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| patchwork | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| race-galaxy | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| res-arcana | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| space-base | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| splendor | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| star-realms | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| ticket-to-ride | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| unmatched | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+| wonders-duel | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+Rows (گروه د۲): kingdomino P1–P6, machi-koro P1–P6, patchwork P1–P6, race-galaxy P1–P6, res-arcana P1–P3/P5/P6 (P4 partly), space-base P1–P8, splendor P1–P6, star-realms P1–P6, ticket-to-ride P1–P7, unmatched P1–P5/P7 (P6 for hand and discard cards), wonders-duel P1–P7; `HoverLayer` previews.
+
+Fixes found by the run: `data-fit-board` on my board / the market (kingdomino my kingdom, race-galaxy my empire, space-base my bays only, and the rest per their config); ticket-to-ride map height clears the sticky bar.
+
+Skipped: asset rows (A0); ticket-to-ride P8 (`zoom.tsx` MIN, optional).

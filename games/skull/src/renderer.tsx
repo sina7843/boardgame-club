@@ -1,32 +1,18 @@
 // جمجمه renderer: round mats in the seat's colour, stacks of face-down coasters, your own discs to place, the bid strip.
-// Art is the handoff set (design/games/group-c/art/skull). The set is incomplete: a missing mat, back or face renders a
-// plain labelled placeholder (listed in the delivery report), never a drawn substitute.
+// Art is the delivered set (art/): mats and discs for players 1-6; a missing file would render a labelled placeholder.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
 import { BarSlot, Button, HoverLayer, T, TurnIndicator, tx, useTermsLang, useFlip, usePop, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
-import p1m0 from './art/skull-player-1-points-0.png';
-import p1m1 from './art/skull-player-1-points-1.png';
-import p1rose from './art/skull-player-1-rose.png';
-import p1skull from './art/skull-player-1-skull.png';
-import p2back from './art/skull-player-2-back.png';
-import p2m0 from './art/skull-player-2-points-0.png';
-import p2rose from './art/skull-player-2-rose.png';
-import p3back from './art/skull-player-3-back.png';
-import p3m1 from './art/skull-player-3-points-1.png';
-import p3rose from './art/skull-player-3-rose.png';
-import p4back from './art/skull-player-4-back.png';
-import p4m0 from './art/skull-player-4-points-0.png';
-import p4skull from './art/skull-player-4-skull.png';
 import type { Disc, SkullView } from './rules.ts';
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
-// Key = kind-(seat + 1). Art exists for players 1–4 only; seats 5–6 get placeholders.
-const ART: Record<string, string | undefined> = {
-  'back-2': p2back, 'back-3': p3back, 'back-4': p4back,
-  'rose-1': p1rose, 'rose-2': p2rose, 'rose-3': p3rose, 'skull-1': p1skull, 'skull-4': p4skull,
-  'mat0-1': p1m0, 'mat0-2': p2m0, 'mat0-4': p4m0, 'mat1-1': p1m1, 'mat1-3': p3m1
-};
+// Key = kind-(seat + 1); all 6 players have a mat (two sides) and back / rose / skull discs.
+const FILES = import.meta.glob('./art/skull-player-*.png', { eager: true, import: 'default' }) as Record<string, string>;
+const ART: Record<string, string | undefined> = Object.fromEntries(Object.entries(FILES).map(([p, u]) => {
+  const m = /player-(\d)-(back|rose|skull|points-0|points-1)\.png$/.exec(p)!;
+  return [`${m[2]!.replace('points-', 'mat')}-${m[1]}`, u];
+}));
 type Face = Disc | 'back';
 const txt = (f: Face) => (f === 'rose' ? tx(terms.rose) : f === 'skull' ? tx(terms.skull) : tx(terms.disc));
 

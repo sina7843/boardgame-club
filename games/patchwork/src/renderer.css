@@ -138,3 +138,34 @@ button.pw-cell:focus-visible { outline: 2px solid #2f7fc1; outline-offset: -2px;
   .pw--framed .pw__quilts { flex-direction: column; align-items: center; }
   .pw--framed .pw-quilt--big { inline-size: 20rem; max-inline-size: 100%; }
 }
+
+/* G6 / BGA fit (patchwork P1-P6): patch band first, tools, then my quilt | time board | rival's quilt, all 462 wide (one size, as BGA);
+   the pocket is one row under each quilt; «بدوز» and «جلو رفتن» live in the merged bar. */
+.pw-bar { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: var(--space-2); min-inline-size: 0; }
+.pw-bar__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.pw-peek { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); color: var(--text); text-align: center; }
+.pw-peek img { inline-size: 300px; max-inline-size: 100%; border-radius: var(--radius-xs); }
+.pw-peek p { margin: 0; font-size: 14px; }
+.pw-patchwrap { display: contents; }
+.pw:not(.pw--framed) { --pw-q: 462px; }
+.pw:not(.pw--framed) .pw-track { inline-size: var(--pw-q); max-inline-size: 100%; }
+.pw:not(.pw--framed) .pw-quilt, .pw:not(.pw--framed) .pw-quilt--big { inline-size: var(--pw-q); max-inline-size: 100%; }
+.pw:not(.pw--framed) .pw__quilts { gap: var(--space-4); align-items: flex-start; }
+.pw:not(.pw--framed) .pw-board__head { font-size: 14px; }
+.pw:not(.pw--framed) .pw-board .pw-board__body { flex-direction: column; flex-wrap: nowrap; }
+.pw:not(.pw--framed) .pw-board .pw-pocket { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-inline-size: var(--pw-q); font-size: 13px; }
+.pw:not(.pw--framed) .pw-pocket__time { flex: 1 1 12rem; }
+.pw:not(.pw--framed) .pw-patch__art { max-inline-size: none; }
+.pw:not(.pw--framed) .pw__market .pw-shape { zoom: 3.75; }
+.pw:not(.pw--framed) .pw__preview .pw-shape { zoom: 2.625; }
+.pw:not(.pw--framed) .pw-patch { min-inline-size: 0; padding: 6px 8px; }
+.pw:not(.pw--framed) .pw-patch__meta { font-size: 12.5px; }
+.pw:not(.pw--framed) .pw__market { gap: 16px 22px; padding: 14px 18px; border-radius: var(--radius-md); background: var(--felt-plate); align-items: center; }
+.pw:not(.pw--framed) .pw__left { font-size: 14px; font-weight: 800; }
+.pw:not(.pw--framed) .pw__tools { justify-content: flex-start; }
+@media (max-width: 899px) {
+  .pw:not(.pw--framed) { container-type: inline-size; --pw-q: min(462px, calc(100cqi - 16px)); } /* cqi: a % here collapses inside shrink-to-fit parents */
+  .pw:not(.pw--framed) .pw__quilts { flex-direction: column; align-items: center; }
+  .pw:not(.pw--framed) .pw__market { gap: 12px 14px; padding: 10px; }
+}
+@media (max-width: 600px) { .pw:not(.pw--framed) .pw-patch__art { zoom: 0.7; } .pw:not(.pw--framed) .pw__market .pw-shape { zoom: 2.6; } }

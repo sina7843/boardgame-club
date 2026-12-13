@@ -40,7 +40,7 @@
 .cw-mate__name { font-weight: 900; color: var(--heading); }
 .cw-mate__cmd { color: var(--heading); }
 .cw-mate__hand { display: inline-flex; align-items: center; gap: var(--space-2); }
-.cw-back { display: inline-block; inline-size: calc(var(--cw) * 0.5); aspect-ratio: 100 / 157; border-radius: var(--radius-xs); background: var(--surface-sunken); box-shadow: var(--shadow-ring); }
+.cw-back { display: inline-block; inline-size: calc(var(--cw) * 0.5); aspect-ratio: 100 / 157; border-radius: var(--radius-xs); background: var(--surface-sunken) url('./art/the-crew-back.png') center / 100% 100% no-repeat; box-shadow: var(--shadow-ring); }
 .cw-mate__tasks { display: flex; flex-wrap: wrap; gap: var(--space-3); direction: ltr; }
 .cw-comm { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); animation: cw-pop 0.4s ease-out; }
 .cw-comm--used { opacity: 0.6; }

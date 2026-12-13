@@ -260,3 +260,7 @@
   .am-boardcol > .zb { inline-size: min(750px, 100%); margin-inline: auto; }
   .am-side .am-deed { max-inline-size: min(100%, 336px); justify-self: center; }
 }
+
+/* delivered deed art: the picture is the card (name, rents, prices are printed); only the owner line is live text */
+.am-deed--art { background: var(--surface); border: 0; box-shadow: none; }
+.am-deed--art > img { display: block; inline-size: 100%; block-size: auto; }

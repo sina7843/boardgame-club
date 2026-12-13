@@ -16,7 +16,7 @@ test('interactive tutorial: road, city, monastery, final scoring', async ({ brow
   for (const step of ['۱', '۲', '۳', '۴']) {
     await expect(p.getByText(new RegExp(`آموزش: مرحله ${step} از ۴`))).toBeVisible();
     for (let i = 0; i < 4 && (await p.getByText(new RegExp(`آموزش: مرحله ${step} از ۴`)).count()); i++) {
-      const h = p.locator('.cc button.cc-hint:not([disabled])').first();
+      const h = p.locator('.cc button.cc-hint:not([disabled]):visible, .tbl-barslot button.cc-hint:not([disabled]):visible').first();
       // After the last click the step text lingers while the move is on its way; wait for the next hint instead.
       if (!(await h.waitFor({ timeout: 3000 }).then(() => true, () => false))) break;
       await h.click({ timeout: 3000 }).catch(() => {});
@@ -85,7 +85,7 @@ test('undo window: the placed tile flies from the dock to the map at once, and u
   const onMap = p.locator('.cc__map [data-flip^="drawn-"]');
   const inDock = p.locator('.cc__drawn [data-flip^="drawn-"]');
   await motionLog(p);
-  for (let i = 0; i < 4 && !(await undo.count()); i++) await p.locator('.cc button.cc-hint:not([disabled])').first().click();
+  for (let i = 0; i < 4 && !(await undo.count()); i++) await p.locator('.cc button.cc-hint:not([disabled]):visible, .tbl-barslot button.cc-hint:not([disabled]):visible').first().click();
   await expect(undo).toBeVisible();
   await expect(onMap).toHaveCount(1);
   await expect(inDock).toHaveCount(0);

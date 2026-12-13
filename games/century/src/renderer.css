@@ -129,6 +129,9 @@
 .ct__orders .ct-slot, .ct__market .ct-slot, .ct__hand .ct-slot, .ct__won .ct-slot, .ct-deckcard { inline-size: 124px; }
 .ct__orders .ct-card, .ct__orders .ct-order, .ct__market .ct-card, .ct__hand .ct-card, .ct__won .ct-order, .ct-deckcard { block-size: 172px; }
 .ct-deckcard { box-sizing: border-box; display: grid; place-content: center; gap: var(--space-1); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text); box-shadow: var(--shadow-ring); }
+.ct__orders .ct-deckcard { background: var(--surface-sunken) url('./art/century-back-point.png') center / cover no-repeat; }
+.ct__market .ct-deckcard { background: var(--surface-sunken) url('./art/century-back-merchant.png') center / cover no-repeat; }
+.ct-deckcard b, .ct-deckcard small { padding-inline: var(--space-2); border-radius: var(--radius-pill); background: var(--surface); }
 .ct-deckcard b { font-size: 1.5rem; }
 .ct-deckcard small { font-size: 0.75rem; font-weight: 800; }
 .ct-card .ct-spice, .ct-order .ct-spice { inline-size: 1.75em; block-size: 1.75em; }

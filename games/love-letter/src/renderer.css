@@ -94,3 +94,6 @@ button.ll-card:hover, button.ll-card:focus-visible { transform: translateY(-8px)
 .ll-zoom { inline-size: 240px; line-height: 0; border-radius: var(--radius-sm); box-shadow: var(--shadow-float); overflow: hidden; }
 .ll-zoom img { display: block; inline-size: 100%; block-size: auto; }
 @media (max-width: 480px) { .ll-card--md { inline-size: 116px; block-size: auto; } }
+/* LL4: the set-aside card, a small face-down back (67×91) */
+.ll__aside { display: grid; place-items: center; }
+.ll-aside__back { inline-size: 67px; block-size: 91px; object-fit: cover; border-radius: var(--radius-xs); }
