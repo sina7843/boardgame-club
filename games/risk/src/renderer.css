@@ -3,7 +3,7 @@
    #3a2a16 on ivory halos or continent tints (>= 9:1); panel text uses the theme tokens. */
 .rk {
   --rk-ink: #3a2a16; --rk-ivory: #f6efdc; --rk-gold: #d9a62e;
-  display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%; container-type: inline-size;
+  display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%;
 }
 .rk__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); }
 .rk-chipmeta { padding: 2px 10px; border-radius: 999px; font-size: var(--fs-xs); border: 1px solid color-mix(in srgb, var(--rk-gold) 38%, transparent); background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
@@ -14,7 +14,6 @@
 
 /* Main: map + side panel; side by side only when the game area itself is wide. */
 .rk-main { display: grid; gap: var(--sp-4); }
-@container (min-width: 1100px) { .rk-main { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); align-items: start; } }
 .rk-board-wrap { display: grid; gap: var(--sp-3); min-inline-size: 0; }
 .rk-side { display: grid; gap: var(--sp-3); min-inline-size: 0; align-content: start; }
 
@@ -202,7 +201,6 @@
 
 /* Phones: let the map bleed into the table padding so it is as wide as possible. */
 @media (max-width: 640px) {
-  .rk:not(.rk--framed) .rk-board-wrap { margin-inline: -12px; }
   .rk-card { inline-size: 70px; }
   .rk-card__art { inline-size: 56px; block-size: 44px; }
 }
@@ -218,7 +216,7 @@
 .rk-num { display: inline-block; }
 
 /* Board aspect for the frame stage height cap (apps/web table.css .gf-stage .zb). */
-.rk { --zb-aspect: 1.6; }
+.rk { --zb-aspect: 1.726; } /* the real map aspect, 1032 / 598 */
 
 /* Shared frame (QA round 2): the map never bleeds past the felt padding (phone frame clipping), the turn panel is the
    dock row under the map (the ZoomBoard cap shrinks the map to fit), and a long draft list scrolls inside the panel. */
@@ -261,4 +259,38 @@
 @media (max-width: 899px) {
   .rk-dock .rk-draftlist { max-block-size: none; overflow-y: visible; }
   .rk--framed .rk-side { max-block-size: none; overflow-y: visible; }
+}
+
+/* BGA fit (R1-R4, R6): one felt surface; the top block (chips centred, then turn panel, your cards and the last battle in one
+   row) above the map, the map across the whole column. .rk-board-wrap and .rk-side are display: contents so their children
+   sit on one .rk-main grid. No container query or size containment. */
+.rk-board-wrap, .rk-side { display: contents; }
+.rk { gap: var(--space-3); background: var(--felt); border-radius: var(--radius-md); padding-block-start: var(--space-3); }
+.rk__meta { justify-content: center; padding-inline: var(--space-3); color: var(--felt-ink); }
+.rk-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.rk-board-wrap > .zb { inline-size: 100%; }
+.rk-cards { gap: var(--space-3); padding: var(--space-4) 4px 4px; }
+.rk-cards li { margin-inline-start: 0; transform: none; }
+.rk-card { inline-size: 128px; }
+.rk-card__img { inline-size: 100%; }
+.rk-card__art { inline-size: 104px; block-size: 84px; }
+.rk-card__kind, .rk-card__terr { font-size: 0.8rem; }
+.rk-tip { display: grid; justify-items: center; gap: var(--space-2); inline-size: 230px; padding: var(--space-2); border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); text-align: center; font-size: 14px; }
+.rk-tip img { inline-size: 100%; block-size: auto; }
+.rk-tip p { margin: 0; }
+@media (min-width: 900px) {
+  .rk-main { grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: stretch; }
+  .rk-side > .rk-panel { grid-column: 2; grid-row: 1; max-inline-size: 400px; }
+  .rk-side > .rk-hand { grid-column: 3; grid-row: 1; max-inline-size: 600px; }
+  .rk-board-wrap > .rk-tray { grid-column: 4; grid-row: 1; max-inline-size: 360px; }
+  .rk-board-wrap > .zb { grid-column: 1 / -1; grid-row: 2; }
+  /* zoom tools on the west ocean (GLOBAL-SPEC §0.11), never over a territory */
+  .rk-board-wrap > .zb > .zb__controls { position: absolute; inset-inline-start: 0.6%; inset-block-start: 20%; z-index: var(--z-felt); flex-direction: column; }
+}
+/* phone + tablet: the whole map at the width, the turn panel under it; cards in a wrapping grid */
+@media (max-width: 899px) {
+  .rk-board-wrap > .zb { order: 1; } .rk-side > .rk-panel { order: 2; } .rk-side > .rk-hand { order: 3; } .rk-board-wrap > .rk-tray { order: 4; }
+  .rk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(128px, 30%), 1fr)); }
+  .rk-card { inline-size: 100%; }
+  .rk-card__art { inline-size: 80%; block-size: auto; aspect-ratio: 62 / 50; }
 }

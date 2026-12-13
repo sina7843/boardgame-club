@@ -282,7 +282,7 @@ export const carcModule: GameModule<CarcState, CarcAction, CarcView> = {
       seats: s.scores.map((score, seat) => ({
         seat,
         primary: { label: 'امتیاز', value: score },
-        stats: [{ key: 'meeples', label: 'سرباز', value: s.meeplesLeft[seat]!, icon: 'users' }],
+        stats: [{ key: 'meeples', label: 'پیاده', value: s.meeplesLeft[seat]!, icon: 'users' }],
         ...(won === seat ? { status: 'winner' as const } : {})
       })),
       shared: [{ key: 'deck', label: 'کاشی', value: s.stack.length }],

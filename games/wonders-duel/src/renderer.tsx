@@ -2,8 +2,8 @@
 // age, purple for guilds); uncovered cards lift and can be picked to build, sell or turn into a wonder. Between the two
 // cities runs the conflict track with its pawn and coin tokens; progress tokens sit on discs above it.
 import './renderer.css';
-import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, T, tx, getTermsLang, type Term, useTermsLang, useFlip, useFresh, useInFrame, usePop, type GameAction, type GameRendererProps } from '@bg/ui';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { BarSlot, Button, HoverLayer, RailSlot, T, tx, getTermsLang, type Term, useTermsLang, useFlip, useFresh, useInFrame, usePop, type GameAction, type GameRendererProps } from '@bg/ui';
 import artBrown from './art/col-brown.webp';
 import artGrey from './art/col-grey.webp';
 import artBlue from './art/col-blue.webp';
@@ -24,6 +24,13 @@ import wCol from './art/wd-w2.png';
 import wMau from './art/wd-w5.png';
 import wLib from './art/wd-w6.png';
 import wZeus from './art/wd-w9.png';
+import wApp from './art/wd-w3.png';
+import wCirc from './art/wd-w4.png';
+import wLight from './art/wd-w7.png';
+import wHang from './art/wd-w8.png';
+import wPir from './art/wd-w10.png';
+import wSph from './art/wd-w11.png';
+import wArt from './art/wd-w12.png';
 import pen2 from './art/wd-pen2.png';
 import pen5 from './art/wd-pen5.png';
 import boardArt from './art/wd-board.png';
@@ -42,7 +49,7 @@ const progName = (p: Progress) => tx(PROG_T[p]);
 const ART: Record<Color, string> = { brown: artBrown, grey: artGrey, blue: artBlue, red: artRed, green: artGreen, yellow: artYellow, purple: artPurple };
 // Printed art (design/games/group-d/art/wonders-duel). Only the progress tokens and wonders the engine shares with the printed set have art; others keep the text token.
 const PROG_ART: Partial<Record<Progress, string>> = { agriculture: pAgr, architecture: pArc, economy: pEco, law: pLaw, masonry: pMas, mathematics: pMat, strategy: pStr, theology: pThe };
-const WONDER_ART: Record<number, string> = { 8: wPyr, 2: wCol, 6: wMau, 3: wLib, 10: wZeus };
+const WONDER_ART: Record<number, string> = { 0: wApp, 1: wCirc, 2: wCol, 3: wLib, 4: wLight, 5: wHang, 6: wMau, 7: wPir, 8: wPyr, 9: wSph, 10: wZeus, 11: wArt };
 const RES_LETTER_FA: Record<Res, string> = { W: 'چ', C: 'ر', S: 'س', G: 'ش', P: 'پ' };
 const resLetter = (r: Res) => (getTermsLang() === 'fa-bg' ? r : RES_LETTER_FA[r]);
 const progDesc = (p: Progress) => tx(PROGRESS_DESC[p]!);
@@ -72,7 +79,24 @@ export function effectText(c: Card) {
   return out.join('، ');
 }
 
-export function CardFace({ id, size = 'md' }: { id: number; size?: 'sm' | 'md' }) {
+/** P7: hover/focus on a pyramid card, wonder or built card shows `children` large in the shared HoverLayer (portal, --z-pop); `.wd-peek` carries the palette vars. */
+function Peek({ children }: { children: ReactNode }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `wd-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="wd-peek">{children}</HoverLayer></>;
+}
+
+export function CardFace({ id, size = 'md', peek = true }: { id: number; size?: 'sm' | 'md'; peek?: boolean }) {
   useTermsLang();
   const c = CARDS[id]!;
   return (
@@ -82,11 +106,12 @@ export function CardFace({ id, size = 'md' }: { id: number; size?: 'sm' | 'md' }
       <span className="wd-card__name">{nameOf(c.name)}</span>
       {size === 'md' && <Cost cost={c.cost} coins={c.coins} />}
       {c.chain && size === 'md' && <small className="wd-card__chain" title={tx(terms.chain)}>⛓</small>}
+      {peek && <Peek><CardFace id={id} peek={false} /></Peek>}
     </span>
   );
 }
 
-export function WonderPlate({ id, built, size = 'md' }: { id: number; built?: boolean; size?: 'sm' | 'md' }) {
+export function WonderPlate({ id, built, size = 'md', peek = true }: { id: number; built?: boolean; size?: 'sm' | 'md'; peek?: boolean }) {
   useTermsLang();
   const w = WONDERS[id]!;
   const fx = [w.vp ? `${fa(w.vp)}★` : '', w.coins ? `${fa(w.coins)} ${tx(terms.coin)}` : '', w.steal ? `${tx(terms.opponent)} −${fa(w.steal)}` : '', w.shields ? '⚔'.repeat(w.shields) : '',
@@ -99,6 +124,7 @@ export function WonderPlate({ id, built, size = 'md' }: { id: number; built?: bo
         <span className="wd-wonder__fx">{fx}</span>
       </>}
       {size === 'md' && !built && <Cost cost={w.cost} />}
+      {peek && <Peek><WonderPlate id={id} built={built} peek={false} /></Peek>}
     </span>
   );
 }
@@ -191,7 +217,7 @@ export default function WondersDuelRenderer({ view: served, legalActions, mySeat
 
   return (
     <div className="wd" ref={root} data-seq={view.seq} data-phase={view.phase}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && <BarSlot><div className="wd-barwrap"><span className="wd-barwrap__text" data-clip-ok title={status.text}>{status.text}</span></div></BarSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -228,7 +254,7 @@ export default function WondersDuelRenderer({ view: served, legalActions, mySeat
       ) : (
         <section className="wd-age" aria-label={`${tx(terms.age)} ${fa(view.age)}`}>
           <p className="wd-age__title">{tx(terms.age)} {getTermsLang() === 'fa-bg' ? ['', 'I', 'II', 'III'][view.age] : ['', 'یکم', 'دوم', 'سوم'][view.age]}</p>
-          <div className="wd-pyr" dir="ltr" style={{ ['--cols' as string]: maxX, ['--rows' as string]: rows }}>
+          <div data-fit-board="" className="wd-pyr" dir="ltr" style={{ ['--cols' as string]: maxX, ['--rows' as string]: rows }}>
             {view.structure.map((x, i) => {
               if (x.taken) return null;
               const free = view.accessible.includes(i);
@@ -264,9 +290,6 @@ export default function WondersDuelRenderer({ view: served, legalActions, mySeat
         <div className="wd-acts">{(choosing.options as number[]).map((id) => <button key={id} type="button" className="wd-pickw" disabled={busy} onClick={() => onAction({ type: choosing.kind, card: id })}><CardFace id={id} /></button>)}</div>
       )}
 
-      {!framed && view.last && view.last.kind !== 'draft' && view.phase !== 'draft' && (
-        <p className="wd-last" key={view.seq}><bdi>{who(view.last.seat)}</bdi>: {view.last.kind === 'build' ? `${tx(terms.build)} ${nameOf(CARDS[view.last.card!]!.name)}` : view.last.kind === 'discard' ? `${tx(terms.sale)} ${nameOf(CARDS[view.last.card!]!.name)} (+${fa(view.last.coins!)})` : view.last.kind === 'wonder' ? `${tx(terms.wonderOf)} ${nameOf(WONDERS[view.last.wonder!]!.name)}` : view.last.kind === 'progress' ? `${tx(terms.take)} ${tx(terms.progressToken)}` : view.last.kind === 'destroy' ? `${tx(terms.destroyN)} ${nameOf(CARDS[view.last.card!]!.name)}` : `${tx(terms.buildFromDiscard)}: ${nameOf(CARDS[view.last.card!]!.name)}`}</p>
-      )}
       <City view={view} seat={me} label={who(me)} framed={framed} />
     </div>
   );

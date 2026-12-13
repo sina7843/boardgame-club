@@ -4,7 +4,7 @@
 // paid along the row), tap an order to deliver it.
 import './renderer.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, usePop, useTermsLang, type GameAction, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, TurnIndicator, tx, useFlip, useInBar, useInFrame, usePop, useTermsLang, type GameAction, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
 import spiceY from './art/century-spice-y.png';
 import spiceR from './art/century-spice-r.png';
 import spiceG from './art/century-spice-g.png';
@@ -66,7 +66,7 @@ export function MerchantCard({ id }: { id: number }) {
   return (
     <span className={`ct-card ct-card--${m.kind}`}>
       {m.kind === 'spice' && <><small><T t={terms.spice} /></small><Cubes bag={m.gain} /></>}
-      {m.kind === 'upgrade' && <><small><T t={terms.upgrade} /></small><b className="ct-up">{'▲'.repeat(m.n)}</b></>}
+      {m.kind === 'upgrade' && <><small><T t={terms.upgrade} /></small><b className="ct-up">{'▲'.repeat(m.n)}</b><small className="ct-cap">{fa(m.n)} بار یک <T t={terms.spice} /> را یک پله بالا ببرید</small></>}
       {m.kind === 'trade' && <><small><T t={terms.trade} /></small><span className="ct-trade"><Cubes bag={m.give} size="sm" /><b>⇣</b><Cubes bag={m.gain} size="sm" /></span></>}
     </span>
   );
@@ -74,7 +74,7 @@ export function MerchantCard({ id }: { id: number }) {
 
 export function OrderCard({ id }: { id: number }) {
   const o = ORDERS[id]!;
-  return <span className="ct-order"><b className="ct-order__pts">{fa(o.points)}</b><Cubes bag={o.need} /></span>;
+  return <span className="ct-order"><b className="ct-order__pts">{fa(o.points)}</b><Cubes bag={o.need} /><small className="ct-cap">امتیاز</small></span>;
 }
 
 /**
@@ -149,6 +149,7 @@ export default function CenturyRenderer({ view: served, legalActions, mySeat, se
   const hint = expected as unknown as { type: string; card?: number; slot?: number } | null;
   const who = (s: number) => (s === mySeat ? 'شما' : seatName(s));
   const framed = useInFrame() !== null; // the shell draws seats, scores, turn and events
+  const inBar = useInBar(); // BGA table: the status sits in the merged top bar
   const myCubes = me >= 0 ? view.cubes[me]! : null;
   const myTurn = plays.size > 0 || acquire.size > 0 || canRest || claims.size > 0 || !!disc;
   const tip = `${tx(terms.card)} ${tx(terms.playImp)}، ${tx(terms.merchant)} بگیرید، ${tx(terms.rest)} کنید یا ${tx(terms.order)} ${tx(terms.deliverImp)}`;
@@ -179,21 +180,26 @@ export default function CenturyRenderer({ view: served, legalActions, mySeat, se
           <p>هر نوبت یک کار: <T t={terms.card} /> <T t={terms.playImp} />، <T t={terms.merchant} /> بخرید (روی هر <T t={terms.card} /> قبلی یک <T t={terms.spice} /> می‌گذارید)، <T t={terms.order} /> <T t={terms.deliverImp} /> یا <T t={terms.rest} /> کنید. <T t={terms.caravan} /> بیش از {fa(10)} <T t={terms.spice} /> جا ندارد. بازی با ششمین <T t={terms.order} /> یک نفر وارد <T t={terms.lastRound} /> می‌شود.</p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && (inBar
+        ? <BarSlot><b className="ct__status" data-tone={status.tone}>{status.text}</b></BarSlot>
+        : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
 
       {!view.outcome && (
-        <>
+        <div className="ct__table">
+          <div className="ct__rows">
           <section className="ct__orders" aria-label={tx(terms.orders)}>
+            <span className="ct-deckcard" aria-label={`${tx(terms.order)}: ${fa(view.odeckCount)} در دسته`}><b>{fa(view.odeckCount)}</b><small><T t={terms.order} /></small></span>
             {view.orders.map((id, i) => (
               <button key={id} type="button" data-flip={`o${id}`} data-flip-exit={`seat-${view.current}`} className={['ct-slot', claims.has(i) ? 'ct-slot--can' : '', hint?.type === 'claim' && hint.slot === i ? 'ct-hint' : ''].join(' ')}
                 disabled={!claims.has(i) || busy} onClick={() => onAction({ type: 'claim', slot: i })} aria-label={`${tx(terms.deliver)} ${tx(terms.order)} ${fa(ORDERS[id]!.points)} امتیازی`}>
                 <OrderCard id={id} />
-                {i === 0 && view.gold > 0 && <span className="ct-coin ct-coin--gold bg-pop" key={view.gold}>{fa(view.gold)}</span>}
-                {i === (view.gold > 0 ? 1 : 0) && view.silver > 0 && <span className="ct-coin ct-coin--silver bg-pop" key={view.silver}>{fa(view.silver)}</span>}
+                {i === 0 && view.gold > 0 && <span className="ct-coin ct-coin--gold" key={view.gold} role="img" aria-label={`${fa(view.gold)} ${tx(terms.gold)}`}><b className="ct-coin__n bg-pop">{fa(view.gold)}</b></span>}
+                {i === (view.gold > 0 ? 1 : 0) && view.silver > 0 && <span className="ct-coin ct-coin--silver" key={view.silver} role="img" aria-label={`${fa(view.silver)} ${tx(terms.silver)}`}><b className="ct-coin__n bg-pop">{fa(view.silver)}</b></span>}
               </button>
             ))}
           </section>
-          <section className="ct__market" aria-label={tx(terms.merchants)}>
+          <section className="ct__market" data-fit-board="" aria-label={tx(terms.merchants)}>
+            <span className="ct-deckcard" aria-label={`${tx(terms.merchant)}: ${fa(view.mdeckCount)} در دسته`}><b>{fa(view.mdeckCount)}</b><small><T t={terms.merchant} /></small></span>
             {view.market.map((x, i) => (
               <button key={x.card} type="button" data-flip={`m${x.card}`} data-flip-exit={`seat-${view.current}`} className={['ct-slot', acquire.has(i) ? 'ct-slot--can' : ''].join(' ')} disabled={!acquire.has(i) || busy}
                 onClick={() => myCubes && onAction({ type: 'acquire', slot: i, pay: cheapest(myCubes, i) })} aria-label={`${tx(terms.hire)} ${tx(terms.merchant)} ${fa(i + 1)}${i > 0 ? `، ${fa(i)} ${tx(terms.spice)}` : '، رایگان'}`}>
@@ -203,7 +209,16 @@ export default function CenturyRenderer({ view: served, legalActions, mySeat, se
               </button>
             ))}
           </section>
-        </>
+          </div>
+          <aside className="ct__bank" aria-label="ادویه‌ها و سکه‌ها">
+            <h3>ادویه‌ها و سکه‌ها</h3>
+            <ul>
+              {SPICES.map((x) => <li key={x}><img src={ART[x]} alt="" draggable={false} /><span>{tx(SPICE_T[x])}</span></li>)}
+              <li><span className="ct-coin ct-coin--gold" aria-hidden="true" /><span>×{fa(view.gold)} <T t={terms.gold} /></span></li>
+              <li><span className="ct-coin ct-coin--silver" aria-hidden="true" /><span>×{fa(view.silver)} <T t={terms.silver} /></span></li>
+            </ul>
+          </aside>
+        </div>
       )}
 
       <ul className="ct__players" aria-label={tx(terms.caravans)}>
@@ -238,7 +253,9 @@ export default function CenturyRenderer({ view: served, legalActions, mySeat, se
               <button key={id} type="button" data-flip={`m${id}`} data-flip-from={`seat-${me}`} className={['ct-slot', plays.has(id) ? 'ct-slot--can' : '', pick === id ? 'ct-slot--on' : '', hint?.type === 'play' && hint.card === id ? 'ct-hint' : ''].join(' ')}
                 disabled={!plays.has(id) || busy} onClick={() => tapHand(id)} aria-pressed={pick === id}><MerchantCard id={id} /></button>
             ))}
+            {view.played[me]!.map((id) => <span key={id} data-flip={`m${id}`} className="ct-slot ct-slot--played"><MerchantCard id={id} /></span>)}
           </div>
+          {view.played[me]!.length > 0 && <p className="ct__hint">{fa(view.played[me]!.length)} کارت کم‌رنگ بازی شده‌اند؛ «<T t={terms.rest} />» آن‌ها را برمی‌گرداند</p>}
           {pickM?.kind === 'trade' && (
             <div className="ct__tool">
               <span>چند بار؟</span>
@@ -259,11 +276,16 @@ export default function CenturyRenderer({ view: served, legalActions, mySeat, se
               <Button size="sm" disabled={!ups.length || busy} onClick={() => onAction({ type: 'play', card: pick!, upgrades: ups })}><T t={terms.upgrade} /></Button>
             </div>
           )}
+          {view.won[me]!.length > 0 && (
+            <div className="ct__won" role="group" aria-label="سفارش‌های تکمیل‌شده">
+              <small>سفارش‌های تکمیل‌شده:</small>
+              {view.won[me]!.map((id) => <span key={id} className="ct-slot ct-slot--won"><OrderCard id={id} /></span>)}
+            </div>
+          )}
           <div className="ct__actions">
             {canRest && <DockSlot><Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'rest' ? 'ct-hint' : ''} onClick={() => onAction({ type: 'rest' })}><T t={terms.rest} /> ({fa(view.played[me]!.length)} <T t={terms.card} /> برمی‌گردد)</Button></DockSlot>}
             {disc && myCubes && <Button size="sm" disabled={busy} onClick={() => onAction({ type: 'discard', cubes: cheapest(myCubes, disc.count) })}><T t={terms.discardV} /> {fa(disc.count)} <T t={terms.spiceEz} /> ارزان</Button>}
           </div>
-          {view.played[me]!.length > 0 && <div className="ct__played"><small><T t={terms.played} />:</small>{view.played[me]!.map((id) => <span key={id} data-flip={`m${id}`}><MerchantCard id={id} /></span>)}</div>}
         </section>
       )}
     </div>

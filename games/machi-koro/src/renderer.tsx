@@ -2,8 +2,8 @@
 // numbers, colour and price; each player's street lists their cards, coins and the four landmarks (lit when built).
 // Building pictures are the printed Machi Koro card art (from github.com/Color-Kat/machicoro, see DECISIONS.md).
 import './renderer.css';
-import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, T, tx, type Term, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { BarSlot, Button, HoverLayer, RailSlot, T, tx, type Term, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
 import { terms } from './terms.ts';
 import { CARD_DEFS, DEF, LANDMARKS, type CardKey, type Landmark, type MachiView } from './rules.ts';
 
@@ -53,6 +53,23 @@ const effectOf = (k: CardKey): string => ({
   cheese: `+۳ هر ${tx(terms.ranch)}`, furniture: `+۳ هر ${tx(terms.forest)}/${tx(terms.mine)}`, mine: '+۵', restaurant: `۲ از ${tx(terms.roller)}`, orchard: '+۳', market: `+۲ هر ${tx(terms.wheat)}/${tx(terms.orchardSh)}`
 } as Record<CardKey, string>)[k];
 
+/** P5: hover/focus on the parent shows the card at 300 px in the shared HoverLayer (portal, --z-pop); the parent is the trigger. */
+function Peek({ src, label }: { src: string; label: string }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `mk-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="mk-peek"><img src={src} alt="" /><p>{label}</p></HoverLayer></>;
+}
+
 const Die = ({ v, i, tumble }: { v: number; i: number; tumble?: boolean }) => {
   useTermsLang();
   const pips: Record<number, [number, number][]> = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
@@ -60,7 +77,7 @@ const Die = ({ v, i, tumble }: { v: number; i: number; tumble?: boolean }) => {
   return <svg viewBox="-12 -12 24 24" className={`mk-die ${tumble ? 'bg-tumble' : 'bg-roll'}`} style={{ ['--i' as string]: i }} aria-label={tumble ? tx(terms.rolling) : `${tx(terms.die)} ${fa(v)}`}><rect x="-11" y="-11" width="22" height="22" rx="4" />{pips[v]!.map(([x, y], i) => <circle key={i} cx={x * 6} cy={y * 6} r="2.2" />)}</svg>;
 };
 
-export function TownCard({ k, count, flip }: { k: CardKey; count?: number; flip?: { id: string; from?: string; exit?: string } }) {
+export function TownCard({ k, count, flip, peek = true }: { k: CardKey; count?: number; peek?: boolean; flip?: { id: string; from?: string; exit?: string } }) {
   useTermsLang();
   const d = DEF[k];
   const pop = usePop(count);
@@ -68,6 +85,7 @@ export function TownCard({ k, count, flip }: { k: CardKey; count?: number; flip?
     <span className={`mk-card mk-col--${d.color}`} title={cardName(k)} {...(flip ? { 'data-flip': flip.id, ...(flip.from ? { 'data-flip-from': flip.from } : {}), ...(flip.exit ? { 'data-flip-exit': flip.exit } : {}) } : {})}>
       <img className="mk-card__art" src={ART[k]} alt={`${cardName(k)}، ${tx(terms.number)} ${d.rolls.map(fa).join(' یا ')}، ${effectOf(k)}`} draggable={false} />
       {count !== undefined && <i className={`mk-card__count ${pop}`} key={count}>×{fa(count)}</i>}
+      {peek && <Peek src={ART[k]} label={cardName(k)} />}
     </span>
   );
 }
@@ -150,7 +168,7 @@ export default function MachiRenderer({ view: served, legalActions, mySeat, seat
   const city = (s: number) => (
           <li key={s} className={['mk-pl', view.current === s && !view.outcome ? 'mk-pl--turn' : '', s === me ? 'mk-pl--me' : '', view.outcome?.placements[0]?.seat === s ? 'mk-pl--win' : ''].join(' ')}>
             <div className="mk-pl__head"><bdi className="mk-pl__name">{s === me ? `${tx(terms.city)} شما` : who(s)}</bdi><Coins n={view.coins[s]!} /></div>
-            <div className="mk-pl__lms">{LANDMARKS.map((l) => <span key={`${l.key}-${view.landmarks[s]![l.key]}`} className={`mk-lm ${view.landmarks[s]![l.key] ? `mk-lm--on${view.seq !== seq0.current ? ' bg-land' : ''}` : ''}`} title={landmarkName(l.key)}><img src={LM_ART[l.key][view.landmarks[s]![l.key] ? 1 : 0]} alt={`${landmarkName(l.key)}${view.landmarks[s]![l.key] ? `، ${tx(terms.built)}` : ''}`} draggable={false} /></span>)}</div>
+            <div className="mk-pl__lms">{LANDMARKS.map((l) => <span key={`${l.key}-${view.landmarks[s]![l.key]}`} className={`mk-lm ${view.landmarks[s]![l.key] ? `mk-lm--on${view.seq !== seq0.current ? ' bg-land' : ''}` : ''}`} title={landmarkName(l.key)}><Peek src={LM_ART[l.key][view.landmarks[s]![l.key] ? 1 : 0]} label={landmarkName(l.key)} /><img src={LM_ART[l.key][view.landmarks[s]![l.key] ? 1 : 0]} alt={`${landmarkName(l.key)}${view.landmarks[s]![l.key] ? `، ${tx(terms.built)}` : ''}`} draggable={false} /></span>)}</div>
             <div className="mk-pl__cards">{CARD_DEFS.filter((d) => view.cards[s]![d.key]).map((d) => <TownCard key={d.key} k={d.key} count={view.cards[s]![d.key]} flip={flipOf(s, d.key)} />)}</div>
           </li>
   );
@@ -160,7 +178,7 @@ export default function MachiRenderer({ view: served, legalActions, mySeat, seat
   return (
     <div className={framed ? 'mk mk--framed' : 'mk'} data-seq={view.seq} data-phase={view.phase} ref={root}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p><T t={terms.rollDice} />، <T t={terms.income} /> <T t={terms.cards} /> پرداخت می‌شود، بعد یک <T t={terms.card} /> یا <T t={terms.landmark} /> <T t={terms.buildV} />. اولین نفری که هر چهار <T t={terms.landmarkSh} /> را <T t={terms.buildV2} /> می‌برد.</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && <BarSlot><div className="mk-bar"><span className="mk-bar__text" data-clip-ok title={status.text}>{status.text}</span></div></BarSlot>}
 
       <section className="mk__dice" aria-label={tx(terms.dice)}>
         {rolling
@@ -191,14 +209,14 @@ export default function MachiRenderer({ view: served, legalActions, mySeat, seat
 
       <div className="mk__top">
       {!view.outcome && (
-        <section className="mk__supply" aria-label={tx(terms.supply)}>
+        <section data-fit-board="" className="mk__supply" aria-label={tx(terms.supply)}>
           {CARD_DEFS.map((d) => (
             <button key={d.key} type="button" data-flip-anchor={`buy-${d.key}`} className={['mk-buy', hint?.card === d.key ? 'mk-hint' : ''].join(' ')} disabled={!builds.has(d.key) || busy}
               onClick={() => onAction({ type: 'build', card: d.key })} aria-label={`${tx(terms.buildN)} ${cardName(d.key)} به ${tx(terms.cost)} ${fa(d.cost)}، ${fa(view.supply[d.key])} ${tx(terms.left)}`}>
-              <TownCard k={d.key} />
+              <TownCard k={d.key} peek={false} />
+              <Peek src={ART[d.key]} label={cardName(d.key)} />
               {/* Reference: the pile count is a corner badge on the card (the cost is printed on the art). */}
               <i className="mk-buy__left" aria-hidden="true">{fa(view.supply[d.key])}</i>
-              {!framed && <span className="mk-buy__cost"><img src={coins} alt="" draggable={false} />{fa(d.cost)}</span>}
             </button>
           ))}
         </section>
@@ -215,7 +233,7 @@ export default function MachiRenderer({ view: served, legalActions, mySeat, seat
       )}
 
       <ul className="mk__players" aria-label={tx(terms.cities)}>
-        {(view.outcome ? view.outcome.placements.map((x) => x.seat) : side ? (me >= 0 ? [me] : []) : [...others, ...(me >= 0 ? [me] : [])]).map(city)}
+        {(view.outcome ? view.outcome.placements.map((x) => x.seat) : side ? (me >= 0 ? [me] : []) : [...(me >= 0 ? [me] : []), ...others]).map(city)}
       </ul>
     </div>
   );

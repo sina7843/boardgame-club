@@ -4,30 +4,25 @@ import type { GameRendererProps } from '@bg/ui';
 import { CrewTable, type CrewArt } from '@bg/game-the-crew/renderer';
 import type { CrewView } from '@bg/game-the-crew';
 import bd from './art/bd-deep.webp'; // cut from a generated sheet (see DECISIONS.md)
-import b1 from './art/crew-deep-sea-b1.png';
-import b6 from './art/crew-deep-sea-b6.png';
-import g5 from './art/crew-deep-sea-g5.png';
-import g9 from './art/crew-deep-sea-g9.png';
-import p2 from './art/crew-deep-sea-p2.png';
-import p8 from './art/crew-deep-sea-p8.png';
-import r2 from './art/crew-deep-sea-r2.png';
-import y3 from './art/crew-deep-sea-y3.png';
-import y4 from './art/crew-deep-sea-y4.png';
-import y7 from './art/crew-deep-sea-y7.png';
-import y9 from './art/crew-deep-sea-y9.png';
 import radio from './art/crew-deep-sea-radio-available.png';
 import radioUsed from './art/crew-deep-sea-radio-used.png';
-import noNines from './art/crew-deep-sea-task-14.png';
-import firstTrick from './art/crew-deep-sea-task-21.png';
-import lastTrick from './art/crew-deep-sea-task-24.png';
-import exactlyOne from './art/crew-deep-sea-task-28.png';
 import { taskLabel } from './rules.ts';
 
-const ART: CrewArt = {
-  cards: { b1, b6, g5, g9, p2, p8, r2, y3, y4, y7, y9 },
-  task: (t) => (t.cond === 'noNines' ? noNines : t.cond === 'firstTrick' ? firstTrick : t.cond === 'lastTrick' ? lastTrick : t.cond === 'tricksExact' && t.n === 1 ? exactlyOne : undefined),
-  radio, radioUsed
+// The full deep-sea deck (36 suit cards + 4 submarines r1–r4), the radio tokens and the task cards, picked up by name.
+const FILES = import.meta.glob<string>('./art/crew-deep-sea-*.png', { eager: true, import: 'default' });
+const file = (n: string) => FILES[`./art/crew-deep-sea-${n}.png`];
+const cards = Object.fromEntries(['b', 'g', 'p', 'y'].flatMap((c) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`${c}${n}`, file(`${c}${n}`)] as const)).concat([1, 2, 3, 4].map((n) => [`r${n}`, file(`r${n}`)] as const)));
+/** Task card by condition and argument: task-card-<id>, task-noColor-<suit>, task-moreThan-<ab>, task-rocket-<id>, task-tricksExact-<n>, the rest by name. */
+const taskArt = (t: { cond?: string; arg?: string; n?: number }) => {
+  switch (t.cond) {
+    case 'card': return file(`task-card-${t.arg}`);
+    case 'noColor': case 'moreThan': case 'rocket': return file(`task-${t.cond}-${t.arg}`);
+    case 'tricksExact': return file(`task-tricksExact-${t.n}`);
+    default: return t.cond ? file(`task-${t.cond}`) : undefined;
+  }
 };
+
+const ART: CrewArt = { cards, task: taskArt, radio, radioUsed };
 
 export default function DeepSeaRenderer(props: GameRendererProps<CrewView>) {
   return <CrewTable {...props} label={taskLabel} theme="sea" backdrop={bd} art={ART} />;

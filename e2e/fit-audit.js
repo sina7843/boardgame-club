@@ -190,7 +190,7 @@ function bgvFitAuditInstall(W, opts = {}) {
       const kids = [...parent.children].filter((k) => inflow(k) && vis(k));
       if (kids.length < 1) continue;
       // a counter marked [data-badge] draws its number on or against its icon by design (CODE-CHANGES H3 #26)
-      const isBadge = !!parent.closest('[data-badge]');
+      const isBadge = !!parent.closest('[data-badge], [data-overlap-ok]'); // [data-overlap-ok]: a drawn pile (cascade) overlaps by design
       const pr = parent.getBoundingClientRect(); const pcs = getComputedStyle(parent);
       for (let i = 0; i < kids.length; i++) {
         const a = kids[i].getBoundingClientRect();

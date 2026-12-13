@@ -1143,7 +1143,7 @@ export default function GaiaProjectRenderer({ view: served, legalActions, mySeat
       <div className="gp-bottom" ref={setBottomEl}>
         {phone && <div className="gp-zoomdock" ref={dock} role="dialog" aria-label="بزرگ‌نمایی"><div className="gp-zoomdock__body" style={{ display: 'contents' }} />
           <button type="button" className="bgv-btn bgv-btn--icon bgv-btn--sm" aria-label="بستن" onClick={() => dock.current?.firstElementChild?.replaceChildren()}>✕</button></div>}
-        {mySeat !== null && (phone ? bar : <BarSlot><div className="gp gp-barwrap" lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-theme={pageTheme}>{bar}</div></BarSlot>)}
+        {mySeat !== null && (phone ? bar : <BarSlot><div className="gp gp-barwrap" data-seq={served.seq} lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-theme={pageTheme}>{bar}</div></BarSlot>)}
       </div>
       {phone && <div className="gp-phonestatus"><span className="gp-shellclock" data-shell-clock />
         {view.phase === 'actions' && <FeltPlate label={t('round')} value={`${fa(view.round)} ${t('of6')}`} />}</div>}

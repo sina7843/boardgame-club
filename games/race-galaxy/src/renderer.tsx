@@ -2,8 +2,8 @@
 // what runs this round, empire rows of planet cards (glowing dots for goods) and developments, and your hand where
 // you pick a card to place and then the cards that pay for it.
 import './renderer.css';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, DockSlot, RailSlot, TurnIndicator, T, tx, type Term, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps } from '@bg/ui';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { BarSlot, Button, DockSlot, HoverLayer, RailSlot, T, tx, type Term, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps } from '@bg/ui';
 import ph0 from './art/rg-ph0.png';
 import faceAsteroid from './art/rg-c42.png';
 import ph1 from './art/rg-ph1.png';
@@ -35,11 +35,28 @@ const powerName = (k: string): string => ({ devCost: `${tx(terms.develop)} −۱
 // every other engine card is invented (RULES S3/E2) and stays a labelled text card.
 const PRINTED: Record<string, string> = { 'کمربند سیارکی': faceAsteroid };
 
-export function GalaxyCard({ id, good, size = 'md' }: { id: number; good?: boolean; size?: 'sm' | 'md' }) {
+/** P5: hover/focus on the card (or the button holding it) shows it at 300 px in the shared HoverLayer (portal, --z-pop). */
+function Peek({ id, good }: { id: number; good?: boolean }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `rg-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="rg-peek"><GalaxyCard id={id} good={good} peek={false} /></HoverLayer></>;
+}
+
+export function GalaxyCard({ id, good, size = 'md', peek = true }: { id: number; good?: boolean; size?: 'sm' | 'md'; peek?: boolean }) {
   useTermsLang();
   const c = CARDS[id]!;
   const face = PRINTED[c.name];
-  if (face) return <span className={`rg-card rg-card--${size} rg-card--face`} aria-label={`${c.name}، ${tx(terms.cost)} ${fa(c.cost)}، ${fa(c.vp)} ${tx(terms.vp)}${good ? `، دارای ${tx(terms.goods)}` : ''}`}><img src={face} alt="" draggable={false} />{good && c.good && <img className="rg-good bg-land" src={GOOD_ART[c.good]} alt="" />}</span>;
+  if (face) return <span className={`rg-card rg-card--${size} rg-card--face`} aria-label={`${c.name}، ${tx(terms.cost)} ${fa(c.cost)}، ${fa(c.vp)} ${tx(terms.vp)}${good ? `، دارای ${tx(terms.goods)}` : ''}`}><img src={face} alt="" draggable={false} />{good && c.good && <img className="rg-good bg-land" src={GOOD_ART[c.good]} alt="" />}{peek && <Peek id={id} good={good} />}</span>;
   const tag = c.type === 'dev' ? (c.power ? `${powerName(c.power)}${c.mil ? ` +${fa(c.mil)}` : ''}` : tx(terms.development)) : c.kind === 'mil' ? `${tx(terms.military)} ${fa(c.cost)}` : c.kind === 'wind' ? tx(terms.windfall) : tx(terms.production);
   return (
     <span className={`rg-card rg-card--${size} ${c.type === 'dev' ? 'rg-dev' : `rg-w--${c.good} rg-k--${c.kind}`}`} aria-label={`${c.name}، ${tag}، ${tx(terms.cost)} ${fa(c.cost)}، ${fa(c.vp)} ${tx(terms.vp)}${good ? `، دارای ${tx(terms.goods)}` : ''}`}>
@@ -49,6 +66,7 @@ export function GalaxyCard({ id, good, size = 'md' }: { id: number; good?: boole
       {size === 'md' && <small className="rg-card__tag">{tag}</small>}
       <b className="rg-card__cost">{fa(c.cost)}</b>
       <b className="rg-card__vp">{fa(c.vp)}★</b>
+      {peek && <Peek id={id} good={good} />}
     </span>
   );
 }
@@ -107,10 +125,18 @@ export default function RaceGalaxyRenderer({ view: served, legalActions, mySeat,
   const framed = useInFrame() !== null; // the shell draws the seat strip, scores and whose turn
   const chosenNow = view.stage !== 'select' ? new Set(view.chosen.flat()) : new Set<Phase>();
 
+  const placeBtns = <>
+    {sel !== null && <Button size="sm" disabled={busy || pay.length !== price} className={hint?.type === 'place' && (hint.card ?? -1) >= 0 ? 'rg-hint' : ''} onClick={() => onAction({ type: 'place', card: sel, pay })}><T t={terms.placeGer} /> {CARDS[sel]!.name} ({fa(pay.length)}/{fa(price)})</Button>}
+    <Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'place', card: -1, pay: [] })}><T t={terms.skip} /></Button>
+  </>;
+
   return (
     <div className={framed ? 'rg rg--framed' : 'rg'} ref={root} data-seq={view.seq} data-stage={view.stage}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p>{`هر نفر پنهانی یک ${tx(terms.phase)} انتخاب می‌کند؛ ${tx(terms.phasePlEz)} انتخاب‌شده برای همه اجرا می‌شود و ${tx(terms.chooser)} ${tx(terms.vp)} ویژه می‌گیرد. ${tx(terms.hand)} بیش از ۱۰ ${tx(terms.card)} در پایان ${tx(terms.round)} کم می‌شود.`}</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && (status || (placing && !view.outcome)) && <BarSlot><div className="rg-barwrap">
+        {status && <span className="rg-barwrap__text" data-clip-ok title={status.text}>{status.text}</span>}
+        {placing && !view.outcome && placeBtns}
+      </div></BarSlot>}
       <p className={framed ? 'visually-hidden' : 'rg-info'} data-flip-anchor="deck"><T t={terms.round} /> {fa(view.round)}<span className="bgv-sep" /><T t={terms.vpBank} /> <Num v={view.pool}>{fa(view.pool)}</Num><span className="bgv-sep" /><T t={terms.deck} /> <Num v={view.deckCount}>{fa(view.deckCount)}</Num></p>
 
       <section className="rg-phases" aria-label={tx(terms.phasePl)}>
@@ -132,18 +158,6 @@ export default function RaceGalaxyRenderer({ view: served, legalActions, mySeat,
       </section>
       {/* Reference §1: the pile and VP-pool chips under the phase cards. */}
       {framed && <p className="rg-chips"><span className="rg-chip"><T t={terms.deck} />: <Num v={view.deckCount}>{fa(view.deckCount)}</Num></span><span className="rg-chip"><T t={terms.discard} />: <Num v={view.discardCount}>{fa(view.discardCount)}</Num></span><span className="rg-chip"><T t={terms.vpPool} />: <Num v={view.pool}>{fa(view.pool)}</Num></span></p>}
-
-      <ul className="rg-empires" aria-label={tx(terms.empires)}>
-        {view.empires.map((e, k) => (
-          <li key={k} data-flip-anchor={`seat-${k}`} className={['rg-empire', k === me ? 'is-me' : '', (view.stage === 'select' ? !e.chose : !e.done) && !view.outcome ? 'is-waiting' : ''].join(' ')}>
-            <div className="rg-empire__head">
-              <bdi>{who(k)}</bdi><Num className="rg-vp" v={e.vp}>{fa(e.vp)}★</Num>
-              <small>{fa(e.tableau.length)}/۱۲ <T t={terms.card} /><span className="bgv-sep" /><T t={terms.military} /> {fa(e.military)}<span className="bgv-sep" />{fa(e.chips)} <T t={terms.chip} /><span className="bgv-sep" /><T t={terms.hand} /> {fa(e.hand)}</small>
-            </div>
-            <div className="rg-row">{e.tableau.map((id) => <span key={id} className="rg-fly" data-flip={`g${id}`} data-flip-from={`seat-${k}`}><GalaxyCard id={id} size="sm" good={e.goods.includes(id)} /></span>)}</div>
-          </li>
-        ))}
-      </ul>
 
       {keeps.length > 0 && view.drawn && (
         <section className="rg-drawn" aria-label={tx(terms.drawnCards)}>
@@ -171,14 +185,21 @@ export default function RaceGalaxyRenderer({ view: served, legalActions, mySeat,
             })}
             {!hand.length && <small><T t={terms.handYour} /> خالی است</small>}
           </div>
-          {placing && (
-            <div className="rg-bar">
-              {sel !== null && <DockSlot><Button size="sm" disabled={busy || pay.length !== price} className={hint?.type === 'place' && (hint.card ?? -1) >= 0 ? 'rg-hint' : ''} onClick={() => onAction({ type: 'place', card: sel, pay })}><T t={terms.placeGer} /> {CARDS[sel]!.name} ({fa(pay.length)}/{fa(price)})</Button></DockSlot>}
-              <DockSlot><Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'place', card: -1, pay: [] })}><T t={terms.skip} /></Button></DockSlot>
-            </div>
-          )}
+          {placing && framed && <div className="rg-bar"><DockSlot>{placeBtns}</DockSlot></div>}
         </section>
       )}
+
+      <ul className="rg-empires" aria-label={tx(terms.empires)}>
+        {[...view.empires.keys()].sort((a, b) => (b === me ? 1 : 0) - (a === me ? 1 : 0)).map((k) => { const e = view.empires[k]!; return (
+          <li key={k} data-flip-anchor={`seat-${k}`} data-fit-board={k === me ? '' : undefined} className={['rg-empire', k === me ? 'is-me' : '', (view.stage === 'select' ? !e.chose : !e.done) && !view.outcome ? 'is-waiting' : ''].join(' ')}>
+            <div className="rg-empire__head">
+              <bdi>{who(k)}</bdi><Num className="rg-vp" v={e.vp}>{fa(e.vp)}★</Num>
+              <small>{fa(e.tableau.length)}/۱۲ <T t={terms.card} /><span className="bgv-sep" /><T t={terms.military} /> {fa(e.military)}<span className="bgv-sep" />{fa(e.chips)} <T t={terms.chip} /><span className="bgv-sep" /><T t={terms.hand} /> {fa(e.hand)}</small>
+            </div>
+            <div className="rg-row">{e.tableau.map((id) => <span key={id} className="rg-fly" data-flip={`g${id}`} data-flip-from={`seat-${k}`}><GalaxyCard id={id} size="sm" good={e.goods.includes(id)} /></span>)}</div>
+          </li>
+        ); })}
+      </ul>
     </div>
   );
 }

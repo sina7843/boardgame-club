@@ -3,8 +3,9 @@
 // "discard"; then draw from the deck or a pile.
 import './renderer.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Button, DockSlot, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps } from '@bg/ui';
+import { Button, DockSlot, RailSlot, T, tx, useFlip, useInBar, useInFrame, useTermsLang, type GameRendererProps } from '@bg/ui';
 import cardsArt from './art/cards.webp';
+import { Preview } from './preview.tsx';
 import { terms } from './terms.ts';
 
 const GC = import.meta.glob<string>('./art/gc/lost-cities-*.png', { eager: true, import: 'default' });
@@ -20,7 +21,7 @@ const art = (col: number, row: number) => ({ backgroundImage: `url(${cardsArt})`
 
 function Glyph({ c }: { c: Color }) { return <image href={SYM[c]} x="-16" y="-16" width="32" height="32" />; }
 
-export function Card({ id, size = 'md', back, flip, flipFrom, exit }: { id?: CardId; size?: 'sm' | 'md'; back?: boolean; flip?: string; flipFrom?: string; exit?: string }) {
+export function Card({ id, size = 'md', back, flip, flipFrom, exit, peek }: { id?: CardId; size?: 'sm' | 'md'; back?: boolean; flip?: string; flipFrom?: string; exit?: string; peek?: boolean }) {
   useTermsLang();
   if (back || !id) return <span className={`lc-card lc-card--${size} lc-card--back`} aria-hidden="true"><i className="lc-card__art" style={gc('back') ? { backgroundImage: `url(${gc('back')})`, backgroundSize: '100% 100%' } : art(0, 5)} /></span>;
   const c = color(id);
@@ -32,6 +33,7 @@ export function Card({ id, size = 'md', back, flip, flipFrom, exit }: { id?: Car
       <span className="lc-card__v">{v ? fa(v) : '×'}</span>
       {v ? <svg viewBox="-20 -20 40 40" aria-hidden="true" className="lc-card__g"><Glyph c={c} /></svg> : null}
       {size === 'md' && <span className="lc-card__n">{v ? COLOR_FA[c] : tx(terms.wager)}</span>}
+      {peek && <Preview closest=".lc-pick, .lc-pile" className="lc-zoom"><Card id={id} /></Preview>}
     </span>
   );
 }
@@ -61,6 +63,8 @@ export default function LostCitiesRenderer({ view: real, legalActions: realLegal
         : { tone: 'wait' as const, text: `نوبت ${view.current === null ? '' : who(view.current)}` };
   const last = view.last;
   const framed = useInFrame() !== null; // the shell draws seats, scores, whose-turn and the events log
+  const inBar = useInBar();
+  const railOn = framed || inBar; // the rail hosts the hint in the frame and in the BGA table
   // Motion ids: a card keeps one id in every zone. The three identical wagers per colour get a copy number
   // (hand: by position; expedition: counted from the top so a played wager keeps the id of the hand copy it came from).
   const expId = (own: boolean, id: CardId, j: number) => (value(id) ? `c-${id}` : `${own ? 'c' : 'o'}-${id}.${2 - j}`);
@@ -70,8 +74,7 @@ export default function LostCitiesRenderer({ view: real, legalActions: realLegal
 
   return (
     <div className="lc" ref={root} data-seq={view.seq} data-phase={view.phase}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {framed && (
+      {railOn && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
           <p><T t={terms.cardsEz} /> هر <T t={terms.expedition} /> باید از <T t={terms.card} /> قبلی بزرگ‌تر باشند و «<T t={terms.wager} />» فقط پیش از اولین عدد می‌آید. هر <T t={terms.expeditionEz} /> شروع‌شده ۲۰ امتیاز خرج دارد؛ هشت <T t={terms.card} /> در یک <T t={terms.expedition} /> ۲۰ امتیاز <T t={terms.bonus} /> دارد.</p>
@@ -90,18 +93,18 @@ export default function LostCitiesRenderer({ view: real, legalActions: realLegal
             <div key={c} className={`lc-col lc-c--${c}`}>
               <div className="lc-col__exp lc-col__exp--opp" aria-label={`${tx(terms.expedition)} ${COLOR_FA[c]} ${who(opp)}`}>
                 {view.exp[opp]![c].length > 0 && <span className="lc-col__pts">{fa(expScore(view.exp[opp]![c]))}</span>}
-                {view.exp[opp]![c].map((id, i) => <Card key={i} id={id} size="sm" flip={expId(false, id, i)} flipFrom="seat-opp" />)}
+                {view.exp[opp]![c].map((id, i) => <Card key={i} id={id} size="sm" peek flip={expId(false, id, i)} flipFrom="seat-opp" />)}
               </div>
-              <button type="button" data-flip-anchor={`pile-${c}`} className={['lc-pile', canDraw ? 'lc-pile--can' : '', placing && sel && color(sel) === c ? 'lc-pile--target' : '', hint?.type === 'draw' && hint.from === c ? 'lc-hint' : ''].join(' ')}
+              <button type="button" data-flip-anchor={`pile-${c}`} data-fit-board="" className={['lc-pile', canDraw ? 'lc-pile--can' : '', placing && sel && color(sel) === c ? 'lc-pile--target' : '', hint?.type === 'draw' && hint.from === c ? 'lc-hint' : ''].join(' ')}
                 disabled={!(canDraw || (placing && sel && color(sel) === c)) || busy}
                 onClick={() => (canDraw ? onAction({ type: 'draw', from: c }) : sel && onAction({ type: 'discard', card: sel }))}
                 aria-label={canDraw ? `${tx(terms.drawN)} از ${tx(terms.pileEz)} ${COLOR_FA[c]}` : `${tx(terms.discardPileEz)} ${COLOR_FA[c]}`}>
                 {!top && <svg viewBox="-20 -20 40 40" className="lc-pile__g" aria-hidden="true"><Glyph c={c} /></svg>}
-                {top ? <Card id={top} key={top + view.discard[c].length} flip={value(top) ? `c-${top}` : `c-${top}.p${view.discard[c].length}`} flipFrom={lastSeat} exit="seat-opp" /> : <span className="lc-pile__name">{COLOR_FA[c]}</span>}
+                {top ? <Card id={top} key={top + view.discard[c].length} peek flip={value(top) ? `c-${top}` : `c-${top}.p${view.discard[c].length}`} flipFrom={lastSeat} exit="seat-opp" /> : <span className="lc-pile__name">{COLOR_FA[c]}</span>}
                 {view.discard[c].length > 1 && <span className="lc-pile__n bg-pop" key={view.discard[c].length}>{fa(view.discard[c].length)}</span>}
               </button>
               <div className="lc-col__exp lc-col__exp--me" aria-label={`${tx(terms.expedition)} ${COLOR_FA[c]} شما`}>
-                {myExp[c].map((id, i) => <Card key={i} id={id} size="sm" flip={expId(true, id, i)} flipFrom="hand-me" />)}
+                {myExp[c].map((id, i) => <Card key={i} id={id} size="sm" peek flip={expId(true, id, i)} flipFrom="hand-me" />)}
                 {myExp[c].length > 0 && <span className="lc-col__pts">{fa(expScore(myExp[c]))}</span>}
               </div>
             </div>
@@ -115,7 +118,6 @@ export default function LostCitiesRenderer({ view: real, legalActions: realLegal
             disabled={!draws.has('deck') || busy} onClick={() => onAction({ type: 'draw', from: 'deck' })}>
             <Card back size="sm" /><span key={view.deckCount} className="bg-pop"><T t={terms.deck} />: {fa(view.deckCount)} <T t={terms.card} /></span>
           </button>
-          {!framed && last && <span className="lc__last" key={view.seq}><bdi>{who(last.seat)}</bdi> {last.kind === 'play' ? `روی ${tx(terms.expedition)} گذاشت` : last.kind === 'discard' ? tx(terms.discardP) : last.from === 'deck' ? `از ${tx(terms.deck)} برداشت` : `از ${tx(terms.pileEz)} ${COLOR_FA[last.from as Color]} برداشت`}{last.card && last.kind !== 'draw' ? `: ${COLOR_FA[color(last.card)]} ${value(last.card) ? fa(value(last.card)) : tx(terms.wager)}` : ''}</span>}
         </div>
       )}
 
@@ -130,7 +132,7 @@ export default function LostCitiesRenderer({ view: real, legalActions: realLegal
             {view.hand.map((id, i) => (
               <button key={`${id}-${i}`} type="button" aria-pressed={sel === id} disabled={!placing || busy}
                 className={['lc-pick', sel === id ? 'lc-pick--on' : '', hint?.card === id && sel !== id ? 'lc-hint' : '', placing && !canPlay(myExp, id) ? 'lc-pick--dead' : ''].join(' ')}
-                onClick={() => setSel(sel === id ? null : id)}><Card id={id} flip={handId(view.hand!, i)} flipFrom={fromPile === id ? `pile-${color(id)}` : 'deck'} /></button>
+                onClick={() => setSel(sel === id ? null : id)}><Card id={id} peek flip={handId(view.hand!, i)} flipFrom={fromPile === id ? `pile-${color(id)}` : 'deck'} /></button>
             ))}
           </div>
           {placing && sel && (() => {
