@@ -4,25 +4,13 @@
 import './renderer.css';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BarSlot, Button, HoverLayer, T, TurnIndicator, tx, useTermsLang, useFlip, type GameRendererProps } from '@bg/ui';
-import cB4 from './art/the-crew-b4.png';
-import cG1 from './art/the-crew-g1.png';
-import cG8 from './art/the-crew-g8.png';
-import cG9 from './art/the-crew-g9.png';
-import cP2 from './art/the-crew-p2.png';
-import cP3 from './art/the-crew-p3.png';
-import cP5 from './art/the-crew-p5.png';
-import cP7 from './art/the-crew-p7.png';
-import cP9 from './art/the-crew-p9.png';
-import cR2 from './art/the-crew-r2.png';
-import cY6 from './art/the-crew-y6.png';
-import tB7 from './art/the-crew-task-b7.png';
-import tG4 from './art/the-crew-task-g4.png';
-import tP5 from './art/the-crew-task-p5.png';
-import tY9 from './art/the-crew-task-y9.png';
-import order1 from './art/the-crew-order-1.png';
-import orderLast from './art/the-crew-order-last.png';
-import radioOn from './art/the-crew-radio-available.png';
-import commanderPng from './art/the-crew-commander.png';
+const FILES = import.meta.glob('./art/the-crew-*.png', { eager: true, import: 'default' }) as Record<string, string>;
+const f = (n: string) => FILES[`./art/the-crew-${n}.png`];
+// Delivered cards: 36 suit cards + rockets r1-r4, 36 task cards (win card X) and the order tokens.
+const CARD_ART = Object.fromEntries(Object.keys(FILES).map((p) => /the-crew-([bgpyr][1-9])\.png$/.exec(p)?.[1]).filter(Boolean).map((c) => [c!, f(c!)]));
+const TASK_ART = Object.fromEntries(Object.keys(FILES).map((p) => /the-crew-task-([bgpy][1-9])\.png$/.exec(p)?.[1]).filter(Boolean).map((c) => [c!, f(`task-${c}`)]));
+const ORDER_ART = Object.fromEntries(['1', '2', '3', '4', '5', 'last'].map((o) => [o, f(`order-${o}`)]));
+const radioOn = f('radio-available')!, radioUsed = f('radio-used')!, commanderPng = f('commander')!;
 import { terms } from './terms.ts';
 import { cardFa, rank, suit } from './trick.ts';
 
@@ -36,11 +24,11 @@ export interface CrewArt { cards: Record<string, string | undefined>; task?: (t:
 const ArtCtx = createContext<CrewArt>({ cards: {} });
 const ThemeCtx = createContext<'space' | 'sea'>('space');
 
-/** Planet Nine: only the cards and task cards listed in the handoff were delivered; the rest keep the sprite / text. */
+/** Planet Nine: every card, win-card task, order token and radio token is delivered. */
 export const NINE_ART: CrewArt = {
-  cards: { b4: cB4, g1: cG1, g8: cG8, g9: cG9, p2: cP2, p3: cP3, p5: cP5, p7: cP7, p9: cP9, r2: cR2, y6: cY6 },
-  task: (t) => (({ b7: tB7, g4: tG4, p5: tP5, y9: tY9 }) as Record<string, string>)[t.card ?? ''],
-  order: { '1': order1, last: orderLast }, radio: radioOn, commander: commanderPng
+  cards: CARD_ART,
+  task: (t) => (t.card ? TASK_ART[t.card] : undefined),
+  order: ORDER_ART, radio: radioOn, radioUsed, commander: commanderPng
 };
 
 const KIND_T = { top: terms.highest, bottom: terms.lowest, only: terms.only } as const;

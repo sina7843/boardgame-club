@@ -15,7 +15,9 @@ const sign = (n: number) => (n > 0 ? `+${fa(n)}` : `−${fa(-n)}`);
 const GC = import.meta.glob('./art/gc/point-salad-*.png', { eager: true, import: 'default' });
 const gc = (n: string) => GC[`./art/gc/point-salad-${n}.png`]!;
 const ART = Object.fromEntries(VEG.map((v) => [v, gc(`sym-${v}`)])) as Record<Veg, string>;
-const CARD_ART = Object.fromEntries(VEG.map((v) => [v, gc(v)])) as Record<Veg, string>;
+const RULE_ART = import.meta.glob('./art/point-salad-*.png', { eager: true, import: 'default' }) as Record<string, string>;
+// Vegetable faces (224x304) and rule faces are the delivered set in art/; the BGA discs stay in art/gc.
+const CARD_ART = Object.fromEntries(VEG.map((v) => [v, RULE_ART[`./art/point-salad-${v}.png`] ?? gc(v)])) as Record<Veg, string>;
 
 /** P5: hover/focus preview. The hidden anchor's parent is the trigger; the layer is the shared HoverLayer (portal, --z-pop). */
 function Peek({ children }: { children: ReactNode }) {
@@ -50,19 +52,13 @@ export function RuleText({ rule }: { rule: Rule }) {
   }
 }
 
-/** The delivered art has only six printed rule faces; a card gets its picture when the engine card is exactly one of them. */
-function ruleArt(veg: Veg, r: Rule): string | null {
-  const key = r.k === 'most' && r.veg === 'carrot' && veg === 'cabbage' ? 'cabbage-rule-03'
-    : r.k === 'parity' && r.veg === 'cabbage' && veg === 'carrot' ? 'carrot-rule-02'
-    : r.k === 'each' && veg === 'carrot' && r.terms.length === 2 && r.terms[0]![0] === 'cabbage' && r.terms[0]![1] === 3 && r.terms[1]![0] === 'tomato' && r.terms[1]![1] === -2 ? 'carrot-rule-08'
-    : r.k === 'fewest' && r.veg === 'pepper' && veg === 'lettuce' ? 'lettuce-rule-04'
-    : r.k === 'combo' && veg === 'lettuce' && r.pts === 5 && r.veg.length === 2 && [...r.veg].sort().join() === 'carrot,tomato' ? 'lettuce-rule-14'
-    : r.k === 'most' && r.veg === 'tomato' && veg === 'onion' ? 'onion-rule-03' : null;
-  return key ? (gc(key) as string | undefined) ?? null : null;
+/** Every engine card (0-107) has a printed face, `point-salad-rule-NNN.png`, by id. */
+function ruleArt(id: number): string | null {
+  return RULE_ART[`./art/point-salad-rule-${String(id).padStart(3, '0')}.png`] ?? null;
 }
 
 export function RuleCard({ id, pts, from, exit, cap, peek = true }: { id: number; pts?: number; from?: string; exit?: string; cap?: boolean; peek?: boolean }) {
-  const art = ruleArt(CARDS[id]!.veg, CARDS[id]!.rule);
+  const art = ruleArt(id);
   return <span className={art ? 'ps-rule ps-rule--art' : 'ps-rule'} data-flip={from ? `c-${id}` : undefined} data-flip-from={from} data-flip-exit={exit}>
     {art ? <><img className="ps-vegcard" src={art} alt="" draggable={false} /><span className={cap ? 'ps-rule__cap' : 'visually-hidden'}><RuleText rule={CARDS[id]!.rule} /></span></> : <RuleText rule={CARDS[id]!.rule} />}
     {pts !== undefined && <b className="ps-rule__pts">{fa(pts)}</b>}
@@ -71,7 +67,7 @@ export function RuleCard({ id, pts, from, exit, cap, peek = true }: { id: number
 }
 /** The preview of a point card: the face at the layer's own width (300 px), without flip hooks. */
 function PeekRule({ id }: { id: number }) {
-  const art = ruleArt(CARDS[id]!.veg, CARDS[id]!.rule);
+  const art = ruleArt(id);
   return art ? <img className="ps-vegcard" src={art} alt="" /> : <span className="ps-rule"><RuleText rule={CARDS[id]!.rule} /></span>;
 }
 

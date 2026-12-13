@@ -9,14 +9,20 @@ import nums2 from './art/backgammon-numbers-13to24.png';
 import possibleArt from './art/backgammon-possible.png';
 import offWhite from './art/backgammon-off-white.png';
 import offRed from './art/backgammon-off-red.png';
-import cube1 from './art/backgammon-cube-1.png';
 import cube2 from './art/backgammon-cube-2.png';
+import cube4 from './art/backgammon-cube-4.png';
+import cube8 from './art/backgammon-cube-8.png';
+import cube16 from './art/backgammon-cube-16.png';
+import cube32 from './art/backgammon-cube-32.png';
+import cube64 from './art/backgammon-cube-64.png';
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, usePieceIds, usePop, useTermsLang, tx, T, type GameRendererProps, BarSlot } from '@bg/ui';
 import { terms } from './terms.ts';
 import { CHECKERS, nextSteps, pipCount, step as applyStep, target, type BgView, type From, type LogEntry, type Pos, type Step } from './rules.ts';
 
+// The doubling cube starts on 64 (value 1), as a physical one does.
+const CUBE_ART: Record<number, string> = { 1: cube64, 2: cube2, 4: cube4, 8: cube8, 16: cube16, 32: cube32, 64: cube64 };
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 // Geometry of the handoff board art: the PNG (806 x 700) is shown cropped by 40 px, leaving 726 x 536; a point is 5.785 % wide.
 const W = 726, H = 536, F = 12, TRAY = 30, PH = 235;
@@ -269,12 +275,12 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
 
           {view.rules.cube && (() => {
             const v = view.cube.value, y = view.cube.owner === null ? H / 2 : view.cube.owner === me ? H - F - R - 2 - 4 * 2 * R - 8 : F + R + 2 + 4 * 2 * R + 8;
-            const art = v === 1 ? cube1 : v === 2 ? cube2 : null;
+            const art = CUBE_ART[v] ?? null;
             return (
               <g className="bgm-cubeart" role="img" aria-label={`${tx(terms.cube)} ${fa(v)}${view.cube.owner === null ? '، وسط' : view.cube.owner === me ? '، دست شما' : '، دست حریف'}`}>
                 {art
                   ? <image href={art} x={BARX - 22} y={y - 22} width="44" height="44" filter="url(#bgm-shadow)" />
-                  /* art exists only for the faces 1 (64) and 2; higher faces keep a plain numbered square until the art ships. */
+                  /* fallback for a value without a face (none today) */
                   : <g><rect x={BARX - 22} y={y - 22} width="44" height="44" rx="6" className="bgm-cubeface" /><text x={BARX} y={y + 7} className="bgm-cubenum">{fa(v)}</text></g>}
               </g>
             );

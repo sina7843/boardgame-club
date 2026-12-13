@@ -274,7 +274,6 @@ function Ticket({ board, id, done, checked, onToggle, disabled, flip, from, exit
       <MiniMap map={board.id} a={t.a} b={t.b} />
       <span className="ttr-ticket__route">
         <span className="ttr-ticket__city">{board.cities[t.a]!.fa}</span>
-        <span className="ttr-ticket__rail" aria-hidden="true" />
         <span className="ttr-ticket__city">{board.cities[t.b]!.fa}</span>
       </span>
       <span className="ttr-ticket__pts" aria-hidden="true"><b>{fa(t.points)}</b><small><TermT t={terms.pts} /></small></span>

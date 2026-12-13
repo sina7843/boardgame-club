@@ -14,26 +14,6 @@ import board from './art/hanabi-fuse-1.png';
 import backArt from './art/hanabi-back.png';
 import { Preview } from './preview.tsx';
 import clue from './art/hanabi-clue.png';
-import d_b1 from './art/hanabi-b1.png';
-import d_b2 from './art/hanabi-b2.png';
-import d_b3 from './art/hanabi-b3.png';
-import d_g1 from './art/hanabi-g1.png';
-import d_g3 from './art/hanabi-g3.png';
-import d_g4 from './art/hanabi-g4.png';
-import d_g5 from './art/hanabi-g5.png';
-import d_r1 from './art/hanabi-r1.png';
-import d_r2 from './art/hanabi-r2.png';
-import d_r3 from './art/hanabi-r3.png';
-import d_r4 from './art/hanabi-r4.png';
-import d_r5 from './art/hanabi-r5.png';
-import d_w1 from './art/hanabi-w1.png';
-import d_w2 from './art/hanabi-w2.png';
-import d_w4 from './art/hanabi-w4.png';
-import d_w5 from './art/hanabi-w5.png';
-import d_y1 from './art/hanabi-y1.png';
-import d_y2 from './art/hanabi-y2.png';
-import d_y4 from './art/hanabi-y4.png';
-import d_y5 from './art/hanabi-y5.png';
 
 import cardsArt from './art/cards.webp';
 import { terms } from './terms.ts';
@@ -49,7 +29,7 @@ const ROW: Record<Color, number> = { r: 0, y: 1, g: 2, b: 3, w: 4 };
 const cardArt = (c: Color, n: number | null) => ({ backgroundImage: `url(${cardsArt})`, backgroundPosition: `${((n ?? 1) - 1) * 25}% ${(ROW[c] * 100) / 6}%` });
 
 // Design art (design/games/group-c/art/hanabi) where the handoff ships a face; the BGA sprite stays for the rest.
-const FACE: Record<string, string> = { b1: d_b1, b2: d_b2, b3: d_b3, g1: d_g1, g3: d_g3, g4: d_g4, g5: d_g5, r1: d_r1, r2: d_r2, r3: d_r3, r4: d_r4, r5: d_r5, w1: d_w1, w2: d_w2, w4: d_w4, w5: d_w5, y1: d_y1, y2: d_y2, y4: d_y4, y5: d_y5 };
+const FACE: Record<string, string> = Object.fromEntries(Object.entries(import.meta.glob<string>('./art/hanabi-[rygbw][1-5].png', { eager: true, import: 'default' })).map(([k, v]) => [/hanabi-(\w\d)\.png$/.exec(k)![1]!, v]));
 
 export function Firework({ c, n, size = 'md', peek }: { c: Color; n: number | null; size?: 'sm' | 'md'; peek?: boolean }) {
   return (

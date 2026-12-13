@@ -6,6 +6,8 @@ import { BarSlot, HoverLayer, T, TurnIndicator, tx, type Term, useTermsLang, use
 import tempura from './art/sushi-go-tempura.png';
 import sashimi from './art/sushi-go-sashimi.png';
 import dumpling from './art/sushi-go-dumpling.png';
+import maki1 from './art/sushi-go-maki1.png';
+import salmon from './art/sushi-go-salmonnigiri.png';
 import maki2 from './art/sushi-go-maki2.png';
 import maki3 from './art/sushi-go-maki3.png';
 import squid from './art/sushi-go-squidnigiri.png';
@@ -30,8 +32,8 @@ const NOTE: Record<Kind, Term> = {
 };
 const ORDER: Kind[] = ['wasabi', 'squid', 'salmon', 'egg', 'tempura', 'sashimi', 'dumpling', 'maki3', 'maki2', 'maki1', 'pudding', 'chopsticks'];
 
-// Delivered card art (design/games/group-c/art/sushi-go). maki1 and salmon nigiri were not delivered: placeholders.
-const ART: Partial<Record<Kind, string>> = { tempura, sashimi, dumpling, maki2, maki3, squid, egg, pudding, wasabi, chopsticks };
+// Delivered card art (design/games/group-c/art/sushi-go). all 12 kinds are delivered; the placeholder branch is a safety net.
+const ART: Partial<Record<Kind, string>> = { tempura, sashimi, dumpling, maki1, salmon, maki2, maki3, squid, egg, pudding, wasabi, chopsticks };
 
 /** P6: hover/focus preview at 300 px. Trigger = the button the plate sits in, else the plate; the layer is the shared HoverLayer. */
 function Peek({ k }: { k: Kind }) {
