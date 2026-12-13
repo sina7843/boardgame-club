@@ -47,6 +47,9 @@ async function turn(p: Page, n: number): Promise<boolean> {
   if (await click('کاشتن اینجا')) return true;
   // The status sits in the frame rail, outside .bn.
   if (await p.getByText('اول یک مزرعه را برداشت کنید').count()) { const h = game.locator('.bn-fields--mine .bn-link'); if (await h.count()) { await h.first().click(); return true; } }
+  // Nowhere to plant the pending beans: harvest one field (the hint text no longer sits in the status line).
+  const harvest = game.locator('.bn-fields--mine').getByRole('button', { name: /^برداشت/ });
+  if (!(await game.getByRole('button', { name: 'پایان معامله' }).count()) && await game.getByRole('group', { name: 'باید کاشته شود' }).count() && await harvest.count() && await harvest.first().isEnabled()) { await harvest.first().click(); return true; }
   if (await click('رو کردن دو کارت')) return true;
   if (n % 4 === 0 && await game.locator('.bn__faceup button.bn-pick').count()) {
     await game.locator('.bn__faceup button.bn-pick').first().click();
