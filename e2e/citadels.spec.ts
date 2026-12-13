@@ -92,7 +92,7 @@ test('undo window: the built district flies from the hand to the city at once, a
   const build = p.locator('.ct2__hand button.ct2-hint');
   const id = await build.locator('[data-flip]').getAttribute('data-flip');
   const inHand = p.locator(`.ct2__hand [data-flip="${id}"]`);
-  const inCity = p.locator(`.ct2-city--me [data-flip="${id}"]`);
+  const inCity = p.locator(`.ct2-city--me .ct2-city__row [data-flip="${id}"]`);
   await motionLog(p);
   await build.click();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();

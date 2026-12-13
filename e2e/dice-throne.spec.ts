@@ -35,7 +35,7 @@ async function turn(p: Page): Promise<boolean> {
   const defend = game.getByRole('button', { name: /^دفاع/ });
   if (await defend.count()) { await defend.click(); return true; }
   const roll = p.locator('.dt, .tbl-dock, .tbl-barslot').getByRole('button', { name: /^ریختن (تاس‌ها|دوباره)$/ });
-  const attack = game.locator('button.dt-ab--can:not([disabled])');
+  const attack = game.locator('button.dt-ab--can:not([disabled]):visible, button.dt-abl__b:not([disabled]):visible'); // phone: the ability list replaces the board
   if (await roll.count() && !(await attack.count() && (await game.locator('.dt-rolls').textContent())?.startsWith('۱'))) { await roll.click(); return true; }
   if (await attack.count()) { await attack.last().click(); return true; }
   const pass = p.locator('.dt, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'بدون حمله' });

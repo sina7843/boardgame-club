@@ -15,7 +15,7 @@ test('interactive tutorial: roll, keep and reroll, resolve, enter Tokyo, sweep, 
   for (const step of ['۱', '۲', '۳', '۴', '۵']) {
     await expect(p.getByText(new RegExp(`آموزش: مرحله ${step} از ۵`))).toBeVisible();
     if (step === '۲') for (const i of [0, 1, 2]) await p.locator('.kt button.kt-keep').nth(i).click(); // keep the claw and both 3s
-    if (step === '۴') { await p.getByRole('button', { name: /^کارت‌های تازه/ }).click(); continue; } // the sweep button has no hint
+    if (step === '۴') { await p.getByRole('button', { name: /^(کارت‌های تازه|عوض کردن)/ }).click(); continue; } // the sweep button has no hint
     if (step === '۵') await p.screenshot({ path: shot(info.project.name, 'tutorial-buy'), fullPage: true });
     await p.locator('.kt button.kt-hint:visible, .tbl-barslot button.kt-hint:visible').first().click();
   }
