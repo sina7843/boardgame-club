@@ -37,7 +37,7 @@ test('play «دوز» against a hard bot to the result', async ({ browser }, inf
   for (let n = 0; n < 12; n++) {
     if (await p.getByRole('heading', { name: RESULT }).count()) break;
     // My turn shows in the status line; otherwise the bot is thinking (it answers within ~2 s).
-    if (await p.locator('.tbl-stage--mine, .gf-stage--mine').count()) > 0 await p.getByRole('button', { name: /: خالی$/ }).first().click();
+    if ((await p.locator('.tbl-stage--mine, .gf-stage--mine').count()) > 0) await p.getByRole('button', { name: /: خالی$/ }).first().click();
     await p.waitForTimeout(1500);
   }
   await expect(p.getByRole('heading', { name: RESULT })).toBeVisible({ timeout: 15_000 });

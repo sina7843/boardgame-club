@@ -30,7 +30,7 @@ describe('blood rage renderer', () => {
     expect(out).toContain('data-act="keep"');
     expect(out).toContain('یک کارت نگه دارید');
     expect(out).toContain('class="bdr-map"');
-    expect(out).not.toContain('<svg');
+    expect(out).not.toMatch(/<svg(?! class="bgv-icon")/); // DS icons in shared buttons are fine; the board itself is art, not drawn svg
     expect(html(snap, null)).not.toContain('bdr-handzone');
     // play the game out with the first hint of every pending seat, rendering along the way
     let rendered = 0;
