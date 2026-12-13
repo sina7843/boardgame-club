@@ -79,3 +79,55 @@ button.fs-sell:hover, button.fs-sell:focus-visible { box-shadow: 0 0 0 3px #ffd9
 .fs-card--art.fs-card--md img { inline-size: 5rem; block-size: 7.75rem; }
 .fs-card--art.fs-card--sm img { inline-size: 3.3rem; block-size: 5.1rem; }
 @media (pointer: coarse) { .fs-bid__step, button.fs-sell { min-block-size: 44px; min-inline-size: 44px; } }
+
+/* v2 fit (design/fit for-sale F1-F6, BGA table): full-width bands, the offer row left with the deck block on its right, one
+   bid box per player (3 per row, 109 tall), cards 100x155, hover preview, stepper and pass in the merged top bar. */
+.fs { gap: 10px; padding: 10px; border-radius: var(--radius-md); background: var(--felt); }
+.fs__row, .fs__deck, .fs-pl, .fs__me { border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+.fs-pl__meta, .fs-pl__flag, .fs__deck, .fs__empty { color: var(--text-muted); }
+.fs-pl__flag--ok { color: var(--success); }
+.fs__deck b, .fs-bid__val { color: var(--heading); }
+.fs__mywon { color: var(--text); }
+.fs-bid__step { color: var(--text); background: var(--surface-sunken); }
+.fs-coins { background: var(--surface-sunken); color: var(--heading); }
+.fs-pl { min-block-size: 109px; box-sizing: border-box; align-content: flex-start; justify-content: flex-start; gap: 8px 12px; padding: 10px 12px; font-size: 14px; text-align: start; }
+.fs-pl--turn { box-shadow: var(--shadow-ring-strong); }
+.fs-pl--me { background: var(--surface); }
+.fs-pl__name { flex: 1 1 100%; font-size: 14px; font-weight: 900; color: var(--heading); }
+.fs-coins img { inline-size: 32px; block-size: 32px; }
+.fs-pl__bid { font-size: 16px; padding: 2px 10px; }
+.fs-pl__bidrow { display: inline-flex; align-items: center; gap: 8px; }
+.fs-bidcoin { position: relative; display: inline-grid; place-items: center; inline-size: 60px; block-size: 60px; }
+.fs-bidcoin img { grid-area: 1 / 1; inline-size: 60px; block-size: 60px; object-fit: contain; }
+.fs-bidcoin b { grid-area: 1 / 1; z-index: 1; font-size: 16px; color: var(--ink); }
+.fs-card--art.fs-card--md img, .fs-card--art.fs-card--sm img { inline-size: 100px; block-size: 155px; }
+.fs-card--prop.fs-card--md svg, .fs-card--prop.fs-card--sm svg { inline-size: 100px; block-size: auto; aspect-ratio: 90 / 124; }
+.fs__row { gap: 12px; padding: 12px; box-sizing: border-box; min-block-size: 179px; align-content: flex-start; }
+.fs__hand { gap: 12px; }
+.fs__deck { display: grid; place-items: center; align-content: center; gap: 6px; inline-size: 132px; box-sizing: border-box; padding: 10px; font-size: 13px; line-height: 1.6; }
+.fs__deckcard { position: relative; display: inline-block; line-height: 0; }
+.fs__deckcard img { display: block; inline-size: 100px; block-size: 155px; object-fit: contain; }
+.fs__deckn { position: absolute; inset-block-start: -8px; inset-inline-end: -8px; display: grid; place-items: center; min-inline-size: 30px; block-size: 30px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--heading); color: var(--surface) !important; font-size: 15px; box-shadow: var(--shadow-ring); line-height: 1; }
+.fs__market { padding: 0; background: none; box-shadow: none; gap: 10px; }
+.fs__me { border: 0; padding: 12px; gap: 12px; }
+.fs-zoom { inline-size: 200px; line-height: 0; }
+.fs-zoom .fs-card img, .fs-zoom .fs-card svg { inline-size: 200px; block-size: auto; aspect-ratio: 100 / 155; }
+@media (min-width: 900px) {
+  .fs { direction: ltr; grid-template-columns: minmax(0, 1fr); }
+  .fs > * { direction: rtl; }
+  .fs > .fs__market { order: 1; direction: ltr; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; justify-items: stretch; }
+  .fs__row { grid-column: 1; justify-content: flex-start; }
+  .fs__deck { grid-column: 2; grid-row: 1; direction: rtl; }
+  .fs > .fs__players { order: 3; direction: ltr; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .fs > .fs__players > li { direction: rtl; }
+  .fs > .fs__me { order: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+  .fs__hand { flex: 1 1 100%; justify-content: flex-start; }
+  .fs__mywon { flex: 1 1 100%; justify-items: start; }
+  .fs > .fs__final { order: 5; }
+}
+@media (max-width: 899px) {
+  .fs { padding: 8px; }
+  .fs > .fs__market { order: 1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; } .fs > .fs__players { order: 3; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); } .fs > .fs__me { order: 4; justify-items: center; } .fs > .fs__final { order: 5; }
+  .fs__row { order: 1; justify-content: center; } .fs__deck { order: 2; inline-size: auto; }
+  .fs-pl { min-block-size: 0; }
+}

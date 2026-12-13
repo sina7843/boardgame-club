@@ -2,8 +2,8 @@
 // red, empire gold), their effects as small icon rows (primary, ally ⟡, scrap ♻). Opponent and your own authority sit
 // at either end; the trade row runs through the middle; played ships and bases form your fleet line.
 import './renderer.css';
-import { useRef } from 'react';
-import { Button, RailSlot, TurnIndicator, T, tx, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { BarSlot, Button, HoverLayer, RailSlot, T, tx, useTermsLang, useFlip, useInFrame, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
 import fed from './art/sr-f-fed.png';
 import blob from './art/fac-blob.webp';
 import cult from './art/sr-f-cult.png';
@@ -15,7 +15,6 @@ import { TYPE, type Faction, type Fx, type SrView } from './rules.ts';
 const EMBLEM: Partial<Record<Faction, string>> = { fed, blob, cult, emp };
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
-const factionName = (f: Faction) => (f === 'none' ? '' : tx(terms[f]));
 const baseText = (b: { defense: number; outpost?: boolean }) => `، ${tx(terms.base)} ${fa(b.defense)}${b.outpost ? ` (${tx(terms.outpost)})` : ''}`;
 
 export function fxText(fx: Fx | undefined) {
@@ -28,13 +27,32 @@ export function fxText(fx: Fx | undefined) {
 const FACE = import.meta.glob<string>('./art/sr-*.png', { eager: true, import: 'default' });
 const faceOf = (k: string) => FACE[`./art/sr-${k}.png`];
 
-export function SrCard({ k, size = 'md' }: { k: string; size?: 'sm' | 'md' }) {
+/** P5: hover/focus on a card (or the button holding it) shows its face at 320 px in the shared HoverLayer (portal, --z-pop). */
+function Peek({ k, size }: { k: string; size: 'sm' | 'md' }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `sr-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  void size;
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="sr sr-peek"><SrCard k={k} size="md" peek={false} /></HoverLayer></>;
+}
+
+export function SrCard({ k, size = 'md', peek = true }: { k: string; size?: 'sm' | 'md'; peek?: boolean }) {
   useTermsLang();
   const t = TYPE[k]!;
   const face = faceOf(k);
-  if (face) return <span className={`sr-card sr-card--${size} sr-card--face`} aria-label={`${cardName(k)}${t.base ? baseText(t.base) : ''}: ${fxText(t.fx)}`}><img src={face} alt="" draggable={false} /></span>;
+  if (face) return <span className={`sr-card sr-card--${size} sr-card--face`} aria-label={`${cardName(k)}${t.base ? baseText(t.base) : ''}: ${fxText(t.fx)}`}><img src={face} alt="" draggable={false} />{peek && <Peek k={k} size={size} />}</span>;
   return (
     <span className={`sr-card sr-card--${size} sr-f--${t.faction} ${t.base ? 'sr-card--base' : ''}`} aria-label={`${cardName(k)}${t.base ? baseText(t.base) : ''}: ${fxText(t.fx)}`}>
+      {peek && <Peek k={k} size={size} />}
       {EMBLEM[t.faction] && <img className="sr-card__emb" src={EMBLEM[t.faction]} alt="" aria-hidden="true" />}
       {t.cost > 0 && <b className="sr-card__cost">{fa(t.cost)}</b>}
       <span className="sr-card__name">{cardName(k)}</span>
@@ -138,9 +156,17 @@ export default function StarRealmsRenderer({ view: served, legalActions, mySeat,
     </div>
   );
 
+  const turnBtns = <>
+    {has('playAll') && <Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'playAll' ? 'sr-hint' : ''} onClick={() => onAction({ type: 'playAll' })}><T t={terms.play} /> همه</Button>}
+    <Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'endTurn' })}><T t={terms.endTurn} /></Button>
+  </>;
+
   return (
     <div className={framed ? 'sr sr--framed' : 'sr'} ref={root} data-seq={view.seq}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && (status || (myTurn && !discarding)) && <BarSlot><div className="sr-barwrap">
+        {status && <span className="sr-barwrap__text" data-clip-ok title={status.text}>{status.text}</span>}
+        {myTurn && !discarding && turnBtns}
+      </div></BarSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -153,17 +179,17 @@ export default function StarRealmsRenderer({ view: served, legalActions, mySeat,
           {framed && <span className="sr-authp"><small><T t={terms.authority} /> <bdi>{who(opp)}</bdi></small><Num n={theirs.authority} hit /></span>}
           {!framed && <bdi className="sr-side__name">{who(opp)}</bdi>}
           {!framed && <Num n={theirs.authority} hit className="sr-auth" />}
-          {framed ? <span className="sr-piles">
+          {<span className="sr-piles">
             <span className="sr-pile" aria-label={`${tx(terms.deck)} ${tx(terms.opp)}: ${fa(theirs.deck)} ${tx(terms.card)}`}><i className="sr-pile__back" /><small><T t={terms.deck} /> <Num n={theirs.deck} /></small></span>
             <span className="sr-pile" data-flip-anchor={`discard-${opp}`} aria-label={`${tx(terms.discard)} ${tx(terms.opp)}: ${fa(theirs.discard)} ${tx(terms.card)}`}>{theirs.top !== null ? <span className="sr-pile__top"><SrCard k={k(theirs.top)} size="sm" /></span> : <i className="sr-pile__back sr-pile__back--empty" />}<small><T t={terms.discard} /> <Num n={theirs.discard} /></small></span>
-          </span> : <small><T t={terms.deck} /> <Num n={theirs.deck} /> <span className="bgv-sep" /> <T t={terms.hand} /> <Num n={theirs.hand} />  <span className="bgv-sep" /> <span data-flip-anchor={`discard-${opp}`}><T t={terms.discard} /> <Num n={theirs.discard} /></span></small>}
+          </span>}
           {chip(opp)}
           {attackable.has(-1) && <Button size="sm" disabled={busy} className={hint?.type === 'attack' && hint.base === -1 ? 'sr-hint' : ''} onClick={() => onAction({ type: 'attack', base: -1 })}><T t={terms.attack} /> ({fa(view.pool.combat)})</Button>}
         </div>
         {theirs.bases.length > 0 && <Bases seat={opp} />}
       </section>
 
-      <section className="sr-row" aria-label={tx(terms.tradeRow)}>
+      <section data-fit-board="" className="sr-row" aria-label={tx(terms.tradeRow)}>
         {view.row.map((id, slot) => {
           if (id === null) return <span key={slot} className="sr-empty" />;
           const can = buyable.has(slot);
@@ -195,17 +221,6 @@ export default function StarRealmsRenderer({ view: served, legalActions, mySeat,
         </div>
       )}
 
-      {view.inPlay.length > 0 && (
-        <div className="sr-fleet" aria-label={tx(terms.inPlay)}>
-          {view.inPlay.map((id) => (
-            <span key={id} className="sr-slot sr-slot--play" data-flip={`c${id}`} data-flip-from={`seat-${view.current}`} data-flip-exit={`discard-${view.current}`}>
-              <SrCard k={k(id)} size="sm" />
-              {myTurn && scrapSelf.has(id) && <button type="button" className="sr-mini" disabled={busy} onClick={() => onAction({ type: 'scrapSelf', card: id })}>♻ {fxText(TYPE[k(id)]!.scrapSelf)}</button>}
-            </span>
-          ))}
-        </div>
-      )}
-
       {myTurn && view.pool.scrap > 0 && view.hand && (
         <div className="sr-scrap" role="group" aria-label={`${tx(terms.scrap)} ${tx(terms.card)}`}>
           <small><T t={terms.scrap} /> یک <T t={terms.card} /> ({fa(view.pool.scrap)}):</small>
@@ -217,14 +232,25 @@ export default function StarRealmsRenderer({ view: served, legalActions, mySeat,
 
       <section data-flip-anchor={`seat-${me}`} className={`sr-side sr-side--me ${myTurn ? 'sr-side--now' : ''}`} aria-label={`${tx(terms.fleet)} شما`}>
         {mine.bases.length > 0 && <Bases seat={me} />}
+    {view.inPlay.length > 0 && (
+      <div className="sr-fleet" aria-label={tx(terms.inPlay)}>
+        <small className="sr-fleet__lbl"><T t={terms.inPlay} /></small>
+        {view.inPlay.map((id) => (
+          <span key={id} className="sr-slot sr-slot--play" data-flip={`c${id}`} data-flip-from={`seat-${view.current}`} data-flip-exit={`discard-${view.current}`}>
+            <SrCard k={k(id)} />
+            {myTurn && scrapSelf.has(id) && <button type="button" className="sr-mini" disabled={busy} onClick={() => onAction({ type: 'scrapSelf', card: id })}>♻ {fxText(TYPE[k(id)]!.scrapSelf)}</button>}
+          </span>
+        ))}
+      </div>
+    )}
         <div className="sr-side__head">
           {framed && <span className="sr-authp sr-authp--me"><small><T t={terms.authority} /> شما</small><Num n={mine.authority} hit /></span>}
           {!framed && <bdi className="sr-side__name">{who(me)}</bdi>}
           {!framed && <Num n={mine.authority} hit className="sr-auth sr-auth--me" />}
-          {framed ? <span className="sr-piles">
+          {<span className="sr-piles">
             <span className="sr-pile" data-flip-anchor={`deck-${me}`} aria-label={`${tx(terms.deck)} شما: ${fa(mine.deck)} ${tx(terms.card)}`}><i className="sr-pile__back" /><small><T t={terms.deck} /> <Num n={mine.deck} /></small></span>
             <span className="sr-pile" data-flip-anchor={`discard-${me}`} aria-label={`${tx(terms.discard)} شما: ${fa(mine.discard)} ${tx(terms.card)}`}>{mine.top !== null ? <span className="sr-pile__top"><SrCard k={k(mine.top)} size="sm" /></span> : <i className="sr-pile__back sr-pile__back--empty" />}<small><T t={terms.discard} /> <Num n={mine.discard} /></small></span>
-          </span> : <small><span data-flip-anchor={`deck-${me}`}><T t={terms.deck} /> <Num n={mine.deck} /></span> <span className="bgv-sep" /> <span data-flip-anchor={`discard-${me}`}><T t={terms.discard} /> <Num n={mine.discard} /></span></small>}
+          </span>}
           {chip(me)}
         </div>
         {view.hand && !view.outcome && (
@@ -237,15 +263,9 @@ export default function StarRealmsRenderer({ view: served, legalActions, mySeat,
           </div>
         )}
         {myTurn && !discarding && (
-          <div className="sr-bar">
-            {has('playAll') && <DockSlot><Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'playAll' ? 'sr-hint' : ''} onClick={() => onAction({ type: 'playAll' })}><T t={terms.play} /> همه</Button></DockSlot>}
-            <DockSlot><Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'endTurn' })}><T t={terms.endTurn} /></Button></DockSlot>
-          </div>
+          framed ? <div className="sr-bar"><DockSlot>{turnBtns}</DockSlot></div> : null
         )}
       </section>
-      {!framed && view.last && (
-        <p className="sr-last" key={view.seq}><bdi>{who(view.last.seat)}</bdi>: {view.last.kind === 'hit' ? `${fa(view.last.amount!)} ضربه` : view.last.kind === 'destroy' ? `${tx(terms.destroyed)} ${cardName(k(view.last.card!))}` : view.last.kind === 'buy' ? `${tx(terms.buyN)} ${cardName(k(view.last.card!))}` : view.last.kind === 'play' ? `${tx(terms.play)} ${cardName(k(view.last.card!))}` : view.last.kind === 'scrapSelf' ? `${tx(terms.scrap)} ${cardName(k(view.last.card!))}` : view.last.kind === 'end' ? tx(terms.endTurn) : `${tx(terms.play)} همه`}{view.last.kind === 'buy' && TYPE[k(view.last.card!)]!.faction !== 'none' ? ` (${factionName(TYPE[k(view.last.card!)]!.faction)})` : ''}</p>
-      )}
     </div>
   );
 }

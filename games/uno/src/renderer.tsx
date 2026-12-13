@@ -2,7 +2,7 @@
 // own hand within thumb reach. Shows only the projection; other hands are counts, never cards.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useTermsLang, useFlip, useInFrame, type GameRendererProps, DockSlot } from '@bg/ui';
+import { BarSlot, Button, T, TurnIndicator, tx, useTermsLang, useFlip, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 import { COLORS, type Card, type Color, type LogEntry, type UnoView } from './rules.ts';
 import { CardBack, CardFace, cardLabel, COLOR_FA } from './cards.tsx';
@@ -89,33 +89,13 @@ export default function UnoRenderer({ view, legalActions, mySeat, seatName, busy
   else if (myTurn) status = { tone: 'mine', text: playableIds.size ? tx(terms.yourTurnMatch) : tx(terms.noPlayable) };
   else status = { tone: 'wait', text: `نوبت ${seatName(view.current)}${view.phase === 'wd4' ? '، تصمیم درباره +۴' : ''}` };
 
-  // Inside the shared table frame the shell draws the seat strip, scores, events and whose-turn; the hint goes to the rail's guide card.
-  const framed = useInFrame() !== null;
-
   return (
-    <div className={framed ? 'uno uno--framed' : 'uno'} ref={root}>
+    <div className="uno" ref={root}>
       <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
 
-      {framed && (
-        <RailSlot>
-          {status && <p><b>{status.text}</b></p>}
-          <p><T t={terms.railMatch} /> «<T t={terms.wild} />» و «+۴» <T t={terms.alwaysOk} />{view.color ? ` ${tx(terms.activeColor)} ${COLOR_FA[view.color]}.` : ''} {view.direction === 1 ? tx(terms.dirNormal) : tx(terms.dirReverse)}، <T t={terms.hand} /> {fa(view.hand)}{view.target ? `، ${tx(terms.target)} ${fa(view.target)} امتیاز` : ''}.</p>
-        </RailSlot>
-      )}
-      {framed && catchSeat !== undefined && (
-        <DockSlot><Button variant="danger" disabled={busy} onClick={() => onAction({ type: 'catch', seat: catchSeat })}>{tx(terms.uno)} {tx(terms.notSaid)} {tx(terms.catchV)}: {seatName(catchSeat)}</Button></DockSlot>
-      )}
+      {status && <BarSlot><TurnIndicator tone={status.tone}>{status.text}</TurnIndicator></BarSlot>}
 
-      {!framed && <div className="uno__meta">
-        <span><T t={terms.hand} /> {fa(view.hand)}{view.target ? `، ${tx(terms.target)} ${fa(view.target)} امتیاز` : `، ${tx(terms.oneHand)}`}</span>
-        {view.color && <span className={`uno-pill uno-pill--${view.color}`}><T t={terms.colorLbl} /> {COLOR_FA[view.color]}</span>}
-        <span className="uno-dir" aria-label={tx(view.direction === 1 ? terms.dirAriaNormal : terms.dirAriaReverse)}>
-          <span aria-hidden="true" className={view.direction === 1 ? 'uno-dir__icon' : 'uno-dir__icon uno-dir__icon--rev'}>↻</span>
-          {view.direction === 1 ? tx(terms.dirNormal) : tx(terms.dirReverse)}
-        </span>
-      </div>}
-
-      {!framed && <ul className="uno-rail" aria-label="بازیکنان دیگر">
+      <ul className="uno-rail" aria-label="بازیکنان دیگر">
         {others.map((s) => {
           const active = view.current === s && !view.outcome;
           return (
@@ -133,9 +113,20 @@ export default function UnoRenderer({ view, legalActions, mySeat, seatName, busy
             </li>
           );
         })}
-      </ul>}
+      </ul>
 
-      <div className={`uno-table ${colorClass}`}>
+      <div className="uno-felt">
+      <div className="uno__meta">
+        <span><T t={terms.hand} /> {fa(view.hand)}{view.target ? `، ${tx(terms.target)} ${fa(view.target)} امتیاز` : `، ${tx(terms.oneHand)}`}</span>
+        {view.color && <span className={`uno-pill uno-pill--${view.color}`}><T t={terms.colorLbl} /> {COLOR_FA[view.color]}</span>}
+        <span className="uno-dir" aria-label={tx(view.direction === 1 ? terms.dirAriaNormal : terms.dirAriaReverse)}>
+          <span aria-hidden="true" className={view.direction === 1 ? 'uno-dir__icon' : 'uno-dir__icon uno-dir__icon--rev'}>↻</span>
+          {view.direction === 1 ? tx(terms.dirNormal) : tx(terms.dirReverse)}
+        </span>
+      </div>
+
+
+      <div data-fit-board="" className={`uno-table ${colorClass}`}>
         <button type="button" data-flip-anchor="deck" className="uno-pile uno-pile--draw" onClick={() => canDraw && !busy && onAction({ type: 'draw' })}
           aria-disabled={!canDraw || busy || undefined} aria-label={`${tx(terms.drawPileAria)}، ${fa(view.drawCount)} ${tx(terms.cards)}${canDraw ? `؛ ${tx(terms.drawACard)}` : ''}`}>
           <span className="uno-stack" aria-hidden="true"><span /><span /><span /></span>
@@ -161,8 +152,7 @@ export default function UnoRenderer({ view, legalActions, mySeat, seatName, busy
           </span>
         </div>
       </div>
-
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      </div>
 
       {canCallUno && (
         <div className="uno-alert" role="alert">
@@ -184,7 +174,7 @@ export default function UnoRenderer({ view, legalActions, mySeat, seatName, busy
           <p><T t={terms.wd4Rule} /></p>
           <div className="row">
             <Button disabled={busy} onClick={() => onAction({ type: 'accept' })}><T t={terms.acceptDraw4} /></Button>
-            <DockSlot><Button variant="secondary" disabled={busy} onClick={() => onAction({ type: 'challenge' })}><T t={terms.challenge} /></Button></DockSlot>
+            <Button variant="secondary" disabled={busy} onClick={() => onAction({ type: 'challenge' })}><T t={terms.challenge} /></Button>
           </div>
         </section>
       )}
@@ -221,7 +211,7 @@ export default function UnoRenderer({ view, legalActions, mySeat, seatName, busy
         </section>
       )}
 
-      {!framed && view.target && (
+      {view.target && (
         <details className="uno-scores">
           <summary>امتیازها</summary>
           <table className="table">
@@ -234,10 +224,6 @@ export default function UnoRenderer({ view, legalActions, mySeat, seatName, busy
         </details>
       )}
 
-      {!framed && <details className="uno-log" open>
-        <summary>رویدادها</summary>
-        <ol>{view.log.slice(-6).reverse().map((e) => <li key={e.seq}>{describe(e, seatName)}</li>)}</ol>
-      </details>}
     </div>
   );
 }

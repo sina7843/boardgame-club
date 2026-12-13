@@ -68,9 +68,8 @@ button.bn-pick:hover { transform: translateY(-3px); }
 .bn__me { display: grid; gap: 0.5rem; justify-items: center; padding-block: 0.5rem 0.2rem; border-block-start: 1px dashed rgb(201 164 106 / 0.4); }
 /* Own hand (QA round 3): full-size cards with the printed number strip, one overlapping fan in planting order; the first
    card's ring sits above its neighbour and inside the padding so nothing cuts it. */
-.bn__hand { --w: 4.2rem; display: flex; justify-content: center; inline-size: 100%; padding: 0.6rem 0.25rem 0.25rem; box-sizing: border-box; }
+.bn__hand { --w: 113px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; inline-size: 100%; padding: 0.6rem 0.25rem 0.25rem; box-sizing: border-box; }
 .bn__hand > .bn-pick { position: relative; flex: none; }
-.bn__hand > .bn-pick + .bn-pick { margin-inline-start: min(-1.1rem, calc((100% - 0.5rem - var(--w)) / max(var(--n) - 1, 1) - var(--w))); }
 .bn__hand > .bn-pick--first, .bn__hand > .bn-pick--on { z-index: 1; }
 .bn__pending { padding: 0.35rem; border-radius: 10px; background: rgb(255 157 107 / 0.15); }
 .bn-hint { animation: bn-pulse 1s ease-in-out infinite; box-shadow: 0 0 0 3px #ffd27a !important; }
@@ -130,10 +129,6 @@ button.bn-plot--buy:focus-visible { outline: 3px solid #ffe1a0; outline-offset: 
 .bn-card--md.bn-card--art { inline-size: 4.2rem; block-size: 5.9rem; }
 .bn-card--sm.bn-card--art { inline-size: 2.9rem; block-size: 4.1rem; }
 .bn-card__img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
-.bn-treasury__stack img { inline-size: 1.6rem; block-size: 1.6rem; margin-block-start: -1.2rem; }
-.bn-treasury__stack img:first-child { margin-block-start: 0; }
-.bn-treasury--lg .bn-treasury__stack img { inline-size: 2.2rem; block-size: 2.2rem; margin-block-start: -1.7rem; }
-.bn-treasury--lg .bn-treasury__stack img:first-child { margin-block-start: 0; }
 .bn-deck { background-size: 100% 100%; background-repeat: no-repeat; }
 .bn-deck b, .bn-deck small { text-shadow: 0 0 3px #000, 0 0 2px #000; }
 
@@ -146,11 +141,60 @@ button.bn-plot--buy:focus-visible { outline: 3px solid #ffe1a0; outline-offset: 
    divider, smaller planted-field slots), and on phones the fields and hand shrink so the hand is in view. */
 .bn__me { border-block-start: 0; padding-block: 0.2rem 0.4rem; }
 @media (min-width: 900px) { .bn-fields--mine .bn-plot--md { block-size: 5.2rem; } .bn-fields--mine .bn-field { padding-block-start: 0.5rem; } }
-@media (max-width: 600px) {
-  .bn__hand { --w: 3.6rem; }
-}
 
 /* QA round 5: every hand card has one box, printed or not (a bean without a printed face was larger); phones show the hand
    above the fields, since the page scrolls and the fields are tall. */
 .bn__hand .bn-card--md, .bn__hand .bn-card--md.bn-card--art { box-sizing: border-box; inline-size: var(--w); block-size: calc(var(--w) * 1.405); overflow: hidden; }
-@media (max-width: 899px) { .bn__hand { order: -1; } }
+
+/* v2 fit (design/fit bohnanza B1-B7, Sea Salt & Paper structure): the table centre on the physical left, one table per player
+   on the right (own first), beans 113x159, fields 140 wide holding 110x155 cards, coins as one thaler and the count. */
+.bn { gap: 14px; padding: 12px; border-radius: var(--radius-md); background: var(--felt); }
+.bn__market, .bn-rival, .bn__me { border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
+.bn__me { box-shadow: var(--shadow-ring-strong); }
+.bn-rival { padding: 10px 12px; gap: 8px; justify-items: start; text-align: start; }
+.bn__me { padding: 10px 12px; gap: 8px; justify-items: start; text-align: start; }
+.bn-rival__name { color: var(--heading); }
+.bn-rival__hand, .bn-rival__pending, .bn__cloth { color: var(--text-muted); }
+.bn-rival--now { box-shadow: var(--shadow-ring-strong); }
+.bn-rival__head { justify-content: flex-start; font-size: 14px; }
+.bn-rival__hand { flex-wrap: wrap; }
+.bn-back { inline-size: 3.5rem; block-size: auto; border-radius: var(--radius-xs); }
+.bn-card--md, .bn-card--md.bn-card--art, .bn__hand .bn-card--md, .bn__hand .bn-card--md.bn-card--art { box-sizing: border-box; inline-size: 113px; block-size: 159px; }
+.bn-field .bn-card--md, .bn-field .bn-card--md.bn-card--art, .bn-field .bn-plot--md { box-sizing: border-box; inline-size: 110px; block-size: 155px; }
+.bn-field .bn-plot--md { font-size: 12.5px; }
+.bn-fields--mine .bn-plot--md { block-size: 155px; }
+.bn-field, .bn-fields--mine .bn-field, .bn-mat--sm .bn-field { box-sizing: border-box; min-inline-size: 140px; padding: 8px 10px 10px; gap: 6px; align-content: start;
+  background: url('./art/bohnanza-field.png') center / 100% 100% no-repeat; }
+.bn-field__label, .bn-mat--sm .bn-field__label { font-size: 12px; }
+.bn-card__count { min-inline-size: 30px; block-size: 30px; font-size: 15px; inset-block-start: -8px; inset-inline-end: -8px; }
+.bn-fields { gap: 10px; flex-wrap: wrap; justify-content: flex-start; }
+.bn-mat, .bn-mat--sm { inline-size: auto; max-inline-size: 100%; justify-self: start; gap: 8px 12px; }
+.bn-treasury small { font-size: 12px; }
+.bn-treasury__stack img { inline-size: 52px; block-size: 52px; margin: 0; }
+.bn-deck { inline-size: 113px; block-size: 141px; }
+.bn-deck b { font-size: 1.2rem; }
+.bn-deck--discard.is-empty { background: none; border: 1.5px dashed var(--line); color: var(--text-muted); box-shadow: none; }
+.bn-deck--discard.is-empty b, .bn-deck--discard.is-empty small { text-shadow: none; }
+.bn-deck--discard:not(.is-empty) { filter: grayscale(0.6) brightness(0.8); }
+.bn__faceup { gap: 12px; min-block-size: 159px; flex-wrap: wrap; }
+.bn-zoom { inline-size: 200px; border-radius: var(--radius-sm); box-shadow: var(--shadow-float); }
+.bn-zoom img { display: block; inline-size: 100%; block-size: auto; }
+@media (min-width: 900px) {
+  .bn { direction: ltr; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .bn > * { direction: rtl; }
+  .bn > .bn__market { grid-column: 1; grid-row: 1; justify-self: start; direction: ltr; inline-size: calc(3 * 113px + 2 * 12px + 24px); box-sizing: border-box; justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 12px; }
+  .bn__faceup { direction: rtl; }
+  .bn > .bn__offer { grid-column: 1; grid-row: 2; inline-size: calc(3 * 113px + 2 * 12px + 24px); box-sizing: border-box; }
+  .bn > .bn__slip { grid-column: 1; grid-row: 3; }
+  .bn > .bn__me { grid-column: 2; grid-row: 1 / span 3; justify-self: stretch; }
+  .bn > .bn__rivals { grid-column: 2; grid-row: 4; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 899px) {
+  .bn { padding: 8px; gap: 10px; }
+  .bn > .bn__market { order: 1; } .bn > .bn__offer { order: 2; } .bn > .bn__slip { order: 3; } .bn > .bn__rivals { order: 5; } .bn > .bn__me { order: 4; }
+  .bn__market, .bn__faceup { justify-content: center; }
+  .bn-mat, .bn-mat--sm { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'fields' 'bank'; justify-self: stretch; }
+  .bn-mat--sm { grid-template-areas: 'fields' 'bank'; }
+  .bn-mat .bn-treasury { grid-auto-flow: column; align-items: center; justify-self: start; }
+  .bn-fields--mine .bn-field { min-inline-size: 140px; padding-inline: 10px; }
+}

@@ -2,9 +2,10 @@
 // protection and discards; your two cards — tap one, then (if needed) a target and, for the Guard, a guess.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, tx, useFlip, useInBar, useInFrame, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
+import { Preview } from './preview.tsx';
 import { terms } from './terms.ts';
-import { type LogEntry, type LoveLetterView } from './rules.ts';
+import { type LoveLetterView } from './rules.ts';
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 const CARD_T: Record<number, Term> = { 1: terms.guard, 2: terms.priest, 3: terms.baron, 4: terms.handmaid, 5: terms.prince, 6: terms.king, 7: terms.countess, 8: terms.princess };
@@ -20,9 +21,12 @@ const GC = import.meta.glob<string>('./art/gc/love-letter-*.png', { eager: true,
 const gc = (n: string) => GC[`./art/gc/love-letter-${n}.png`]!;
 const ART = (v: number) => gc(`role-${v}`);
 
-function LLCard({ v, size = 'md', onClick, selected, hint, disabled, flip, flipFrom }: { flip?: string; flipFrom?: string; v: number; size?: 'sm' | 'md'; onClick?: () => void; selected?: boolean; hint?: boolean; disabled?: boolean }) {
+function LLCard({ v, size = 'md', onClick, selected, hint, disabled, flip, flipFrom, peek }: { flip?: string; flipFrom?: string; peek?: boolean; v: number; size?: 'sm' | 'md' | 'lg'; onClick?: () => void; selected?: boolean; hint?: boolean; disabled?: boolean }) {
   const body = (
-    <img className="ll-card__img" src={ART(v)} alt="" aria-hidden="true" draggable={false} />
+    <>
+      <img className="ll-card__img" src={ART(v)} alt="" aria-hidden="true" draggable={false} />
+      {peek && <Preview className="ll-zoom"><img src={ART(v)} alt="" /></Preview>}
+    </>
   );
   const cls = ['ll-card', `ll-card--${size}`, `ll-card--v${v}`, selected ? 'll-card--sel' : '', hint ? 'll-card--hint' : ''].join(' ');
   return onClick
@@ -84,23 +88,19 @@ export default function LoveLetterRenderer({ view: served, legalActions, mySeat,
       : { tone: 'wait' as const, text: `نوبت ${view.current === null ? '' : seatName(view.current)}` };
 
   const framed = useInFrame() !== null; // the shell draws seats, tokens, whose-turn and the events log
-  const describe = (e: LogEntry) => {
-    if (e.t === 'play') {
-      const base = `${who(e.seat)} «${cardFa(e.card)}» ${tx(terms.playP)}${e.target !== null ? ` روی ${who(e.target)}` : ''}`;
-      if (e.card === 1 && e.guess) return `${base} و «${cardFa(e.guess)}» گفت — ${e.result === 'out' ? 'درست بود!' : 'اشتباه بود'}`;
-      if (e.result === 'tie') return `${base}: ${tx(terms.tie)}`;
-      return base;
-    }
-    if (e.t === 'out') return `${who(e.seat)} با «${cardFa(e.card)}» از ${tx(terms.round)} بیرون رفت`;
-    if (e.t === 'round') return `${tx(terms.round)} ${fa(e.round)} را ${e.winners.map(who).join(' و ')} برد`;
-    if (e.t === 'timeout') return `زمان ${who(e.seat)} تمام شد`;
-    return `${who(e.seat)} کنار رفت`;
-  };
+  const inBar = useInBar();
+  const railOn = framed || inBar; // the rail hosts the hint in the frame and in the BGA table
+  // The 16 cards of the deck as tokens; the ones already seen (face-up, every discard, my hand) are faded (LL5).
+  const seenCards = [...view.faceUp, ...view.discards.flat(), ...(view.hand ?? [])];
+  const TOKENS = [1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8];
+  const left = new Map<number, number>();
+  for (const c of seenCards) left.set(c, (left.get(c) ?? 0) + 1);
+  const toks = TOKENS.map((v) => { const n = left.get(v) ?? 0; if (n > 0) left.set(v, n - 1); return { v, seen: n > 0 }; });
+  const lastPlay = [...view.log].reverse().find((e) => e.t === 'play');
 
   return (
     <div className="ll" ref={root} data-seq={lastSeq}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {framed && (
+      {railOn && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
           <p>{card !== null ? effectFa(card) : `یک ${tx(terms.card)} ${tx(terms.playV)} و اثرش را اجرا کنید؛ در پایان ${tx(terms.round)} بالاترین ${tx(terms.card)} می‌برد. با ${tx(terms.prince)} یا ${tx(terms.king)}، ${tx(terms.princess)} را هرگز نگه ندارید.`}</p>
@@ -113,7 +113,7 @@ export default function LoveLetterRenderer({ view: served, legalActions, mySeat,
           // In the frame the seat plates carry name, tokens and protection: a band with no discard to show stays out (QA round 2).
           if (framed && !targetable && !view.discards[s]!.length) return null;
           return (
-            <li key={s} data-flip-anchor={s === mySeat ? 'hand' : `seat-${s}`} className={['ll-pl', s === knocked ? 'bg-hit' : '', s === view.current && !view.outcome ? 'll-pl--turn' : '', view.inRound[s] ? '' : 'll-pl--out', s === mySeat ? 'll-pl--me' : ''].join(' ')}>
+            <li key={s} data-flip-anchor={s === mySeat ? 'hand' : `seat-${s}`} className={['ll-pl', s === mySeat ? '' : 'll-pl--opp', s === knocked ? 'bg-hit' : '', s === view.current && !view.outcome ? 'll-pl--turn' : '', view.inRound[s] ? '' : 'll-pl--out', s === mySeat ? 'll-pl--me' : ''].join(' ')}>
               {framed ? <bdi className="ll-pl__name">{who(s)}</bdi> : <div className="ll-pl__head">
                 <bdi className="ll-pl__name">{who(s)}</bdi>
                 {view.protectedSeats[s] && <span className="ll-pl__shield" title={tx(terms.protectedTitle)}>🛡</span>}
@@ -122,7 +122,8 @@ export default function LoveLetterRenderer({ view: served, legalActions, mySeat,
                   {Array.from({ length: view.goal }, (_, k) => <i key={`${k}-${k < t}`} className={k < t ? 'on bg-pop' : ''} />)}
                 </span>
               </div>}
-              <div className="ll-pl__discards">{view.discards[s]!.map((c, k) => <LLCard key={k} v={c} size="sm" flip={discardId(s, k)} flipFrom={s === mySeat ? 'hand' : `seat-${s}`} />)}</div>
+              {s !== mySeat && view.inRound[s] && <div className="ll-pl__hand" aria-label={`${fa(view.handCounts[s]!)} ${tx(terms.card)} در ${tx(terms.hand)}`}>{Array.from({ length: view.handCounts[s]! }, (_, k) => <img key={k} className="ll-pl__back" src={gc('back')} alt="" aria-hidden="true" draggable={false} />)}</div>}
+              <div className="ll-pl__discards">{view.discards[s]!.map((c, k) => <LLCard key={k} v={c} size="sm" peek flip={discardId(s, k)} flipFrom={s === mySeat ? 'hand' : `seat-${s}`} />)}</div>
               {targetable && (
                 <Button size="sm" className={hint?.target === s ? 'll-target--hint' : ''} disabled={busy} onClick={() => pickTarget(s)}>
                   {card === 5 && s === mySeat ? 'خودم' : `انتخاب ${who(s)}`}
@@ -133,12 +134,17 @@ export default function LoveLetterRenderer({ view: served, legalActions, mySeat,
         })}
       </ul>
 
-      <div className="ll__table">
+      <div data-fit-board="" className="ll__table">
+        {/* LL4: the set-aside card, face down (the view only says that it exists) */}
+        {view.asideFaceDown && <div className="ll__aside" aria-label="یک کارت کنار گذاشته، رو به پایین"><img className="ll-aside__back" src={gc('back')} alt="" aria-hidden="true" /></div>}
         <div className="ll-deck" data-flip-anchor="deck" aria-label={`${fa(view.deckCount)} ${tx(terms.card)} در ${tx(terms.deck)}`}>
           <img className="ll-deck__back" src={gc('back')} alt="" aria-hidden="true" /><span className="ll-deck__n">{fa(view.deckCount)}</span>
         </div>
-        {view.faceUp.length > 0 && <div className="ll__faceup" aria-label={`${tx(terms.cardsEz)} رو کنار گذاشته`}>{view.faceUp.map((c, k) => <LLCard key={k} v={c} size="sm" flip={`f-${view.round}-${k}`} flipFrom="deck" />)}</div>}
+        {lastPlay && lastPlay.t === 'play' && <div className="ll__lastplay" aria-label="آخرین کارت بازی‌شده"><LLCard v={lastPlay.card} size="lg" peek /></div>}
+        {view.faceUp.length > 0 && <div className="ll__faceup" aria-label={`${tx(terms.cardsEz)} رو کنار گذاشته`}>{view.faceUp.map((c, k) => <LLCard key={k} v={c} size="sm" peek flip={`f-${view.round}-${k}`} flipFrom="deck" />)}</div>}
       </div>
+
+      <ul className="ll__tokens" aria-label="کارت‌های رو نشده">{toks.map((t, k) => <li key={k} className={t.seen ? 'is-seen' : ''}>{fa(t.v)}</li>)}</ul>
 
       {view.seen && (
         <p key={view.seen.seq} className="ll__seen" role="status">
@@ -147,26 +153,25 @@ export default function LoveLetterRenderer({ view: served, legalActions, mySeat,
       )}
 
       {card === 1 && target !== null && (
-        <div className="ll__guess" role="group" aria-label={`${tx(terms.guessN)} ${tx(terms.card)}`}>
+        <BarSlot><div className="ll__guess" role="group" aria-label={`${tx(terms.guessN)} ${tx(terms.card)}`}>
           {[2, 3, 4, 5, 6, 7, 8].map((g) => (
             <button key={g} type="button" className={hint?.guess === g ? 'll-guess ll-guess--hint' : 'll-guess'} disabled={busy} onClick={() => send(1, target, g)}>
               <img src={gc(`guess-${g}`)} alt="" aria-hidden="true" width={28} height={28} />{fa(g)} {cardFa(g)}
             </button>
           ))}
-        </div>
+        </div></BarSlot>
       )}
 
       {view.hand && view.inRound[mySeat ?? 0] && !view.outcome && (
         <div className="ll__hand" data-flip-anchor="hand" role="group" aria-label={`${tx(terms.hand)} شما`}>
           {view.hand.map((c, k) => (
             <LLCard key={handIds[k]} flip={handIds[k]} flipFrom="deck" v={c} onClick={myTurn && plays.some((p) => p.card === c) && !busy ? () => pickCard(c) : undefined}
-              selected={card === c} hint={hint?.card === c && card === null} />
+              selected={card === c} peek hint={hint?.card === c && card === null} />
           ))}
           {card !== null && <Button size="sm" variant="ghost" onClick={() => { setCard(null); setTarget(null); }}>انتخاب دوباره</Button>}
         </div>
       )}
 
-      {!framed && <ol className="ll__log" aria-label={tx(terms.log)}>{view.log.slice(-4).map((e) => <li key={e.seq}>{describe(e)}</li>)}</ol>}
     </div>
   );
 }

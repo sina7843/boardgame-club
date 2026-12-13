@@ -15,9 +15,9 @@ test('interactive tutorial: roll, keep and reroll, resolve, enter Tokyo, sweep, 
   for (const step of ['۱', '۲', '۳', '۴', '۵']) {
     await expect(p.getByText(new RegExp(`آموزش: مرحله ${step} از ۵`))).toBeVisible();
     if (step === '۲') for (const i of [0, 1, 2]) await p.locator('.kt button.kt-keep').nth(i).click(); // keep the claw and both 3s
-    if (step === '۴') { await p.getByRole('button', { name: /^کارت‌های تازه/ }).click(); continue; } // the sweep button has no hint
+    if (step === '۴') { await p.getByRole('button', { name: /^(کارت‌های تازه|عوض کردن)/ }).click(); continue; } // the sweep button has no hint
     if (step === '۵') await p.screenshot({ path: shot(info.project.name, 'tutorial-buy'), fullPage: true });
-    await p.locator('.kt button.kt-hint').first().click();
+    await p.locator('.kt button.kt-hint:visible, .tbl-barslot button.kt-hint:visible').first().click();
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
   await p.context().close();
@@ -30,9 +30,9 @@ async function turn(p: Page, n: number): Promise<boolean> {
   const resolve = p.getByRole('button', { name: 'همین‌ها' });
   if (await resolve.count()) { await resolve.click(); return true; }
   if (await roll.count()) { await roll.click(); return true; }
-  const buy = p.locator('.kt .kt-buy:not([disabled])');
+  const buy = p.locator('.kt .kt-buy:not([disabled]), .tbl-barslot .kt-buy:not([disabled])');
   if (await buy.count()) { await buy.first().click(); return true; }
-  const end = p.locator('.kt__bar, .tbl-dock').getByRole('button', { name: 'پایان نوبت' });
+  const end = p.locator('.kt__bar, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت' });
   if (await end.count()) { await end.click(); return true; }
   return false;
 }
@@ -79,7 +79,7 @@ test('instant roll: no undo, the dice tumble with no faces while the roll is in 
   // The roll is sent at once (no undo window); hold its answer so the in-flight tumble can be seen.
   await p.route('**/api/tables/*/commands', async (route) => { if (route.request().method() === 'POST') await new Promise((ok) => setTimeout(ok, 1500)); await route.continue(); });
   await motionLog(p);
-  const roll = p.locator('.kt button.kt-hint').first();
+  const roll = p.locator('.kt button.kt-hint:visible, .tbl-barslot button.kt-hint:visible').first();
   const tumbling = p.locator('.kt__dice .bg-tumble');
   await roll.click();
   await expect(tumbling).toHaveCount(6);

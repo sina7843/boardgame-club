@@ -56,3 +56,19 @@
 .nt-pot i { background-color: transparent; background-size: contain; background-repeat: no-repeat; border: 0; inline-size: 2.2rem; block-size: 2.05rem; }
 .nt-pl__chips img { inline-size: 0.9rem; block-size: auto; }
 .nt-card--small[style*="background-image"] { filter: none; border: 0; }
+
+/* v2 fit (design/fit no-thanks N1-N7): the card up for grabs 150x228 beside the deck 102x155 in the offer band, one box per
+   player (3 per row), run cards 102x155 each free (gap 6, runs 18 apart), every card from the art, preview 240px. */
+.nt-deck { inline-size: 102px; block-size: 155px; }
+.nt-card--big, .nt-card--empty { inline-size: 150px; block-size: 228px; }
+.nt__middle { justify-content: flex-start; align-items: flex-start; flex-wrap: wrap; }
+.nt__offer { margin: 0; align-self: center; font-weight: 800; color: var(--felt-ink); }
+.nt__players { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .nt__players { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.nt-pl__runs { gap: 6px 18px; justify-content: flex-start; }
+.nt-run { gap: 6px; flex-wrap: wrap; }
+.nt-run .nt-card + .nt-card { margin-inline-start: 0; }
+.nt-card--small { inline-size: 102px; block-size: 155px; font-size: 0; filter: none; border: 0; background-color: #fcefcb; background-repeat: no-repeat; }
+.nt-card--small:not(.nt-card--counts) { filter: saturate(0.7) brightness(0.9); }
+.nt-zoom { line-height: 0; border-radius: var(--radius-sm); box-shadow: var(--shadow-float); }
+.nt-zoom .nt-card { inline-size: 240px; block-size: 365px; border: 0; background-repeat: no-repeat; background-color: #fcefcb; }
