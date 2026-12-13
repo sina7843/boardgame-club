@@ -2,3 +2,5 @@
 declare module '*.css';
 declare module '*.webp' { const src: string; export default src; }
 declare module '*.png' { const src: string; export default src; }
+
+interface ImportMeta { glob(pattern: string, opts: { eager: true; import: 'default' }): Record<string, string>; }

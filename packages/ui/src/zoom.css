@@ -19,3 +19,10 @@
   .zb__viewport { max-block-size: calc(100dvh - 66px); }
   .zb__content > svg { max-block-size: calc(100dvh - 66px); inline-size: auto; max-inline-size: 100%; margin-inline: auto; }
 }
+
+/* design/fit G1 B1: on BGA-layout tables (desktop) the toolbar is a column at the board's left edge, the board beside it. */
+@media (min-width: 900px) {
+  .tbl-screen--bga .zb { display: grid; direction: ltr; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px; }
+  .tbl-screen--bga .zb__controls { order: -1; flex-direction: column; align-self: start; }
+  .tbl-screen--bga .zb__tip { direction: rtl; }
+}

@@ -70,3 +70,43 @@ svg.mk-die circle { fill: var(--danger); }
 .mk-card__count { background: var(--felt-plate); color: var(--felt-ink); box-shadow: var(--shadow-ring-felt); }
 .mk--framed .mk-pl--me .mk-card { inline-size: 60px; }
 .mk__dice:not(:has(.mk-die)) { min-block-size: 0; }
+
+/* G6 / BGA fit (machi-koro P1-P6): one felt board (market | dice tray), market 124 px cards read RTL, dice tray 200 wide, one city band per player, own first. */
+.mk-bar { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-inline-size: 0; }
+.mk-bar__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.mk-peek { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); color: var(--text); text-align: center; }
+.mk-peek img { inline-size: 300px; max-inline-size: 100%; border-radius: var(--radius-sm); }
+.mk-peek p { margin: 0; font-size: 14px; }
+.mk-lm { position: relative; }
+.mk-pl__cards .mk-card, .mk-buy .mk-card { inline-size: 124px; }
+.mk-buy__left, .mk-card__count { inset-block-start: -9px; inset-inline-end: -9px; min-inline-size: 28px; block-size: 28px; padding: 0 6px; display: grid; place-items: center; border-radius: var(--radius-pill); font-size: 15px; font-weight: 900; }
+.mk__supply { direction: rtl; grid-template-columns: repeat(5, 124px); gap: 18px 14px; padding: var(--space-3); }
+.mk__dice { inline-size: 200px; min-block-size: 96px; box-sizing: border-box; border: 2px dashed var(--felt-line); border-radius: var(--radius-md); }
+.mk-die { inline-size: 80px; block-size: 80px; }
+.mk__players { grid-template-columns: minmax(0, 1fr); }
+.mk-pl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-5); padding: var(--space-3) var(--space-4); text-align: start; }
+.mk-pl__head { flex: 1 0 100%; justify-content: flex-start; font-size: 14.5px; }
+.mk-pl__lms, .mk-pl__cards { gap: var(--space-4) var(--space-3); justify-content: flex-start; }
+.mk-pl__cards { direction: rtl; min-block-size: 0; }
+.mk-lm img { block-size: 90px; }
+@media (min-width: 900px) {
+  .mk { direction: ltr; grid-template-columns: auto 200px; grid-template-rows: auto auto 1fr auto; justify-content: center; align-items: start; gap: 18px 36px; padding: var(--space-4) var(--space-5) 0; isolation: isolate; }
+  .mk > * { direction: rtl; justify-self: auto; }
+  .mk::before { content: ""; grid-column: 1 / -1; grid-row: 1 / 4; margin: calc(var(--space-4) * -1) calc(var(--space-5) * -1); border-radius: var(--radius-md); background: var(--felt); box-shadow: var(--shadow-felt); z-index: -1; }
+  .mk__top { display: contents; }
+  .mk__supply { grid-column: 1; grid-row: 1 / 4; }
+  .mk .mk__dice { grid-column: 2; grid-row: 1; }
+  .mk > .mk__bar { grid-column: 2; grid-row: 2; flex-direction: column; align-items: stretch; }
+  .mk__swap select { inline-size: 100%; }
+  .mk > .mk__players { grid-column: 1 / -1; grid-row: 4; justify-self: stretch; margin-block-start: var(--space-5); }
+}
+@media (max-width: 899px) {
+  .mk__top { display: block; }
+  .mk__supply { grid-template-columns: repeat(5, minmax(0, 124px)); gap: 12px 6px; justify-content: center; }
+  .mk-buy, .mk-buy .mk-card { inline-size: 100%; }
+  .mk-pl { padding: var(--space-3); }
+}
+@media (max-width: 600px) {
+  .mk__supply { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .mk-lm img { block-size: 64px; }
+}

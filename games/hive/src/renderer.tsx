@@ -2,7 +2,7 @@
 // Place: tap a bug in your reserve, then a lit spot. Move: tap one of your pieces, then a lit destination.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, usePieceIds, usePop, useTermsLang, tx, type Term, type GameRendererProps } from '@bg/ui';
+import { BarSlot, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, usePieceIds, usePop, useTermsLang, tx, type Term, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 import tileWQ from './art/hive-white-queen.png';
 import iconWQ from './art/hive-white-queen-icon.png';
@@ -74,7 +74,7 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
   useTermsLang(); // re-render when the terms language changes
   const framed = useInFrame() !== null; // the shell draws players, the opponent's reserve count, turn number and whose-turn
   const wide = useWide();
-  const inRail = framed && wide;
+  const inRail = wide; // HV2: on desktop both reserves sit in the rail card (RailSlot), on phones mine is under the board
   const me = mySeat ?? 0;
   const myColor: Color = served.colors[me]!;
   const q = queued as Queued | null | undefined;
@@ -110,7 +110,17 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
   const pts = all.map(px);
   const minX = Math.min(...pts.map((p) => p.x)) - R * 1.4, maxX = Math.max(...pts.map((p) => p.x)) + R * 1.4;
   const minY = Math.min(...pts.map((p) => p.y)) - R * 1.4, maxY = Math.max(...pts.map((p) => p.y)) + R * 1.4;
-  const w = Math.max(maxX - minX, R * 8), h = Math.max(maxY - minY, R * 6);
+  // HV3: a young hive must not blow up to ~200px tiles on desktop: the viewBox is at least board px ÷ 1.22 wide (a hex stays ≈98px); phones keep the fit.
+  const [boardPx, setBoardPx] = useState(0);
+  const svgRef = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || !wide) { setBoardPx(0); return; }
+    const ro = new ResizeObserver(() => setBoardPx(Math.round(el.clientWidth / 8) * 8)); // 8px steps: no re-render churn
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [wide]);
+  const w = Math.max(maxX - minX, R * 8, boardPx / 1.22), h = Math.max(maxY - minY, R * 6, boardPx ? w / 1.6 : 0);
   const vb = `${(minX + maxX) / 2 - w / 2} ${(minY + maxY) / 2 - h / 2} ${w} ${h}`;
 
   const tapCell = (hx: Hex) => {
@@ -141,7 +151,16 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
 
   return (
     <div className="hv" data-turn={view.turnNo} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* SH1: the turn sentence (and the pass note) sit in the merged top bar; inline on phones */}
+      {!framed && (status || (lastPass && !view.outcome)) && <BarSlot><div className="hv__bar">
+        {status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {lastPass && !view.outcome && <span className="hv__note" role="status">{lastPass.seat === mySeat ? 'کاری نداشتید؛ نوبتتان رد شد' : `${seatName(lastPass.seat)} کاری نداشت و نوبتش رد شد`}</span>}
+      </div></BarSlot>}
+      {!framed && inRail && <RailSlot><div className="hv-rres hv-rres--card">
+        <div className="hv-rres__row"><span className="hv-rres__lab">{tx(terms.reserveEz)} شما <b>{fa(left(myColor))}</b></span>{myReserve}</div>
+        <div className="hv-rres__row"><span className="hv-rres__lab"><bdi>{who(myColor === 'w' ? 'b' : 'w')}</bdi> <b>{fa(left(myColor === 'w' ? 'b' : 'w'))}</b></span>
+          <Reserve view={view} color={myColor === 'w' ? 'b' : 'w'} label={`ذخیره ${who(myColor === 'w' ? 'b' : 'w')}`} small /></div>
+      </div></RailSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -154,10 +173,10 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
           </div>}
         </RailSlot>
       )}
-      {!framed && <Reserve view={view} color={myColor === 'w' ? 'b' : 'w'} label={`ذخیره ${who(myColor === 'w' ? 'b' : 'w')}`} small />}
+      {!framed && !inRail && <Reserve view={view} color={myColor === 'w' ? 'b' : 'w'} label={`ذخیره ${who(myColor === 'w' ? 'b' : 'w')}`} small />}
 
       <ZoomBoard label={tx(terms.hive)}>
-        <svg className="hv-board" viewBox={vb} role="grid" aria-label={tx(terms.hive)} style={{ direction: 'ltr' }}>
+        <svg ref={svgRef} className="hv-board" viewBox={vb} role="grid" aria-label={tx(terms.hive)} style={{ direction: 'ltr' }}>
           <defs>
             <filter id="hv-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="5" stdDeviation="3.5" floodOpacity=".5" /></filter>
           </defs>
@@ -198,7 +217,6 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
       </ZoomBoard>
 
       {!inRail && myReserve}
-      {!framed && lastPass && !view.outcome && <p className="hv__note" role="status">{lastPass.seat === mySeat ? 'کاری نداشتید؛ نوبتتان رد شد' : `${seatName(lastPass.seat)} کاری نداشت و نوبتش رد شد`}</p>}
       {!framed && view.end && <p className="hv__end" role="status">{{ queen: `${tx(terms.queenShort)} ${tx(terms.surrounded)}!`, draw: tx(terms.draw), resign: 'انصراف', timeout: 'اتمام زمان', limit: `۳۰۰ نوبت بدون نتیجه — ${tx(terms.draw)}` }[view.end.kind]}</p>}
     </div>
   );

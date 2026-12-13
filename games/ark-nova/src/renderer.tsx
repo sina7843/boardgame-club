@@ -520,6 +520,7 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
       body.push(
         <div key="t" className="an-bar__row an-options" role="toolbar" aria-label={tx(terms.actionCards)}>
           {(me?.slots ?? ACTION_KEYS).map((k, i) => {
+            if (!phone) return null; // desktop (BGA): the action cards on the zoo board are the buttons
             const o = turnOpt(k);
             const on = !!o && sel === o.value;
             return o ? (
@@ -726,7 +727,6 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
   const isMe = zp?.seat === mySeat;
   const mapText = zmap?.textFa ? `${zmap.nameFa}: ${tl(zmap.textFa)}${zmap.turnAbility ? `؛ توانایی نوبت: ${tl(zmap.turnAbility)}` : ''}` : '';
   const played = zp && <div className="an-t-cards an-playedwrap"><Played p={zp} me={isMe} finals={isMe ? view.me?.finals ?? null : null} onZoom={setZoom} /></div>;
-  const isMe0 = mySeat !== null;
   const zooZone = zp && (
     <section className={`bgv-felt an-zone an-t-zoo an-t-table an-zoo an-player${isMe ? ' an-player--me' : ''}`} style={seatStyle(zp.seat)} data-seat={zp.seat} aria-label={`${tx(terms.zoo)} ${who(zp.seat)}`}>
       <div className="an-viewer">
@@ -759,7 +759,7 @@ export default function ArkNovaRenderer({ view: served, legalActions, mySeat, se
               const on = !!o && sel === o.value;
               const t = zp.tok[k];
               return (
-                <button key={k} type="button" className={`an-act${o ? ' is-avail' : ''}${on ? ' is-picked' : ''}`} data-slot={i + 1} data-act-card={k} disabled={!o}
+                <button key={k} type="button" className={`an-act${o ? ' is-avail' : ''}${on ? ' is-picked' : ''}${hintClass(!!o && isExp({ value: o.value }) && !on)}`} data-slot={i + 1} data-act-card={k} disabled={!o}
                   aria-pressed={o ? on : undefined} aria-label={`${actName(k)}${zp.up[k] ? ' II' : ''}، ${tx(terms.strength)} ${fa(zp.strengths[i]!)}`} data-flip={`slot-${zp.seat}-${k}`}
                   onClick={() => o && setSel(on ? null : o.value)}>
                   <img src={actArt(k, zp.up[k])} alt="" draggable={false} />

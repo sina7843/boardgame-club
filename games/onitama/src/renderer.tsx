@@ -3,9 +3,9 @@
 // card first narrows the targets to that card.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, usePieceIds, usePrevious, useTermsLang, tx, T, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, useIsPhone, usePieceIds, usePrevious, useTermsLang, tx, T, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
-// Board, pieces and cards: design/games/group-a/art/onitama, copied as-is (the design ships 7 of the 16 card faces).
+// Board, pieces and cards: design/games/group-a/art/onitama, copied as-is (all 16 card faces).
 import rM from './art/onitama-red-master.png';
 import rS from './art/onitama-red-student.png';
 import bM from './art/onitama-blue-master.png';
@@ -18,9 +18,18 @@ import cardFrog from './art/onitama-card-frog.png';
 import cardMantis from './art/onitama-card-mantis.png';
 import cardMonkey from './art/onitama-card-monkey.png';
 import cardRabbit from './art/onitama-card-rabbit.png';
+import cardCrab from './art/onitama-card-crab.png';
+import cardCrane from './art/onitama-card-crane.png';
+import cardDragon from './art/onitama-card-dragon.png';
+import cardEel from './art/onitama-card-eel.png';
+import cardGoose from './art/onitama-card-goose.png';
+import cardHorse from './art/onitama-card-horse.png';
+import cardOx from './art/onitama-card-ox.png';
+import cardRooster from './art/onitama-card-rooster.png';
+import cardTiger from './art/onitama-card-tiger.png';
 import { cardById, type OnitamaView, type Piece } from './rules.ts';
 
-const CARD_ART: Record<string, string> = { boar: cardBoar, cobra: cardCobra, elephant: cardElephant, frog: cardFrog, mantis: cardMantis, monkey: cardMonkey, rabbit: cardRabbit };
+const CARD_ART: Record<string, string> = { boar: cardBoar, cobra: cardCobra, elephant: cardElephant, frog: cardFrog, mantis: cardMantis, monkey: cardMonkey, rabbit: cardRabbit, crab: cardCrab, crane: cardCrane, dragon: cardDragon, eel: cardEel, goose: cardGoose, horse: cardHorse, ox: cardOx, rooster: cardRooster, tiger: cardTiger };
 const fa = (n: number) => n.toLocaleString('fa-IR');
 const S = 120, M = 20, SIZE = 5 * S + 2 * M;
 type Mv = { card: string; from: number; to: number };
@@ -38,6 +47,7 @@ function preview(v: OnitamaView, seat: number, q: GameRendererProps<OnitamaView>
 
 export default function OnitamaRenderer({ view: served, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<OnitamaView>) {
   useTermsLang(); // re-render when the terms language changes
+  const phone = useIsPhone();
   const framed = useInFrame() !== null; // the shell draws players, clocks, whose-turn and the move log
   const me = mySeat ?? 0;
   // Undo window: my move (piece, capture, card swap) shows at once; undo clears `queued` and it all glides back.
@@ -93,12 +103,13 @@ export default function OnitamaRenderer({ view: served, legalActions, mySeat, se
 
   return (
     <div className="oni" data-turn={turnNo} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {framed && (
+      {/* SH1: the turn sentence sits in the merged top bar (tutorials too); inline on phones */}
+      {!framed && status && <BarSlot><TurnIndicator tone={status.tone}>{status.text}</TurnIndicator></BarSlot>}
+      {(framed || !phone) && (
         <RailSlot>
-          <p>{view.current === mySeat && !view.outcome
+          {framed && <p>{view.current === mySeat && !view.outcome
             ? <>اول <b>یک <T t={terms.piece} /></b> و بعد یک خانهٔ روشن را بزنید، یا اول <b><T t={terms.card} /></b> را بزنید تا فقط حرکت‌های همان <T t={terms.card} /> پیدا شود.</>
-            : <>برنده کسی است که <b>{tx(terms.master)} حریف را بزند</b> یا {tx(terms.master)} خود را به <b>{tx(terms.temple)} حریف</b> برساند.</>}</p>
+            : <>برنده کسی است که <b>{tx(terms.master)} حریف را بزند</b> یا {tx(terms.master)} خود را به <b>{tx(terms.temple)} حریف</b> برساند.</>}</p>}
           <div className="oni-kinds">
             <div><img src={ART[mine('M')]} alt="" /><span><b>{tx(terms.master)}</b>زدنش یعنی برد</span></div>
             <div><img src={ART[mine('S')]} alt="" /><span><b>{tx(terms.student)}</b>{fa(students(me))} {tx(terms.student)} شما<span className="oni-sep" aria-hidden />{fa(students(1 - me))} {tx(terms.student)} حریف</span></div>

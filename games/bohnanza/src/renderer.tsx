@@ -4,7 +4,7 @@
 // Bean pictures are the printed (German edition) card art from github.com/Alyarafa20/bohnanza-demo-gui (see DECISIONS.md).
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, getTermsLang, tx, useFlip, useInFrame, usePrevious, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
+import { Button, RailSlot, T, getTermsLang, tx, useFlip, useInBar, useInFrame, usePrevious, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
 import coffee from './art/coffee.webp';
 import wax from './art/wax.webp';
 import blue from './art/blue.webp';
@@ -15,6 +15,7 @@ import soy from './art/soy.webp';
 import blackeye from './art/blackeye.webp';
 import red from './art/red.webp';
 import garden from './art/garden.webp';
+import d_blackeye from './art/bohnanza-blackeye.png';
 import d_blue from './art/bohnanza-blue.png';
 import d_chili from './art/bohnanza-chili.png';
 import d_coffee from './art/bohnanza-coffee.png';
@@ -25,6 +26,7 @@ import d_soy from './art/bohnanza-soy.png';
 import d_stink from './art/bohnanza-stink.png';
 import d_wax from './art/bohnanza-wax.png';
 import thaler from './art/bohnanza-thaler.png';
+import { Preview } from './preview.tsx';
 import deckArt from './art/bohnanza-deck.png';
 import { BEANS, BEAN_INFO, payout, type Bean, type BeanView } from './rules.ts';
 import { terms } from './terms.ts';
@@ -70,7 +72,7 @@ function useQueueIds(list: readonly string[], prefix: string): string[] {
 }
 
 // Printed card faces from design/games/group-c/art/bohnanza; «چشم‌بلبلی» has no file there, so it keeps the older art.
-const FACE: Partial<Record<Bean, string>> = { blue: d_blue, chili: d_chili, coffee: d_coffee, garden: d_garden, green: d_green, red: d_red, soy: d_soy, stink: d_stink, wax: d_wax };
+const FACE: Partial<Record<Bean, string>> = { blackeye: d_blackeye, blue: d_blue, chili: d_chili, coffee: d_coffee, garden: d_garden, green: d_green, red: d_red, soy: d_soy, stink: d_stink, wax: d_wax };
 
 export function BeanCard({ b, size = 'md', count, flip, flipFrom, flipExit }: { b: Bean; size?: 'sm' | 'md'; count?: number; flip?: string; flipFrom?: string; flipExit?: string }) {
   useTermsLang();
@@ -79,6 +81,7 @@ export function BeanCard({ b, size = 'md', count, flip, flipFrom, flipExit }: { 
     <span className={`bn-card bn-card--art bn-card--${size}`} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={flipExit} aria-label={beanAria(b, count)}>
       <img src={FACE[b]} className="bn-card__img" alt="" aria-hidden="true" draggable={false} />
       {count !== undefined && <b className="bn-card__count bg-pop" key={count}>{fa(count)}</b>}
+      {size === 'md' && <Preview closest=".bn-pick" className="bn-zoom"><img src={FACE[b]} alt="" /></Preview>}
     </span>
   );
   return (
@@ -128,6 +131,8 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
   const faceIds = useQueueIds(view.faceUp, 'u');
   const pendIds = useQueueIds(view.pending[me] ?? [], 'p');
   const framed = useInFrame() !== null;
+  const inBar = useInBar();
+  const railOn = framed || inBar; // the rail hosts the hint in the frame and in the BGA table
   const who = (s: number) => (s === mySeat ? 'شما' : seatName(s));
   const others = view.coins.map((_, k) => k).filter((k) => k !== me);
   const target = to !== null && to !== me && to < view.players ? to : others[0] ?? 0;
@@ -159,7 +164,7 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
         return (
           <div key={i} className={`bn-field ${canPlant ? 'bn-field--open' : ''}`} data-flip-anchor={mine && i === grew ? 'bn-planted' : mine && i === shrank ? 'bn-unplant' : undefined}>
             <small className="bn-field__label"><T t={terms.fieldEz} /> {fa(i + 1)}</small>
-            {f.bean ? <BeanCard b={f.bean} count={f.n} size={mine ? 'md' : 'sm'} flip={`f-${s}-${i}-${f.bean}`} flipFrom={mine ? undefined : `seat-${s}`} flipExit={`coins-${s}`} /> : <span className={`bn-plot bn-plot--${mine ? 'md' : 'sm'}`}>خالی</span>}
+            {f.bean ? <BeanCard b={f.bean} count={f.n} size="md" flip={`f-${s}-${i}-${f.bean}`} flipFrom={mine ? undefined : `seat-${s}`} flipExit={`coins-${s}`} /> : <span className="bn-plot bn-plot--md">خالی</span>}
             {mine && (
               <span className="bn-field__acts">
                 {canPlant && <Button size="sm" disabled={busy} className={hint && hint.type !== 'offer' && hint.field === i && (hint.type === 'plant' || hint.card === pickCard) ? 'bn-hint' : ''} onClick={() => onAction(plantAction)}><T t={terms.plantN} /> اینجا</Button>}
@@ -174,8 +179,8 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
         <div className="bn-field bn-field--locked">
           <small className="bn-field__label"><T t={terms.fieldEz} /> ۳</small>
           {mine && has('buyField')
-            ? <button type="button" className={`bn-plot bn-plot--${mine ? 'md' : 'sm'} bn-plot--buy`} disabled={busy} onClick={() => onAction({ type: 'buyField' })}><span aria-hidden="true">🔒</span><T t={terms.buy} /> <T t={terms.fieldEz} /> سوم (۳ <T t={terms.coin} />)</button>
-            : <span className={`bn-plot bn-plot--${mine ? 'md' : 'sm'}`}><span aria-hidden="true">🔒</span>{mine ? <>بسته — ۳ <T t={terms.coin} /></> : 'بسته'}</span>}
+            ? <button type="button" className="bn-plot bn-plot--md bn-plot--buy" disabled={busy} onClick={() => onAction({ type: 'buyField' })}><span aria-hidden="true">🔒</span><T t={terms.buy} /> <T t={terms.fieldEz} /> سوم (۳ <T t={terms.coin} />)</button>
+            : <span className="bn-plot bn-plot--md"><span aria-hidden="true">🔒</span>{mine ? <>بسته — ۳ <T t={terms.coin} /></> : 'بسته'}</span>}
         </div>
       )}
     </div>
@@ -184,7 +189,7 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
   // The treasury: harvested bean cards turned over as coins, stacked on the mat.
   const treasury = (s: number, lg: boolean) => (
     <span className={`bn-treasury ${lg ? 'bn-treasury--lg' : ''}`} role="img" aria-label={`خزانه: ${fa(view.coins[s]!)} ${tx(terms.coin)}`}>
-      <span className="bn-treasury__stack" aria-hidden="true">{Array.from({ length: Math.min(view.coins[s]!, 8) }, (_, i) => <img key={i} src={thaler} alt="" draggable={false} />)}</span>
+      <span className="bn-treasury__stack" aria-hidden="true"><img src={thaler} alt="" draggable={false} /></span>
       <span className={`bn-coin ${lg ? 'bn-coin--lg' : ''} bg-pop`} key={view.coins[s]} data-flip-anchor={`coins-${s}`}>{fa(view.coins[s]!)}</span>
       <small><T t={terms.coin} /></small>
     </span>
@@ -192,20 +197,19 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
 
   return (
     <div className="bn" ref={root} data-seq={view.seq} data-phase={view.phase}>
-      {framed && (
+      {railOn && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
           <p><T t={terms.card} /> اول <T t={terms.hand} /> را باید <T t={terms.plantImp} /> و دوم اختیاری است. هر <T t={terms.field} /> یک نوع <T t={terms.bean} /> می‌گیرد؛ ترتیب <T t={terms.hand} /> عوض نمی‌شود.{blocked ? ` ${blockedMsg}.` : ''}</p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
 
       <ul className="bn__rivals" aria-label="بازیکنان">
         {(view.outcome ? view.outcome.placements.map((x) => x.seat) : others).map((s) => (
           <li key={s} data-flip-anchor={`seat-${s}`} className={['bn-rival', s === view.current && !view.outcome ? 'bn-rival--now' : '', view.outcome?.placements[0]?.seat === s ? 'bn-rival--win' : ''].join(' ')}>
             <div className="bn-rival__head">
               <bdi className="bn-rival__name">{who(s)}</bdi>
-              <span className="bn-rival__hand" role="img" aria-label={`${fa(view.handCounts[s]!)} ${tx(terms.card)} در ${tx(terms.hand)}`}><i aria-hidden="true" />{fa(view.handCounts[s]!)} <T t={terms.card} /></span>
+              <span className="bn-rival__hand" role="img" aria-label={`${fa(view.handCounts[s]!)} ${tx(terms.card)} در ${tx(terms.hand)}`}>{Array.from({ length: view.handCounts[s]! }, (_, i) => <img key={i} className="bn-back" src={deckArt} alt="" draggable={false} />)}{fa(view.handCounts[s]!)} <T t={terms.card} /></span>
             </div>
             <div className="bn-mat bn-mat--sm">
               {fieldsOf(s, false)}
@@ -216,8 +220,9 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
         ))}
       </ul>
 
-      <section className="bn__market" data-flip-anchor="market" aria-label={`میز ${tx(terms.trade)}`}>
+      <section data-fit-board="" className="bn__market" data-flip-anchor="market" aria-label={`میز ${tx(terms.trade)}`}>
         <span className="bn-deck" data-flip-anchor="deck" style={{ backgroundImage: `url(${deckArt})` }}><b>{fa(view.deckCount)}</b><small><T t={terms.deck} /></small></span>
+        <span className={`bn-deck bn-deck--discard ${view.discard ? '' : 'is-empty'}`} style={view.discard ? { backgroundImage: `url(${deckArt})` } : undefined} role="img" aria-label={`دورریخته: ${fa(view.discard)} ${tx(terms.card)}`}><b>{fa(view.discard)}</b><small>دورریخته</small></span>
         <div className="bn__faceup">
           {view.faceUp.length ? view.faceUp.map((b, i) => (
             offering ? (
@@ -225,7 +230,6 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
             ) : <span key={i} className="bn-pick"><BeanCard b={b} flip={faceIds[i]} flipFrom="deck" flipExit={faceExit(i)} /></span>
           )) : <small className="bn__cloth">{view.phase === 'plant' ? `${tx(terms.cards)} بعد از ${tx(terms.plantN)} رو می‌شوند` : `میز ${tx(terms.trade)} خالی است`}</small>}
         </div>
-        {!framed && view.last && <small className="bn__last" key={view.seq}><bdi>{who(view.last.seat)}</bdi> {view.last.kind === 'harvest' ? `${tx(terms.harvest)} کرد: ${view.last.detail.replace(/\d+/g, (d) => fa(Number(d)))}` : view.last.kind === 'trade' ? `${tx(terms.trade)} را پذیرفت` : view.last.kind === 'decline' ? `${tx(terms.offer)} را رد کرد` : `${tx(terms.fieldEz)} سوم خرید`}</small>}
       </section>
 
       {offering && (
@@ -270,7 +274,7 @@ export default function BohnanzaRenderer({ view: served, legalActions: servedLeg
           {myPending.length > 0 && (
             <div className="bn__row bn__pending" data-flip-anchor={`seat-${me}`} role="group" aria-label={`باید ${tx(terms.planted)} شود`}>
               <small>باید <T t={terms.plantImp} />:</small>
-              {myPending.map((b, i) => <button key={i} type="button" className={`bn-pick ${pickCard === i ? 'bn-pick--on' : ''}`} aria-pressed={pickCard === i} onClick={() => setCard(i)}><BeanCard b={b} size="sm" flip={pendIds[i]} flipFrom={shrank >= 0 ? 'bn-unplant' : undefined} flipExit="bn-planted" /></button>)}
+              {myPending.map((b, i) => <button key={i} type="button" className={`bn-pick ${pickCard === i ? 'bn-pick--on' : ''}`} aria-pressed={pickCard === i} onClick={() => setCard(i)}><BeanCard b={b} size="md" flip={pendIds[i]} flipFrom={shrank >= 0 ? 'bn-unplant' : undefined} flipExit="bn-planted" /></button>)}
             </div>
           )}
           {has('flip') && <Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'flip' ? 'bn-hint' : ''} onClick={() => onAction({ type: 'flip' })}><T t={terms.flipN} /> دو <T t={terms.card} /></Button>}

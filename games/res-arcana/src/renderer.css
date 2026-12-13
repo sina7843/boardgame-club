@@ -68,3 +68,37 @@ button.ra-gem { min-inline-size: 1.7rem; block-size: 1.7rem; cursor: pointer; fo
 .ra--framed .ra-rival { background: var(--felt-plate); box-shadow: var(--shadow-ring-felt); }
 .ra--framed .ra-rival.is-now { outline: 2px solid var(--felt-gold); }
 .ra--framed .ra-shelf__left, .ra--framed .ra-none { color: var(--felt-muted); }
+
+/* G6 / BGA fit (res-arcana P1-P6): plates 140x196 (places 160x224; 126x176 / 150x211 at <=600), name 14 px, rows 11 px, gems 20 px;
+   a band = head column 150 | cards (>=900); tapped cards stay upright and dimmed (no overlap). Round line stays, the bar has no round. */
+.ra { --cw: 140px; --ch: 196px; --cwp: 160px; --chp: 224px; }
+.ra-peek { --cw: 330px; --ch: 462px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); }
+@media (max-width: 600px) { .ra { --cw: 126px; --ch: 176px; --cwp: 150px; --chp: 211px; } }
+.ra .ra-card--md, .ra .ra-card--sm, .ra-peek .ra-card--md { inline-size: var(--cw); min-block-size: var(--ch); padding: var(--space-2); }
+.ra .ra-shelf .ra-k--place { inline-size: var(--cwp); min-block-size: var(--chp); }
+.ra-peek .ra-card--md { --cw: 330px; --ch: 462px; }
+.ra .ra-card__name, .ra-peek .ra-card__name, .ra .ra-card--sm .ra-card__name { font-size: 14px; }
+.ra .ra-card__row small, .ra .ra-card__pw i, .ra .ra-card__pw b, .ra .ra-card__vp { font-size: 11px; }
+.ra .ra-card .ra-gem { min-inline-size: 20px; block-size: 20px; font-size: 11px; }
+.ra .is-tapped { transform: none; }
+.ra .ra-mini { font-size: 12px; min-block-size: 24px; }
+.ra-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: var(--space-2); min-inline-size: 0; }
+.ra-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.ra:not(.ra--framed) .ra-label { margin: 0; inline-size: 100%; font-size: 13px; text-align: start; }
+.ra:not(.ra--framed) .ra-shelf__left { font-size: 13px; text-align: start; }
+.ra:not(.ra--framed) .ra-row, .ra:not(.ra--framed) .ra-hand, .ra:not(.ra--framed) .ra-shelf { gap: 16px 14px; justify-content: flex-start; }
+@media (min-width: 900px) {
+  .ra:not(.ra--framed) { gap: var(--space-3); padding: var(--space-3); }
+  .ra:not(.ra--framed) > * { justify-self: stretch; }
+  .ra:not(.ra--framed) .ra-rival, .ra:not(.ra--framed) .ra-me { grid-template-columns: 150px minmax(0, 1fr); align-items: start; justify-items: stretch; gap: var(--space-3) 18px; padding: var(--space-3) 14px; }
+  .ra:not(.ra--framed) .ra-rival > *, .ra:not(.ra--framed) .ra-me > * { grid-column: 2; }
+  .ra:not(.ra--framed) .ra-rival > .ra-rival__head, .ra:not(.ra--framed) .ra-me > .ra-me__head { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; font-size: 13px; }
+  .ra:not(.ra--framed) .ra-rival > .ra-rival__head { grid-row: 1; }
+  .ra:not(.ra--framed) .ra-vp { font-size: 15px; text-align: center; }
+  .ra:not(.ra--framed) .ra-vp--lg { font-size: 18px; }
+  .ra:not(.ra--framed) .ra-hand { padding: var(--space-3) 14px; border-radius: var(--radius-md); background: var(--felt); }
+}
+@media (max-width: 899px) {
+  .ra:not(.ra--framed) { display: flex; flex-direction: column; gap: 10px; }
+  .ra:not(.ra--framed) .ra-shelf { order: -1; }
+}

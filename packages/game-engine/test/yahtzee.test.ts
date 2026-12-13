@@ -252,7 +252,7 @@ describe('yahtzee renderer styles', () => {
     const css = readFileSync(new URL('../../../games/yahtzee/src/renderer.css', import.meta.url), 'utf8');
     expect(css).not.toContain('--color-text');
     expect(css).toMatch(/\.yz__live \{[^}]*color: var\(--foreground/);
-    expect(css).toMatch(/tbody th, \.yz__sheet tfoot th \{[^}]*position: sticky/);
+    expect(css).toMatch(/tbody th, \.yz__sheet \.yz-foot th \{[^}]*position: sticky/);
     expect(css).toMatch(/thead th:first-child \{[^}]*position: sticky/); // regression: header corner stays with the row labels
   });
 });

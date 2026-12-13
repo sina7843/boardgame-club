@@ -135,7 +135,7 @@ test('turn-based: the waiting player returns through «نوبت من» and moves
   await a.getByRole('button', { name: 'آماده‌ام' }).click();
   await expect(a.locator('.lt__board')).toBeVisible();
   // Whoever must wait leaves the table; after the other moves, the dashboard lists the table under «نوبت من».
-  const turnOf = async () => (await a.getByText('حرکت با شماست').first().isVisible()) ? 'a' : (await b.getByText('حرکت با شماست').first().isVisible()) ? 'b' : null;
+  const turnOf = async () => (await a.locator('.tbl-stage--mine, .gf-stage--mine').count()) > 0 ? 'a' : (await b.locator('.tbl-stage--mine, .gf-stage--mine').count()) > 0 ? 'b' : null;
   await expect.poll(turnOf).not.toBeNull();
   const [mover, waiter] = (await turnOf()) === 'a' ? [a, b] : [b, a];
   await waiter.goto('/');
@@ -145,7 +145,7 @@ test('turn-based: the waiting player returns through «نوبت من» and moves
   await expect(panel.getByRole('link').first()).toBeVisible({ timeout: 15_000 });
   await waiter.screenshot({ path: shot(info.project.name, 'my-turn-dashboard'), fullPage: true });
   await panel.getByRole('link').first().click();
-  await expect(waiter.getByText('حرکت با شماست').first()).toBeVisible();
+  await expect(waiter.locator('.tbl-stage--mine, .gf-stage--mine')).toHaveCount(1); // the stage marks my turn (the shell dock is hidden on BGA tables)
   await expect(waiter.locator('.lt__cell').nth(0)).not.toHaveAttribute('aria-disabled', 'true');
   await waiter.locator('.lt__cell').nth(0).click();
   await expect(mover.locator('.lt__cell').nth(0)).not.toHaveText('');
