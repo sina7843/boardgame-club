@@ -1,86 +1,88 @@
-/* کاغذ و دریا: origami on a paper sea — folded coloured paper cards with crisp creases, a watercolour sea. */
-.sp2 { --ink: #14303f; display: grid; gap: 0.7rem; inline-size: 100%; color: #eef7fb; text-align: center; }
-.sp2 > :first-child { justify-self: center; }
-.sp2 > .sp2__players, .sp2 > .sp2__me { justify-self: stretch; }
+/* کاغذ و دریا: origami on a paper sea. Fit v3.2 (BGA structure): table centre at the inline-start (LTR), players right of it. */
+.sp2 { --cw: 150px; display: grid; gap: var(--space-3); inline-size: 100%; color: var(--text); text-align: start; }
 .sp2-c--navy { --p: #2c4f8a; } .sp2-c--sky { --p: #5fb3e0; } .sp2-c--black { --p: #2a2a30; } .sp2-c--yellow { --p: #e8c33a; } .sp2-c--green { --p: #5aa85a; }
 .sp2-c--purple { --p: #8a5ab8; } .sp2-c--gray { --p: #8a929c; } .sp2-c--orange { --p: #e8873a; } .sp2-c--pink { --p: #e87aa8; } .sp2-c--white { --p: #f2f2f2; }
-.sp2__round { margin: 0; font-size: 0.82rem; color: #cfe3ee; }
+.sp2__round { margin: 0; font-size: 0.9rem; font-weight: 800; color: var(--heading); }
 
-.sp2-card { position: relative; display: inline-grid; justify-items: center; align-content: center; gap: 0.1rem; border-radius: 6px; color: #fff;
-  background: var(--p); box-shadow: 0 3px 6px -3px #000, inset 0 0 0 1px rgb(255 255 255 / 0.35); }
-.sp2-c--white.sp2-card, .sp2-c--yellow.sp2-card, .sp2-c--sky.sp2-card { color: var(--ink); }
-.sp2-card--md { inline-size: 3.4rem; block-size: 4.6rem; }
-.sp2-card--sm { inline-size: 1.6rem; block-size: 2.1rem; border-radius: 4px; }
-.sp2-card--sm .sp2-card__art { inline-size: 80%; border-radius: 2px; }
-.sp2-card__art { inline-size: 84%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
-.sp2-card small { font-size: 0.58rem; font-weight: 800; }
+.sp2-card { position: relative; display: inline-grid; justify-items: center; align-content: center; gap: 0.1rem; inline-size: var(--cw); aspect-ratio: 149 / 208; border-radius: var(--radius-sm); color: #fff;
+  background: var(--p); box-shadow: var(--shadow-ring); overflow: hidden; }
+.sp2-c--white.sp2-card, .sp2-c--yellow.sp2-card, .sp2-c--sky.sp2-card { color: var(--text); }
+.sp2-card--sm { inline-size: var(--cw); }
+.sp2-card small { font-size: calc(var(--cw) * 0.1); font-weight: 800; }
+/* a card with no printed face: its picture across the full width, the name band under it */
+.sp2-card:not(.sp2-card--face) { align-content: space-between; padding: 0 0 0.25rem; }
+.sp2-card__art { display: block; inline-size: 100%; aspect-ratio: 1; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background-size: 1000% 600%; background-repeat: no-repeat; }
+.sp2-card--face { background: none; box-shadow: none; display: inline-block; line-height: 0; overflow: visible; }
+.sp2-card--face img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); }
 
-.sp2__players { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.sp2-pl { display: grid; gap: 0.3rem; padding: 0.45rem 0.55rem; border-radius: 12px; background: rgb(0 0 0 / 0.25); }
-.sp2-pl--me { background: rgb(95 179 224 / 0.15); }
-.sp2-pl--turn { box-shadow: 0 0 0 2px #9fd8f2; }
-.sp2-pl--win { box-shadow: 0 0 0 2px #ffd98a; background: rgb(255 217 138 / 0.15); }
-.sp2-pl__head { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; justify-content: center; font-size: 0.82rem; }
-.sp2-pl__name { font-weight: 800; }
-.sp2-pl__score { padding: 0 0.5rem; border-radius: 999px; background: #9fd8f2; color: var(--ink); font-weight: 900; display: inline-block; }
-.sp2-pl__played { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
-.sp2-pl__took { display: flex; justify-content: center; opacity: 0.85; }
+.sp2__players { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); align-content: start; }
+.sp2-pl { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.sp2-pl--me { box-shadow: var(--shadow-ring-strong); }
+.sp2-pl--turn, .sp2-pl--win { box-shadow: var(--shadow-ring-strong); }
+.sp2-pl__head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--surface-sunken); font-size: 0.9rem; }
+.sp2-pl__name { font-weight: 900; color: var(--heading); }
+.sp2-pl__score { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-weight: 900; display: inline-block; }
+.sp2-pl__played { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); background: var(--info); direction: ltr; }
+.sp2-pl__took { display: flex; opacity: 0.85; direction: ltr; }
+.sp2-pl__backs { position: relative; display: inline-block; inline-size: var(--cw); direction: ltr; }
+.sp2-pl__backs img { display: block; inline-size: 100%; aspect-ratio: 149 / 208; border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); }
+.sp2-pl__backs b { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); min-inline-size: 1.8rem; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); text-align: center; }
 
-.sp2__sea { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: stretch; justify-content: center; padding: 0.7rem; border-radius: 16px;
-  background: radial-gradient(ellipse at 30% 30%, rgb(159 216 242 / 0.35), transparent 60%), repeating-linear-gradient(170deg, #2f6f93 0 12px, #2b678a 12px 24px); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.2); }
-.sp2-deck, .sp2-pile { display: grid; gap: 0.2rem; justify-items: center; align-content: center; min-inline-size: 4.4rem; padding: 0.35rem; border: 0; border-radius: 10px; background: rgb(0 0 0 / 0.18); color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
+/* the table centre: deck + two discard piles in one row, the count under each */
+.sp2__sea { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; justify-content: flex-start; direction: ltr; padding: var(--space-3); border-radius: var(--radius-md); background: var(--info); box-shadow: var(--shadow-card); }
+.sp2-deck, .sp2-pile { display: grid; gap: var(--space-1); justify-items: center; align-content: start; min-inline-size: 2.75rem; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--on-primary); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 .sp2-deck:disabled, .sp2-pile:disabled { cursor: default; }
-.sp2-deck__back { inline-size: 3.4rem; block-size: 4.6rem; border-radius: 6px; background: repeating-linear-gradient(45deg, #f4efe2 0 5px, #e6dfcc 5px 10px); box-shadow: 0 3px 6px -3px #000, inset 0 0 0 2px #c9bfa6; }
-.sp2-pile--can { box-shadow: 0 0 0 2px #ffd98a; }
-.sp2-pile__empty { display: grid; place-items: center; inline-size: 4.4rem; aspect-ratio: 149 / 208; border-radius: 6px; background: var(--felt-plate); box-shadow: var(--shadow-ring-felt); color: var(--felt-muted); }
+.sp2-deck__img { inline-size: var(--cw); aspect-ratio: 149 / 208; block-size: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); }
+.sp2-pile--can { box-shadow: var(--shadow-ring-strong); }
+.sp2-pile__empty { display: grid; place-items: center; inline-size: var(--cw); aspect-ratio: 149 / 208; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-ring); color: var(--text-muted); }
 
-.sp2__choice { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center; padding: 0.5rem; border-radius: 12px; background: rgb(0 0 0 / 0.25); animation: sp2-drop 0.3s ease-out both; }
-.sp2__note { font-size: 0.82rem; color: #cfe3ee; }
-.sp2__me { display: grid; gap: 0.5rem; justify-items: center; padding-block: 0.5rem 0.2rem; border-block-start: 1px dashed rgb(159 216 242 / 0.4); }
+/* the pick row under the piles: gold ring */
+.sp2__choice { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: flex-start; direction: ltr; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-ring-strong); animation: sp2-drop 0.3s ease-out both; }
+.sp2__note { font-size: 0.85rem; color: var(--text-muted); direction: rtl; }
+/* own hand: first in the players column, the row wraps */
+.sp2__me { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-ring-strong); }
 .sp2__pts { margin: 0; font-size: 0.9rem; }
-.sp2__pts b { color: #ffd98a; font-size: 1.1rem; }
-.sp2__hand { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
-.sp2-pick { padding: 0; border: 0; background: transparent; border-radius: 8px; line-height: 0; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.sp2__pts b { font-size: 1.1rem; color: var(--heading); }
+.sp2__hand { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-start; direction: ltr; }
+.sp2-pick { padding: 0; border: 0; background: transparent; border-radius: var(--radius-sm); line-height: 0; cursor: pointer; min-inline-size: 2.75rem; min-block-size: 2.75rem; transition: transform var(--dur-fast, 0.15s); }
 .sp2-pick:disabled { cursor: default; }
-.sp2-pick--on { transform: translateY(-7px) rotate(-3deg); box-shadow: 0 0 0 3px #ffd98a; }
-.sp2__bar { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
-.sp2__log { justify-self: center; border-collapse: collapse; font-size: 0.78rem; background: rgb(0 0 0 / 0.25); border-radius: 10px; overflow: hidden; }
-.sp2__log th, .sp2__log td { padding: 0.2rem 0.55rem; }
-.sp2-hint { animation: sp2-pulse 1s ease-in-out infinite; box-shadow: 0 0 0 3px #ffd27a !important; }
+.sp2-pick--on { transform: translateY(-7px); box-shadow: var(--shadow-ring-strong); }
+.sp2__bar { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+.sp2__log { border-collapse: collapse; font-size: 0.8rem; background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-card); text-align: center; }
+.sp2__log th, .sp2__log td { padding: var(--space-1) var(--space-3); border-block-end: 1px solid var(--line); }
+.sp2-hint { animation: sp2-pulse 1s ease-in-out infinite; outline: 3px solid var(--focus); outline-offset: 2px; }
 
 @keyframes sp2-drop { from { opacity: 0; transform: translateY(-6px); } }
-@keyframes sp2-pulse { 50% { box-shadow: 0 0 0 3px transparent; } }
+@keyframes sp2-pulse { 50% { outline-color: transparent; } }
 @media (prefers-reduced-motion: reduce) { .sp2 * { animation: none !important; transition: none !important; } }
 
-/* v2: BGA origami photos (sprite of 10 × 6 squares) */
-.sp2-card__art { display: block; background-size: 1000% 600%; background-repeat: no-repeat; }
+/* hover/focus preview (HoverLayer portal on <body>) at 300 px */
+.sp2-peek { --cw: 300px; inline-size: 300px; }
+.sp2-peek .sp2-card { box-shadow: var(--shadow-float); }
 
-.sp2-card--face { background: none; box-shadow: none; display: inline-block; line-height: 0; }
-.sp2-card--face img { display: block; inline-size: 100%; block-size: auto; border-radius: 6px; box-shadow: 0 2px 0 rgb(0 0 0 / 0.3), 0 10px 16px -8px rgb(0 0 0 / 0.6); }
-.sp2-card--face.sp2-card--md { inline-size: 4.4rem; block-size: auto; }
-.sp2-card--face.sp2-card--sm { inline-size: 1.6rem; block-size: auto; }
-.sp2-deck__img { inline-size: 4.4rem; block-size: auto; border-radius: 6px; box-shadow: 0 2px 0 rgb(0 0 0 / 0.3), 0 10px 16px -8px rgb(0 0 0 / 0.6); }
+@media (min-width: 900px) {
+  .sp2 { grid-template-columns: max-content minmax(0, 1fr); grid-template-areas: 'round me' 'sea me' 'choice players' '. players' 'log log'; justify-content: start; align-items: start; gap: var(--space-3) var(--space-4); direction: ltr; }
+  .sp2 > * { direction: rtl; }
+  .sp2__round { grid-area: round; }
+  .sp2__sea { grid-area: sea; }
+  .sp2__choice { grid-area: choice; }
+  .sp2__me { grid-area: me; }
+  .sp2__players { grid-area: players; }
+  .sp2__log { grid-area: log; justify-self: start; }
+}
+@media (min-width: 1800px) { .sp2 { --cw: 160px; } }
+@media (min-width: 2400px) { .sp2 { --cw: 150px; } .sp2__players { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Inside the table frame: the felt, seat strip, scores and log are the shell's. */
-.sp2--framed { color: var(--felt-ink); }
-.sp2--framed .sp2__sea { background: none; box-shadow: none; padding: 0; gap: 1.2rem; }
-.sp2--framed .sp2-deck, .sp2--framed .sp2-pile { background: none; color: var(--felt-muted); min-block-size: 44px; }
-.sp2--framed .sp2-pile--can { box-shadow: 0 0 0 3px var(--felt-gold); }
-.sp2--framed .sp2-pick--on { box-shadow: 0 0 0 3px var(--felt-gold); }
-.sp2--framed .sp2-pl { background: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem; padding: 0; }
-.sp2--framed .sp2__players--framed { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; justify-content: center; }
-.sp2--framed .sp2__choice { background: rgb(250 245 236 / 0.07); box-shadow: inset 0 0 0 1.5px var(--felt-gold); }
-.sp2--framed .sp2__note, .sp2--framed .sp2__pts { color: var(--felt-muted); }
-.sp2--framed .sp2__pts b { color: var(--felt-gold); }
-.sp2--framed .sp2__me { border-block-start: 0; }
-.sp2--framed .sp2-hint { box-shadow: 0 0 0 3px var(--felt-gold) !important; }
-.sp2--framed .sp2-pick { min-inline-size: 44px; min-block-size: 44px; }
-/* Cards without a printed face and empty piles keep the printed card's size and shape (QA round 2: they looked like odd placeholders). */
-.sp2-card--md:not(.sp2-card--face) { inline-size: 4.4rem; block-size: auto; aspect-ratio: 149 / 208; }
-@media (max-width: 600px) { .sp2--framed .sp2-card--md, .sp2--framed .sp2-deck__img, .sp2--framed .sp2-pile__empty { inline-size: 3.2rem; } }
-
-/* QA round 3: a card with no printed face (piles and hand) shows its picture across the full card width, the name band
-   under it, instead of a small thumbnail inside a coloured frame. */
-.sp2-card--md:not(.sp2-card--face) { align-content: space-between; padding: 0 0 0.25rem; overflow: hidden; }
-.sp2-card--md:not(.sp2-card--face) .sp2-card__art { inline-size: 100%; border-radius: 6px 6px 0 0; box-shadow: none; }
-.sp2-card--md:not(.sp2-card--face) small { font-size: 0.7rem; }
+/* phone and tablet: the sea (3 across), the pick row, the hand (3 per row), then the players */
+@media (max-width: 899px) {
+  .sp2 { display: flex; flex-direction: column; align-items: stretch; container-type: inline-size; }
+  .sp2 > * { --cw: calc((100cqi - var(--space-3) * 4) / 3); }
+  .sp2__round { order: 0; }
+  .sp2__sea { order: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-2); }
+  .sp2__choice { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp2__me { order: 4; }
+  .sp2__hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .sp2__players { order: 5; }
+  .sp2__log { order: 6; }
+  .sp2-pl__played, .sp2-pl__took { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+}

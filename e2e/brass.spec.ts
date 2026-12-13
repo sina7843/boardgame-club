@@ -45,7 +45,7 @@ test('«برگرد» before «ثبت»: the picked link and card are previewed, 
   await p.goto('/games/brass');
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
   await expect(p.getByText(/آموزش: مرحله ۱ از ۴/)).toBeVisible();
-  const seq = await p.locator('.br[data-seq]').getAttribute('data-seq');
+  const seq = await p.locator('.br:not(.br-barwrap)[data-seq]').getAttribute('data-seq');
   const links = p.locator('.br__map [data-flip^="link-"]');
   const linksBefore = await links.count();
   const submit = p.locator('.br__actions').getByRole('button', { name: 'ثبت', exact: true });
@@ -60,7 +60,7 @@ test('«برگرد» before «ثبت»: the picked link and card are previewed, 
   await expect(submit).toBeDisabled();
   await back.click(); // link
   await expect(links).toHaveCount(linksBefore);
-  await expect(p.locator('.br[data-seq]')).toHaveAttribute('data-seq', seq!);
+  await expect(p.locator('.br:not(.br-barwrap)[data-seq]')).toHaveAttribute('data-seq', seq!);
   await p.context().close();
 });
 
@@ -97,9 +97,9 @@ test('two players play «برس: بیرمنگام» through both eras to the res
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      const before = await p.locator('.br[data-seq]').getAttribute('data-seq');
+      const before = await p.locator('.br:not(.br-barwrap)[data-seq]').getAttribute('data-seq');
       if (!(await turn(p, n))) continue;
-      await expect.poll(() => p.locator('.br[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
+      await expect.poll(() => p.locator('.br:not(.br-barwrap)[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
       if (n === 30) for (const [i, q] of pages.entries()) await q.screenshot({ path: shot(info.project.name, `mid-${i}`), fullPage: true });
       acted = true;
       break;

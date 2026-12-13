@@ -21,10 +21,10 @@ test('interactive tutorial: phases, explore, develop, military and civil settle,
     // Step 2 keeps the first explored card (drawn cards carry no hint highlight).
     if (step === '۲') { await p.locator('.rg-drawn button').first().click(); continue; }
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.rg .rg-hint:not([disabled])').first();
+      const h = p.locator('.rg .rg-hint:not([disabled]), .tbl-barslot .rg-hint:not([disabled])').first();
       if (!(await h.count())) break;
       await h.click();
-      await expect(p.locator('.rg .rg-hint[disabled]')).toHaveCount(0);
+      await expect(p.locator('.rg .rg-hint[disabled], .tbl-barslot .rg-hint[disabled]')).toHaveCount(0);
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
@@ -94,7 +94,7 @@ test('instant keep (no undo): a kept explore card flies to the hand while the ke
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
   await expect(p.getByText(/آموزش: مرحله ۱ از ۷/)).toBeVisible({ timeout: 25_000 });
   await slow(p);
-  await p.locator('.rg .rg-hint:not([disabled])').first().click();
+  await p.locator('.rg .rg-hint:not([disabled]), .tbl-barslot .rg-hint:not([disabled])').first().click();
   const undo = p.getByRole('button', { name: 'انصراف', exact: true });
   await expect(undo).toBeVisible();
   await expect(p.locator('button.rg-phase.is-mine')).toHaveCount(1); // the chosen phase lights at once

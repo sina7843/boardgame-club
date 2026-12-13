@@ -2,7 +2,7 @@
 // Tap up to three of your marbles in a line; arrows appear for the legal directions; tap an arrow to move.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, T, ZoomBoard, tx, useFlip, useInFrame, usePop, useTermsLang, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, RailSlot, TurnIndicator, T, ZoomBoard, tx, useFlip, useInFrame, usePop, useTermsLang, type GameRendererProps } from '@bg/ui';
 import marbleB from './art/abalone-black-marble.png';
 import marbleW from './art/abalone-white-marble.png';
 import marbleSel from './art/abalone-selected-marble.png';
@@ -110,22 +110,17 @@ export default function AbaloneRenderer({ view, legalActions, mySeat, seatName, 
 
   return (
     <div className="abl" data-ply={view.ply} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* AB3 / SH1: the turn sentence and «انتخاب دوباره» sit in the merged top bar (desktop, tutorials too); inline on phones */}
+      {!framed && (status || sel.length > 0) && <BarSlot><div className="abl-bar">
+        {status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {sel.length > 0 && !busy && <Button size="sm" variant="ghost" onClick={() => setSel([])}>انتخاب دوباره</Button>}
+      </div></BarSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
           <p>۱ تا ۳ <T t={terms.marble} /> هم‌خط را انتخاب کنید. سه <T t={terms.marble} /> تا دو <T t={terms.marble} /> حریف و دو <T t={terms.marble} /> تا یک <T t={terms.marble} /> را <T t={terms.push} /> می‌دهد؛ <T t={terms.sidestep} /> فقط به خانهٔ خالی. اولین نفری که ۶ <T t={terms.marble} /> حریف را بیرون بیندازد برنده است.</p>
         </RailSlot>
       )}
-      {!framed && <div className="abl__bar">
-        {(['b', 'w'] as Color[]).map((c) => (
-          <div key={c} className={['abl-side', view.turn === c && !view.outcome ? 'abl-side--turn' : ''].join(' ')}>
-            <span className={`abl-side__m abl-side__m--${c}`} aria-hidden="true" />
-            <bdi className="abl-side__name">{who(c)}</bdi>
-            <Tray n={off[c === 'b' ? 'w' : 'b']} color={c === 'b' ? 'w' : 'b'} />
-          </div>
-        ))}
-      </div>}
 
       <ZoomBoard label="صفحه ابلون">
         <svg className="abl-board" viewBox={`${BOARD.x} ${BOARD.y} ${BOARD.w} ${BOARD.h}`} role="grid" aria-label="صفحه ابلون" style={{ direction: 'ltr' }}>
@@ -179,9 +174,16 @@ export default function AbaloneRenderer({ view, legalActions, mySeat, seatName, 
           })}
         </svg>
       </ZoomBoard>
-      <div className="abl__actions">
-        {sel.length > 0 && !busy && <Button size="sm" variant="ghost" onClick={() => setSel([])}>انتخاب دوباره</Button>}
-      </div>
+      {!framed && <RailSlot><div className="abl__bar">
+        {(['b', 'w'] as Color[]).map((c) => (
+          <div key={c} className={['abl-side', view.turn === c && !view.outcome ? 'abl-side--turn' : ''].join(' ')}>
+            <span className={`abl-side__m abl-side__m--${c}`} aria-hidden="true" />
+            <bdi className="abl-side__name">{who(c)}</bdi>
+            <Tray n={off[c === 'b' ? 'w' : 'b']} color={c === 'b' ? 'w' : 'b'} />
+            <span className="abl-side__on">{fa(board.filter((x) => x === c).length)} {tx(terms.marble)} روی صفحه</span>
+          </div>
+        ))}
+      </div></RailSlot>}
       {!framed && view.end && <p className="abl__end" role="status">{{ six: `شش ${tx(terms.marble)} بیرون افتاد!`, limit: `۲۰۰ حرکت تمام شد؛ شمارش ${tx(terms.marblesEz)} بیرون‌افتاده`, resign: 'انصراف', timeout: 'اتمام زمان' }[view.end.kind]}</p>}
     </div>
   );

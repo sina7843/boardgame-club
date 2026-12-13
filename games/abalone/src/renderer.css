@@ -13,7 +13,7 @@
 .abl-side__tray i.is-b { background: url('./art/abalone-black-marble.png') center / cover; }
 .abl-side__tray i.is-w { background: url('./art/abalone-white-marble.png') center / cover; }
 
-.abl-board { display: block; inline-size: 100%; max-inline-size: min(720px, var(--gf-b, 720px)); margin-inline: auto; block-size: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+.abl-board { display: block; inline-size: 100%; margin-inline: auto; block-size: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
 .abl-cell { outline: none; }
 .abl-cell--mine { cursor: pointer; }
 .abl-cell:focus-visible circle { stroke: #ffd27a; stroke-width: 4px; }
@@ -26,7 +26,6 @@
 .abl-arrow:hover .abl-arrow__img, .abl-arrow:focus-visible .abl-arrow__img, .abl-arrow--hint .abl-arrow__img { opacity: 1; filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.9)); }
 .abl-arrow--hint .abl-arrow__img { animation: abl-pulse 0.9s ease-in-out infinite; }
 
-.abl__actions { display: flex; justify-content: center; min-block-size: 2.25rem; }
 .abl__end { margin: 0; color: #ffd27a; font-weight: 800; }
 
 @keyframes abl-fall { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.4); } }
@@ -39,3 +38,15 @@
 
 /* Inside the shared table frame the board takes the frame's square edge. */
 .abl > :first-child { justify-self: stretch; }
+
+/* AB1: desktop board = the free column, capped by the first screen (page − bar − 48) × 705/659, never under 520 (and never wider than the column). */
+@media (min-width: 900px) { .abl-board { inline-size: min(100%, max(520px, calc((100dvh - var(--gamebar-h) - 48px) * 1.0698))); } }
+/* AB3: the status and «انتخاب دوباره» in the merged top bar */
+.abl-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-2); min-inline-size: 0; }
+.abl-side__on { font-size: 13px; }
+/* AB2: in the rail the sides are one light card; on phones the same block sits under the board on the dark stage */
+.tbl-rail .abl__bar { display: grid; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); text-align: start; }
+.tbl-rail .abl-side { flex-wrap: wrap; border-radius: var(--radius-sm); background: var(--surface-sunken); border: 0; box-shadow: none; }
+.tbl-rail .abl-side--turn { box-shadow: var(--shadow-ring-strong); }
+.tbl-rail .abl-side__tray { background: var(--surface); box-shadow: var(--shadow-ring); }
+.tbl-rail .abl-side__tray i { background: var(--surface-sunken); }

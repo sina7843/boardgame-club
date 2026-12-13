@@ -4,7 +4,7 @@
 // rubble and camps ask which cards to give up. The market lists every card with price and stock.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, TurnIndicator, tx, useFlip, useInBar, useInFrame, useTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
 import { CARD_EN, terms } from './terms.ts';
 import mapArt from './art/ed-map.png';
 import pawn0 from './art/ed-pawn-0.png';
@@ -49,7 +49,7 @@ export function EdCard({ t, size = 'md' }: { t: CardType; size?: 'sm' | 'md' }) 
 export function MapSvg({ view, targets, onPick, hint }: { view: Pick<EdView, 'explorers'>; targets?: Set<number>; onPick?: (hex: number) => void; hint?: number }) {
   useTermsLang();
   return (
-    <div className="ed-mapi">
+    <div className="ed-mapi" data-fit-board="">
       <img src={mapArt} alt="" draggable={false} />
       <svg className="ed-map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label={tx(terms.map)}>
         {MAP.map((h, i) => {
@@ -155,12 +155,16 @@ export default function ElDoradoRenderer({ view: served, legalActions, mySeat, s
       : { tone: 'wait' as const, text: `نوبت ${seatName(view.current)}` };
   const coins = coinValue(hand);
   const framed = useInFrame() !== null;
+  const inBar = useInBar(); // BGA table: status in the merged bar, crews in the rail
+  const mine = mySeat !== null ? view.explorers[mySeat] : undefined;
 
   return (
     <div className={framed ? 'ed ed--framed' : 'ed'} ref={root} data-seq={view.seq}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p><T t={terms.card} /> را بازی کنید تا <T t={terms.hexesEz} /> قابل رفتن روشن شوند؛ عدد هر <T t={terms.hex} /> <T t={terms.entryCost} /> است. <T t={terms.rubble} /> و <T t={terms.camp} /> با <T t={terms.discardV} /> <T t={terms.card} /> باز می‌شوند.</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {!framed && <ul className="ed-crew" aria-label="گروه‌ها">
+      {!framed && status && (inBar
+        ? <BarSlot><b className="ed__status" data-tone={status.tone}>{status.text}</b></BarSlot>
+        : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
+      {!framed && !inBar && <ul className="ed-crew" aria-label="گروه‌ها">
         {view.explorers.map((e, k) => (
           <li key={k} data-flip-anchor={`seat-${k}`} className={`ed-crew__p ${k === view.current && !view.outcome ? 'is-now' : ''}`} style={{ ['--pawn' as string]: PAWN[k] }}>
             <i className="ed-dot" /><bdi>{who(k)}</bdi>
@@ -174,12 +178,37 @@ export default function ElDoradoRenderer({ view: served, legalActions, mySeat, s
         <MapSvg view={view} targets={myTurn ? targets : undefined} onPick={busy ? undefined : pick} hint={hint?.type === 'move' ? hint.to : undefined} />
       </div>
 
+      {!view.outcome && (
+        <section className="ed-market" aria-label={tx(terms.market)}>
+          <p className="ed-market__title"><T t={terms.market} /> {canBuy && myTurn ? `، ${fa(coins)} ${tx(terms.coins)} در دست` : view.bought ? `، ${tx(terms.boughtThisTurn)}` : ''}</p>
+          <p className="ed-market__note">هر نوع {fa(3)} کارت<span className="bgv-sep" />کارت‌های کم‌رنگ تمام شده‌اند</p>
+          <div className="ed-market__row">
+            {Object.entries(view.market).map(([k, n]) => {
+              const t = TYPE[k]!;
+              const can = myTurn && canBuy && n > 0 && coins >= t.cost;
+              return (
+                <button key={k} type="button" data-flip-anchor={`mk-${k}`} disabled={busy || !can} onClick={() => onAction({ type: 'buy', key: k, pay: autoPay(t.cost) })}
+                  className={['ed-buy', can ? 'is-can' : '', n === 0 ? 'is-out' : '', hint?.type === 'buy' && hint.key === k ? 'ed-hint' : ''].join(' ')}>
+                  <EdCard t={t} size="sm" /><small key={n} className="bg-pop">×{fa(n)}</small>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {view.hand && !view.outcome && (
         <section className="ed-me" aria-label={`${tx(terms.hand)} شما`}>
           {view.active && myTurn && (
             <button type="button" className={`ed-active ${chosen === -1 ? 'is-on' : ''}`} onClick={() => { setSel(null); setPay([]); }}>
               <T t={terms.continueWith} /> {cardName(TYPE[view.active.key]!)}: {fa(view.active.left)} {symFa(view.active.sym)} مانده
             </button>
+          )}
+          {mine && (
+            <p className="ed-piles">
+              <span className="ed-pile" aria-label={`${tx(terms.deck)}: ${fa(mine.deck)} ${tx(terms.card)}`}><i aria-hidden="true" /><b>{fa(mine.deck)}</b><small><T t={terms.deck} /></small></span>
+              <span className="ed-pile" aria-label={`${tx(terms.discard)}: ${fa(mine.discard)} ${tx(terms.card)}`}><i aria-hidden="true" /><b>{fa(mine.discard)}</b><small><T t={terms.discard} /></small></span>
+            </p>
           )}
           <div className="ed-hand">
             {hand.map((k, i) => {
@@ -207,23 +236,6 @@ export default function ElDoradoRenderer({ view: served, legalActions, mySeat, s
         </section>
       )}
 
-      {!view.outcome && (
-        <section className="ed-market" aria-label={tx(terms.market)}>
-          <p className="ed-market__title"><T t={terms.market} /> {canBuy && myTurn ? `، ${fa(coins)} ${tx(terms.coins)} در دست` : view.bought ? `، ${tx(terms.boughtThisTurn)}` : ''}</p>
-          <div className="ed-market__row">
-            {Object.entries(view.market).map(([k, n]) => {
-              const t = TYPE[k]!;
-              const can = myTurn && canBuy && n > 0 && coins >= t.cost;
-              return (
-                <button key={k} type="button" data-flip-anchor={`mk-${k}`} disabled={busy || !can} onClick={() => onAction({ type: 'buy', key: k, pay: autoPay(t.cost) })}
-                  className={['ed-buy', can ? 'is-can' : '', hint?.type === 'buy' && hint.key === k ? 'ed-hint' : ''].join(' ')}>
-                  <EdCard t={t} size="sm" /><small key={n} className="bg-pop">×{fa(n)}</small>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

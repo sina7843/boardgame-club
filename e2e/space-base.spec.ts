@@ -18,10 +18,10 @@ test('interactive tutorial: roll, sum, buy', async ({ browser }, info) => {
     await expect(label).toBeVisible();
     if (step === '۲') await p.screenshot({ path: shot(info.project.name, 'tutorial-choose'), fullPage: true });
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.sb .sb-hint:not([disabled])').first();
+      const h = p.locator('.sb .sb-hint:not([disabled]), .tbl-barslot .sb-hint:not([disabled])').first();
       if (!(await h.count())) break;
       await h.click();
-      await expect(p.locator('.sb .sb-hint[disabled]')).toHaveCount(0);
+      await expect(p.locator('.sb .sb-hint[disabled], .tbl-barslot .sb-hint[disabled]')).toHaveCount(0);
     }
   }
   await expect(p.getByRole('heading', { name: 'آموزش کامل شد' })).toBeVisible();
@@ -29,12 +29,12 @@ test('interactive tutorial: roll, sum, buy', async ({ browser }, info) => {
 });
 
 async function turn(p: Page): Promise<boolean> {
-  const game = p.locator('.sb');
-  const roll = p.locator('.sb, .tbl-dock').getByRole('button', { name: 'ریختن تاس‌ها' });
+  const game = p.locator('.sb[data-seq]');
+  const roll = p.locator('.sb, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'ریختن تاس‌ها' });
   if (await roll.count()) { await roll.click(); return true; }
-  const choose = p.locator('.sb-console, .tbl-dock').getByRole('button', { name: /^بخش/ }); // dock buttons render in the frame
+  const choose = p.locator('.sb-barwrap, .sb-console, .tbl-dock, .tbl-barslot').getByRole('button', { name: /^بخش/ }); // dock buttons render in the frame
   if (await choose.count()) { await choose.last().click(); return true; }
-  const pass = p.locator('.sb, .tbl-dock').getByRole('button', { name: 'پایان نوبت بدون خرید' });
+  const pass = p.locator('.sb, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت بدون خرید' });
   if (!(await pass.count())) return false;
   const buy = game.locator('.sb-pick--can:not([disabled])');
   if (await buy.count()) { await buy.last().click(); return true; }
@@ -60,9 +60,9 @@ test('three players play to the result', async ({ browser }, info) => {
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      const before = await p.locator('.sb').getAttribute('data-seq');
+      const before = await p.locator('.sb[data-seq]').getAttribute('data-seq');
       if (!(await turn(p))) continue;
-      await expect.poll(() => p.locator('.sb').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
+      await expect.poll(() => p.locator('.sb[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
       if (n === 40) for (const [i, q] of pages.entries()) await q.screenshot({ path: shot(info.project.name, `mid-${i}`), fullPage: true });
       acted = true;
       break;
@@ -89,7 +89,7 @@ test('instant roll (no undo) tumbles with no pips while in flight, the result is
   await motionLog(p);
   const undo = p.getByRole('button', { name: 'انصراف', exact: true });
   const tumbling = p.locator('.sb-dice .bg-tumble');
-  const hint = p.locator('.sb .sb-hint:not([disabled])').first();
+  const hint = p.locator('.sb .sb-hint:not([disabled]), .tbl-barslot .sb-hint:not([disabled])').first();
   // The roll is sent at once despite the window; hold its answer so the in-flight tumble can be seen.
   const delay = async (route: Route) => { if (route.request().method() === 'POST') await new Promise((ok) => setTimeout(ok, 1500)); await route.continue(); };
   await p.route('**/api/tables/*/commands', delay);

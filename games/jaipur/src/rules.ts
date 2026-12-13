@@ -22,6 +22,8 @@ export const PRECIOUS = new Set<Good>(['diamond', 'gold', 'silver']);
 
 export interface JaipurState {
   deck: Card[];
+  /** Sold goods, face up, oldest first (top = last). Older saved states have none: read `discard ?? []`. */
+  discard?: Good[];
   market: Card[];
   hands: Good[][];
   herds: number[];
@@ -42,6 +44,9 @@ export interface JaipurState {
 export interface JaipurView {
   market: Card[];
   deckCount: number;
+  /** The face-up discard pile (public): its top card and size. */
+  discardTop: Good | null;
+  discardCount: number;
   hand: Good[] | null;
   handCount: number[];
   herds: number[];
@@ -93,6 +98,7 @@ function newRound(s: JaipurState, rng: EngineRng, starter: number) {
   s.herds = [0, 0];
   for (const k of [0, 1]) for (const c of deck.splice(0, 5)) { if (c === 'camel') s.herds[k]! += 1; else s.hands[k]!.push(c); }
   s.deck = deck;
+  s.discard = [];
   s.tokens = structuredClone(TOKENS);
   s.bonus = { 3: shuffle(rng, BONUS[3]), 4: shuffle(rng, BONUS[4]), 5: shuffle(rng, BONUS[5]) };
   s.goods = [[], []];
@@ -148,6 +154,10 @@ export const jaipurModule: GameModule<JaipurState, JaipurAction, JaipurView> = {
       const top: Card[] = ['silver', 'leather', 'cloth', 'camel', 'leather', 'spice'];
       for (const c of top) { const i = s.deck.indexOf(c); if (i >= 0) s.deck.splice(i, 1); }
       s.deck = [...top, ...s.deck];
+      // The tokens show 22 goods already sold: they lie face up on the discard (the 3 silver last) and leave the deck.
+      const sold: Good[] = [...Array<Good>(5).fill('diamond'), ...Array<Good>(5).fill('gold'), ...Array<Good>(3).fill('cloth'), ...Array<Good>(2).fill('spice'), ...Array<Good>(4).fill('leather'), ...Array<Good>(3).fill('silver')];
+      s.discard = sold;
+      for (const g of sold) { const i = s.deck.indexOf(g, top.length); if (i >= 0) s.deck.splice(i, 1); }
     }
     return s;
   },
@@ -211,6 +221,7 @@ export const jaipurModule: GameModule<JaipurState, JaipurAction, JaipurView> = {
       }
       case 'sell': {
         for (let i = 0; i < a.count; i++) hand.splice(hand.indexOf(a.good), 1);
+        (s.discard ??= []).push(...Array<Good>(a.count).fill(a.good)); // sold cards go face up on the discard
         const earned = s.tokens[a.good].splice(0, a.count);
         s.goods[seat]!.push(...earned);
         const tier = Math.min(5, a.count) as 3 | 4 | 5;
@@ -230,7 +241,7 @@ export const jaipurModule: GameModule<JaipurState, JaipurAction, JaipurView> = {
   project(s, viewer: Viewer) {
     const me = viewer.kind === 'player' ? viewer.seat : -1;
     return {
-      market: s.market.slice(), deckCount: s.deck.length, hand: me >= 0 ? s.hands[me]!.slice() : null, handCount: s.hands.map((h) => h.length),
+      market: s.market.slice(), deckCount: s.deck.length, discardTop: s.discard?.at(-1) ?? null, discardCount: s.discard?.length ?? 0, hand: me >= 0 ? s.hands[me]!.slice() : null, handCount: s.hands.map((h) => h.length),
       herds: s.herds.slice(), tokens: structuredClone(s.tokens), bonusLeft: { 3: s.bonus[3].length, 4: s.bonus[4].length, 5: s.bonus[5].length },
       goods: s.goods.map((g) => g.slice()), bonuses: s.bonuses.map((b, k) => (k === me || s.outcome ? b.slice() : b.length)),
       seals: s.seals.slice(), current: s.outcome ? null : s.current, round: s.round, best3: s.best3, roundResults: structuredClone(s.roundResults),

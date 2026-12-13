@@ -1,0 +1,3032 @@
+[
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 27,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      213,
+      249,
+      840,
+      901
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.243,
+     "heightVsVp": 0.742,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      1138,
+      206,
+      1002,
+      987
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.318,
+     "heightVsVp": 0.812,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     145
+    ],
+    "rail": [
+     2312,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     2296,
+     1073
+    ],
+    "actionbar": [
+     288,
+     19,
+     1918,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      213,
+      276,
+      840,
+      901
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.243,
+     "heightVsVp": 0.742,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      1138,
+      233,
+      1002,
+      987
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.995,
+     "clipBy": null,
+     "screenShare": 0.318,
+     "heightVsVp": 0.812,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 27,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 62,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      131,
+      266,
+      1017,
+      579
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.189,
+     "heightVsVp": 0.477,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     145
+    ],
+    "rail": [
+     2312,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     2296,
+     773
+    ],
+    "actionbar": [
+     288,
+     19,
+     1918,
+     131
+    ],
+    "panels": [
+     22,
+     233,
+     2268,
+     687
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      131,
+      266,
+      1017,
+      579
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.189,
+     "heightVsVp": 0.477,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 208,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      130,
+      157,
+      911,
+      901
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.264,
+     "heightVsVp": 0.742,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     145
+    ],
+    "rail": [
+     2312,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     2296,
+     1254
+    ],
+    "actionbar": [
+     288,
+     19,
+     1918,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      130,
+      233,
+      911,
+      901
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.264,
+     "heightVsVp": 0.742,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 208,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 6,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      38,
+      233,
+      1049,
+      1126
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.321,
+     "heightVsVp": 0.782,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      1135,
+      236,
+      1138,
+      1120
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.346,
+     "heightVsVp": 0.778,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     145
+    ],
+    "rail": [
+     2312,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     2296,
+     1212
+    ],
+    "actionbar": [
+     288,
+     19,
+     1918,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      38,
+      233,
+      1049,
+      1126
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.321,
+     "heightVsVp": 0.782,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      1135,
+      236,
+      1138,
+      1120
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.346,
+     "heightVsVp": 0.778,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 62,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      131,
+      266,
+      1017,
+      579
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.16,
+     "heightVsVp": 0.402,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     145
+    ],
+    "rail": [
+     2312,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     2296,
+     773
+    ],
+    "actionbar": [
+     288,
+     19,
+     1918,
+     131
+    ],
+    "panels": [
+     22,
+     233,
+     2268,
+     687
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      131,
+      266,
+      1017,
+      579
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.16,
+     "heightVsVp": 0.402,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      22,
+      233,
+      1126,
+      1114
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.34,
+     "heightVsVp": 0.773,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     145
+    ],
+    "rail": [
+     2312,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     2296,
+     1254
+    ],
+    "actionbar": [
+     288,
+     19,
+     1918,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      22,
+      233,
+      1126,
+      1114
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.34,
+     "heightVsVp": 0.773,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      52,
+      251,
+      714,
+      766
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.264,
+     "heightVsVp": 0.709,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      823,
+      233,
+      815,
+      802
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.315,
+     "heightVsVp": 0.742,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     145
+    ],
+    "rail": [
+     1672,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     1656,
+     888
+    ],
+    "actionbar": [
+     288,
+     19,
+     1278,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      52,
+      251,
+      714,
+      766
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.264,
+     "heightVsVp": 0.709,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      823,
+      233,
+      815,
+      802
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.315,
+     "heightVsVp": 0.742,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 62,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      103,
+      266,
+      725,
+      413
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.145,
+     "heightVsVp": 0.383,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     145
+    ],
+    "rail": [
+     1672,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     1656,
+     607
+    ],
+    "actionbar": [
+     288,
+     19,
+     1278,
+     131
+    ],
+    "panels": [
+     22,
+     233,
+     1628,
+     521
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      103,
+      266,
+      725,
+      413
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.145,
+     "heightVsVp": 0.383,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 79,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      38,
+      157,
+      774,
+      766
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.286,
+     "heightVsVp": 0.71,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     145
+    ],
+    "rail": [
+     1672,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     1656,
+     990
+    ],
+    "actionbar": [
+     288,
+     19,
+     1278,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      38,
+      233,
+      774,
+      766
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.286,
+     "heightVsVp": 0.71,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 79,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 72,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      22,
+      161,
+      544,
+      584
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.245,
+     "heightVsVp": 0.648,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      589,
+      171,
+      572,
+      563
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.249,
+     "heightVsVp": 0.626,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     145
+    ],
+    "rail": [
+     1192,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     1176,
+     670
+    ],
+    "actionbar": [
+     288,
+     19,
+     957,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      22,
+      233,
+      544,
+      584
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.245,
+     "heightVsVp": 0.648,
+     "scroller": null
+    },
+    {
+     "el": "div.gp-map",
+     "rect": [
+      589,
+      243,
+      572,
+      563
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.249,
+     "heightVsVp": 0.626,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 72,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 62,
+   "offscreen": 1,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 757,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      138,
+      157,
+      1028,
+      586
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.465,
+     "heightVsVp": 0.651,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     145
+    ],
+    "rail": [
+     1192,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     1176,
+     1488
+    ],
+    "actionbar": [
+     288,
+     19,
+     957,
+     131
+    ],
+    "panels": [
+     22,
+     233,
+     1148,
+     1402
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      138,
+      266,
+      1028,
+      586
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.465,
+     "heightVsVp": 0.651,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 757,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 28,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 72,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      22,
+      170,
+      566,
+      560
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.245,
+     "heightVsVp": 0.622,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/2PYFFR",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     145
+    ],
+    "rail": [
+     1192,
+     161,
+     240,
+     803
+    ],
+    "stage": [
+     8,
+     161,
+     1176,
+     792
+    ],
+    "actionbar": [
+     288,
+     19,
+     957,
+     131
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      22,
+      233,
+      566,
+      560
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.245,
+     "heightVsVp": 0.622,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 72,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 39,
+   "offscreen": 1,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 2,
+   "spill": [
+    {
+     "child": "b",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    },
+    {
+     "child": "small",
+     "parent": "div.bgv-pcard__name",
+     "px": 19
+    }
+   ],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 625,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-map",
+     "rect": [
+      31,
+      164,
+      706,
+      695
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.624,
+     "heightVsVp": 0.679,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     232
+    ],
+    "stage": [
+     12,
+     324,
+     744,
+     884
+    ],
+    "actionbar": [
+     0,
+     956,
+     768,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-map",
+     "rect": [
+      31,
+      505,
+      706,
+      695
+     ],
+     "obstructed": 0.098,
+     "obstructedBy": [
+      "div.gp-bottom"
+     ],
+     "inViewport": false,
+     "visibleFrac": 0.746,
+     "clipBy": null,
+     "screenShare": 0.624,
+     "heightVsVp": 0.679,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 625,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 24,
+   "offscreen": 4,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 2,
+   "underDock": [
+    {
+     "el": "button.gp-hex",
+     "by": "div.gp-bottom"
+    },
+    {
+     "el": "button.gp-hex",
+     "by": "div.gp-bottom"
+    }
+   ],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 644,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      20,
+      121,
+      728,
+      781
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.723,
+     "heightVsVp": 0.763,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     232
+    ],
+    "stage": [
+     12,
+     324,
+     744,
+     911
+    ],
+    "actionbar": [
+     0,
+     956,
+     768,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      20,
+      446,
+      728,
+      781
+     ],
+     "obstructed": 0.087,
+     "obstructedBy": [
+      "div.gp-bottom"
+     ],
+     "inViewport": false,
+     "visibleFrac": 0.74,
+     "clipBy": null,
+     "screenShare": 0.723,
+     "heightVsVp": 0.763,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 644,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 44,
+   "offscreen": 15,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 6,
+   "underDock": [
+    {
+     "el": "span.gp-at.gp-tile",
+     "by": "div.gp-bottom"
+    },
+    {
+     "el": "span.gp-at.gp-tile",
+     "by": "div.gp-bottom"
+    },
+    {
+     "el": "span.gp-at.gp-tile",
+     "by": "div.gp-bottom"
+    },
+    {
+     "el": "span.gp-at.gp-tile",
+     "by": "div.gp-bottom"
+    }
+   ],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 972,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      20,
+      152,
+      728,
+      720
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.667,
+     "heightVsVp": 0.704,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     232
+    ],
+    "stage": [
+     12,
+     324,
+     744,
+     1239
+    ],
+    "actionbar": [
+     0,
+     956,
+     768,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      20,
+      446,
+      728,
+      720
+     ],
+     "obstructed": 0.094,
+     "obstructedBy": [
+      "div.gp-bottom"
+     ],
+     "inViewport": false,
+     "visibleFrac": 0.802,
+     "clipBy": null,
+     "screenShare": 0.667,
+     "heightVsVp": 0.704,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 972,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 32,
+   "offscreen": 13,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 1,
+   "underDock": [
+    {
+     "el": "span.gp-at",
+     "by": "div.gp-bottom"
+    }
+   ],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab4",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 352,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      94,
+      325,
+      654,
+      373
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.31,
+     "heightVsVp": 0.364,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     232
+    ],
+    "stage": [
+     12,
+     324,
+     744,
+     619
+    ],
+    "actionbar": [
+     0,
+     956,
+     768,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      94,
+      488,
+      654,
+      373
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.31,
+     "heightVsVp": 0.364,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 352,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 22,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 497,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-map",
+     "rect": [
+      17,
+      247,
+      355,
+      349
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.377,
+     "heightVsVp": 0.414,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     710
+    ],
+    "actionbar": [
+     0,
+     776,
+     390,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-map",
+     "rect": [
+      17,
+      424,
+      355,
+      349
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.377,
+     "heightVsVp": 0.414,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 497,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 24,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 473,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      12,
+      225,
+      366,
+      393
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.437,
+     "heightVsVp": 0.465,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     694
+    ],
+    "actionbar": [
+     0,
+     776,
+     390,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      12,
+      365,
+      366,
+      393
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.437,
+     "heightVsVp": 0.465,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 473,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 44,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 676,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      12,
+      241,
+      366,
+      362
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.403,
+     "heightVsVp": 0.429,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     896
+    ],
+    "actionbar": [
+     0,
+     776,
+     390,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      12,
+      365,
+      366,
+      362
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.403,
+     "heightVsVp": 0.429,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 676,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 32,
+   "offscreen": 8,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 1,
+   "underDock": [
+    {
+     "el": "span.gp-boost",
+     "by": "div.gp-bottom"
+    }
+   ],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "gaia-project",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab4",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 382,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      53,
+      329,
+      325,
+      185
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.183,
+     "heightVsVp": 0.219,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/P2YSPE",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     602
+    ],
+    "actionbar": [
+     0,
+     776,
+     390,
+     68
+    ]
+   },
+   "boards": [
+    {
+     "el": "div.gp-board",
+     "rect": [
+      53,
+      407,
+      325,
+      185
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.183,
+     "heightVsVp": 0.219,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 382,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 22,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ }
+]

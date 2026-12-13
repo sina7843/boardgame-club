@@ -2,7 +2,7 @@
 // over it on a painted jungle backdrop (WebP cut from a generated sheet, see DECISIONS.md), numbered player tokens (colour + number, never colour alone), die and roll button.
 import './renderer.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, Icon, MOTION, RailSlot, T, TurnIndicator, ZoomBoard, motionOff, tx, useFlip, useInFrame, usePop, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
+import { TurnIndicator, BarSlot, Button, Icon, MOTION, RailSlot, T, ZoomBoard, motionOff, tx, useFlip, useInFrame, usePop, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import board from './art/board.png';
 import dieArt from './art/die-6.png';
 import pawn1 from './art/pawn-1.png';
@@ -126,6 +126,7 @@ export default function SnakesRenderer({ view, legalActions, mySeat, seatName, b
 
   return (
     <div className="sl" ref={root}>
+      {status && <BarSlot><TurnIndicator tone={status.tone}>{status.text}</TurnIndicator></BarSlot>}
       <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
       {framed && (
         <RailSlot>
@@ -148,7 +149,6 @@ export default function SnakesRenderer({ view, legalActions, mySeat, seatName, b
           </p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
 
       <div className="sl-main">
         <ZoomBoard label={tx(terms.board)}>
@@ -203,10 +203,6 @@ export default function SnakesRenderer({ view, legalActions, mySeat, seatName, b
             ))}
           </ul>}
           {!framed && offBoard.length > 0 && <p className="sl-help">بیرون صفحه: {offBoard.map((x) => seatName(x.seat)).join('، ')}</p>}
-          {!framed && <details className="sl-log" open>
-            <summary>رویدادها</summary>
-            <ol>{view.log.slice(-6).reverse().map((e) => <li key={e.seq}>{describe(e, seatName)}</li>)}</ol>
-          </details>}
         </div>
       </div>
     </div>
