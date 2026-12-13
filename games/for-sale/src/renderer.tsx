@@ -2,49 +2,25 @@
 // banknote-green slips. Players sit along the top with coins, bids and cards in hand; the market is in the middle and
 // your hand (and bid stepper) at the bottom.
 import './renderer.css';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TurnIndicator, BarSlot, Button, RailSlot, T, tx, useFlip, useInBar, useInFrame, usePop, useTermsLang, type GameRendererProps } from '@bg/ui';
 import type { ForSaleView } from './rules.ts';
 import { terms } from './terms.ts';
 import { Preview } from './preview.tsx';
 import propBack from './art/for-sale-property-back.png';
 import chequeBack from './art/for-sale-currency-back.png';
-import props from './art/props.webp';
-import p3 from './art/for-sale-property-03.png';
-import p5 from './art/for-sale-property-05.png';
-import p8 from './art/for-sale-property-08.png';
-import p11 from './art/for-sale-property-11.png';
-import p12 from './art/for-sale-property-12.png';
-import p13 from './art/for-sale-property-13.png';
-import p17 from './art/for-sale-property-17.png';
-import p21 from './art/for-sale-property-21.png';
-import p24 from './art/for-sale-property-24.png';
-import p26 from './art/for-sale-property-26.png';
-import p27 from './art/for-sale-property-27.png';
-import p29 from './art/for-sale-property-29.png';
-import q0 from './art/for-sale-cheque-00.png';
-import q2 from './art/for-sale-cheque-02.png';
-import q6 from './art/for-sale-cheque-06.png';
-import q9 from './art/for-sale-cheque-09.png';
-import q12 from './art/for-sale-cheque-12.png';
-import q14 from './art/for-sale-cheque-14.png';
 import coinArt from './art/for-sale-coin.png';
 
-// Printed faces from design/games/group-c/art/for-sale. The handoff ships only a sample of values; the rest keep the
-// older printed sprite (properties) or the drawn slip (cheques) until the full set arrives.
-const PROP_ART: Record<number, string> = { 3: p3, 5: p5, 8: p8, 11: p11, 12: p12, 13: p13, 17: p17, 21: p21, 24: p24, 26: p26, 27: p27, 29: p29 };
-const CHEQUE_ART: Record<number, string> = { 0: q0, 2: q2, 6: q6, 9: q9, 12: q12, 14: q14 };
-
+// Printed faces for all 30 properties and 16 cheques (design/games/group-c/art/for-sale), by value.
+const num = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [Number(/-(\d+)\.png$/.exec(k)![1]), v])) as Record<number, string>;
+const PROP_ART = num(import.meta.glob<string>('./art/for-sale-property-[0-9]*.png', { eager: true, import: 'default' }));
+const CHEQUE_ART = num(import.meta.glob<string>('./art/for-sale-cheque-[0-9]*.png', { eager: true, import: 'default' }));
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 const TIER = ['کپر', 'کلبه', 'خانه', 'آپارتمان', 'برج', 'کاخ'];
-// Property cards are the printed For Sale (2nd edition) cards from github.com/rayvax/for-sale-board-game (see DECISIONS.md):
-// props.webp holds card v at cell v − 1 (10 × 3); the printed card carries its own value in each corner.
-const PROP_W = 86, PROP_H = 120;
 const tier = (v: number) => Math.min(5, Math.floor((v - 1) / 5));
 
 export function Prop({ v, size = 'md', flip, flipFrom, flipExit, peek }: { v: number; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; flipExit?: string; peek?: boolean }) {
   useTermsLang();
-  const clip = useId();
   const zoom = peek ? <Preview closest=".fs-sell" className="fs-zoom"><Prop v={v} /></Preview> : null;
   if (PROP_ART[v]) return (
     <span className={['fs-card', 'fs-card--prop', 'fs-card--art', `fs-card--${size}`].join(' ')} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={flipExit} aria-label={`${tx(terms.property)} ${fa(v)} (${TIER[tier(v)]})`}>
@@ -52,18 +28,7 @@ export function Prop({ v, size = 'md', flip, flipFrom, flipExit, peek }: { v: nu
       {zoom}
     </span>
   );
-  return (
-    <span className={['fs-card', 'fs-card--prop', `fs-card--${size}`].join(' ')} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={flipExit} aria-label={`${tx(terms.property)} ${fa(v)} (${TIER[tier(v)]})`}>
-      <svg viewBox="-45 -62 90 124" aria-hidden="true" direction="ltr">
-        <clipPath id={clip}><rect x="-43" y="-60" width="86" height="120" rx="8" /></clipPath>
-        <rect x="-43" y="-60" width="86" height="120" rx="8" className="fs-card__bg" />
-        <g clipPath={`url(#${clip})`}>
-          <image href={props} x={-43 - ((v - 1) % 10) * PROP_W} y={-60 - Math.floor((v - 1) / 10) * PROP_H} width={PROP_W * 10} height={PROP_H * 3} preserveAspectRatio="none" />
-        </g>
-      </svg>
-      {zoom}
-    </span>
-  );
+  return null; // every property 1–30 has printed art
 }
 
 export function Cheque({ v, size = 'md', flip, flipFrom, flipExit }: { v: number; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; flipExit?: string }) {

@@ -82,7 +82,7 @@
   .tmd { --cl: 110px; --cm: 80px; --cb: 56px; container-type: inline-size; }
   .tmd > * { --ch: calc((100cqi - var(--space-3) * 4) / 3); }
   .tmd__hud { order: 1; justify-self: end; } .tmd__center { order: 2; } .tmd__team { order: 3; } .tmd__me { order: 4; }
-  .tmd__hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .tmd__hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); inline-size: 100%; justify-self: stretch; } /* .tmd__me centres its items: without the full row the 100% cards collapsed to 0 */
   .tmd__hand > * { inline-size: 100%; }
   .tmd__hand .tmd-card { inline-size: 100%; }
 }

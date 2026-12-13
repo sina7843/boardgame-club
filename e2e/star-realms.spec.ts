@@ -12,17 +12,18 @@ test('interactive tutorial: buy, end turn, allies, outpost, scrap, final strike'
   const p = await player(browser, info.project.use.viewport ?? null, 'نوآموز');
   await p.goto('/games/star-realms');
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
-  const game = p.locator('.sr');
+  const game = p.locator('.sr[data-seq]');
+  const hint = p.locator('.sr[data-seq] .sr-hint:visible, .sr-barwrap .sr-hint:visible'); // desktop: bar actions live in the top bar
   // Steps the renderer highlights use .sr-hint; buy, end turn and scrap use their own controls.
   const clicks = [
-    game.locator('.sr-hint'),
+    hint,
     game.locator('.sr-row .sr-pick--can').first(),
-    game.locator('.sr-bar').getByRole('button', { name: 'پایان نوبت' }),
-    game.locator('.sr-hint'),
-    game.locator('.sr-hint'),
-    game.locator('.sr-hint'),
+    p.locator('.sr-barwrap, .sr-bar').getByRole('button', { name: 'پایان نوبت' }), // the BGA shell puts it in the bar strip
+    hint,
+    hint,
+    hint,
     game.locator('.sr-side--me .sr-bases .sr-mini'),
-    game.locator('.sr-hint')
+    hint
   ];
   const fa = ['۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸'];
   for (const [i, target] of clicks.entries()) {
@@ -35,16 +36,16 @@ test('interactive tutorial: buy, end turn, allies, outpost, scrap, final strike'
 });
 
 async function turn(p: Page, n: number): Promise<boolean> {
-  const game = p.locator('.sr');
-  const end = p.locator('.sr-bar, .tbl-dock').getByRole('button', { name: 'پایان نوبت' });
+  const game = p.locator('.sr[data-seq]');
+  const end = p.locator('.sr-bar, .sr-barwrap, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت' });
   const drop = game.locator('.sr-hand .sr-pick--drop:not([disabled])');
   if (await drop.count()) { await drop.first().click(); return true; }
   if (!(await end.count())) return false;
-  const all = p.locator('.sr, .tbl-dock').getByRole('button', { name: 'بازی همه' });
+  const all = p.locator('.sr, .sr-barwrap, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'بازی همه' });
   if (await all.count()) { await all.click(); return true; }
   const base = game.locator('.sr-pick--atk:not([disabled])');
   if (await base.count()) { await base.first().click(); return true; }
-  const hit = game.getByRole('button', { name: /^حمله \(/ });
+  const hit = p.locator('.sr[data-seq], .sr-barwrap, .tbl-barslot').getByRole('button', { name: /^حمله \(/ }).first();
   if (await hit.count()) { await hit.click(); return true; }
   const buy = game.locator('.sr-row .sr-pick--can:not([disabled])');
   const k = await buy.count();
@@ -70,9 +71,9 @@ test('two players play «نبرد ستاره‌ها» to the result', async ({ b
     if (await host.getByRole('heading', { name: RESULT }).count()) break;
     let acted = false;
     for (const p of pages) {
-      const before = await p.locator('.sr').getAttribute('data-seq');
+      const before = await p.locator('.sr[data-seq]').getAttribute('data-seq');
       if (!(await turn(p, n))) continue;
-      await expect.poll(() => p.locator('.sr').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
+      await expect.poll(() => p.locator('.sr[data-seq]').getAttribute('data-seq'), { timeout: 10_000 }).not.toBe(before);
       if (n === 2 || n === 30) for (const [i, q] of pages.entries()) await q.screenshot({ path: shot(info.project.name, `${n === 2 ? 'draft' : 'mid'}-${i}`), fullPage: true });
       acted = true;
       break;
@@ -98,7 +99,7 @@ test('undo window: played cards fly from the hand to the fleet at once, and undo
   const fleet = p.locator('.sr-fleet [data-flip]');
   const n = await hand.count();
   expect(n).toBeGreaterThan(0);
-  await p.locator('.sr .sr-hint').click();
+  await p.locator('.sr .sr-hint, .tbl-barslot .sr-hint').click();
   const undo = p.getByRole('button', { name: 'انصراف', exact: true });
   await expect(undo).toBeVisible();
   await expect(fleet).toHaveCount(n);
@@ -109,6 +110,7 @@ test('undo window: played cards fly from the hand to the fleet at once, and undo
   await expect(hand).toHaveCount(n);
   await expect(fleet).toHaveCount(0);
   await p.waitForTimeout(700);
-  expect((await motionLog(p)).some((m) => m.ghost === 'fly')).toBe(true);
+  // The fleet sits just above the hand: a hop under 48px slides in place (motion.tsx) instead of flying a ghost.
+  expect((await motionLog(p)).some((m) => m.ghost === 'fly' || /^c\d/.test(String(m.flip ?? '')))).toBe(true);
   await p.context().close();
 });

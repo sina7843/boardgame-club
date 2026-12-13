@@ -108,3 +108,37 @@
 .sr-card:not(.sr-card--face) .sr-card__name, .sr-card:not(.sr-card--face) .sr-card__fx { position: relative; z-index: calc(var(--z-felt) + 1); }
 .sr--framed .sr-side--now .sr-authp { outline: 0; }
 .sr-card--face.sr-card--md { inline-size: 5.8rem; }
+
+/* G6 / BGA fit (star-realms P1-P6): one card size token (160 at 1600-2399, 200 at >=2400, 130 at 900-1599, 150 tablet, 112 at <=600); face height from the art
+   (149/181); each side = head column 150 | cards; in-play cards at row size inside my side; gaps 12 (8 on phone), start-aligned. */
+.sr { --cw: 160px; }
+@media (min-width: 2400px) { .sr { --cw: 200px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .sr { --cw: 130px; } }
+@media (max-width: 899px) { .sr { --cw: 150px; } }
+@media (max-width: 600px) { .sr { --cw: 112px; } }
+.sr-peek { --cw: 320px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); display: block; }
+.sr-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: var(--space-2); min-inline-size: 0; }
+.sr-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.sr .sr-card--md, .sr .sr-card--face.sr-card--md, .sr .sr-fleet .sr-card--sm, .sr .sr-empty, .sr-peek .sr-card--md { inline-size: var(--cw); }
+.sr .sr-empty, .sr .sr-card--md:not(.sr-card--face), .sr-peek .sr-card--md:not(.sr-card--face) { min-block-size: calc(var(--cw) * 181 / 149); }
+.sr .sr-card:not(.sr-card--face) .sr-card__name, .sr .sr-card:not(.sr-card--face) .sr-card__fx, .sr-peek .sr-card:not(.sr-card--face) .sr-card__name, .sr-peek .sr-card:not(.sr-card--face) .sr-card__fx { font-size: 12px; }
+.sr:not(.sr--framed) .sr-bases, .sr:not(.sr--framed) .sr-hand, .sr:not(.sr--framed) .sr-fleet, .sr:not(.sr--framed) .sr-row { gap: 8px; justify-content: flex-start; }
+.sr-fleet__lbl { inline-size: 100%; text-align: start; font-size: 12.5px; color: var(--felt-muted); }
+@media (min-width: 900px) {
+  .sr:not(.sr--framed) { gap: var(--space-3); padding: var(--space-3); }
+  .sr:not(.sr--framed) > * { justify-self: stretch; }
+  .sr:not(.sr--framed) .sr-side { grid-template-columns: 150px minmax(0, 1fr); align-items: start; gap: var(--space-3) 18px; padding: 10px 14px 14px; }
+  .sr:not(.sr--framed) .sr-side > * { grid-column: 2; }
+  .sr:not(.sr--framed) .sr-side > .sr-side__head { grid-column: 1; grid-row: 1 / span 4; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 6px; font-size: 13px; }
+  .sr:not(.sr--framed) .sr-side--opp > .sr-side__head { grid-row: 1; }
+  .sr:not(.sr--framed) .sr-side__name { font-size: 15px; font-weight: 900; }
+  .sr:not(.sr--framed) .sr-auth { font-size: 30px; line-height: 1.2; text-align: center; }
+  .sr:not(.sr--framed) .sr-bases, .sr:not(.sr--framed) .sr-hand, .sr:not(.sr--framed) .sr-fleet, .sr:not(.sr--framed) .sr-row { gap: var(--space-3); }
+  .sr:not(.sr--framed) .sr-row, .sr:not(.sr--framed) .sr-fleet { padding: 10px 14px 14px; }
+  .sr:not(.sr--framed) .sr-pool { justify-content: flex-start; font-size: 15px; }
+  .sr:not(.sr--framed) .sr-deckcount, .sr:not(.sr--framed) .sr-mini { font-size: 12.5px; }
+}
+@media (max-width: 899px) {
+  .sr:not(.sr--framed) { display: flex; flex-direction: column; gap: 10px; }
+  .sr:not(.sr--framed) .sr-row { order: -1; }
+}

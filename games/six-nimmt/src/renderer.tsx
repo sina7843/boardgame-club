@@ -6,7 +6,6 @@ import { BarSlot, HoverLayer, T, TurnIndicator, tx, useFlip, useTermsLang, type 
 import { terms } from './terms.ts';
 import { FACE, LAST_SLOT, ROW_INDICATOR, ROW_SLOT } from './art.ts';
 import bull from './art/bull.webp';
-import cardsArt from './art/cards.webp';
 import { bullheads, type SixNimmtView } from './rules.ts';
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
@@ -16,9 +15,6 @@ const tier = (c: number) => ({ 1: 't1', 2: 't2', 3: 't3', 5: 't5', 7: 't7' }[bul
 function Bull() {
   return <img src={bull} className="sn-bull" alt="" aria-hidden="true" draggable={false} />;
 }
-
-/** cards.webp (BGA 6 nimmt! client art): 10 × 11 cells, card n at cell n − 1; the printed number and heads replace ours. */
-const cardArt = (c: number) => ({ backgroundImage: `url(${cardsArt})`, backgroundPosition: `${(((c - 1) % 10) / 9) * 100}% ${(Math.floor((c - 1) / 10) / 10) * 100}%` });
 
 /** P6: hover/focus preview at 300 px. Trigger = the button the card sits in, else its parent; the layer is the shared HoverLayer (portal, --z-pop). */
 function Peek({ c }: { c: number }) {
@@ -38,7 +34,7 @@ function Peek({ c }: { c: number }) {
 function Card({ c, small, onClick, state, hint, flip, flipFrom, exit, peek = true }: { peek?: boolean; flip?: string; flipFrom?: string; exit?: string; c: number; small?: boolean; onClick?: () => void; state?: 'take' | 'up'; hint?: boolean }) {
   useTermsLang();
   const b = bullheads(c);
-  const face = FACE[c]; // published face if we have it, else the BGA sprite
+  const face = FACE[c]; // printed face, all 104 delivered
   const body = (
     <>
       {face && <img className="sn-card__img" src={face} alt="" draggable={false} />}
@@ -49,8 +45,8 @@ function Card({ c, small, onClick, state, hint, flip, flipFrom, exit, peek = tru
   );
   const cls = ['sn-card', `sn-card--${tier(c)}`, small ? 'sn-card--small' : '', face ? 'sn-card--img' : '', state ? `sn-card--${state}` : '', hint ? 'sn-card--hint' : ''].join(' ');
   return onClick
-    ? <button type="button" className={cls} style={face ? undefined : cardArt(c)} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit} onClick={onClick} aria-label={`${tx(terms.card)} ${fa(c)}، ${fa(b)} ${tx(terms.bull)}`}>{body}</button>
-    : <span className={cls} style={face ? undefined : cardArt(c)} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit} aria-label={`${tx(terms.card)} ${fa(c)}، ${fa(b)} ${tx(terms.bull)}`}>{body}</span>;
+    ? <button type="button" className={cls} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit} onClick={onClick} aria-label={`${tx(terms.card)} ${fa(c)}، ${fa(b)} ${tx(terms.bull)}`}>{body}</button>
+    : <span className={cls} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit} aria-label={`${tx(terms.card)} ${fa(c)}، ${fa(b)} ${tx(terms.bull)}`}>{body}</span>;
 }
 
 export default function SixNimmtRenderer({ view, legalActions, mySeat, seatName, busy: sending, onAction, expected, queued }: GameRendererProps<SixNimmtView>) {

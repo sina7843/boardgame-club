@@ -3,8 +3,8 @@
 import { cardPicture } from './card-art.ts';
 import './renderer.css';
 import { terms, prose, nm } from './terms.ts';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, MOTION, RailSlot, TurnIndicator, ZoomBoard, T, tx, type Term, useTermsLang, motionOff, useFlip, useInFrame, usePrevious, type GameAction, type GameRendererProps, DockSlot } from '@bg/ui';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { BarSlot, Button, HoverLayer, MOTION, RailSlot, ZoomBoard, T, tx, type Term, useTermsLang, motionOff, useFlip, useInFrame, usePrevious, type GameAction, type GameRendererProps, DockSlot } from '@bg/ui';
 import chArt_alice from './art/unmatched-ch-alice.png';
 import chArt_arthur from './art/unmatched-ch-arthur.png';
 import chArt_dracula from './art/unmatched-ch-dracula.png';
@@ -153,8 +153,25 @@ const heroColor = (view: UnmatchedView, seat: number) => HEROES[view.heroes[seat
 
 // ---------- card ----------
 
-function UmCard({ view, card, state, onClick, hint, small, fan, flip, from, exit, extra }: {
-  view: UnmatchedView; card: CardRef; state?: 'selected' | 'playable' | 'dim' | 'boost'; onClick?: () => void; hint?: boolean; small?: boolean; fan?: number; flip?: string; from?: string; exit?: string; extra?: string;
+/** P6: hover/focus on a card (or the button holding it) shows it large in the shared HoverLayer (portal, --z-pop); `.um-peek` carries the palette vars. */
+function Peek({ view, card }: { view: UnmatchedView; card: CardRef }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = (anchor?.closest('button') as HTMLElement | null) ?? anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `um-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="um-peek"><UmCard view={view} card={card} peek={false} /></HoverLayer></>;
+}
+
+function UmCard({ view, card, state, onClick, hint, small, fan, flip, from, exit, extra, peek = true }: {
+  view: UnmatchedView; card: CardRef; state?: 'selected' | 'playable' | 'dim' | 'boost'; onClick?: () => void; hint?: boolean; small?: boolean; fan?: number; flip?: string; from?: string; exit?: string; extra?: string; peek?: boolean;
 }) {
   useTermsLang();
   const d = cardDefOf(view, card);
@@ -175,6 +192,7 @@ function UmCard({ view, card, state, onClick, hint, small, fan, flip, from, exit
       {!small && d.textFa && <span className="um-card__text">{prose(d.textFa)}</span>}
       <span className="um-card__boost" title={`${tx(terms.value)} ${tx(terms.boost)}`}>{fa(d.boost)}</span>
       <span className="um-card__sheen" aria-hidden="true" />
+      {peek && <Peek view={view} card={card} />}
     </>
   );
   const cls = ['um-card', `um-card--${d.type}`, small ? 'um-card--sm' : '', state ? `um-card--${state}` : '', hint ? 'um-card--hint' : '', extra ?? ''].join(' ');
@@ -564,17 +582,11 @@ export default function UnmatchedRenderer({ view: served, legalActions, mySeat, 
       )}
       <p className="visually-hidden" role="status" aria-live="polite">{announce}</p>
 
-      {!framed && <div className="um__meta">
-        <span><T t={terms.board} />: <strong>{nm(board.nameFa, board.nameEn)}</strong></span>
-        {view.turnNo > 0 && <span>نوبت {fa(view.turnNo)}</span>}
-        <span>{tx(view.players === 2 ? terms.duel : terms.ffa)}</span>
-      </div>}
-
       {!framed && <ul className="um-players" aria-label={prose('بازیکنان')}>
         {view.order.map((seat) => <PlayerPanel key={seat} view={view} was={before} seat={seat} me={seat === mySeat} name={seatName(seat)} />)}
       </ul>}
 
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && <BarSlot><div className="um-barwrap"><span className="um-barwrap__text" data-clip-ok title={status.text}>{status.text}</span></div></BarSlot>}
 
       <div className="um-main">
         <div className="um-board-wrap">
@@ -699,7 +711,7 @@ export default function UnmatchedRenderer({ view: served, legalActions, mySeat, 
                     <ChoiceList label={prose('مقصد (روی صفحه هم می‌توانید بزنید)')} items={(moves.find((mv) => mv.fighter === selFighter)?.to ?? []).map((t) => ({ id: String(t), label: spaceLabel(board, t) }))}
                       onPick={(t) => send({ type: 'move', fighter: selFighter, to: Number(t) })} busy={busy} hint={exp?.type === 'move' && exp.fighter === selFighter ? String(exp.to) : undefined} compact />
                   )}
-                  <DockSlot><Button variant={exp?.type === 'done' ? 'brand' : 'secondary'} disabled={busy} onClick={() => send({ type: 'done' })}>{tx(terms.endMove)}</Button></DockSlot>
+                  {framed ? <DockSlot><Button variant={exp?.type === 'done' ? 'brand' : 'secondary'} disabled={busy} onClick={() => send({ type: 'done' })}>{tx(terms.endMove)}</Button></DockSlot> : <Button variant={exp?.type === 'done' ? 'brand' : 'secondary'} disabled={busy} onClick={() => send({ type: 'done' })}>{tx(terms.endMove)}</Button>}
                 </>
               )}
 
@@ -789,10 +801,6 @@ export default function UnmatchedRenderer({ view: served, legalActions, mySeat, 
         ))}
       </details>
 
-      {!framed && <details className="um-log" open>
-        <summary>{tx(terms.events)}</summary>
-        <ol>{view.log.slice(-8).reverse().map((e) => <li key={e.seq}>{describe(e, view, seatName)}</li>)}</ol>
-      </details>}
     </div>
   );
 }

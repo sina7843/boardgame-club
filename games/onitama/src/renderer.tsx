@@ -5,7 +5,7 @@ import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
 import { BarSlot, Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, useIsPhone, usePieceIds, usePrevious, useTermsLang, tx, T, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
-// Board, pieces and cards: design/games/group-a/art/onitama, copied as-is (the design ships 7 of the 16 card faces).
+// Board, pieces and cards: design/games/group-a/art/onitama, copied as-is (all 16 card faces).
 import rM from './art/onitama-red-master.png';
 import rS from './art/onitama-red-student.png';
 import bM from './art/onitama-blue-master.png';
@@ -18,9 +18,18 @@ import cardFrog from './art/onitama-card-frog.png';
 import cardMantis from './art/onitama-card-mantis.png';
 import cardMonkey from './art/onitama-card-monkey.png';
 import cardRabbit from './art/onitama-card-rabbit.png';
+import cardCrab from './art/onitama-card-crab.png';
+import cardCrane from './art/onitama-card-crane.png';
+import cardDragon from './art/onitama-card-dragon.png';
+import cardEel from './art/onitama-card-eel.png';
+import cardGoose from './art/onitama-card-goose.png';
+import cardHorse from './art/onitama-card-horse.png';
+import cardOx from './art/onitama-card-ox.png';
+import cardRooster from './art/onitama-card-rooster.png';
+import cardTiger from './art/onitama-card-tiger.png';
 import { cardById, type OnitamaView, type Piece } from './rules.ts';
 
-const CARD_ART: Record<string, string> = { boar: cardBoar, cobra: cardCobra, elephant: cardElephant, frog: cardFrog, mantis: cardMantis, monkey: cardMonkey, rabbit: cardRabbit };
+const CARD_ART: Record<string, string> = { boar: cardBoar, cobra: cardCobra, elephant: cardElephant, frog: cardFrog, mantis: cardMantis, monkey: cardMonkey, rabbit: cardRabbit, crab: cardCrab, crane: cardCrane, dragon: cardDragon, eel: cardEel, goose: cardGoose, horse: cardHorse, ox: cardOx, rooster: cardRooster, tiger: cardTiger };
 const fa = (n: number) => n.toLocaleString('fa-IR');
 const S = 120, M = 20, SIZE = 5 * S + 2 * M;
 type Mv = { card: string; from: number; to: number };
