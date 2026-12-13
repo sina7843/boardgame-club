@@ -20,15 +20,19 @@
 
 /* Kit 2: zoom popover. Hover (after 300 ms) or keyboard focus shows the piece 2x with title and rule text; it sits
    above its piece, under the sticky action bar (lower z), never open by itself; Esc blurs (closes). */
-.gp-tip { position: absolute; z-index: 3; inset-block-end: calc(100% + 8px); left: 50%; translate: -50% 0; inline-size: 260px; display: grid; gap: 6px;
+.gp-tipsrc { position: absolute; z-index: 3; inset-block-end: calc(100% + 8px); left: 50%; translate: -50% 0; inline-size: 260px; display: grid; gap: 6px;
   padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line);
   font-size: 13.5px; line-height: 1.65; text-align: start; white-space: normal; pointer-events: none; }
 /* hidden tips take no space (a hidden 260px block at a board edge widened the phone page) */
-.gp-tip:not(:is(:hover, :focus-visible) > .gp-tip) { display: none; }
-.gp-tip > img { inline-size: 100%; block-size: auto; max-block-size: 220px; object-fit: contain; border-radius: 6px; }
-.gp-tip > b { color: var(--heading); font-size: 14px; }
-.gp-tip > small { color: var(--text-muted); font-size: 12.5px; line-height: 1.6; }
-:hover > .gp-tip { animation: gp-tip-in var(--dur-fast, .15s) var(--ease-out, ease-out) .3s both; }
+.gp-tipsrc { display: none; }
+.gp-tiplayer { inline-size: 260px; display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-float); font-family: var(--font-fa); font-size: 13.5px; line-height: 1.65; text-align: start; }
+.gp-tiplayer > img { inline-size: 100%; block-size: auto; max-block-size: 220px; object-fit: contain; border-radius: 6px; }
+.gp-tiplayer > small { color: var(--text-muted); }
+.gp-tipsrc > img { inline-size: 100%; block-size: auto; max-block-size: 220px; object-fit: contain; border-radius: 6px; }
+.gp-tipsrc > b { color: var(--heading); font-size: 14px; }
+.gp-tipsrc > small { color: var(--text-muted); font-size: 12.5px; line-height: 1.6; }
+:hover > .gp-tipsrc { animation: gp-tip-in var(--dur-fast, .15s) var(--ease-out, ease-out) .3s both; }
 @keyframes gp-tip-in { from { opacity: 0; } }
 .gp-board :is(.gp-at, .gp-tile, .gp-act):is(:hover, :focus-visible) { z-index: 4; }
 .gp-boost, .gp-own, .gp-fedbtn { position: relative; }
@@ -74,16 +78,16 @@
 /* BGA «View all» (HANDOFF decision 2): research | map at the same height, every player's board in two columns (own
    first), scoring | boosters with the federation supply. Rows keep left-to-right order in every language. */
 .gp-zone.gp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.387fr); gap: 14px; align-items: center; direction: ltr; }
-.gp-pboards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; direction: ltr; }
+.gp-pboards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; direction: ltr; }
 .gp-pb { display: grid; gap: 8px; min-inline-size: 0; }
 .gp-pb__head { display: flex; align-items: center; gap: 6px; min-inline-size: 0; font-size: 14px; color: var(--text); }
 .gp-pb__head b { color: var(--heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gp-split--even { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px 16px; align-items: start; direction: ltr; }
+.gp-split--even { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; align-items: start; direction: ltr; }
 .gp-split--even > .gp-col { display: contents; }
 .gp-split--even > .gp-col > .gp-board { grid-column: 1; grid-row: 1 / span 3; }
 .gp[dir="rtl"] :is(.gp-top, .gp-pboards, .gp-split--even) > *, .gp[dir="rtl"] .gp-split--even > .gp-col > * { direction: rtl; }
 .gp-col { display: flex; flex-direction: column; gap: 10px; min-inline-size: 0; }
-.gp-tabs { display: none; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--felt-plate, var(--surface-sunken)); }
+.gp-tabs { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--felt-plate, var(--surface-sunken)); }
 .gp-tabs button { flex: 1; block-size: 36px; padding-inline: 6px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--felt-muted, var(--text-muted)); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .gp-tabs button[aria-selected="true"] { background: var(--felt-control, var(--surface)); color: var(--brand-ink, var(--heading)); }
 .gp-ptabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
@@ -114,7 +118,8 @@ img.gp-at, .gp-at > img { display: block; block-size: auto; }
 
 /* map (§3) */
 .gp-mapbox { position: relative; border-radius: var(--radius-md); background: #060B1C; overflow: hidden; }
-.gp-mapscroll { overflow: auto; max-block-size: 80dvh; scrollbar-width: thin; }
+.gp-mapscroll { overflow: hidden; scrollbar-width: thin; }
+.gp-mapscroll[data-zoom="in"] { overflow: auto; max-block-size: 80dvh; }
 .gp-map { position: relative; margin-inline: auto; }
 .gp-sector { position: absolute; display: block; block-size: auto; pointer-events: none; }
 .gp-outline { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
@@ -130,7 +135,7 @@ span.gp-hex--hint { pointer-events: none; }
 .gp-check { display: grid; place-items: center; inline-size: 26px; block-size: 26px; margin: auto; border-radius: 50%; background: var(--pick); color: var(--ink-felt, #0D1A23); font-weight: 900; box-shadow: 0 0 0 2px var(--ink-felt, #0D1A23); }
 .gp-tag { display: inline-flex; justify-content: center; pointer-events: none; transform: translate(-50%, 0); }
 .gp-tag .gp-costpill { margin: 0; block-size: 22px; background: var(--felt-control, var(--surface)); box-shadow: 0 0 0 1.5px var(--ink-felt, #0D1A23); font-size: 12px; }
-.gp-zoom { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; z-index: 2; display: grid; gap: 8px; }
+.gp-zoom { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; z-index: 2; display: flex; gap: 8px; }
 
 /* research board (§4), federation supply */
 .gp-tile, .gp-act, .gp-step-target, .gp-conv { border: 0; padding: 0; background: transparent; }
@@ -142,7 +147,7 @@ span.gp-hex--hint { pointer-events: none; }
 .gp-step-target { border-radius: 10px; }
 .gp-fedsupply { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 10px 12px; list-style: none; border-radius: var(--radius-md); background: var(--surface-sunken); }
 .gp-fedsupply li { display: grid; justify-items: center; gap: 4px; font-size: 14px; font-weight: 900; }
-.gp-fedsupply img { inline-size: 100%; max-inline-size: 64px; block-size: auto; display: block; }
+.gp-fedsupply img { inline-size: 100%; max-inline-size: 80px; block-size: auto; display: block; }
 .gp-fedsupply li.is-empty img { opacity: .35; }
 .gp-fedbtn { display: block; padding: 0; border: 0; background: none; border-radius: 8px; }
 button.gp-fedbtn { cursor: pointer; }
@@ -153,7 +158,7 @@ button.gp-fedbtn { cursor: pointer; }
 .gp-cnt > img { grid-area: 1 / 1; inline-size: 100%; filter: drop-shadow(0 2px 0 rgb(0 0 0 / .5)); }
 .gp-cnt b { grid-area: 1 / 1; position: relative; z-index: 1; margin-block-start: -8%; color: #FFFFFF; font-weight: 800; font-size: clamp(10px, 1.4vw, 20px);
   text-shadow: 1px 1px 0 var(--gp-stroke), -1px 1px 0 var(--gp-stroke), 1px -1px 0 var(--gp-stroke), -1px -1px 0 var(--gp-stroke); }
-.gp-boosters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.gp-boosters { display: grid; grid-template-columns: repeat(4, minmax(0, calc(0.0705 * (100vw - 247px)))); gap: 8px; justify-content: center; }
 .gp-boost { position: relative; margin: 0; padding: 0; border: 0; background: none; display: grid; justify-items: center; color: var(--felt-muted, var(--text-muted)); font: inherit; }
 .gp-boost img { inline-size: 100%; block-size: auto; display: block; border-radius: 6px; box-shadow: 0 0 0 2px var(--felt-line, var(--line)); }
 .gp-boost.is-taken img { filter: brightness(.6); }
@@ -163,7 +168,7 @@ button.gp-fedbtn { cursor: pointer; }
 
 /* faction board (§7) */
 .gp-fboard-wrap { display: flex; flex-direction: column; gap: 10px; }
-.gp-fboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 11.6%; gap: 10px; align-items: end; }
+.gp-fboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 9%; gap: 8px; align-items: end; }
 .gp-fboard-grid .gp-board { border-radius: var(--radius-md); overflow: hidden; }
 .gp-ownbooster { margin-block-end: 1.4%; }
 .gp-layer > .gp-slot { pointer-events: auto; cursor: help; transition: opacity var(--dur-fast, .15s) var(--ease-out, ease-out); }
@@ -210,10 +215,10 @@ button.gp-own:hover, .gp-own.is-avail { box-shadow: 0 0 0 3px var(--pick); }
 .gp-facprompt__body { flex: 1; display: grid; gap: 6px; margin: 0; font-size: 13.5px; line-height: 1.6; }
 .gp-facprompt__body p { margin: 0; }
 .gp-facthumb { inline-size: 110px; block-size: auto; flex: none; border-radius: var(--radius-xs); }
-@media (max-width: 760px) { .gp-facthumb { inline-size: 72px; } }
+@media (max-width: 899px) { .gp-facthumb { inline-size: 72px; } }
 
 /* ---------- phone (§9): four tabs, one zone at a time, action bar at the bottom with the actions sheet ---------- */
-@media (max-width: 760px) {
+@media (max-width: 899px) {
   .gp { gap: 10px; }
   .gp-tabs { display: flex; }
   .gp-tabs button { block-size: 44px; }
@@ -247,23 +252,23 @@ button.gp-own:hover, .gp-own.is-avail { box-shadow: 0 0 0 3px var(--pick); }
   .gp-zone.gp-factions { display: grid; }
   .gp-facgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gp-hex { min-inline-size: 0; }
-  .gp-own > img:first-child { block-size: 72px; }
+  .gp-own > img:first-child { block-size: 98px; }
   .gp-boosters { gap: 6px; }
   .gp-fedsupply img { max-inline-size: 40px; }
-  .gp-mapscroll { max-block-size: 62dvh; }
+  .gp-mapscroll[data-zoom="in"] { max-block-size: 62dvh; }
   /* zoom on the phone = a dock above the action bar (9.7): the tapped piece's tip is copied there; pieces show none */
-  .gp-tip { display: none !important; }
+  .gp-tipsrc { display: none !important; }
   .gp-zoomdock { position: sticky; inset-block-end: 0; z-index: var(--z-dock, 30); order: 98; display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 10px; align-items: start;
     padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
-  .gp-zoomdock .gp-tip { display: contents !important; }
-  .gp-zoomdock .gp-tip > img { grid-row: span 2; inline-size: 132px; block-size: auto; border-radius: 6px; }
-  .gp-zoomdock .gp-tip > b { color: var(--heading); font-size: 14px; }
-  .gp-zoomdock .gp-tip > small { grid-column: 2; color: var(--text-muted); font-size: 12.5px; line-height: 1.6; }
+  .gp-zoomdock .gp-tipsrc { display: contents !important; }
+  .gp-zoomdock .gp-tipsrc > img { grid-row: span 2; inline-size: 132px; block-size: auto; border-radius: 6px; }
+  .gp-zoomdock .gp-tipsrc > b { color: var(--heading); font-size: 14px; }
+  .gp-zoomdock .gp-tipsrc > small { grid-column: 2; color: var(--text-muted); font-size: 12.5px; line-height: 1.6; }
   /* one sticky stack: the zoom dock sits above the action bar and can never cover «کنش‌ها» */
-  .gp-bottom { display: block; position: sticky; inset-block-end: 0; z-index: var(--z-dock, 20); order: 99; }
+  .gp-bottom { display: block; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: var(--z-dock, 20); }
   .gp-bottom > .gp-actbar, .gp-bottom > .gp-zoomdock { position: static; }
 }
-.gp-zoomdock:not(:has(.gp-tip)) { display: none; }
+.gp-zoomdock:not(:has(.gp-tipsrc)) { display: none; }
 
 /* ---------- player panel in the shell rail (§2). Lives in the shell's PlayerCard, outside .gp ---------- */
 .gp-panel { --gp-bowl: #6F2A82; --gp-bowl-g: #2E7D4F; display: grid; gap: 8px; }
@@ -298,3 +303,31 @@ button.gp-own:hover, .gp-own.is-avail { box-shadow: 0 0 0 3px var(--pick); }
 .gp-shellclock:empty { display: none; }
 .gp-shellclock { flex: none; }
 .gp-pchip__lines { display: grid; justify-items: center; font-size: 11.5px; line-height: 1.4; color: var(--text-muted); }
+
+/* ---------- BGA structure (design/fit H4, GLOBAL-SPEC v3.2) ---------- */
+/* H4 #6 #9: the action bar inside the table's top bar: static, no card of its own; reasons stay in the button titles */
+.gp-barwrap { flex: 1 1 auto; min-inline-size: 0; gap: 0; }
+.gp-barwrap .gp-actbar { position: static; contain: none; will-change: auto; padding: 0; background: none; box-shadow: none; border-radius: 0; gap: 4px; }
+.gp-barwrap .gp-actbar__row1 { flex-wrap: nowrap; }
+.gp-barwrap .gp-actbar__say { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-barwrap .gp-reason, .gp-barwrap .gp-hintline { display: none; }
+/* H4 #8: free conversions behind «تبدیل‌ها ▾» */
+.gp-freepop > summary { list-style: none; cursor: pointer; }
+.gp-freepop > summary::-webkit-details-marker { display: none; }
+@media (min-width: 900px) {
+  .gp-freepop { position: relative; display: inline-block; }
+  .gp-freepop > .gp-free { position: absolute; z-index: var(--z-pop); inset-block-start: calc(100% + 4px); inset-inline-start: 0; inline-size: max-content; max-inline-size: min(480px, 90vw);
+    padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); }
+}
+@media (max-width: 899px) {
+  .gp-freepop > summary { display: none; }
+  /* H4 #23: own chips in two columns, nothing scrolls sideways */
+  .gp-pchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gp-pchips > * { inline-size: auto; max-inline-size: none; }
+}
+/* H4 #25: one faction board per row under 1880 */
+@media (max-width: 1879px) { .gp-pboards { grid-template-columns: minmax(0, 1fr); } }
+/* every board fits the screen under the top bar and above a phone dock (whole on one screen, rule 1) */
+.gp-board[data-gp-board] { max-inline-size: calc((100dvh - 2 * var(--gp-top, 96px) - var(--fit-dock-h, 0px)) * var(--gp-ar, 1)); margin-inline: auto; } /* centred on screen it clears the sticky bar */
+/* H4 #24: on tablets the shell rail shows the players; the renderer's own chips step aside */
+@media (min-width: 600px) and (max-width: 899px) { .gp-pchips { display: none; } }

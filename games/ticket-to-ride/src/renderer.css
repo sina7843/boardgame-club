@@ -122,25 +122,22 @@
 
 /* Destination tickets: railway ticket stubs with notched ends, a miniature map and a points medallion. */
 .ttr-tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 228px), 1fr)); gap: 8px; }
-.ttr-ticket { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 7px 14px; min-block-size: 58px; color: #3b2a17; font: inherit; font-size: 0.875rem; font-weight: 700; text-align: start;
-  -webkit-mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 7px, #000 7.5px) right / 51% 100% no-repeat;
-  mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 7px, #000 7.5px) right / 51% 100% no-repeat;
-  background: repeating-linear-gradient(0deg, rgb(90 59 20 / 0.035) 0 2px, transparent 2px 4px), linear-gradient(160deg, #fffaea, #ecdcb4); border: 0; border-radius: 6px; }
-.ttr-ticket::before { content: ''; position: absolute; inset: 4px 9px; border: 1.2px dashed rgb(90 63 23 / 0.55); border-radius: 4px; pointer-events: none; }
+/* Ticket: the delivered 3:2 template (ttr-ticket.png) is the background; city plates at the top, points in the circle, the map miniature in the body. */
+.ttr-ticket { position: relative; display: block; container-type: inline-size; inline-size: 100%; aspect-ratio: 3 / 2; padding: 0; border: 0; border-radius: var(--radius-sm); color: #3b2a17; font: inherit; text-align: center; background: url('./art/ttr-ticket.png') center / 100% 100% no-repeat; }
 .ttr-ticket--pick { cursor: pointer; transition: transform 140ms ease, filter 140ms ease; }
 .ttr-ticket--pick:not(:disabled):hover { transform: translateY(-2px); }
-.ttr-ticket--pick[aria-pressed='true'] { background: repeating-linear-gradient(0deg, rgb(31 110 61 / 0.05) 0 2px, transparent 2px 4px), linear-gradient(160deg, #f6fff2, #d3ecc9); }
-.ttr-ticket--pick[aria-pressed='true']::before { border: 2px solid #1f8a4c; }
+.ttr-ticket--pick:focus-visible, .ttr-ticket--pick[aria-pressed='true'] { outline: 3px solid var(--success); outline-offset: 2px; }
 .ttr-ticket--pick[aria-pressed='false'] { filter: grayscale(0.55) opacity(0.72); }
+.ttr-ticket__route { display: contents; }
+.ttr-ticket__city { position: absolute; inset-block-start: 11.75%; block-size: 13%; inline-size: 34.7%; display: grid; place-items: center; overflow: hidden; font-weight: 900; font-size: clamp(0.6rem, 5.4cqi, 1.05rem); line-height: 1.1; white-space: nowrap; text-overflow: ellipsis; }
+.ttr-ticket__city:first-child { left: 43.3%; }
+.ttr-ticket__city:last-child { left: 5.8%; }
+.ttr-ticket > .ttr-mini { position: absolute; inset-inline: 0; margin-inline: auto; inset-block-start: 29%; block-size: 42%; inline-size: auto; max-inline-size: 70%; }
 .ttr-mini { inline-size: 54px; block-size: auto; border-radius: 4px; box-shadow: 0 0 0 1.2px #5a3f17, 0 2px 3px rgb(0 0 0 / 0.25); }
-.ttr-ticket__route { display: grid; justify-items: start; gap: 1px; min-inline-size: 0; }
-.ttr-ticket__city { font-weight: 900; font-size: 0.86rem; line-height: 1.25; }
-.ttr-ticket__rail { inline-size: 46px; block-size: 5px; margin-inline-start: 6px; border-block: 1.4px solid #3b2a17; background: repeating-linear-gradient(90deg, #7a5a30 0 2px, transparent 2px 6px); }
-.ttr-ticket__pts { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; color: #fffaea; line-height: 1;
-  background: radial-gradient(circle at 34% 28%, #6b4a2a, #3b2a17 70%); box-shadow: inset 0 0 0 2px #d9a62e, inset 0 0 0 3.5px #3b2a17, 0 2px 3px rgb(0 0 0 / 0.35); }
-.ttr-ticket__pts b { font-size: 0.95rem; font-weight: 900; }
-.ttr-ticket__pts small { font-size: 0.52rem; font-weight: 700; opacity: 0.85; }
-.ttr-ticket__stamp { position: absolute; inset-block-start: 3px; inset-inline-end: 52px; padding: 0 6px; border: 1.5px solid #9a7a3e; border-radius: 3px; font-size: 0.62rem; font-weight: 900; color: #9a7a3e; transform: rotate(-8deg); background: #fffaea; }
+.ttr-ticket__pts { position: absolute; left: 81.2%; inset-block-start: 8.5%; inline-size: 14cqi; aspect-ratio: 1; display: grid; place-items: center; color: #3b2a17; line-height: 1; }
+.ttr-ticket__pts b { font-size: clamp(0.6rem, 7cqi, 1.2rem); font-weight: 900; }
+.ttr-ticket__pts small { display: none; }
+.ttr-ticket__stamp { position: absolute; inset-block-end: 6%; inset-inline-end: 6%; padding: 0 6px; border: 1.5px solid #9a7a3e; border-radius: 3px; font-size: clamp(0.55rem, 4cqi, 0.8rem); font-weight: 900; color: #9a7a3e; transform: rotate(-8deg); background: #fffaea; }
 .ttr-ticket__stamp--done { color: #1f6e3d; border-color: #1f6e3d; background: #e3f4e2; }
 
 /* Final scores */
@@ -248,8 +245,6 @@
   box-shadow: inset 0 3px 0 #e8c35f, inset 0 4px 0 rgb(0 0 0 / 0.35), inset 0 -10px 0 #331b08, inset 0 -12px 0 rgb(232 195 95 / 0.35), 0 6px 12px rgb(0 0 0 / 0.4); }
 .ttr-card:not(:disabled):hover .ttr-cardart { filter: drop-shadow(0 0 5px #ffd34d) drop-shadow(0 6px 6px rgb(0 0 0 / 0.5)); }
 .ttr-card:nth-child(odd) .ttr-cardart { rotate: -1deg; } .ttr-card:nth-child(even) .ttr-cardart { rotate: 1deg; }
-.ttr-ticket { background: repeating-linear-gradient(0deg, rgb(90 59 20 / 0.04) 0 2px, transparent 2px 4px), radial-gradient(circle at 12% 50%, rgb(217 166 46 / 0.22), transparent 45%), linear-gradient(160deg, #fffaea, #ecdcb4); filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35)); }
-.ttr-ticket__city { font-family: Georgia, 'Times New Roman', serif; letter-spacing: 0.01em; }
 .ttr-player { background: radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 90%, #fff), var(--surface-raised)); }
 .ttr-player__score { font-family: Georgia, serif; }
 .ttr-log { background: repeating-linear-gradient(0deg, transparent 0 25px, rgb(255 255 255 / 0.04) 25px 26px), rgb(0 0 0 / 0.2); border-inline-start: 3px double color-mix(in srgb, var(--ttr-gold) 50%, transparent); }
@@ -284,7 +279,6 @@
   .gf-stage .ttr .ttr-side { gap: var(--space-2); }
   .gf-stage .ttr .ttr-panel .ttr-help { font-size: 12.5px; }
   .gf-stage .ttr .ttr-tickets { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-2); }
-  .gf-stage .ttr .ttr-ticket { min-block-size: 58px; padding-block: 7px; }
 }
 
 /* Round 4: the ticket choice is a dialog, so the map can take ~85% of the felt width; it still leaves the face-up row
@@ -298,5 +292,43 @@
 /* Round 5: the dialog follows the page theme (data-theme on the dialog, the stage itself is forced dark); one ticket
    per row; the points seal is tall enough for both of its lines. */
 .ttr-ticketdlg { color: var(--text); }
+.ttr-ticketdlg .ttr-ticket { max-inline-size: 340px; }
 .gf-stage .ttr .ttr-ticketdlg .ttr-tickets { grid-template-columns: minmax(0, 1fr); }
-.ttr-ticket__pts { inline-size: 46px; block-size: 46px; align-content: center; gap: 1px; flex: none; }
+
+/* G6 / BGA fit (ticket-to-ride P1-P7): map height-led beside a strip column (LTR: map left, strip right): deck first, then the 5 face-up cards stacked
+   (172 wide; 238 at >=2400, 136 at <=1599); hand + tickets under the map; the decide panel full width under the map row. No size containment. */
+.ttr { --ttr-sw: 196px; --ttr-cw: 172px; }
+@media (min-width: 2400px) { .ttr { --ttr-sw: 262px; --ttr-cw: 238px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .ttr { --ttr-sw: 152px; --ttr-cw: 136px; } }
+.ttr-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-inline-size: 0; }
+.ttr-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.ttr-peek { inline-size: 320px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); }
+.ttr-peek .ttr-cardart { inline-size: 100%; max-inline-size: none; }
+.ttr-peek .ttr-ticket { inline-size: 100%; }
+@media (min-width: 900px) {
+  .ttr .ttr-main { display: grid; direction: ltr; grid-template-columns: auto var(--ttr-sw); justify-content: center; align-items: start; gap: 12px; }
+  .ttr .ttr-board-wrap { grid-column: 1; grid-row: 1; inline-size: auto; min-inline-size: 0; }
+  .ttr .ttr-map { block-size: calc(100dvh - 2 * var(--gamebar-h) - 56px); /* centred, it clears the sticky bar */ inline-size: auto; min-inline-size: 0; }
+  .ttr .ttr-side { display: contents; }
+  .ttr .ttr-side > * { grid-column: 1 / -1; direction: rtl; }
+  .ttr .ttr-side > .ttr-market { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: var(--space-2); padding: 10px 0; }
+  .ttr .ttr-market > h3 { margin: 0; text-align: center; font-size: 12.5px; }
+  .ttr .ttr-cards { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-2); padding: 10px 8px 14px; }
+  .ttr .ttr-cards > li:last-child { order: -1; }
+  .ttr .ttr-card { inline-size: var(--ttr-cw); }
+  .ttr .ttr-cards .ttr-cardart, .ttr .ttr-deck { inline-size: var(--ttr-cw); max-inline-size: none; }
+  .ttr .ttr-market > .row { flex-direction: column; align-items: stretch; gap: 6px; padding-inline: 8px; }
+  .ttr .ttr-duo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .ttr .ttr-handcards { gap: 16px 14px; }
+  .ttr .ttr-handcard { inline-size: var(--ttr-cw); block-size: calc(var(--ttr-cw) * 16 / 25 + 26px); }
+  .ttr .ttr-handcard__layer { inline-size: var(--ttr-cw); }
+  .ttr .ttr-tickets { grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); }
+}
+@media (max-width: 899px) {
+  .ttr .ttr-board-wrap { margin-inline: 0; }
+  .ttr .ttr-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ttr .ttr-cardart, .ttr .ttr-deck { max-inline-size: none; }
+  .ttr .ttr-handcard { inline-size: 104px; block-size: 94px; }
+  .ttr .ttr-handcard__layer { inline-size: 104px; }
+  .ttr .ttr-tickets { grid-template-columns: minmax(0, 1fr); }
+}

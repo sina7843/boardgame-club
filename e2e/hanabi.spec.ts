@@ -13,15 +13,15 @@ test('interactive tutorial: colour and number clues, play, discard, final round'
   await p.goto('/games/hanabi');
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
   const step = (n: string) => expect(p.getByText(new RegExp(`آموزش: مرحله ${n} از ۶`))).toBeVisible();
-  const clue = async () => { await p.locator('.hb .hb-clueBtn.hb-hint').click(); await p.locator('.hb .hb-cl.hb-hint').click(); };
-  const play = async () => { await p.locator('.hb .hb-mine.hb-hint').click(); await p.getByRole('button', { name: 'بازی', exact: true }).click(); };
+  const clue = async () => { await p.locator('.hb .hb-clueBtn.hb-hint, .tbl-barslot .hb-clueBtn.hb-hint').click(); await p.locator('.hb .hb-cl.hb-hint, .tbl-barslot .hb-cl.hb-hint').click(); };
+  const play = async () => { await p.locator('.hb .hb-mine.hb-hint, .tbl-barslot .hb-mine.hb-hint').click(); await p.getByRole('button', { name: 'بازی', exact: true }).click(); };
   await step('۱'); await clue();
   await step('۲'); await play();
   await step('۳'); await play();
   await step('۴');
-  await p.locator('.hb .hb-clueBtn.hb-hint').click();
+  await p.locator('.hb .hb-clueBtn.hb-hint, .tbl-barslot .hb-clueBtn.hb-hint').click();
   await p.screenshot({ path: shot(info.project.name, 'tutorial-clue'), fullPage: true });
-  await p.locator('.hb .hb-cl.hb-hint').click();
+  await p.locator('.hb .hb-cl.hb-hint, .tbl-barslot .hb-cl.hb-hint').click();
   await step('۵');
   await p.getByRole('button', { name: 'کارت ۱ شما' }).click();
   await p.getByRole('button', { name: 'دور انداختن' }).click();
@@ -31,10 +31,10 @@ test('interactive tutorial: colour and number clues, play, discard, final round'
 });
 
 async function turn(p: Page, n: number): Promise<boolean> {
-  const mine = p.locator('.hb .hb-mine:not([disabled])');
+  const mine = p.locator('.hb .hb-mine:not([disabled]), .tbl-barslot .hb-mine:not([disabled])');
   if (!(await mine.count())) return false;
-  const clue = p.locator('.hb .hb-clueBtn');
-  if (n % 3 === 0 && await clue.count()) { await clue.first().click(); await p.locator('.hb .hb-cl').first().click(); return true; }
+  const clue = p.locator('.hb .hb-clueBtn, .tbl-barslot .hb-clueBtn');
+  if (n % 3 === 0 && await clue.count()) { await clue.first().click(); await p.locator('.hb .hb-cl, .tbl-barslot .hb-cl').first().click(); return true; }
   await mine.first().click();
   const discard = p.getByRole('button', { name: 'دور انداختن' });
   if (n % 3 === 1 && await discard.isEnabled()) await discard.click(); else await p.getByRole('button', { name: 'بازی', exact: true }).click();
@@ -80,13 +80,13 @@ test('undo window: my played card leaves the hand face down at once, undo brings
   await p.goto('/games/hanabi');
   await p.getByRole('button', { name: 'آموزش تعاملی' }).click();
   await expect(p.getByText(/آموزش: مرحله ۱ از ۶/)).toBeVisible();
-  await p.locator('.hb .hb-clueBtn.hb-hint').click(); await p.locator('.hb .hb-cl.hb-hint').click();
+  await p.locator('.hb .hb-clueBtn.hb-hint, .tbl-barslot .hb-clueBtn.hb-hint').click(); await p.locator('.hb .hb-cl.hb-hint, .tbl-barslot .hb-cl.hb-hint').click();
   await expect(p.getByText(/آموزش: مرحله ۲ از ۶/)).toBeVisible();
   await p.evaluate(() => localStorage.setItem('bg.undoMs', '4000'));
   await p.waitForTimeout(800);
-  const hand = p.locator('.hb .hb__hand .hb-mine'), pending = p.locator('.hb .hb__pending .hb-mine--pending');
+  const hand = p.locator('.hb .hb__hand .hb-mine, .tbl-barslot .hb__hand .hb-mine'), pending = p.locator('.hb .hb__pending .hb-mine--pending, .tbl-barslot .hb__pending .hb-mine--pending');
   const n = await hand.count();
-  const play = async () => { await p.locator('.hb .hb-mine.hb-hint').click(); await p.getByRole('button', { name: 'بازی', exact: true }).click(); };
+  const play = async () => { await p.locator('.hb .hb-mine.hb-hint, .tbl-barslot .hb-mine.hb-hint').click(); await p.getByRole('button', { name: 'بازی', exact: true }).click(); };
   await motionLog(p);
   await play();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();

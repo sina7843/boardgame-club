@@ -1,7 +1,7 @@
 /* کندو: bakelite hex tiles with painted bugs on the felt; the view follows the hive. Geometry LTR. */
 .hv { display: grid; gap: 0.7rem; text-align: center; color: #f6efe2; inline-size: 100%; }
 .hv > :first-child { justify-self: center; }
-.hv-board { display: block; inline-size: 100%; max-inline-size: min(760px, var(--gf-b, 760px)); min-block-size: 280px; max-block-size: 70vh; margin-inline: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+.hv-board { display: block; inline-size: 100%; min-block-size: 280px; max-block-size: 70vh; margin-inline: auto; background: var(--felt); border-radius: var(--radius-lg); user-select: none; -webkit-tap-highlight-color: transparent; }
 .hv-cell { outline: none; }
 .hv-cell--mine { cursor: pointer; }
 .hv-cell--sel .hv-tile { filter: brightness(1.12) drop-shadow(0 0 6px var(--focus, currentColor)); }
@@ -48,3 +48,12 @@ button.hv-reserve__item[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--focus
 .hv-rres__lab b { color: var(--heading); }
 .hv-rres .hv-reserve { justify-content: flex-start; padding-inline: 0; }
 .hv-rres button.hv-reserve__item[aria-pressed="true"] { box-shadow: none; outline: 3px solid var(--selected); outline-offset: 2px; }
+
+/* HV1: desktop board = the free column, aspect 1.6, as tall as the first screen allows (100dvh − bar − 48), never under 900 (nor wider than the column); no 70vh cap. */
+@media (min-width: 900px) {
+  .hv-board { inline-size: min(100%, max(900px, calc((100dvh - var(--gamebar-h) - 48px) * 1.6))); aspect-ratio: 1.6; min-block-size: 0; max-block-size: none; }
+}
+.hv__bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-2); min-inline-size: 0; }
+.hv__bar .hv__note { color: inherit; }
+/* HV2: both reserves are one card in the rail */
+.hv-rres--card { padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); text-align: start; }

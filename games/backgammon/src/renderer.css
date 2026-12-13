@@ -14,7 +14,7 @@
 .bgm-cube__face { display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 6px; background: #f6efe2; color: #2a1a0d;
   font-weight: 900; box-shadow: 0 3px 0 #b9a37a, 0 6px 10px rgb(0 0 0 / 0.35); }
 
-.bgm-board { display: block; inline-size: 100%; max-inline-size: min(980px, var(--gf-b, 980px)); block-size: auto; border-radius: 8px; user-select: none; -webkit-tap-highlight-color: transparent; }
+.bgm-board { display: block; inline-size: 100%; block-size: auto; border-radius: 8px; user-select: none; -webkit-tap-highlight-color: transparent; }
 .bgm-pt { cursor: default; outline: none; }
 .bgm-pt--src { cursor: pointer; }
 .bgm-pt--land { cursor: pointer; }
@@ -43,9 +43,8 @@
 .bgm-die--used { opacity: 0.32; }
 .bgm-passnote { font: 800 20px/1 var(--font, sans-serif); fill: #ffd27a; text-anchor: middle; }
 
-.bgm__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; min-block-size: 2.75rem; }
-.bgm__actions:empty { display: none; } /* in the frame the buttons live in the dock row */
-.bgm__help { margin: 0; font-size: 0.85rem; color: #d9ccb4; text-align: center; }
+.bgm__actions { display: flex; flex-wrap: wrap; min-inline-size: 0; gap: 0.5rem; justify-content: center; align-items: center; min-block-size: 2.75rem; }
+.bgm__actions:empty { display: none; }
 .bgm__win { margin: 0; font-weight: 800; font-size: 1.1rem; color: #ffd27a; }
 
 
@@ -53,3 +52,11 @@
 .bgm > :first-child { justify-self: stretch; }
 .bgm-cubeface { fill: var(--surface, #fff); stroke: var(--line, #999); }
 .bgm-cubenum { font: 900 22px/1 var(--font-latin, sans-serif); text-anchor: middle; fill: var(--heading, #000); }
+
+/* B2: desktop board = the free column, capped by the first screen (page − bar − 48) × 1.354, never under 726 (and never wider than the column). */
+@media (min-width: 900px) { .bgm-board { inline-size: min(100%, max(726px, calc((100dvh - var(--gamebar-h) - 48px) * 1.354))); } }
+/* B3: pips / borne off / cube are one light card in the rail; on phones the same block sits under the board on the dark stage */
+.tbl-rail .bgm__players { display: grid; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); text-align: start; }
+.tbl-rail .bgm-pl { flex-wrap: wrap; justify-content: flex-start; gap: var(--space-1) var(--space-2); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); border: 0; font-size: 13px; }
+.tbl-rail .bgm-pl--turn { box-shadow: var(--shadow-ring-strong); }
+.tbl-rail .bgm-pl__stat, .tbl-rail .bgm-cube { color: var(--text-muted); }

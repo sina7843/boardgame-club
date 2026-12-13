@@ -322,3 +322,40 @@ button.um-card--playable:hover, button.um-card--playable:focus-visible { --ty: -
   .um-pickdlg .um-hero { grid-template-columns: 56px minmax(0, 1fr); padding: var(--space-2); }
   .um-pickdlg .um-hero__art { inline-size: 56px; }
 }
+
+/* G6 / BGA fit (unmatched P1-P6): map = min(free column, (100vh - 96px) x 1.5437) floored at 912; >=1900 hero column | map | decision panel, below it the panel sits
+   under the map, the hand then the hero cards. Hand cards wrap (no fan, no sideways scroll), 170 / 190 / 150 wide, 2 per row at <=600. The move list wraps.
+   No container query or size containment near .zb (the .um container stays as it was). */
+.um-peek { --um-attack: #a93226; --um-defense: #1f559a; --um-versatile: #6b3591; --um-scheme: #8a5a0b; --um-board: #efe7d6; --um-ink: #2a2520; --um-paper: #f6efdc; --um-paper-2: #e8dcbc; --um-gold: #f2b705; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); }
+.um-peek .um-card { --rot0: 0deg; --ty0: 0px; margin: 0; rotate: none; translate: none; zoom: 2.03; }
+.um-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-inline-size: 0; }
+.um-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.um { --um-cw: 170px; --um-hw: 300px; --um-col: calc(100vw - 355px); --um-mw: var(--um-col); }
+@media (min-width: 2400px) { .um { --um-cw: 190px; --um-hw: 340px; } }
+@media (max-width: 1599px) { .um { --um-cw: 150px; } }
+.um .um-choices--compact { max-block-size: none; overflow: visible; }
+.um .um-cards--hand { flex-wrap: wrap; overflow: visible; justify-content: flex-start; gap: 24px 14px; padding: 26px 0 8px; }
+.um .um-cards--hand > .um-card { --rot0: 0deg; --ty0: 0px; margin-inline-start: 0; inline-size: var(--um-cw); }
+@media (min-width: 900px) {
+  .um { --um-map: max(min(912px, var(--um-mw)), min(var(--um-mw), calc((100vh - 96px) * 1.5437))); }
+  .um .um-main { grid-template-columns: var(--um-map); justify-content: center; align-items: start; }
+  .um .um-board-wrap { inline-size: var(--um-map); }
+  .um .um-board { inline-size: 100%; block-size: auto; }
+  .um .um-hand { order: 1; }
+  .um .um-players { order: 2; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .um .um-discards { order: 3; }
+}
+@media (min-width: 1900px) {
+  .um { --um-mw: calc(var(--um-col) - var(--um-hw) - 300px - 32px); grid-template-columns: minmax(0, 1fr) var(--um-hw); align-items: start; }
+  .um > * { grid-column: 1 / -1; }
+  .um > .um-main { grid-column: 1; grid-row: 1; grid-template-columns: 300px var(--um-map); justify-content: end; }
+  .um .um-main > .um-side { grid-column: 1; grid-row: 1; }
+  .um .um-main > .um-board-wrap { grid-column: 2; grid-row: 1; }
+  .um > .um-players { grid-column: 2; grid-row: 1; order: 0; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .um { --um-cw: 150px; }
+  .um .um-main { grid-template-columns: minmax(0, 1fr); }
+  .um .um-hand { order: -1; }
+}
+@media (max-width: 600px) { .um { --um-cw: calc((100% - 14px) / 2); } }

@@ -4,7 +4,7 @@
 // slipstream and discards. Everything secret (hands, decks, plans) is only ever shown to its owner.
 import './renderer.css';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Button, DockSlot, MOTION, RailSlot, useInFrame, TurnIndicator, ZoomBoard, T, tx, useTermsLang, type Term, motionOff, useFlip, usePop, type GameAction, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, DockSlot, MOTION, RailSlot, useInBar, useInFrame, TurnIndicator, ZoomBoard, T, tx, useTermsLang, type Term, motionOff, useFlip, usePop, type GameAction, type GameRendererProps } from '@bg/ui';
 import car0 from './art/ht-car-b.png';
 import car1 from './art/ht-car-g.png';
 import car2 from './art/ht-car-y.png';
@@ -286,17 +286,21 @@ export default function HeatRenderer({ view: served, legalActions: legal, mySeat
     });
 
   const framed = useInFrame() !== null;
+  const inBar = useInBar(); // BGA table: status and the plan / end-turn buttons live in the merged top bar
+  const Act = framed ? DockSlot : BarSlot;
   return (
     <div className="ht" ref={root} data-seq={view.seq} data-phase={view.phase}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p>هر <T t={terms.round} /> همه هم‌زمان <T t={terms.gear} /> و <T t={terms.card} /> را پنهانی انتخاب می‌کنند؛ بعد کارت‌ها رو می‌شود و <T t={terms.carsPl} /> به ترتیب <T t={terms.race} /> حرکت می‌کنند. در <T t={terms.corner} />، <T t={terms.speed} /> بیش از حد <T t={terms.heat} /> می‌خواهد.</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && (inBar
+        ? <BarSlot><b className="ht__status" data-tone={status.tone}>{status.text}</b></BarSlot>
+        : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
 
       <div className="ht__bar">
         <span className="ht-chip"><T t={terms.track} /> {tx(TRACK_T[view.track])}</span>
         <span className="ht-chip">{fa(view.laps)} <T t={terms.lap} /></span>
         {view.races > 1 && <span className="ht-chip"><T t={terms.raceEz} /> {fa(view.race + 1)} از {fa(view.races)}</span>}
         <span className="ht-chip"><T t={terms.round} /> بازی {fa(view.round)}</span>
-        {view.weather && <span className="ht-chip ht-chip--w"><img src={WEATHER_ART[view.weather]} alt="" />{weatherFa()[view.weather]}</span>}
+        {view.weather && <span className="ht-chip ht-chip--w"><small>هوا</small><img src={WEATHER_ART[view.weather]} alt="" />{weatherFa()[view.weather]}</span>}
         {view.garage && <span className="ht-chip"><T t={terms.garage} /> فعال</span>}
       </div>
 
@@ -316,6 +320,7 @@ export default function HeatRenderer({ view: served, legalActions: legal, mySeat
         </section>
       )}
 
+      {!framed && <h3 className="ht__h ht__order">{tx(terms.raceOrder)}<span className="bgv-sep" />{tx(terms.round)} {fa(view.round)}</h3>}
       <ol className="ht__racers" aria-label={tx(terms.raceOrder)}>
         {order.filter((s) => !framed || mySeat === null || s === mySeat).map((s) => {
           const r = view.racers[s]!;
@@ -337,8 +342,16 @@ export default function HeatRenderer({ view: served, legalActions: legal, mySeat
                 </div>
                 <div className="ht-racer__sub">
                   {r.resigned ? 'انصراف داده' : r.finished ? `تمام کرد، ${fa(r.finished.over)} ${tx(terms.space)} بعد از خط` : where(view, r.pos)}
-                  {!onMat && <span className="ht-racer__counts"> <span className="bgv-sep" /> <T t={terms.hand} /> {fa(r.hand)} <span className="bgv-sep" /> <span data-flip-anchor={`deck-${s}`}><T t={terms.deck} /> {fa(r.deck)}</span> <span className="bgv-sep" /> <span data-flip-anchor={`discard-${s}`}><T t={terms.discard} /> {fa(r.discard)}</span></span>}
+                  {!onMat && inBar && <span className="ht-racer__counts"> <span className="bgv-sep" /> <T t={terms.hand} /> {fa(r.hand)}</span>}
+                  {!onMat && !inBar && <span className="ht-racer__counts"> <span className="bgv-sep" /> <T t={terms.hand} /> {fa(r.hand)} <span className="bgv-sep" /> <span data-flip-anchor={`deck-${s}`}><T t={terms.deck} /> {fa(r.deck)}</span> <span className="bgv-sep" /> <span data-flip-anchor={`discard-${s}`}><T t={terms.discard} /> {fa(r.discard)}</span></span>}
                 </div>
+                {!onMat && inBar && !r.resigned && (
+                  <div className="ht-mat__top ht-mat__top--rival">
+                    <div className="ht-engine" aria-label={`${tx(terms.engine)}: ${fa(r.engine)}`}><small><T t={terms.engine} /></small><Stat value={r.engine} className="ht-engine__n" title={tx(terms.engineHeat)}>{fa(r.engine)}</Stat></div>
+                    <div className="ht-pile" data-flip-anchor={`deck-${s}`} aria-label={`${tx(terms.deck)}: ${fa(r.deck)} ${tx(terms.card)}`}><span className="ht-pile__back" aria-hidden="true" /><b>{fa(r.deck)}</b><small><T t={terms.deck} /></small></div>
+                    <div className="ht-pile ht-pile--disc" data-flip-anchor={`discard-${s}`} aria-label={`${tx(terms.discard)}: ${fa(r.discard)} ${tx(terms.card)}`}>{r.discardTop ? <HeatCard c={r.discardTop} size="sm" /> : <span className="ht-pile__empty" aria-hidden="true" />}<b>{fa(r.discard)}</b><small><T t={terms.discard} /></small></div>
+                  </div>
+                )}
                 {r.revealed && !onMat && <Play r={r} s={s} />}
                 {r.revealed && onMat && <div className="ht-racer__play"><b key={r.speed} className="ht-speed bg-pop"><T t={terms.speed} /> {fa(r.speed)}</b></div>}
               </div>
@@ -401,8 +414,8 @@ export default function HeatRenderer({ view: served, legalActions: legal, mySeat
           {me.plan && <p className="ht__note">انتخاب ثبت‌شده: <T t={terms.gearEz} /> {fa(me.plan.gear)} و {fa(me.plan.cards.length)} <T t={terms.card} /></p>}
           {plan && (
             <div className="ht__actions">
-              <DockSlot><Button size="sm" disabled={!planOk || busy} className={`ht-submit${planOk && isHint({ type: 'plan', gear: g, cards: sorted(sel) }) ? ' ht-hint' : ''}`}
-                onClick={() => onAction({ type: 'plan', gear: g, cards: sorted(sel) })}>ثبت <T t={terms.gearEz} /> {fa(g)} و {fa(sel.length)} <T t={terms.card} />{gOpt?.cost ? <> (۱ <T t={terms.heat} />)</> : ''}</Button></DockSlot>
+              <Act><Button size="sm" disabled={!planOk || busy} className={`ht-submit${planOk && isHint({ type: 'plan', gear: g, cards: sorted(sel) }) ? ' ht-hint' : ''}`}
+                onClick={() => onAction({ type: 'plan', gear: g, cards: sorted(sel) })}>ثبت <T t={terms.gearEz} /> {fa(g)} و {fa(sel.length)} <T t={terms.card} />{gOpt?.cost ? <> (۱ <T t={terms.heat} />)</> : ''}</Button></Act>
             </div>
           )}
           {react && (
@@ -414,13 +427,13 @@ export default function HeatRenderer({ view: served, legalActions: legal, mySeat
               <button type="button" className={['ht-toggle', slip && slipOk ? 'ht-toggle--on' : '', hint?.type === 'react' && hint.slipstream && !(slip && slipOk) && slipOk ? 'ht-hint' : ''].join(' ')}
                 aria-pressed={slip && slipOk} disabled={!slipOk || busy} onClick={() => setSlip(!slip)}><T t={terms.slipstream} /> +۲</button>
               <span className="ht__note"><T t={terms.cooldown} /> خودکار: {fa(react.cooldown)}{disc.length ? `، دور ریختن ${fa(disc.length)} ${tx(terms.card)}` : ''}</span>
-              <DockSlot><Button size="sm" disabled={busy} className={`ht-end${isHint(reactAction) ? ' ht-hint' : ''}`} onClick={() => onAction(reactAction)}><T t={terms.endTurn} /></Button></DockSlot>
+              <Act><Button size="sm" disabled={busy} className={`ht-end${isHint(reactAction) ? ' ht-hint' : ''}`} onClick={() => onAction(reactAction)}><T t={terms.endTurn} /></Button></Act>
             </div>
           )}
         </section>
       )}
 
-      {!framed && view.log.length > 0 && (
+      {!framed && !inBar && view.log.length > 0 && (
         <ul className="ht__log" aria-label="رویدادهای این دور" aria-live="polite">
           {view.log.slice(-8).map((e, i) => <li key={`${view.seq}-${i}`}>{logText(e, who)}</li>)}
         </ul>

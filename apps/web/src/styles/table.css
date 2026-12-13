@@ -451,3 +451,15 @@ html[data-immersive]:has(.tbl-screen--bga) .bgv-app__main { padding-inline: 0 !i
   .gf-clock--sm { --w: auto; block-size: 28px; }
   .gf-clock--sm .gf-clock__t { font-size: 15px; }
 }
+
+@media (min-width: 600px) and (max-width: 899px) {
+  /* H4 #24: the Gaia rail shows on tablets (cards two in a row, above the game); its own chips hide in the renderer CSS */
+  .tbl-screen.tbl-screen--gaia-project .bgv-hud.tbl-rail { display: flex; }
+}
+
+/* Phone: BarSlot content renders inline (no top bar), so the G6 bar strips wrap instead of widening the page
+   (Race for the Galaxy's prompt + «گذاشتن …» + «صرف‌نظر» made the page 430px wide and the phone zoomed out). */
+@media (max-width: 899px) {
+  :is(.ra-barwrap, .rg-barwrap, .sb-barwrap, .sp-barwrap, .sr-barwrap, .ttr-barwrap, .um-barwrap, .wd-barwrap) { flex-wrap: wrap; max-inline-size: 100%; }
+  :is(.ra-barwrap, .rg-barwrap, .sb-barwrap, .sp-barwrap, .sr-barwrap, .ttr-barwrap, .um-barwrap, .wd-barwrap) > [class$="__text"] { flex: 1 1 100%; white-space: normal; text-align: center; }
+}

@@ -13,7 +13,7 @@
 .go-side__score { font-size: 1.15rem; }
 .go-side__ok { font-size: 0.75rem; color: #8fe0a3; }
 
-.go-board { display: block; inline-size: 100%; max-inline-size: min(760px, var(--gf-b, 760px)); margin-inline: auto; block-size: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+.go-board { display: block; inline-size: 100%; margin-inline: auto; block-size: auto; user-select: none; -webkit-tap-highlight-color: transparent; }
 .go-pt { outline: none; }
 .go-pt--ok, .go-pt--mark { cursor: pointer; }
 .go-ghost { opacity: 0; transition: opacity 0.12s; pointer-events: none; }
@@ -23,7 +23,8 @@
 .go-stone--dead { opacity: 0.45; }
 .go-gone { animation: go-gone 0.5s ease-in forwards; transform-box: fill-box; transform-origin: center; }
 
-.go__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; min-block-size: 2.5rem; }
+.go__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; min-inline-size: 0; }
+.go__actions:empty { display: none; }
 .go__end { margin: 0; color: #ffd27a; font-weight: 800; }
 
 @keyframes go-gone { to { opacity: 0; transform: scale(0.5); } }
@@ -51,3 +52,12 @@
 .go-ml__m[dir="rtl"] { font-family: var(--font-fa); }
 .go-ml__m.is-cur { background: var(--selected); color: var(--on-selected); }
 .go-passbtn { justify-self: start; }
+
+/* GO1: desktop board = the free column, capped by the first screen (100dvh − bar − 48), never under 520 (and never wider than the column). */
+@media (min-width: 900px) { .go-board { inline-size: min(100%, max(520px, calc(100dvh - var(--gamebar-h) - 48px))); } }
+/* GO2: captures / komi / score are one light card in the rail; on phones the same block sits under the board on the dark stage */
+.tbl-rail .go__bar { display: grid; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); text-align: start; }
+.tbl-rail .go-side { flex-wrap: wrap; border-radius: var(--radius-sm); background: var(--surface-sunken); border: 0; }
+.tbl-rail .go-side--turn { box-shadow: var(--shadow-ring-strong); }
+.tbl-rail .go-side__stat { color: var(--text-muted); }
+.tbl-rail .go-side__ok { color: var(--success); }

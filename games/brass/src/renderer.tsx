@@ -6,9 +6,9 @@
 // resource choices come from the server hints; flow = action → target → card → «ثبت», «برگرد» before it.
 import './renderer.css';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { RailSlot, T, getTermsLang, tx, useFlip, usePop, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
+import { BarSlot, HoverLayer, RailSlot, T, getTermsLang, tx, useFlip, usePop, useTermsLang, type GameAction, type GameRendererProps, type Term } from '@bg/ui';
 import { terms } from './terms.ts';
-import { Icon } from '@bg/ui/bgv';
+import { Icon, Tooltip } from '@bg/ui/bgv';
 import LAYOUT from './data/layout.json' with { type: 'json' };
 import IDS from './data/content-id-map.json' with { type: 'json' };
 import CARD_ART from './data/cards.json' with { type: 'json' };
@@ -34,11 +34,11 @@ const NBSP = String.fromCharCode(160);
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const IND_T: Record<Industry, Term> = { cotton: terms.cotton, manufacturer: terms.manufacturer, pottery: terms.pottery, coal: terms.coalMine, iron: terms.ironWorks, brewery: terms.brewery };
 // Read-through proxies: every access follows the current terms language («فارسی بردگیمی»).
-export const IND_FA = new Proxy({} as Record<Industry, string>, { get: (_, k: Industry) => tx(IND_T[k]) });
+export const IND_FA = new Proxy({} as Record<Industry, string>, { get: (_, k) => (typeof k === 'string' && Object.hasOwn(IND_T, k) ? tx(IND_T[k as Industry]) : undefined) });
 const IND_EN: Record<Industry, string> = { cotton: 'Cotton Mill', manufacturer: 'Manufacturer', pottery: 'Pottery', coal: 'Coal Mine', iron: 'Iron Works', brewery: 'Brewery' };
 const ACTS = ['build', 'network', 'develop', 'sell', 'loan', 'scout', 'pass'] as const;
 const ACT_T: Record<string, Term> = { build: terms.build, network: terms.network, develop: terms.develop, sell: terms.sell, loan: terms.loan, scout: terms.scout, pass: terms.pass };
-const ACT_FA = new Proxy({} as Record<string, string>, { get: (_, k: string) => (ACT_T[k] ? tx(ACT_T[k]!) : undefined) });
+const ACT_FA = new Proxy({} as Record<string, string>, { get: (_, k) => (typeof k === 'string' && Object.hasOwn(ACT_T, k) ? tx(ACT_T[k]!) : undefined) });
 // Exact-match Persian → Term lookup for L.t(): only whole terms switch to Latin, sentences stay Persian.
 const TERM_BY_FA = new Map<string, Term>(Object.values(terms).map((x) => [x.fa, x]));
 /** Current-language text of a term, for template strings. */
@@ -302,9 +302,16 @@ function Board({ view, who, t, L, marks }: { view: BrassView; who: (s: number) =
         return sp ? <button key={`mb${m.m}${m.space}`} type="button" className="br-mbtn" data-merchant={m.m} data-space={m.space} aria-pressed={m.picked} aria-label={L.t(`${X('merchant')} ${L.loc(m.m)}`, `${L.loc(m.m)} merchant`)} style={at(sp[0]!, sp[1]!)} onClick={m.onPick} /> : null;
       })}
       {marks?.links && Object.keys(view.links).map((id) => { const g = LINKS_AT[id]; return g ? <b key={`lp${id}`} className="br-at br-pts" style={at(g.x, g.y)}>+{L.n(linkNodes(LINK.get(id)!).reduce((n, x) => n + locationLinkVp(view, x), 0))}</b> : null; })}
-      {t.tip && <div className="br-tip" dir={L.en ? 'ltr' : 'rtl'} style={at(Math.min(t.tip.x + 30, 760), Math.min(t.tip.y + 20, 900))} role="note">{t.tip.body}</div>}
+      {t.tip && <div className="br-boardtip" dir={L.en ? 'ltr' : 'rtl'} style={at(Math.min(t.tip.x + 30, 760), Math.min(t.tip.y + 20, 900))} role="note">{t.tip.body}</div>}
+      {t.tip && <TipLayer x={t.tip.x} y={t.tip.y} dir={L.en ? 'ltr' : 'rtl'}>{t.tip.body}</TipLayer>}
     </div>
   );
+}
+
+/** H5 #10: the board tip as a shared HoverLayer (portal, above the sticky bar), anchored on a point of the board. */
+function TipLayer({ x, y, dir, children }: { x: number; y: number; dir: 'ltr' | 'rtl'; children: ReactNode }) {
+  const [a, setA] = useState<HTMLElement | null>(null);
+  return <><span ref={setA} className="br-at br-tipanchor" style={at(x, y)} aria-hidden /><HoverLayer trigger={a} open className="br-tiplayer"><div dir={dir}>{children}</div></HoverLayer></>;
 }
 
 // ---------- player panel body (§11): shell rail card and the phone «بازیکنان» tab ----------
@@ -783,13 +790,45 @@ export default function BrassRenderer({ view, legalActions, mySeat, seatName, bu
       <button type="button" aria-pressed={en} onClick={() => setEn(true)} lang="en">EN</button>
     </span>
   );
-  const bar = shortBar ?? (myTurn ? (
-    <section className="bgv-card br-bar br__actions" data-theme={pageTheme} aria-label={L.t('اقدام', 'Action')}>
-      <div className="br-bar__row"><p className="br-bar__text">{turnText} {L.t(`هر ${X('action')} یک ${X('card')} از دستتان را دور می‌اندازد.`, 'Each action discards one card.')}</p>{langToggle}<span className="br-clock" data-shell-clock /></div>
-      {kindButtons}{stepsRow}{targetList}{srcRows}{gloucesterRow}{sumRow}
-      <div className="br-bar__row"><p className="br-bar__hint">{helpText}</p>{btns}</div>
+
+  const topBar = myTurn ? (
+    <section className="br-bar br-bar--top br__actions" data-theme={pageTheme} aria-label={L.t('اقدام', 'Action')}>
+      <p className="br-bar__text"><b>{L.t('نوبت شماست', 'Your turn')}</b><span className="bgv-sep" />{L.t(`${X('action')} ${L.n(firstAction(view))} از ${L.n(actionsOfTurn(view))}`, `action ${firstAction(view)} of ${actionsOfTurn(view)}`)}</p>
+      <Tooltip content={helpText} placement="bottom" trigger={<button type="button" className="bgv-btn bgv-btn--icon bgv-btn--sm bgv-btn--ghost" aria-label={helpText}><Icon name="info" size="sm" /></button>} />
+      {kindButtons}{btns}<span className="br-clock" data-shell-clock />
     </section>
-  ) : <section className="bgv-card br-bar is-waiting" data-theme={pageTheme} aria-live="polite"><div className="br-bar__row"><p className="br-bar__text">{waitText}</p>{langToggle}<span className="br-clock" data-shell-clock /></div></section>);
+  ) : <section className="br-bar br-bar--top is-waiting" data-theme={pageTheme} aria-live="polite"><p className="br-bar__text">{waitText}</p><span className="br-clock" data-shell-clock /></section>;
+  // H5 #7: the chosen action's steps, targets, sources and cost: a card in the map box's left margin (grows the page, no inner scroll)
+  const actCard = myTurn && kind ? (
+    <section className="br-sidecard br-actcard" aria-label={L.t(`${X('action')} انتخاب‌شده`, 'Chosen action')}>
+      <h3>{L.t(`${X('action')} انتخاب‌شده`, 'Chosen action')}: {L.act(kind)}</h3>
+      {stepsRow}{targetList}{srcRows}{gloucesterRow}{sumRow}
+      <p className="br-bar__hint">{helpText}</p>
+    </section>
+  ) : null;
+  // H5 #8: link costs of the era (canal £3 · rail £5 + coal · two rails £15 + 2 coal + beer) and the wild piles
+  const linkCost = (
+    <section className="br-sidecard br-linkcost" aria-label={L.t(`هزینهٔ ${X('link')}`, 'Link cost')}>
+      <h3>{L.t(`هزینهٔ ${X('link')}`, 'Link cost')}</h3>
+      <p className={view.era === 'canal' ? 'br-lk is-on' : 'br-lk'}><img src={art('art/links/link-grey-canal.webp')} alt="" />{L.t('کانال', 'Canal')}<b><span className="br-gbp">{L.gbp(3)}</span></b></p>
+      <p className={view.era === 'rail' ? 'br-lk is-on' : 'br-lk'}><img src={art('art/links/link-grey-rail.webp')} alt="" />{L.t('راه‌آهن', 'Rail')}<b><span className="br-gbp">{L.gbp(5)}</span> + <img src={RES_ART.coal} alt={L.t('زغال', 'Coal')} /></b></p>
+      <p className={view.era === 'rail' ? 'br-lk is-on' : 'br-lk'}><img src={art('art/links/link-grey-rail.webp')} alt="" />{L.t('دو راه‌آهن', 'Two rails')}<b><span className="br-gbp">{L.gbp(15)}</span> + {L.n(2)}<img src={RES_ART.coal} alt={L.t('زغال', 'Coal')} /> + <img src={RES_ART.beer} alt={L.t('آبجو', 'Beer')} /></b></p>
+      <p className="br-lk is-on"><img src={art('art/cards-wild/card-wild-location.webp')} alt="" />{L.t('شهر آزاد', 'Wild location')}<b>{L.n(view.wild.location)}</b></p>
+      <p className="br-lk is-on"><img src={art('art/cards-wild/card-wild-industry.webp')} alt="" />{L.t('صنعت آزاد', 'Wild industry')}<b>{L.n(view.wild.industry)}</b></p>
+    </section>
+  );
+  // H5 #8: my mat overview: the next tile of each industry, «صفحهٔ کامل» opens the full mat
+  const myPanel = mySeat !== null ? panelFromView(view, mySeat, null) : null;
+  const matOverview = myPanel && mySeat !== null ? (
+    <section className="br-sidecard br-matov" aria-label={L.t(X('industryMat'), 'Industry mat')}>
+      <h3>{L.t(X('myMat'), 'My mat')}</h3>
+      <ul>{INDUSTRIES.map((x) => {
+        const nt = myPanel.nextTiles[x];
+        return <li key={x}>{nt ? <img src={tileArt(x, nt.level, mySeat)} alt="" /> : <span className="br-ntiles__gone" />}<small>{L.ind(x)} {nt ? ROMAN[nt.level] : '×'}</small></li>;
+      })}</ul>
+      <button type="button" className="bgv-btn bgv-btn--secondary bgv-btn--sm" aria-haspopup="dialog" onClick={() => openMat(mySeat)}>{L.t('صفحهٔ کامل', 'Full mat')}</button>
+    </section>
+  ) : null;
 
   // Phone: actions sheet at the start of the turn, then the dock (§15).
   const sheet = phone && myTurn && !kind && !short ? (
@@ -836,7 +875,8 @@ export default function BrassRenderer({ view, legalActions, mySeat, seatName, bu
   const aidBtn = <button type="button" className={phone ? 'bgv-btn bgv-btn--icon' : 'bgv-btn bgv-btn--icon bgv-btn--sm'} aria-haspopup="dialog" aria-label={L.t('راهنمای بازیکن', 'Player aid')} onClick={() => setAid(true)}><Icon name="book-open" size="sm" /></button>;
   const mapZone = (
     <section ref={zoneRef} className="bgv-felt br-zone br-mapzone" aria-label={L.t('نقشه', 'Board')}>
-      {!phone && <div className="br-maptools">
+      {!phone && <aside className="br-margin br-margin--mat">{matOverview}</aside>}
+      {!phone && <aside className="br-margin br-margin--tools"><div className="br-maptools">
         <span className="br-maptools__zoom" role="group" aria-label={L.t('بزرگ‌نمایی', 'Zoom')}>
           <button type="button" className="bgv-btn bgv-btn--icon bgv-btn--sm" aria-label={L.t('کوچک‌تر', 'Zoom out')} disabled={zoom.v.s <= 1} onClick={zoom.zoomOut}>−</button>
           <span className="br-zoomv" aria-live="polite">{L.n(Math.round(zoom.v.s * 100))}٪</span>
@@ -853,7 +893,7 @@ export default function BrassRenderer({ view, legalActions, mySeat, seatName, bu
         <span className="br-maptools__end">
           {fullBtn}{aidBtn}
         </span>
-      </div>}
+      </div>{linkCost}{actCard}</aside>}
       {focus && <span className="br-mapinfo" aria-live="polite">{L.t(`بزرگ‌نمایی خودکار: ${L.n(targets.slots.length)} جای مجاز`, `Auto-zoom: ${targets.slots.length} legal spots`)}</span>}
       <div className="br-mapwrap">
       {phone && <span className="br-zoomfloat" data-theme={pageTheme} role="group" aria-label={L.t('بزرگ‌نمایی', 'Zoom')}>
@@ -947,7 +987,7 @@ export default function BrassRenderer({ view, legalActions, mySeat, seatName, bu
         </div>
         {shortBar}{sheet}{dock}
         {matSeat !== null && <MatDialog view={view} s={matSeat} who={who(matSeat)} me={matSeat === mySeat} L={L} onClose={() => setMatSeat(null)} onStep={(d) => setMatSeat(seats[(seats.indexOf(matSeat) + d + seats.length) % seats.length]!)} />}
-        {aid && <AidDialog L={L} onClose={() => setAid(false)} extra={phone ? langToggle : null} />}
+        {aid && <AidDialog L={L} onClose={() => setAid(false)} extra={langToggle} />}
       </div>
     );
   }
@@ -955,15 +995,15 @@ export default function BrassRenderer({ view, legalActions, mySeat, seatName, bu
   return (
     <div className="br" ref={root} data-seq={view.seq} data-era={view.era} data-round={view.round} lang={en ? 'en' : 'fa'}>
       <div className="br-main" dir={en ? 'ltr' : 'rtl'}>
-        {bar}
+        {shortBar ?? <BarSlot><div className="br br-barwrap" data-seq={view.seq} lang={en ? 'en' : 'fa'} dir={en ? 'ltr' : 'rtl'}>{topBar}</div></BarSlot>}
         {seqCard}{scoreCard}
         {view.outcome && <p className="bgv-card br__result" role="status">{L.t('بازی تمام شد. برنده: ', 'Game over. Winner: ')}{view.outcome.placements.filter((x) => x.place === 1).map((x) => who(x.seat)).join(L.t('، ', ', '))}</p>}
-        {handZone}
         {mapZone}
+        {handZone}
       </div>
       {!view.log?.length && <RailSlot><section className="bgv-card br-sc br-log" aria-label={L.t('گزارش بازی', 'Game log')}><h3>{eraFa}، {L.t(`${X('round')} ${L.n(view.round)}`, `round ${view.round}`)}</h3><p>{L.t('هنوز حرکتی ثبت نشده است.', 'No moves yet.')}</p></section></RailSlot>}
       {matSeat !== null && <MatDialog view={view} s={matSeat} who={who(matSeat)} me={matSeat === mySeat} L={L} onClose={() => setMatSeat(null)} onStep={(d) => setMatSeat(seats[(seats.indexOf(matSeat) + d + seats.length) % seats.length]!)} />}
-      {aid && <AidDialog L={L} onClose={() => setAid(false)} extra={phone ? langToggle : null} />}
+      {aid && <AidDialog L={L} onClose={() => setAid(false)} extra={langToggle} />}
     </div>
   );
 }

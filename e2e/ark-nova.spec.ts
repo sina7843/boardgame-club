@@ -57,8 +57,11 @@ test('back before confirm: the enclosure stands and the turtle flies into the zo
     await expect(step(n)).toBeVisible();
   }
   // Selecting the turtle moves it from the hand into my zoo at once; «برگرد» flies it back.
+  // design/fit H3 #5 #9: played cards sit with the hand («کارت‌های من» tab on phones), not inside the zoo board
+  const cardsTab = p.getByRole('tab', { name: 'کارت‌های من' });
+  if (await cardsTab.isVisible()) await cardsTab.click();
   const inHand = p.locator('.an-hand [data-flip="card-484"]');
-  const inZoo = p.locator('.an-zoo [data-flip="card-484"]');
+  const inZoo = p.locator('.an-played [data-flip="card-484"]');
   await expect(inHand).toBeVisible();
   await p.waitForTimeout(800);
   await motionLog(p);
@@ -98,6 +101,13 @@ async function act(p: Page, n: number): Promise<boolean> {
     if (!k && (await p.locator('[data-act="x-mode"]').count())) await p.locator('[data-act="x-mode"]').click(); // X-token options sit in a menu
     await (k ? real.nth((7 * n) % k) : opts.first()).click();
     await p.locator('[data-act="submit"]').click(); // select, then confirm
+    return true;
+  }
+  // Desktop: the turn's action is picked on the action cards (the bar shows no options there).
+  const acts = p.locator('button.an-act.is-avail');
+  if (await acts.count()) {
+    await acts.nth(n % (await acts.count())).click();
+    await p.locator('[data-act="submit"]').click();
     return true;
   }
   const pick = p.locator('[data-act="pick"]');

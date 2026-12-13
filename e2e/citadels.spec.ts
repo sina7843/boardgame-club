@@ -40,7 +40,7 @@ async function turn(p: Page, n: number): Promise<boolean> {
   if (await keep.count()) { await keep.first().click(); return true; }
   const build = p.locator('.ct2__hand .ct2-pick--can:not([disabled])');
   if (await build.count() && n % 4 !== 0) { await build.first().click(); return true; }
-  const end = p.locator('.ct2__me, .tbl-dock').getByRole('button', { name: 'پایان نوبت' });
+  const end = p.locator('.ct2__me, .tbl-dock, .tbl-barslot').getByRole('button', { name: 'پایان نوبت' });
   if (await end.count()) { await end.click(); return true; }
   return false;
 }
@@ -92,7 +92,7 @@ test('undo window: the built district flies from the hand to the city at once, a
   const build = p.locator('.ct2__hand button.ct2-hint');
   const id = await build.locator('[data-flip]').getAttribute('data-flip');
   const inHand = p.locator(`.ct2__hand [data-flip="${id}"]`);
-  const inCity = p.locator(`.ct2-city--me [data-flip="${id}"]`);
+  const inCity = p.locator(`.ct2-city--me .ct2-city__row [data-flip="${id}"]`);
   await motionLog(p);
   await build.click();
   await expect(p.getByRole('button', { name: 'انصراف', exact: true })).toBeVisible();

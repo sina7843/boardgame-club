@@ -2,7 +2,7 @@
 // Play: tap an intersection. Scoring: tap a group to mark it dead/alive; territory and the running score are shown.
 import './renderer.css';
 import { useSyncExternalStore } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useInFrame, usePop, useTermsLang, tx, T, type GameRendererProps, DockSlot } from '@bg/ui';
+import { Button, RailSlot, TurnIndicator, ZoomBoard, useInFrame, usePop, useTermsLang, tx, T, type GameRendererProps, DockSlot, BarSlot } from '@bg/ui';
 import { terms } from './terms.ts';
 import stoneB from './art/go-black.png';
 import stoneW from './art/go-white.png';
@@ -63,7 +63,8 @@ export default function GoRenderer({ view: real, legalActions, mySeat, seatName,
 
   return (
     <div className="go" data-moves={view.history.length} data-phase={view.phase}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* GO3 / SH1: status and pass / accept / resume in the merged top bar, tutorials too (inline on phones) */}
+      {!framed && <BarSlot><div className="go__actions">{status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}{passBtn}{acceptBtn}{resumeBtn}</div></BarSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
@@ -89,17 +90,6 @@ export default function GoRenderer({ view: real, legalActions, mySeat, seatName,
         </RailSlot>
       )}
       {framed && <DockSlot>{!wide && passBtn}{acceptBtn}{resumeBtn}</DockSlot>}
-      {!framed && <div className="go__bar">
-        {(['b', 'w'] as Stone[]).map((c) => (
-          <div key={c} className={['go-side', view.turn === c && view.phase === 'play' && !view.outcome ? 'go-side--turn' : ''].join(' ')}>
-            <span className={`go-side__stone go-side__stone--${c}`} aria-hidden="true" />
-            <bdi className="go-side__name">{who(c)}</bdi>
-            <Pop n={view.captures[c]} className="go-side__stat">{tx(terms.capture)} {fa(view.captures[c])}{c === 'w' ? `، ${tx(terms.komi)} ${fa(view.komi)}` : ''}</Pop>
-            {(live || view.score) && <Pop n={(live ?? view.score!)[c]} as="strong" className="go-side__score">{fa((live ?? view.score!)[c])}</Pop>}
-            {scoring && view.accepted[seatOf(c)] && <span className="go-side__ok">تأیید کرد</span>}
-          </div>
-        ))}
-      </div>}
 
       <ZoomBoard label="صفحه گو">
         <svg className="go-board" viewBox={`0 0 ${SIZE} ${SIZE}`} role="grid" aria-label={`صفحه گو ${fa(n)}×${fa(n)}`} style={{ direction: 'ltr' }}>
@@ -139,7 +129,17 @@ export default function GoRenderer({ view: real, legalActions, mySeat, seatName,
         </svg>
       </ZoomBoard>
 
-      {!framed && <div className="go__actions">{passBtn}{acceptBtn}{resumeBtn}</div>}
+      {!framed && <RailSlot><div className="go__bar">
+        {(['b', 'w'] as Stone[]).map((c) => (
+          <div key={c} className={['go-side', view.turn === c && view.phase === 'play' && !view.outcome ? 'go-side--turn' : ''].join(' ')}>
+            <span className={`go-side__stone go-side__stone--${c}`} aria-hidden="true" />
+            <bdi className="go-side__name">{who(c)}</bdi>
+            <Pop n={view.captures[c]} className="go-side__stat">{tx(terms.capture)} {fa(view.captures[c])}{c === 'w' ? `، ${tx(terms.komi)} ${fa(view.komi)}` : ''}</Pop>
+            {(live || view.score) && <Pop n={(live ?? view.score!)[c]} as="strong" className="go-side__score">{fa((live ?? view.score!)[c])}</Pop>}
+            {scoring && view.accepted[seatOf(c)] && <span className="go-side__ok">تأیید کرد</span>}
+          </div>
+        ))}
+      </div></RailSlot>}
       {!framed && view.score && view.outcome && (
         <p className="go__end" role="status">سیاه {fa(view.score.b)} — سفید {fa(view.score.w)} (با {tx(terms.komi)})</p>
       )}
