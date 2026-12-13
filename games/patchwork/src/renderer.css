@@ -164,7 +164,7 @@ button.pw-cell:focus-visible { outline: 2px solid #2f7fc1; outline-offset: -2px;
 .pw:not(.pw--framed) .pw__left { font-size: 14px; font-weight: 800; }
 .pw:not(.pw--framed) .pw__tools { justify-content: flex-start; }
 @media (max-width: 899px) {
-  .pw:not(.pw--framed) { --pw-q: min(462px, calc(100% - 16px)); }
+  .pw:not(.pw--framed) { container-type: inline-size; --pw-q: min(462px, calc(100cqi - 16px)); } /* cqi: a % here collapses inside shrink-to-fit parents */
   .pw:not(.pw--framed) .pw__quilts { flex-direction: column; align-items: center; }
   .pw:not(.pw--framed) .pw__market { gap: 12px 14px; padding: 10px; }
 }

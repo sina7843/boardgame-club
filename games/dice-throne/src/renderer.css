@@ -62,6 +62,8 @@ button.dt-box:disabled { cursor: default; }
 .dt-combat p { margin: 0; } .dt-combat small { color: var(--felt-muted); }
 .dt-abl { display: none; }
 @media (max-width: 899px) {
+  .dt-dice { gap: var(--space-1); } /* five 64px dice + 10px gaps were 360px in a 352px phone column */
+  .dt > * { box-sizing: border-box; max-inline-size: 100%; min-inline-size: 0; } /* the banners and tray were 8px wider than the phone column */
   .dt-side { flex-direction: column; align-items: stretch; }
   .dt-b { display: none; }
   .dt-abl { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; direction: rtl; text-align: start; }

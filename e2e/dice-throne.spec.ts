@@ -18,7 +18,7 @@ test('interactive tutorial: roll, keep, stun, extra roll, ultimate', async ({ br
     await expect(label).toBeVisible();
     if (step === '۲') await p.screenshot({ path: shot(info.project.name, 'tutorial-keep'), fullPage: true });
     for (let i = 0; i < 3 && (await label.count()); i++) {
-      const h = p.locator('.dt .dt-hint:not([disabled]), .tbl-barslot .dt-hint:not([disabled])').first();
+      const h = p.locator('.dt .dt-hint:not([disabled]):visible, .tbl-barslot .dt-hint:not([disabled]):visible').first();
       if (!(await h.count())) break;
       await h.click();
       await expect(p.locator('.dt .dt-hint[disabled], .tbl-barslot .dt-hint[disabled]')).toHaveCount(0);
@@ -84,7 +84,7 @@ test('instant roll: no undo, the dice tumble with no faces while the roll is in 
   // The roll is sent at once (no undo window); hold its answer so the in-flight tumble can be seen.
   await p.route('**/api/tables/*/commands', async (route) => { if (route.request().method() === 'POST') await new Promise((ok) => setTimeout(ok, 1500)); await route.continue(); });
   await motionLog(p);
-  const roll = p.locator('.dt-bar button.dt-hint');
+  const roll = p.locator('.dt-bar button.dt-hint, .tbl-barslot button.dt-hint');
   const tumbling = p.locator('.dt-dice .bg-tumble');
   await roll.click();
   await expect(tumbling).toHaveCount(5);

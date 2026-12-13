@@ -147,7 +147,8 @@ img.kd-king { inline-size: 24px; block-size: 24px; object-fit: contain; backgrou
   .kd:not(.kd--framed) .kd__tools { grid-column: 2; grid-row: 2; }
 }
 @media (max-width: 899px) {
-  .kd:not(.kd--framed) { --kd-c: min(100px, calc((100% - 64px) / 5)); --kd-d: min(200px, calc((100% - 64px) / 2)); }
+  /* sizes follow the table width (cqi): a % inside the variable would resolve against each auto-sized grid cell and collapse to 0 */
+  .kd:not(.kd--framed) { container-type: inline-size; --kd-c: min(100px, calc((100cqi - 64px) / 5)); --kd-d: min(200px, calc((100cqi - 64px) / 2)); }
   .kd:not(.kd--framed) .kd__realm, .kd:not(.kd--framed) .kd__others { flex-direction: column; align-items: center; }
 }
 /* merged-bar strip (BarSlot) */
