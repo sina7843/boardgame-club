@@ -3,9 +3,10 @@
 // the action bar offers what the selection means: take, exchange or sell; camels have their own button.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, usePieceIds, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, tx, useFlip, useInBar, useInFrame, usePieceIds, useTermsLang, type GameRendererProps, type Term } from '@bg/ui';
 import coinsArt from './art/coins.webp';
 import deckBack from './art/gc/jaipur-back.png';
+import { Preview } from './preview.tsx';
 import { terms } from './terms.ts';
 import { GOODS, PRECIOUS, type Card, type Good, type JaipurView } from './rules.ts';
 
@@ -27,12 +28,13 @@ const coinArt = (g: Good, v: number | undefined) => {
   return { backgroundImage: `url(${coinsArt})`, backgroundPosition: `${(i / 23) * 100}% 0` };
 };
 
-export function GoodCard({ c, size = 'md', flip, flipFrom, exit }: { c: Card; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; exit?: string }) {
+export function GoodCard({ c, size = 'md', flip, flipFrom, exit, peek }: { c: Card; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; exit?: string; peek?: boolean }) {
   useTermsLang();
   return (
     <span className={['jp-card', `jp-card--${size}`, `jp-c--${c}`].join(' ')} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit} aria-label={cardFa(c)}>
       <img src={ART[c]} alt="" draggable={false} />
       {size === 'md' && <span className="jp-card__n">{cardFa(c)}</span>}
+      {peek && <Preview closest=".jp-pick" className="jp-zoom"><img src={ART[c]} alt="" /><span>{cardFa(c)}</span></Preview>}
     </span>
   );
 }
@@ -52,7 +54,7 @@ function preview(v: JaipurView, q: Record<string, unknown> | null | undefined, m
     herds[me] = herds[me]! - give.filter((c) => c === 'camel').length;
     return { ...v, herds, market: [...without(v.market, take), ...give], hand: sorted([...without(v.hand, give.filter((c) => c !== 'camel') as Good[]), ...take]) };
   }
-  if (q.type === 'sell') return { ...v, hand: without(v.hand, Array<Good>(q.count as number).fill(q.good as Good)) };
+  if (q.type === 'sell') return { ...v, hand: without(v.hand, Array<Good>(q.count as number).fill(q.good as Good)), discardTop: q.good as Good, discardCount: (v.discardCount ?? 0) + (q.count as number) };
   return v;
 }
 
@@ -75,8 +77,8 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
   const hint = expected as unknown as { type: string; good?: Good; count?: number } | null;
   const who = (s: number) => (s === mySeat ? 'شما' : seatName(s));
   const hand = view.hand ?? [];
-  const takeG = mk.map((i) => view.market[i]!).filter((c) => c !== 'camel') as Good[];
-  const give = hd.map((i) => hand[i]!);
+  const takeG = mk.map((i) => view.market[i]).filter((c) => c && c !== 'camel') as Good[];
+  const give = hd.map((i) => hand[i]).filter(Boolean) as Good[];
   const sellGood = give.length && !mk.length && !cam && give.every((g) => g === give[0]) ? give[0]! : null;
   const action = (() => {
     if (!myTurn) return null;
@@ -101,6 +103,8 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
   const earned = (k: number) => view.goods[k]!.reduce((a, b) => a + b, 0) + (Array.isArray(view.bonuses[k]) ? (view.bonuses[k] as number[]).reduce((a, b) => a + b, 0) : 0);
   const last = view.last;
   const framed = useInFrame() !== null; // the shell draws seats, scores, rounds, whose-turn and the events log
+  const inBar = useInBar();
+  const railOn = framed || inBar; // the rail hosts the hint in the frame and in the BGA table
   const root = useRef<HTMLDivElement>(null);
   useFlip(root, `${view.seq}|${queued ? JSON.stringify(queued) : ''}`);
   // Where a new market card comes from: an exchange brings it from the mover (my camels from my herd), else the deck.
@@ -113,8 +117,7 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
 
   return (
     <div className="jp" ref={root} data-seq={view.seq}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {framed && (
+      {railOn && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
           <p>هر نوبت فقط یک <T t={terms.action} />: یک <T t={terms.good} /> <T t={terms.takeN} />، همهٔ <T t={terms.camels} />، <T t={terms.exchangeEz} /> دست‌کم دو <T t={terms.card} />، یا <T t={terms.sell} /> یک نوع <T t={terms.good} />. <T t={terms.hand} /> بیشتر از هفت <T t={terms.card} /> نمی‌شود؛ <T t={terms.gold} />، <T t={terms.silver} /> و <T t={terms.diamond} /> را دست‌کم دوتایی می‌فروشید.</p>
@@ -125,7 +128,9 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
       <section className="jp__tokens" data-flip-anchor="tokens" aria-label={tx(terms.tokensGood)}>
         {GOODS.map((g) => (
           <span key={g} className={`jp-stack jp-c--${g} ${view.tokens[g].length ? '' : 'jp-stack--out'}`} aria-label={`${cardFa(g)}: ${fa(view.tokens[g].length)} ${tx(terms.token)}`}>
-            <i className="jp-coin" style={coinArt(g, view.tokens[g][0])} aria-hidden="true" />
+            {GC[`./art/gc/jaipur-t-${g}-${view.tokens[g][0]}.png`]
+              ? <img className="jp-coin" src={GC[`./art/gc/jaipur-t-${g}-${view.tokens[g][0]}.png`]} alt="" draggable={false} />
+              : <i className="jp-coin" style={coinArt(g, view.tokens[g][0])} aria-hidden="true" />}
             <small className="bg-pop" key={view.tokens[g].length}>{fa(view.tokens[g].length)}</small>
           </span>
         ))}
@@ -136,36 +141,33 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
             <small className="bg-pop" key={view.bonusLeft[b]}>{fa(view.bonusLeft[b])}</small>
           </span>
         ))}
+        <span className="jp-stack" aria-label={`${tx(terms.bonus)} ${tx(terms.camel)}`}><img className="jp-coin" src={gc('t-camel_bonus-5')} alt="" draggable={false} /></span>
       </section>
 
       {(framed ? [] : view.outcome ? [me, opp] : [opp]).map((k) => (
         <section key={k} data-flip-anchor={k === me ? 'hand' : `seat-${k}`} className="jp-stall" aria-label={`غرفهٔ ${who(k)}`}>
           <bdi className="jp-stall__name">{who(k)}</bdi>
-          {!view.outcome && <span className="jp-stall__hand">{Array.from({ length: view.handCount[k]! }, (_, i) => <i key={i} />)}</span>}
-          <span className="jp-stall__herd"><GoodCard c="camel" size="sm" /> ×<b className="bg-pop" key={view.herds[k]}>{fa(view.herds[k]!)}</b></span>
+          {!view.outcome && <span className="jp-stall__hand">{Array.from({ length: view.handCount[k]! }, (_, i) => <img key={i} className="jp-back" src={deckBack} alt="" draggable={false} />)}</span>}
+          <span className="jp-stall__herd"><span className="jp-herdcard"><GoodCard c="camel" /><b className="jp-badge bg-pop" key={view.herds[k]}>{fa(view.herds[k]!)}</b></span></span>
           <span className="jp-stall__coins bg-pop" key={`${view.goods[k]!.length}-${view.herds[k]}`}>{fa(view.goods[k]!.reduce((a, b) => a + b, 0))} + {Array.isArray(view.bonuses[k]) ? fa((view.bonuses[k] as number[]).reduce((a, b) => a + b, 0)) : `${fa(view.bonuses[k] as number)} ${tx(terms.bonus)}`}</span>
         </section>
       ))}
 
       {!view.outcome && (
         <section className="jp__market" aria-label={tx(terms.market)}>
-          <div className="jp__carpet" data-flip-anchor="market">
+          <div data-fit-board="" className="jp__carpet" data-flip-anchor="market">
             {view.market.map((c, i) => (
               <button key={ids[HAND + i]} type="button" className={['jp-pick', mk.includes(i) ? 'jp-pick--on' : '', hint?.type === 'take' && hint.good === c && !mk.length && view.market.indexOf(c) === i ? 'jp-hint' : ''].join(' ')}
-                disabled={!myTurn || busy || c === 'camel'} aria-pressed={mk.includes(i)} onClick={() => setMk(mk.includes(i) ? mk.filter((x) => x !== i) : [...mk, i])}><GoodCard c={c} flip={`c-${ids[HAND + i]}`} flipFrom={arriveFrom(c)} exit={leaveTo(c)} /></button>
+                disabled={!myTurn || busy || c === 'camel'} aria-pressed={mk.includes(i)} onClick={() => setMk(mk.includes(i) ? mk.filter((x) => x !== i) : [...mk, i])}><GoodCard c={c} peek flip={`c-${ids[HAND + i]}`} flipFrom={arriveFrom(c)} exit={leaveTo(c)} /></button>
             ))}
           </div>
+          {/* J5 D6: the face-up discard pile beside the deck; an empty dashed slot keeps the deck in place */}
+          <span className="jp__discard" data-flip-anchor="discard" aria-label={`دورریخته: ${fa(view.discardCount ?? 0)} کارت`}>
+            {view.discardTop ? <GoodCard c={view.discardTop} peek /> : <span className="jp-card jp-card--md jp__discard-empty" aria-hidden="true" />}
+            <span>دورریخته: {fa(view.discardCount ?? 0)}</span>
+          </span>
           <span className="jp__deck" data-flip-anchor="deck"><img src={deckBack} alt="" draggable={false} /><T t={terms.deck} />: {fa(view.deckCount)}</span>
         </section>
-      )}
-
-      {!framed && last && !view.outcome && (
-        <p className="jp__last" role="status" key={view.seq}>
-          <bdi>{who(last.seat)}</bdi>{' '}
-          {last.kind === 'take' ? `${cardFa(last.cards![0]!)} برداشت` : last.kind === 'camels' ? `${fa(last.count!)} ${tx(terms.camel)} برداشت`
-            : last.kind === 'exchange' ? `${last.cards!.map((c) => cardFa(c)).join('، ')} را با ${last.give!.map((c) => cardFa(c)).join('، ')} عوض کرد`
-              : `${fa(last.count!)} ${cardFa(last.good!)} فروخت (+${fa(last.earned!)})`}
-        </p>
       )}
 
       {!framed && view.roundResults.length > 0 && (
@@ -177,12 +179,12 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
           <div className="jp__hand" data-flip-anchor="hand-me" style={{ '--n': hand.length } as CSSProperties}>
             {hand.map((g, i) => (
               <button key={ids[i]} type="button" className={['jp-pick', hd.includes(i) ? 'jp-pick--on' : '', hint?.type === 'sell' && hint.good === g && !hd.includes(i) ? 'jp-hint' : ''].join(' ')}
-                disabled={!myTurn || busy} aria-pressed={hd.includes(i)} onClick={() => setHd(hd.includes(i) ? hd.filter((x) => x !== i) : [...hd, i])}><GoodCard c={g} flip={`c-${ids[i]}`} flipFrom="market" exit="tokens" /></button>
+                disabled={!myTurn || busy} aria-pressed={hd.includes(i)} onClick={() => setHd(hd.includes(i) ? hd.filter((x) => x !== i) : [...hd, i])}><GoodCard c={g} peek flip={`c-${ids[i]}`} flipFrom="market" exit="discard" /></button>
             ))}
             {!hand.length && <span className="jp__empty"><T t={terms.handYour} /> خالی است</span>}
           </div>
           <div className="jp__herd" data-flip-anchor="herd-me">
-            <GoodCard c="camel" size="sm" /> <T t={terms.herd} /> شما: <b className="bg-pop" key={view.herds[me]}>{fa(view.herds[me]!)}</b>
+            <span className="jp-herdcard" aria-label={`${tx(terms.herd)} شما: ${fa(view.herds[me]!)}`}><GoodCard c="camel" /><b className="jp-badge bg-pop" key={view.herds[me]}>{fa(view.herds[me]!)}</b></span>
             {myTurn && mk.length >= 2 && view.herds[me]! > 0 && (
               <span className="jp__camgive"><T t={terms.camel} /> برای معاوضه:
                 <button type="button" onClick={() => setCam(Math.max(0, cam - 1))} disabled={!cam}>−</button><b>{fa(cam)}</b>
@@ -192,7 +194,7 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
             <span className="jp__earn">درآمد: <b className="bg-pop" key={earned(me)}>{fa(earned(me))}</b></span>
           </div>
           {myTurn && (
-            <div className="jp__actions" role="group" aria-label={`${tx(terms.action)} این نوبت`}>
+            <BarSlot><div className="jp__actions" role="group" aria-label={`${tx(terms.action)} این نوبت`}>
               {MODES.map(([m, label]) => (
                 <button key={m} type="button" className="jp-mode" aria-pressed={shownMode === m} disabled={busy || (m === 'camels' && !canCamels)}
                   onClick={() => { setMode(mode === m ? null : m); if (m === 'camels') { setMk([]); setHd([]); setCam(0); } }}>
@@ -200,8 +202,8 @@ export default function JaipurRenderer({ view: real, legalActions, mySeat, seatN
                 </button>
               ))}
               {summary && <span className="jp__summary">{summary}</span>}
-              <Button size="sm" disabled={busy || !confirm} className={['jp-confirm', hint && confirm && hint.type === confirm.type ? 'jp-hint' : ''].join(' ')} onClick={() => confirm && onAction(confirm)}>تأیید</Button>
-            </div>
+              <Button size="sm" disabled={busy || !confirm} className={['jp-confirm', hint && confirm && hint.type === confirm.type ? 'jp-hint' : ''].join(' ')} onClick={() => { if (!confirm) return; onAction(confirm); setMk([]); setHd([]); setCam(0); setMode(null); }}>تأیید</Button>
+            </div></BarSlot>
           )}
         </section>
       )}

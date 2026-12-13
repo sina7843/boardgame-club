@@ -55,6 +55,7 @@ describe('jaipur rules', () => {
     expect(reject(snap, 0, { type: 'sell', good: 'diamond', count: 1 })).toBe('SELL_TWO');
     snap = act(snap, 0, { type: 'sell', good: 'leather', count: 4 });
     expect(st(snap).goods[0]).toEqual([4, 3, 2, 1]);
+    expect(st(snap).discard).toEqual(['leather', 'leather', 'leather', 'leather']); // sold cards go face up on the discard
     expect(st(snap).bonuses[0]).toHaveLength(1);
     expect(st(snap).bonuses[0]![0]).toBeGreaterThanOrEqual(4);
     const other = projectFor(m, snap, p(1)).view as JaipurView;

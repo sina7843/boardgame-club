@@ -11,7 +11,7 @@
 .qd-pl__walls i { inline-size: 3px; block-size: 12px; border-radius: 1px; background: var(--felt-gold); }
 .qd-pl__dist { color: var(--felt-muted); font-size: 0.78rem; }
 
-.qd-board { display: block; inline-size: min(100%, var(--gf-b, 760px)); block-size: auto; margin-inline: auto; user-select: none; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 10px 14px var(--felt-rim)); }
+.qd-board { display: block; inline-size: 100%; block-size: auto; margin-inline: auto; user-select: none; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 10px 14px var(--felt-rim)); }
 .qd-tile { outline: none; }
 .qd-tile__hit { fill: transparent; }
 .qd-tile--lit { cursor: pointer; }
@@ -60,3 +60,11 @@
 .qd-ticks b { color: var(--heading); margin-inline-start: auto; }
 .qd-ticks__row { display: inline-flex; gap: 3px; flex-wrap: wrap; }
 .qd-ticks__row i { inline-size: 4px; block-size: 14px; background: var(--text); }
+
+/* QD1: desktop board = the free column, capped by the first screen ((100dvh − bar − 48) × 1.041), never under 628 (nor wider than the column); phones 100%. */
+@media (min-width: 900px) { .qd-board { inline-size: min(100%, max(628px, calc((100dvh - var(--gamebar-h) - 48px) * 1.041))); } }
+.qd__bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-2); min-inline-size: 0; }
+/* QD2: walls left and steps to the goal are one light card in the rail; phones keep the pill row under the board */
+.tbl-rail .qd__players { display: grid; justify-content: stretch; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); text-align: start; }
+.tbl-rail .qd-pl { flex-wrap: wrap; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.tbl-rail .qd-pl__dist { color: var(--text-muted); }

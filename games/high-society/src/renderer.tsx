@@ -3,12 +3,13 @@
 // into a bid.
 import './renderer.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useFlip, useInFrame, useTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
+import { Button, RailSlot, T, tx, useFlip, useInBar, useInFrame, useTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
 const GC = import.meta.glob<string>('./art/gc/high-society-*.png', { eager: true, import: 'default' });
 const gc = (n: string | number) => GC[`./art/gc/high-society-${n}.png`];
 import luxuryArt from './art/luxury.webp';
 import prestigeArt from './art/prestige.webp';
 import disgraceArt from './art/disgrace.webp';
+import { Preview } from './preview.tsx';
 import { terms } from './terms.ts';
 import { isDisgrace, isRed, lux, status, type HighSocietyView, type StatusCard } from './rules.ts';
 
@@ -21,13 +22,13 @@ const SPECIAL: Record<string, { big: string; name: Term }> = {
 const ART = { lux: luxuryArt, good: prestigeArt, bad: disgraceArt };
 const fmtStatus = (v: number) => (Number.isInteger(v) ? fa(v) : v.toLocaleString('fa-IR', { maximumFractionDigits: 2 }));
 
-export function Card({ c, size = 'md', flip, flipFrom, exit }: { c: StatusCard; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; exit?: string }) {
+export function Card({ c, size = 'md', flip, flipFrom, exit, peek }: { c: StatusCard; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; exit?: string; peek?: boolean }) {
   useTermsLang();
   const v = lux(c);
   const sp = SPECIAL[c];
   const kind = v ? 'lux' : isDisgrace(c) ? 'bad' : 'good';
   const face = gc(v ? `l${v}` : c);
-  if (face) return <span className={['hs-card', 'hs-card--img', `hs-card--${size}`, isRed(c) ? 'hs-card--red' : ''].join(' ')} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit} aria-label={v ? `${LUX[v]} (${fa(v)})` : tx(sp!.name)}><img className="hs-card__face" src={face} alt="" draggable={false} /></span>;
+  if (face) return <span className={['hs-card', 'hs-card--img', `hs-card--${size}`, isRed(c) ? 'hs-card--red' : ''].join(' ')} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit} aria-label={v ? `${LUX[v]} (${fa(v)})` : tx(sp!.name)}><img className="hs-card__face" src={face} alt="" draggable={false} />{peek && <Preview className="hs-zoom"><img src={face} alt="" /></Preview>}</span>;
   return (
     <span className={['hs-card', `hs-card--${size}`, `hs-card--${kind}`, isRed(c) ? 'hs-card--red' : ''].join(' ')} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit}
       aria-label={v ? `${LUX[v]} (${fa(v)})` : tx(sp!.name)}>
@@ -39,7 +40,7 @@ export function Card({ c, size = 'md', flip, flipFrom, exit }: { c: StatusCard; 
 }
 
 const Note = ({ v, size = 'md', flip, flipFrom, exit }: { v: number; size?: 'sm' | 'md'; flip?: string; flipFrom?: string; exit?: string }) => {
-  const img = gc(`money-${v}`); // money-6 and money-12 are not delivered: CSS banknote fallback
+  const img = gc(`money-${v}`); // all banknotes 1–25 are delivered (CSS fallback only for an unknown value)
   return <span className={`hs-note hs-note--${size} ${img ? 'hs-note--img' : ''}`} data-v={v} aria-label={img ? fa(v) : undefined} data-flip={flip} data-flip-from={flipFrom} data-flip-exit={exit}>{img ? <img src={img} alt="" draggable={false} /> : null}{!img && <b>{fa(v)}</b>}</span>;
 };
 
@@ -89,11 +90,13 @@ export default function HighSocietyRenderer({ view: served, legalActions, mySeat
       : { tone: 'wait' as const, text: `نوبت ${view.current === null ? '' : who(view.current)}` };
   const last = view.last;
   const framed = useInFrame() !== null; // the shell draws seats, scores, whose-turn and the events log
+  const inBar = useInBar();
+  const railOn = framed || inBar; // the rail hosts the hint in the frame and in the BGA table
+  const back = gc('back'); // the card back; the deck stays a counter line if it is missing
 
   return (
     <div className="hs" ref={root} data-seq={view.seq}>
-      {!framed && status_ && <TurnIndicator tone={status_.tone}>{status_.text}</TurnIndicator>}
-      {framed && (
+      {railOn && (
         <RailSlot>
           {status_ && <p><b>{status_.text}</b></p>}
           <p>{disgrace ? `${tx(terms.card)} بد برعکس ${tx(terms.auction)} می‌شود: اولین کسی که ${tx(terms.passIf)} ${tx(terms.card)} را می‌گیرد و ${tx(terms.moneyPos)} را پس می‌گیرد.` : `${tx(terms.notes)} خرد نمی‌شوند؛ جمع ${tx(terms.bidYour)} باید از ${tx(terms.highest)} ${tx(terms.bid)} بیشتر شود. با چهارمین ${tx(terms.redCard)} بازی تمام می‌شود و ${tx(terms.poorest)} کنار می‌رود.`}</p>
@@ -101,21 +104,17 @@ export default function HighSocietyRenderer({ view: served, legalActions, mySeat
       )}
 
       {!view.outcome && view.card && (
-        <section data-flip-anchor="stage" className={`hs__stage ${disgrace ? 'hs__stage--bad' : ''}`} aria-label={`${tx(terms.card)} ${tx(terms.auction)}`}>
+        <section data-flip-anchor="stage" data-fit-board="" className={`hs__stage ${disgrace ? 'hs__stage--bad' : ''}`} aria-label={`${tx(terms.card)} ${tx(terms.auction)}`}>
+          <Card c={view.card} key={view.seq + view.card} peek flip={`c-${view.card === 'prestige' ? 'prestige.stage' : view.card}`} flipFrom="deck" />
+          <div className="hs__beside">
           <div className="hs__lamps" title={`با چهارمین ${tx(terms.redCard)} بازی تمام می‌شود`}>{[0, 1, 2, 3].map((k) => <i key={`${k}${k < view.red}`} className={k < view.red ? 'on bg-pop' : ''} />)}<span><T t={terms.redFrame} />: {fa(view.red)} از ۴</span></div>
-          <Card c={view.card} key={view.seq + view.card} flip={`c-${view.card === 'prestige' ? 'prestige.stage' : view.card}`} flipFrom="deck" />
           <div className="hs__terms">
             {disgrace ? <><T t={terms.disgrace} />: <b>اولین کسی که <T t={terms.passIf} /></b> آن را می‌گیرد؛ بقیه <T t={terms.moneyPosPl} /> را از دست می‌دهند</> : <>آخرین نفر باقی‌مانده می‌خرد</>}
             {view.high > 0 && <>، <T t={terms.highest} /> <T t={terms.bid} /> <b className="hs__high bg-pop" key={view.high}>{fa(view.high)}</b></>}
           </div>
-          <span className="hs__deck" data-flip-anchor="deck"><span key={view.deckCount} className="bg-pop">{fa(view.deckCount)}</span> <T t={terms.card} /> در <T t={terms.deck} /></span>
+          </div>
+          <span className="hs__deck" data-flip-anchor="deck">{back && <img className="hs__back" src={back} alt="" draggable={false} />}<span key={view.deckCount} className="bg-pop">{fa(view.deckCount)}</span> <T t={terms.card} /> در <T t={terms.deck} /></span>
         </section>
-      )}
-
-      {!framed && last && !view.outcome && (
-        <p className="hs__last" role="status" key={view.seq}>
-          <bdi>{who(last.seat)}</bdi> «{lux(last.card) ? LUX[lux(last.card)] : tx(SPECIAL[last.card]!.name)}» را {isDisgrace(last.card) ? 'گرفت' : 'برد'}{last.paid ? ` (${fa(last.paid)} داد)` : ''}{last.lost ? ` و «${LUX[lux(last.lost)]}» را از دست داد` : ''}
-        </p>
       )}
 
       <ul className="hs__players" aria-label="بازیکنان">
@@ -136,7 +135,7 @@ export default function HighSocietyRenderer({ view: served, legalActions, mySeat
                 {!view.outcome && view.passed[s] && <span className="hs-pl__flag"><T t={terms.passed} /></span>}
               </div>}
               {!view.outcome && view.bids[s]!.length > 0 && <div className="hs-pl__bid">{view.bids[s]!.map((v) => <Note key={v} v={v} size="sm" flip={`n-${s}-${v}`} flipFrom={`seat-${s}`} exit="drop" />)}</div>}
-              {view.won[s]!.length > 0 && <div className="hs-pl__won">{view.won[s]!.map((c, i) => <Card key={i} c={c} size="sm" flip={c === 'prestige' ? `w${s}-prestige.${view.won[s]!.slice(0, i).filter((x) => x === c).length}` : `c-${c}`} flipFrom={last?.card === c && last.seat === s ? 'stage' : undefined} exit="drop" />)}</div>}
+              {view.won[s]!.length > 0 && <div className="hs-pl__won">{view.won[s]!.map((c, i) => <Card key={i} c={c} size="sm" peek flip={c === 'prestige' ? `w${s}-prestige.${view.won[s]!.slice(0, i).filter((x) => x === c).length}` : `c-${c}`} flipFrom={last?.card === c && last.seat === s ? 'stage' : undefined} exit="drop" />)}</div>}
             </li>
           );
         })}

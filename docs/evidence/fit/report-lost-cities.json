@@ -1,0 +1,1394 @@
+[
+ {
+  "slug": "lost-cities",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 234,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      901,
+      513,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1049,
+      513,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1197,
+      513,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1345,
+      513,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/J5RTDR",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     578
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1307
+    ]
+   },
+   "boards": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      901,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1049,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1197,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1345,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.008,
+     "heightVsVp": 0.156,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 234,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 24,
+   "offscreen": 8,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "lost-cities",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 9,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      901,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1049,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1197,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1345,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/J5RTDR",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2312,
+     80,
+     240,
+     578
+    ],
+    "stage": [
+     8,
+     134,
+     2296,
+     1307
+    ]
+   },
+   "boards": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      901,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1049,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1197,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1345,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.006,
+     "heightVsVp": 0.131,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 9,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 24,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "lost-cities",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 369,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      581,
+      445,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      729,
+      445,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      877,
+      445,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1025,
+      445,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/J5RTDR",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     62
+    ],
+    "rail": [
+     1672,
+     80,
+     240,
+     578
+    ],
+    "stage": [
+     8,
+     134,
+     1656,
+     1307
+    ]
+   },
+   "boards": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      581,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      729,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      877,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      1025,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.011,
+     "heightVsVp": 0.175,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 369,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 24,
+   "offscreen": 8,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "lost-cities",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 549,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      341,
+      355,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      489,
+      355,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      637,
+      355,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      785,
+      355,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/J5RTDR",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     62
+    ],
+    "rail": [
+     1192,
+     80,
+     240,
+     578
+    ],
+    "stage": [
+     8,
+     134,
+     1176,
+     1307
+    ]
+   },
+   "boards": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      341,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      489,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      637,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      785,
+      604,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.018,
+     "heightVsVp": 0.21,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 549,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 24,
+   "offscreen": 8,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "lost-cities",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1205,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      26,
+      418,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      174,
+      418,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      322,
+      418,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      470,
+      418,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/XAPNDP",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "rail": [
+     12,
+     80,
+     744,
+     153
+    ],
+    "stage": [
+     12,
+     301,
+     744,
+     1580
+    ]
+   },
+   "boards": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      26,
+      889,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.716,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      174,
+      889,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.716,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      322,
+      889,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.716,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      470,
+      889,
+      124,
+      189
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.716,
+     "clipBy": null,
+     "screenShare": 0.03,
+     "heightVsVp": 0.185,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 1205,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 22,
+   "offscreen": 10,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "lost-cities",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1405,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      7,
+      366,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      83,
+      366,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      158,
+      366,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      234,
+      366,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/XAPNDP",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "rail": [
+     4,
+     72,
+     382,
+     153
+    ],
+    "stage": [
+     4,
+     293,
+     382,
+     1434
+    ]
+   },
+   "boards": [
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      7,
+      752,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.824,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      83,
+      752,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.824,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      158,
+      752,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.824,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    },
+    {
+     "el": "button.lc-pile",
+     "rect": [
+      234,
+      752,
+      74,
+      112
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": false,
+     "visibleFrac": 0.823,
+     "clipBy": null,
+     "screenShare": 0.025,
+     "heightVsVp": 0.133,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 1405,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 22,
+   "offscreen": 10,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ }
+]

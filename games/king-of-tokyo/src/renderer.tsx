@@ -3,7 +3,7 @@
 // below with prices in energy.
 import './renderer.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, RailSlot, T, TurnIndicator, tx, useInFrame, useFlip, useTermsLang, getTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
+import { BarSlot, Button, RailSlot, T, TurnIndicator, tx, useInBar, useInFrame, useFlip, useTermsLang, getTermsLang, type GameRendererProps, type Term, DockSlot } from '@bg/ui';
 import { MONSTER_EN, POWER_EN, terms } from './terms.ts';
 import { POWERS, type Face, type KotView } from './rules.ts';
 import { Bolt, DieGlyph, Monster } from './art.tsx';
@@ -113,12 +113,16 @@ export default function KotRenderer({ view: served, legalActions, mySeat, seatNa
         : { tone: 'wait' as const, text: view.phase === 'yield' ? `منتظر تصمیم ${who(view.tokyo!)}` : `نوبت ${who(view.current)}` };
 
   const framed = useInFrame() !== null;
+  const inBar = useInBar(); // BGA table: status and the roll / end-turn buttons live in the merged top bar
+  const Act = framed ? DockSlot : BarSlot;
   return (
     <div className={framed ? 'kt kt--framed' : 'kt'} data-seq={view.seq} data-phase={view.phase} ref={root}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p>تا سه بار <T t={terms.die} /> <T t={terms.rollImp} /> و <T t={terms.diceYi} /> دلخواه را <T t={terms.keepImp} />. <T t={terms.claw} /> به همه در <T t={terms.tokyo} /> (یا بیرون آن) <T t={terms.damage} /> می‌زند؛ سه <T t={terms.die} /> هم‌عدد امتیاز می‌دهد. ۲۰ امتیاز یا آخرین <T t={terms.monster} /> زنده برنده است.</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && status && (inBar
+        ? <BarSlot><b className="kt__status" data-tone={status.tone}>{status.text}</b></BarSlot>
+        : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
 
-      <section className="kt__arena" aria-label={tx(terms.tokyo)}>
+      <section className="kt__arena" data-fit-board="" aria-label={tx(terms.tokyo)}>
         {view.tokyo !== null
           ? <span className="kt__king" style={{ ['--h' as string]: HUE[view.tokyo % 6] }} key={view.tokyo} data-flip={`king-${view.tokyo}`} data-flip-from={`mon-${view.tokyo}`}><span className="kt__burst" aria-hidden="true" /><Monster k={view.tokyo} className="kt-art--king" /><b>{monsterName(view.tokyo % 6)}</b><bdi>{who(view.tokyo)}</bdi> در <T t={terms.tokyo} /></span>
           : <span className="kt__empty"><T t={terms.tokyo} /> خالی است</span>}
@@ -147,7 +151,7 @@ export default function KotRenderer({ view: served, legalActions, mySeat, seatNa
               <span className="kt-badge kt-badge--en"><Bolt /><em className="bg-pop" key={view.energy[k]}>{fa(view.energy[k]!)}</em></span>
               <span className="kt-cubes">{Array.from({ length: Math.min(view.energy[k]!, 12) }, (_, i) => <i key={i} />)}</span>
             </div>
-            {view.kept[k]!.length > 0 && <div className="kt-mon__kept" aria-label={tx(terms.keepCards)}>{view.kept[k]!.map((id) => <small key={id} data-flip={`card-${id}`} data-flip-from="market" title={powerText(id)}>{powerName(id)}</small>)}</div>}
+            {view.kept[k]!.length > 0 && <div className="kt-mon__kept" aria-label={tx(terms.keepCards)}>{view.kept[k]!.map((id) => <span key={id} data-flip={`card-${id}`} data-flip-from="market" title={powerText(id)}><PowerCard id={id} /></span>)}</div>}
           </li>
         ))}
       </ul>}
@@ -158,18 +162,19 @@ export default function KotRenderer({ view: served, legalActions, mySeat, seatNa
       )}
       {(view.dice.length > 0 || rollingKeep) && (
         <section className="kt__dice" aria-label={tx(terms.dice)}>
+          {inBar && !framed && <p className="kt__dh">تاس‌های شما<span className="bgv-sep" />پرتاب {fa(Math.max(1, view.rolls))} از {fa(3)}</p>}
           {(rollingKeep ? Array.from({ length: 6 }, (_, i) => view.dice[i] ?? '1') : view.dice).map((f, i) => (tumbling(i)
             ? <span key={`t${i}`} className="kt-keep" style={{ ['--i' as string]: i }}><DieFace f={f} tumble /></span>
             // One element type for a die whether it can be kept or not, so a die is thrown again only when it was rerolled.
-            : <button key={`${i}-${dieAt[i]}`} type="button" style={{ ['--i' as string]: i }} className={`kt-keep ${(rollingKeep ? rollingKeep[i] : keep[i]) ? 'kt-keep--on' : ''}`}
+            : <button key={`${i}-${dieAt[i]}`} type="button" data-kept={(rollingKeep ? rollingKeep[i] : keep[i]) ? 'نگه‌داشته' : undefined} style={{ ['--i' as string]: i }} className={`kt-keep ${(rollingKeep ? rollingKeep[i] : keep[i]) ? 'kt-keep--on' : ''}`}
               disabled={!(myTurn && view.phase === 'roll' && view.rolls < 3) || !!rollingKeep} aria-pressed={keep[i]} onClick={() => setKeep(keep.map((x, j) => (j === i ? !x : x)))}><DieFace f={f} /></button>))}
         </section>
       )}
 
       {(canRoll || canResolve) && (
         <div className="kt__bar">
-          {canRoll && <DockSlot><Button size="sm" disabled={busy} className={hint?.type === 'roll' ? 'kt-hint' : ''} onClick={() => { const k = view.rolls ? keep : [false, false, false, false, false, false]; setAsked(k); onAction({ type: 'roll', keep: k }); }}>{view.rolls ? <T t={terms.rollAgain} /> : <T t={terms.roll} />} ({fa(view.rolls + 1)} از ۳)</Button></DockSlot>}
-          {canResolve && <DockSlot><Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'resolve' ? 'kt-hint' : ''} onClick={() => onAction({ type: 'resolve' })}><T t={terms.resolve} /></Button></DockSlot>}
+          {canRoll && <Act><Button size="sm" disabled={busy} className={hint?.type === 'roll' ? 'kt-hint' : ''} onClick={() => { const k = view.rolls ? keep : [false, false, false, false, false, false]; setAsked(k); onAction({ type: 'roll', keep: k }); }}>{view.rolls ? <T t={terms.rollAgain} /> : <T t={terms.roll} />} ({fa(view.rolls + 1)} از ۳)</Button></Act>}
+          {canResolve && <Act><Button size="sm" variant="secondary" disabled={busy} className={hint?.type === 'resolve' ? 'kt-hint' : ''} onClick={() => onAction({ type: 'resolve' })}><T t={terms.resolve} /></Button></Act>}
         </div>
       )}
       {canYield && (
@@ -181,16 +186,17 @@ export default function KotRenderer({ view: served, legalActions, mySeat, seatNa
 
       {!view.outcome && (
         <section className="kt__market" aria-label={tx(terms.powerCards)} data-flip-anchor="market">
+          {inBar && !framed && <h3 className="kt__mh">فروشگاه کارت<span className="bgv-sep" />{fa(view.deckCount)} کارت در دسته{canSweep && <Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'sweep' })}>عوض کردن (۲ انرژی)</Button>}</h3>}
           {view.market.map((id, i) => (
             <button key={id} type="button" data-flip={`card-${id}`} data-flip-exit="drop" className={['kt-buy', hint?.type === 'buy' && hint.slot === i ? 'kt-hint' : ''].join(' ')} disabled={!buys.has(i) || busy} onClick={() => onAction({ type: 'buy', slot: i })}><PowerCard id={id} /></button>
           ))}
           <span className="kt__pile" role="img" aria-label={`${tx(terms.deckCard)}: ${fa(view.deckCount)}`}><img src={cardBack} alt="" draggable={false} /><b>{fa(view.deckCount)}</b></span>
         </section>
       )}
-      {(canSweep || canEnd) && (
+      {((canSweep && !(inBar && !framed)) || canEnd) && (
         <div className="kt__bar">
-          {canSweep && <DockSlot><Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'sweep' })}><T t={terms.sweep} /> (۲ϟ)</Button></DockSlot>}
-          {canEnd && <DockSlot><Button size="sm" disabled={busy} onClick={() => onAction({ type: 'end' })}><T t={terms.endTurn} /></Button></DockSlot>}
+          {canSweep && !(inBar && !framed) && <DockSlot><Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'sweep' })}><T t={terms.sweep} /> (۲ϟ)</Button></DockSlot>}
+          {canEnd && <Act><Button size="sm" disabled={busy} onClick={() => onAction({ type: 'end' })}><T t={terms.endTurn} /></Button></Act>}
         </div>
       )}
     </div>

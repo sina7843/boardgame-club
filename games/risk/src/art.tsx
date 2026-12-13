@@ -25,19 +25,9 @@ export function MapImage({ x, y, w, h }: { x: number; y: number; w: number; h: n
   return <image href={mapClean} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />;
 }
 const ARMY_ART = [army0, army1, army2];
-/** Handoff card faces exist only for some territories (card-<id>); the rest keep the CSS card. */
-import card0 from './art/risk-card-0.png';
-import card1 from './art/risk-card-1.png';
-import card2 from './art/risk-card-2.png';
-import card12 from './art/risk-card-12.png';
-import card16 from './art/risk-card-16.png';
-import card19 from './art/risk-card-19.png';
-import card21 from './art/risk-card-21.png';
-import card24 from './art/risk-card-24.png';
-import card29 from './art/risk-card-29.png';
-import card35 from './art/risk-card-35.png';
-import card42 from './art/risk-card-42.png';
-export const CARD_ART: Record<number, string> = { 0: card0, 1: card1, 2: card2, 12: card12, 16: card16, 19: card19, 21: card21, 24: card24, 29: card29, 35: card35, 42: card42 };
+/** Handoff card faces: one per territory id (card-<id>) plus the joker; picked up by name. */
+const CARDS = import.meta.glob<string>('./art/risk-card-[0-9]*.png', { eager: true, import: 'default' });
+export const CARD_ART: Record<number, string> = Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [Number(/-(\d+)\.png$/.exec(k)![1]), v]));
 
 /** Seat colours (always shown with the seat number and the colour name in text): [light, base, dark]. */
 export const SEAT_SHADES: [string, string, string][] = [

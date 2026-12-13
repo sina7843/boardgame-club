@@ -2,8 +2,8 @@
 // kingdom as a 9×9 field around the castle (cells where the domino can start glow), rivals' kingdoms in miniature.
 // Rotate the domino, tap where its first half goes, choose your next domino, confirm.
 import './renderer.css';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Button, DockSlot, RailSlot, TurnIndicator, T, tx, type Term, useTermsLang, useInFrame, useFlip, usePop, usePrevious, type GameRendererProps } from '@bg/ui';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { BarSlot, Button, DockSlot, HoverLayer, RailSlot, T, tx, type Term, useTermsLang, useInFrame, useFlip, usePop, usePrevious, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 import { DIRS, DOMINOES, canPlace, scoreKingdom, type Cell, type Half, type KingdominoView, type Terrain } from './rules.ts';
 
@@ -52,6 +52,22 @@ const DOM_ART: Record<number, string> = { 1: d01, 2: d02, 3: d03, 4: d04, 7: d07
 const CASTLE = [castlePink, castleBlue, castleOrange, castleGreen];
 const KING = [kingPink, kingBlue, kingOrange, kingGreen];
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
+/** P5: hover/focus on the parent shows the domino at 400 px in the shared HoverLayer (portal, --z-pop); the parent is the trigger. */
+function Peek({ src, label }: { src: string; label: string }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const uid = useId();
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    if (!trigger.id) trigger.id = `kd-${uid.replace(/:/g, '')}`;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger, uid]);
+  return <><span ref={setAnchor} hidden /><HoverLayer trigger={trigger} open={on} className="kd-peek"><img src={src} alt="" /><p>{label}</p></HoverLayer></>;
+}
 const TERRAIN_T: Record<Terrain | 'C', Term> = { W: terms.wheat, F: terms.forest, L: terms.lake, G: terms.grassland, S: terms.swamp, M: terms.mine, C: terms.castle };
 export const TERRAIN_FA = (t: Terrain | 'C') => tx(TERRAIN_T[t]);
 const SEAT = ['#d1495b', '#2f80c9', '#e0a526', '#8e5bd1'];
@@ -70,7 +86,7 @@ export function Square({ cell, size = 'md', seat }: { cell: Cell | Half | null; 
 export function Domino({ dom, size = 'md' }: { dom: number; size?: 'sm' | 'md' }) {
   useTermsLang();
   const [a, b] = DOMINOES[dom]!;
-  if (DOM_ART[dom + 1]) return <span className={`kd-dom kd-dom--img kd-dom--${size}`} aria-label={`${tx(terms.domino)} ${fa(dom + 1)}`}><img src={DOM_ART[dom + 1]} alt="" draggable={false} /><b className="kd-dom__n">{fa(dom + 1)}</b></span>;
+  if (DOM_ART[dom + 1]) return <span className={`kd-dom kd-dom--img kd-dom--${size}`} aria-label={`${tx(terms.domino)} ${fa(dom + 1)}`}><img src={DOM_ART[dom + 1]} alt="" draggable={false} /><b className="kd-dom__n">{fa(dom + 1)}</b><Peek src={DOM_ART[dom + 1]!} label={`${tx(terms.domino)} ${fa(dom + 1)}`} /></span>;
   return <span className={`kd-dom kd-dom--${size}`}><Square cell={a} size={size} /><Square cell={b} size={size} /><b className="kd-dom__n">{fa(dom + 1)}</b></span>;
 }
 
@@ -96,7 +112,7 @@ function Kingdom({ id, k, was, from, big, onCell, ok, preview, hint }: { id: str
   };
   [w0, w1] = pad(w0, w1); [x0, x1] = pad(x0, x1);
   return (
-    <div className={`kd-kingdom ${big ? 'kd-kingdom--big' : ''}`} style={{ gridTemplateColumns: `repeat(${x1 - x0 + 1}, auto)` }} role={onCell ? 'group' : undefined} aria-label={`${tx(terms.kingdom)} ۵×۵`}>
+    <div data-fit-board={big ? '' : undefined} className={`kd-kingdom ${big ? 'kd-kingdom--big' : ''}`} style={{ gridTemplateColumns: `repeat(${x1 - x0 + 1}, auto)` }} role={onCell ? 'group' : undefined} aria-label={`${tx(terms.kingdom)} ۵×۵`}>
       {k.map((row, r) => row.map((cell, c) => {
         if (r < w0 || r > w1 || c < x0 || c > x1) return null;
         const key = `${r},${c}`;
@@ -205,7 +221,13 @@ export default function KingdominoRenderer({ view: real, legalActions, mySeat, s
   return (
     <div className={framed ? 'kd kd--framed' : 'kd'} data-seq={view.seq} ref={root}>
       {framed && <RailSlot>{status && <p><b>{status.text}</b></p>}<p><T t={terms.domino} /> را کنار <T t={terms.terrains} /> هم‌نوع بگذارید (یا کنار <T t={terms.castle} />)؛ <T t={terms.kingdom} /> ۵ در ۵ است. امتیاز هر <T t={terms.area} /> <T t={terms.squares} /> ضربدر <T t={terms.crownsIs} />.</p></RailSlot>}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {!framed && (status || playHint) && <BarSlot><div className="kd-bar">
+        {status && <span className="kd-bar__text" data-clip-ok title={status.text}>{status.text}</span>}
+        {playHint && <>
+          {playHint.canPlace && <Button size="sm" variant="secondary" className={`kd-rot ${rotHint ? 'kd-hint' : ''}`} onClick={() => { setDir((dir + 1) % 4); setAt(null); }}><T t={terms.rotation} /> ↻</Button>}
+          <Button size="sm" disabled={!ready || busy} className={hint?.type === 'play' && ready ? 'kd-hint' : ''} onClick={send}>{playHint.canPlace ? 'تأیید' : <T t={terms.discard} />}</Button>
+        </>}
+      </div></BarSlot>}
       {!view.outcome && (
         <section className="kd__lines" aria-label={tx(terms.dominoes)}>
           {view.phase === 'play' && line(view.current, 'cur')}
@@ -223,10 +245,7 @@ export default function KingdominoRenderer({ view: real, legalActions, mySeat, s
               {playHint.canPlace && <Button variant="secondary" className={`kd-rot ${rotHint ? 'kd-hint' : ''}`} onClick={() => { setDir((dir + 1) % 4); setAt(null); }}><T t={terms.rotate} /></Button>}
               <Button variant="primary" disabled={!ready || busy} className={hint?.type === 'play' && ready ? 'kd-hint' : ''} onClick={send}>{playHint.canPlace ? 'تأیید جا' : <T t={terms.discard} />}</Button>
             </DockSlot>
-          ) : <>
-            {playHint.canPlace && <Button size="sm" variant="secondary" className={`kd-rot ${rotHint ? 'kd-hint' : ''}`} onClick={() => { setDir((dir + 1) % 4); setAt(null); }}><T t={terms.rotation} /> ↻</Button>}
-            <Button size="sm" disabled={!ready || busy} className={hint?.type === 'play' && ready ? 'kd-hint' : ''} onClick={send}>{playHint.canPlace ? 'تأیید' : <T t={terms.discard} />}</Button>
-          </>}
+          ) : null}
         </div>
       )}
 
@@ -254,7 +273,6 @@ function Realm({ s, name, k, me, turn, place, children }: { s: number; name: str
   const [open, setOpen] = useState(() => !!me || typeof window === 'undefined' || window.matchMedia('(min-width: 40rem)').matches);
   const framed = useInFrame() !== null;
   const sc = scoreKingdom(k);
-  const filled = k.flat().filter((x) => x && x.t !== 'C').length;
   return (
     <section className={['kd-player', me ? 'kd-player--me' : '', turn ? 'kd-player--turn' : '', place === 1 ? 'kd-player--win' : ''].join(' ')} style={{ ['--seat' as string]: SEAT[s % 4] }}
       aria-label={me ? `${tx(terms.kingdom)} شما` : `${tx(terms.kingdom)} ${name}`} data-flip-anchor={`realm-${s}`}>
@@ -267,11 +285,6 @@ function Realm({ s, name, k, me, turn, place, children }: { s: number; name: str
         {!me && <button type="button" className="kd-player__fold" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={open ? `بستن ${tx(terms.kingdom)} ${name}` : `باز کردن ${tx(terms.kingdom)} ${name}`}>{open ? '▴' : '▾'}</button>}
       </div>
       {open && children}
-      {!framed && <ul className="kd-tally" aria-label={tx(terms.tally)}>
-        <li title={tx(terms.crowns)}><span className="kd-crowns kd-crowns--tally" aria-hidden="true"><i /></span><T t={terms.crown} /> <b>{fa(sc.crowns)}</b></li>
-        <li title={tx(terms.largestArea)}><T t={terms.largestArea} /> <b>{fa(sc.largest)}</b></li>
-        <li title={`${tx(terms.squaresEz)} پر از ۲۴`}><T t={terms.land} /> <b>{fa(filled)}/۲۴</b></li>
-      </ul>}
     </section>
   );
 }

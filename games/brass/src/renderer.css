@@ -407,7 +407,8 @@
   .br-zone.br-mapzone{padding:4px}
   .br-hand{display:flex;flex-wrap:wrap;justify-content:center}
   .br-hand .br-card{inline-size:160px;flex:0 0 160px}
-  .br-dock .br-targets{max-block-size:none;overflow:visible}
+  .br-dock .br-targets{max-block-size:none;overflow:visible;flex-wrap:wrap} /* no inner scroll, so the list wraps (nowrap pushed the page sideways) */
+  .br-dock .br-target{flex:0 1 auto;min-inline-size:0;max-inline-size:100%;white-space:normal}
   .br-status,.br-bar__text,.br-bar__hint{white-space:normal}
   /* status texts wrap: the info and the turn pill take their own lines instead of being cut */
   .br-status{flex-wrap:wrap;overflow:visible}

@@ -3,7 +3,7 @@
 import './renderer.css';
 import { Segmented } from '@bg/ui/bgv';
 import { useEffect, useState } from 'react';
-import { DockSlot, RailSlot, T, TurnIndicator, ZoomBoard, tx, useInFrame, usePop, useTermsLang, type GameRendererProps } from '@bg/ui';
+import { BarSlot, RailSlot, T, TurnIndicator, ZoomBoard, tx, useInFrame, usePop, useTermsLang, type GameRendererProps } from '@bg/ui';
 import { terms } from './terms.ts';
 import { BOARD, PAWN_SRC, WALL_H, WALL_V } from './pieces.ts';
 import { distance, N, wallOk, type Orient, type QuoridorView, type Side, type Wall } from './rules.ts';
@@ -94,13 +94,12 @@ export default function QuoridorRenderer({ view: served, legalActions, mySeat, s
   const pick = (v: string) => { if (v === 'move') setMode('move'); else { setMode('wall'); setLook(v === 'wh' ? 'h' : 'v'); } };
   const wallsLabel = `(${fa(view.wallsLeft[me] ?? 0)})`;
   const tools = (
-    <div className="qd__tools" role="toolbar" aria-label="نوع حرکت">
+    <div className="qd__tools" role="toolbar" aria-label="نوع حرکت" title="کلید R: چرخاندن دیوار">
       <Segmented label="نوع حرکت" value={segValue} onChange={pick} options={[
         { value: 'move', label: tx(terms.pawn), disabled: off },
         { value: 'wh', label: <><T t={terms.wallH} /> <span className="qd__left">{wallsLabel}</span></>, disabled: off || !canWall },
         { value: 'wv', label: <><T t={terms.wallV} /> <span className="qd__left">{wallsLabel}</span></>, disabled: off || !canWall }
       ]} />
-      <span className="qd__hint">کلید R: چرخاندن دیوار</span>
     </div>
   );
 
@@ -117,7 +116,11 @@ export default function QuoridorRenderer({ view: served, legalActions, mySeat, s
 
   return (
     <div className="qd" data-seq={seq}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* QD3 / SH1: the turn sentence and the move / wall mode bar always sit in the merged top bar (tutorials too); inline on phones. The R-key hint is the toolbar's tooltip. */}
+      {!framed && (status || !view.outcome) && <BarSlot><div className="qd__bar">
+        {status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {!view.outcome && tools}
+      </div></BarSlot>}
       {framed && (
         <RailSlot>
           <p>{mode === 'wall' && myTurn
@@ -125,18 +128,6 @@ export default function QuoridorRenderer({ view: served, legalActions, mySeat, s
             : <>هر نوبت یا <b>یک خانه</b> حرکت کنید یا یک <T t={terms.wall} /> بگذارید. اگر پشت <T t={terms.pawnEz} /> حریف <T t={terms.wall} /> باشد، <b>کناری</b> <T t={terms.jump} />.</>}</p>
           {ticks}
         </RailSlot>
-      )}
-      {!framed && (
-        <ul className="qd__players" aria-label="بازیکنان">
-          {view.sides.map((_, s) => (
-            <li key={s} className={['qd-pl', s === view.current && !view.outcome ? 'qd-pl--turn' : '', view.active[s] ? '' : 'qd-pl--out'].join(' ')} style={{ ['--pc' as string]: SEAT_COLORS[s] }}>
-              <img className="qd-pl__pawn" src={PAWN_SRC[s]} alt="" />
-              <bdi className="qd-pl__name">{who(s)}</bdi>
-              <Walls n={view.wallsLeft[s]!} />
-              {view.distances[s] !== null && <span className="qd-pl__dist">{fa(view.distances[s]!)} قدم تا <T t={terms.goal} /></span>}
-            </li>
-          ))}
-        </ul>
       )}
 
       <ZoomBoard label="صفحه کوریدور">
@@ -206,8 +197,18 @@ export default function QuoridorRenderer({ view: served, legalActions, mySeat, s
         </svg>
       </ZoomBoard>
 
-      {/* Mode bar stays in view on the opponent's turn too (disabled), in the frame's dock row so it never pushes the board below the stage. */}
-      {!view.outcome && (framed ? <DockSlot>{tools}</DockSlot> : tools)}
+      {!framed && (
+        <RailSlot><ul className="qd__players" aria-label="بازیکنان">
+          {view.sides.map((_, s) => (
+            <li key={s} className={['qd-pl', s === view.current && !view.outcome ? 'qd-pl--turn' : '', view.active[s] ? '' : 'qd-pl--out'].join(' ')} style={{ ['--pc' as string]: SEAT_COLORS[s] }}>
+              <img className="qd-pl__pawn" src={PAWN_SRC[s]} alt="" />
+              <bdi className="qd-pl__name">{who(s)}</bdi>
+              <Walls n={view.wallsLeft[s]!} />
+              {view.distances[s] !== null && <span className="qd-pl__dist">{fa(view.distances[s]!)} قدم تا <T t={terms.goal} /></span>}
+            </li>
+          ))}
+        </ul></RailSlot>
+      )}
       {view.winner !== null && !framed && <p className="qd__end" role="status">{view.winner === mySeat ? <>به <T t={terms.goal} /> رسیدید!</> : <><bdi>{seatName(view.winner)}</bdi> به <T t={terms.goal} /> رسید</>}</p>}
     </div>
   );
