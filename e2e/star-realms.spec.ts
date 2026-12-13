@@ -17,7 +17,7 @@ test('interactive tutorial: buy, end turn, allies, outpost, scrap, final strike'
   const clicks = [
     game.locator('.sr-hint'),
     game.locator('.sr-row .sr-pick--can').first(),
-    game.locator('.sr-bar').getByRole('button', { name: 'پایان نوبت' }),
+    p.locator('.sr-barwrap, .sr-bar').getByRole('button', { name: 'پایان نوبت' }), // the BGA shell puts it in the bar strip
     game.locator('.sr-hint'),
     game.locator('.sr-hint'),
     game.locator('.sr-hint'),
