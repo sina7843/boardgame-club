@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Century v2 390x844 market</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&amp;display=swap">
+<style>
+html,body{margin:0}
+body{background:var(--bg);font-family:var(--font-fa)}
+.gd{--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;gap:var(--g);align-items:start;direction:ltr}
+.gd *{box-sizing:border-box}
+/* ---- ONE merged top bar ---- */
+.gd-top{grid-column:1/-1;grid-row:1;direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;padding-inline:8px 10px;
+ border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;font-size:14.5px;color:var(--text)}
+.gd-top__game{display:grid;line-height:1.25;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-size:12px;color:var(--text-muted)}
+.gd-top__status{display:inline-flex;align-items:center;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+.gd-top__status b{font-weight:900;color:var(--heading)}
+.gd-top__dot{inline-size:10px;block-size:10px;border-radius:50%;background:var(--pc,#E8A642);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#E8A642) 30%,transparent)}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__acts .bgv-btn{gap:6px;padding-inline:10px}
+.gd-top__go{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.gd-top__tools{display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-clock{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:15px}
+.gd-clock i{inline-size:16px;block-size:16px;border-radius:50%;border:2px solid var(--clock-calm,#3C8D5A);border-inline-start-color:transparent}
+/* ---- game column ---- */
+.gd-game{grid-column:1;grid-row:2;min-inline-size:0;container-type:inline-size;display:flex;flex-direction:column;gap:var(--g)}
+/* ---- rail 240 (BGA #right-side) ---- */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;display:flex;flex-direction:column;gap:8px;min-inline-size:0}
+.gd-rail.is-sticky{position:sticky;top:var(--g)}
+.gd-tut{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px;font-size:13px;color:var(--text)}
+.gd-tut__h{display:flex;align-items:center;gap:6px}
+.gd-tut__h b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h button{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#8D581A;cursor:pointer;padding:2px 4px}
+.gd-tut__body{display:none;margin-block-start:6px;line-height:1.7;max-block-size:33vh}
+.gd-tut.is-open .gd-tut__body{display:block}
+.gd-panel{--pc:#999;position:relative;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px 8px 8px;font-size:13px;color:var(--text);
+ border-inline-start:5px solid var(--pc)}
+.gd-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--primary)}
+.gd-panel.is-me{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.gd-panel__id{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.gd-panel__av{inline-size:30px;block-size:30px;border-radius:50%;flex:none;background:var(--pc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.gd-panel__av.is-light{color:#3A2E1E}
+.gd-panel__name{display:grid;line-height:1.3;min-inline-size:0}
+.gd-panel__name b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-panel__name small{color:var(--text-muted);font-size:11.5px}
+.gd-panel__vp{margin-inline-start:auto;display:grid;justify-items:center;line-height:1.1}
+.gd-panel__vp b{font-size:20px;font-weight:900;color:var(--heading)}
+.gd-panel__vp small{font-size:11px;color:var(--text-muted)}
+.gd-panel__turn{position:absolute;inset-block-start:-7px;inset-inline-end:10px;background:var(--primary);color:#3A2410;font-size:11px;font-weight:900;border-radius:999px;padding:0 8px;line-height:16px}
+.gd-log{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;min-block-size:0}
+.gd-log h3{margin:0;padding:8px 10px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:6px 10px;block-size:var(--log-h,360px);overflow-y:auto;font-size:12.5px;line-height:1.7;color:var(--text)}
+.gd-log li{padding-block:3px;border-block-end:1px dashed var(--line)}
+.gd-log li b{color:var(--heading)}
+.gd-log li.is-turn{color:var(--text-muted);font-weight:700;text-align:center}
+
+/* ===== tablet + phone (< 1140, BGA's mobile threshold): own layout, tabs; the header (bar + tabs) stays visible ===== */
+.gm{box-sizing:border-box;inline-size:100%;min-block-size:100vh;direction:rtl;background:var(--bg);color:var(--text);padding:0 var(--mg,8px) 16px;font-size:14px}
+.gm *{box-sizing:border-box}
+.gm-head{position:sticky;top:0;z-index:20;margin-inline:calc(var(--mg,8px) * -1);padding:6px var(--mg,8px) 0;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+.gm-top{display:flex;align-items:center;gap:6px;min-block-size:48px;padding:4px 6px;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.gm-top__game{display:grid;line-height:1.25;flex:none}
+.gm-top__game b{font-size:15px;font-weight:900;color:var(--heading)}
+.gm-top__status{flex:1;min-inline-size:0;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4}
+.gm-top__status b{font-weight:900;color:var(--heading)}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 2px 0}
+.gm-acts .bgv-btn{gap:5px;padding-inline:9px}
+.gm-acts__go{display:inline-flex;gap:6px;margin-inline-start:auto}
+.gm-tabs{display:flex;gap:4px;margin-block-start:6px;border-block-end:1px solid var(--line)}
+.gm-tabs a{flex:1;text-align:center;padding:9px 4px 8px;font-size:14px;font-weight:900;color:var(--text-muted);text-decoration:none;border-block-end:3px solid transparent;white-space:nowrap}
+.gm-tabs a.is-on{color:var(--heading);border-block-end-color:var(--primary)}
+.gm-tabs a small{font-weight:700;font-size:12px}
+.gm-strip{display:grid;grid-template-columns:repeat(var(--strip-cols,2),minmax(0,1fr));gap:6px;margin-block:8px}
+.gm-chip{--pc:#999;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:4px solid var(--pc);font-size:13px;min-inline-size:0}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--primary)}
+.gm-chip b{font-weight:900;color:var(--heading)}
+.gm-chip span{min-inline-size:0;overflow-wrap:anywhere}
+.gm-chip em{margin-inline-start:auto;font-style:normal;font-weight:900;color:var(--heading)}
+.gm-pane{display:flex;flex-direction:column;gap:10px;min-inline-size:0}
+.gm-panels{display:grid;grid-template-columns:repeat(var(--panel-cols,1),minmax(0,1fr));gap:8px}
+.gm .gd-log ol{block-size:auto;max-block-size:none;overflow:visible}
+/* ---- hover portal ---- */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);pointer-events:none;translate:none;transform:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+
+.cn{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:24px;padding:24px 16px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 30%,#F3E3C2 0,#E4C99A 70%,#D6B582 100%);box-shadow:var(--shadow-card)}
+.cn-rows{display:grid;gap:16px}
+.cn-rowlab{direction:rtl;font-size:13.5px;font-weight:900;color:#5A3A12;margin-block-end:4px}
+.cn-line{display:flex;gap:14px;direction:ltr;align-items:flex-start}
+.cn-card{position:relative;inline-size:124px;block-size:172px;box-sizing:border-box;flex:none;border-radius:10px;background:#FFF8E8;box-shadow:inset 0 0 0 3px #D9A85B,0 3px 6px rgba(70,40,10,.25);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;direction:rtl;font-family:var(--font-fa);color:#3A2410;text-align:center}
+.cn-card--trade{box-shadow:inset 0 0 0 3px #C7695A,0 3px 6px rgba(70,40,10,.25);background:#FFF1EC}
+.cn-card--upgrade{box-shadow:inset 0 0 0 3px #7C9A55,0 3px 6px rgba(70,40,10,.25);background:#F4F8EA}
+.cn-card--order{box-shadow:inset 0 0 0 3px #B58B3A,0 3px 6px rgba(70,40,10,.25);background:#FFF4D6}
+.cn-card--back{background:repeating-linear-gradient(45deg,#C98C3A 0 10px,#B9782A 10px 20px);box-shadow:inset 0 0 0 3px #8C5A1E;color:#fff}
+.cn-card--back b{font-size:22px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.cn-t{font-size:15px;font-weight:900}
+.cn-pts{font-size:34px;font-weight:900;line-height:1;color:#7A4A0E}
+.cn-card small{font-size:11.5px;line-height:1.5;color:#6A5030}
+.cn-row{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-inline-size:108px}
+.cn-ic{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.cn-arrow{font-size:18px;font-weight:900;line-height:.8;color:#C7695A}
+.cn-up{font-size:22px;color:#4E7A2A;letter-spacing:2px}
+.cn-cubes{position:absolute;inset-block-end:-12px;inset-inline:0;display:flex;justify-content:center;gap:3px}
+.cn-cubes img{inline-size:22px;block-size:21px}
+.cn-coin{position:absolute;inset-block-start:-12px;inset-inline-start:-10px;inline-size:44px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cn-card.is-can{box-shadow:inset 0 0 0 3px #B58B3A,0 0 0 4px #E8A642,0 0 14px rgba(232,166,66,.8)}
+.cn-card.is-used{opacity:.45}
+.cn-card.is-pick{outline:4px solid #E8A642;outline-offset:3px}
+.cn-bank{direction:rtl;display:grid;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.55)}
+.cn-bank h3{margin:0;font-size:14px;font-weight:900;color:#5A3A12}
+.cn-bowls{display:grid;grid-template-columns:repeat(2,96px);gap:8px}
+.cn-bowl{display:grid;justify-items:center;font-size:12.5px;font-weight:700;color:#3A2410}
+.cn-bowl img{inline-size:96px;block-size:96px}
+.cn-coins{display:flex;gap:12px;font-weight:900;font-size:15px;align-items:center}
+.cn-coins img{inline-size:40px}
+/* own zone under the board */
+.cn-me{direction:rtl;display:grid;gap:12px;padding:16px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line)}
+.cn-me h3{margin:0;font-size:15px;font-weight:900;color:var(--heading)}
+.cn-me h3 small{font-size:12.5px;font-weight:700;color:var(--text-muted);margin-inline-start:8px}
+.cn-me__top{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.cn-caravan{display:grid;grid-template-columns:repeat(5,44px);gap:6px;padding:10px;border-radius:12px;background:#6B4423;box-shadow:inset 0 0 0 3px #4A2E14}
+.cn-caravan span{inline-size:44px;block-size:44px;border-radius:8px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.cn-caravan img{inline-size:36px;block-size:36px}
+.cn-hand{display:flex;flex-wrap:wrap;gap:14px;direction:rtl}
+.cn-won{display:flex;gap:10px;flex-wrap:wrap}
+.cn-pp{display:flex;gap:10px;margin-block-start:6px;font-size:12.5px;color:var(--text-muted);flex-wrap:wrap}
+.cn-pp b{color:var(--heading)}
+.cn-pp img{inline-size:14px;block-size:14px;vertical-align:-2px}
+/* tablet / phone */
+.gm .cn{padding:12px 8px;gap:14px}
+.gm .cn-line{flex-wrap:wrap;justify-content:center;gap:12px 10px}
+.gm.is-phone .cn-card{inline-size:108px;block-size:150px}
+.gm.is-phone .cn-ic{inline-size:24px!important;block-size:24px!important}
+.gm .cn-rows{inline-size:100%}
+.gm .cn-bank{inline-size:100%}
+.gm .cn-bowls{grid-template-columns:repeat(4,1fr)}
+.gm.is-phone .cn-bowl img{inline-size:72px;block-size:72px}
+.gm .cn-me{padding:10px}
+.gm.is-phone .cn-caravan{grid-template-columns:repeat(5,40px)}.gm.is-phone .cn-caravan span{inline-size:40px;block-size:40px}
+</style>
+</head>
+<body>
+<div class="gm gd--century is-phone" style="--mg:8px">
+ <header class="gm-head">
+  <div class="gm-top">
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon bgv-btn--sm" aria-label="بازگشت به لابی">→</button>
+   <span class="gm-top__game"><b>جاده ابریشم</b></span>
+   <span class="gm-top__status" style="--pc:#c8323c"><i class="gd-top__dot"></i><span><b>نوبت شما</b></span></span>
+   <span class="gd-clock" aria-label="زمان شما"><i></i>۱:۴۲</span>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon bgv-btn--sm" aria-label="منو">⋮</button>
+  </div>
+  <div class="gm-acts"><button class="bgv-btn bgv-btn--sm bgv-btn--primary">بازی کارت</button><button class="bgv-btn bgv-btn--sm">خرید کارت</button><button class="bgv-btn bgv-btn--sm">استراحت</button><button class="bgv-btn bgv-btn--sm">گرفتن سفارش</button><span class="gm-acts__go"><button class="bgv-btn bgv-btn--sm">تأیید</button></span></div>
+  <nav class="gm-tabs" role="tablist"><a role="tab" href="#" class="is-on" aria-selected="true">بازار</a><a role="tab" href="#" class="" aria-selected="false">کاروان و دست</a><a role="tab" href="#" class="" aria-selected="false">بازیکنان</a></nav>
+ </header>
+ <p style="margin:8px 2px 0;font-size:13px;color:var(--text-muted)">یک کارت بازی کنید، کارت بخرید، استراحت کنید یا سفارش بگیرید</p>
+ <div class="gm-strip" style="--strip-cols:2"><div class="gm-chip is-turn" style="--pc:#c8323c"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">س</span><span><b>سارا</b> · ۷ ادویه</span><em>۲۷</em></div><div class="gm-chip" style="--pc:#2f62c9"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">آ</span><span><b>آرش</b> · ۸ ادویه</span><em>۳۱</em></div><div class="gm-chip" style="--pc:#3c9a4a"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">ن</span><span><b>نگار</b> · ۴ ادویه</span><em>۱۸</em></div><div class="gm-chip" style="--pc:#e0861a"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">ب</span><span><b>بهرام</b> · ۶ ادویه</span><em>۲۲</em></div></div>
+ <section class="gd-tut" style="margin-block-end:8px"><div class="gd-tut__h"><span aria-hidden="true">🎓</span><b>آموزش · گام ۳ از ۸</b><button type="button">بیشتر ▾</button></div><div class="gd-tut__body">سفارشِ دوم برجسته شده چون ادویه‌هایش را دارید. سکهٔ نقره‌ای روی آن هم مال شما می‌شود.</div></section>
+ <main class="gm-pane" data-tab="market"><section class="cn" aria-label="بازار">
+  <div class="cn-rows">
+   <div><div class="cn-rowlab">کارت‌های سفارش (امتیاز)</div><div class="cn-line"><div class="cn-card cn-card--back"><b>۲۸</b><small style="color:#fff">سفارش</small></div><div class="cn-card cn-card--order "><b class="cn-pts">۶</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:26px;block-size:26px"></span><small>امتیاز</small><img class="cn-coin" src="../assets/games/century/coin-gold.png" alt=""></div><div class="cn-card cn-card--order is-can"><b class="cn-pts">۸</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-g.png" alt="هل" style="inline-size:26px;block-size:26px"></span><small>امتیاز</small><img class="cn-coin" src="../assets/games/century/coin-silver.png" alt=""></div><div class="cn-card cn-card--order "><b class="cn-pts">۱۳</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-g.png" alt="هل" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-b.png" alt="دارچین" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-b.png" alt="دارچین" style="inline-size:26px;block-size:26px"></span><small>امتیاز</small></div><div class="cn-card cn-card--order "><b class="cn-pts">۱۰</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-g.png" alt="هل" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-b.png" alt="دارچین" style="inline-size:26px;block-size:26px"></span><small>امتیاز</small></div><div class="cn-card cn-card--order "><b class="cn-pts">۸</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:26px;block-size:26px"><img class="cn-ic" src="../assets/games/century/cube-b.png" alt="دارچین" style="inline-size:26px;block-size:26px"></span><small>امتیاز</small></div></div></div>
+   <div><div class="cn-rowlab">کارت‌های تاجر · برای کارت دوم به بعد، روی هر کارتِ قبلی یک ادویه بگذارید</div><div class="cn-line"><div class="cn-card cn-card--back"><b>۲۳</b><small style="color:#fff">تاجر</small></div><div class="cn-card cn-card--trade "><b class="cn-t">معاوضه</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:24px;block-size:24px"></span><span class="cn-arrow">↓</span><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"></span></div><div class="cn-card cn-card--spice "><b class="cn-t">ادویه</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:28px;block-size:28px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:28px;block-size:28px"></span><span class="cn-cubes"><img src="../assets/games/century/cube-y.png" alt=""></span></div><div class="cn-card cn-card--trade "><b class="cn-t">معاوضه</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:24px;block-size:24px"></span><span class="cn-arrow">↓</span><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-b.png" alt="دارچین" style="inline-size:24px;block-size:24px"></span><span class="cn-cubes"><img src="../assets/games/century/cube-y.png" alt=""><img src="../assets/games/century/cube-y.png" alt=""></span></div><div class="cn-card cn-card--spice "><b class="cn-t">ادویه</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:28px;block-size:28px"><img class="cn-ic" src="../assets/games/century/cube-g.png" alt="هل" style="inline-size:28px;block-size:28px"></span></div><div class="cn-card cn-card--trade "><b class="cn-t">معاوضه</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"></span><span class="cn-arrow">↓</span><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-g.png" alt="هل" style="inline-size:24px;block-size:24px"></span><span class="cn-cubes"><img src="../assets/games/century/cube-y.png" alt=""></span></div><div class="cn-card cn-card--trade "><b class="cn-t">معاوضه</b><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-r.png" alt="زعفران" style="inline-size:24px;block-size:24px"></span><span class="cn-arrow">↓</span><span class="cn-row"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-y.png" alt="زردچوبه" style="inline-size:24px;block-size:24px"><img class="cn-ic" src="../assets/games/century/cube-b.png" alt="دارچین" style="inline-size:24px;block-size:24px"></span></div></div></div>
+  </div>
+  <div class="cn-bank"><h3>ادویه‌ها و سکه‌ها</h3><div class="cn-bowls"><div class="cn-bowl"><img src="../assets/games/century/spice-y.png" alt="">زردچوبه</div><div class="cn-bowl"><img src="../assets/games/century/spice-r.png" alt="">زعفران</div><div class="cn-bowl"><img src="../assets/games/century/spice-g.png" alt="">هل</div><div class="cn-bowl"><img src="../assets/games/century/spice-b.png" alt="">دارچین</div></div>
+   <div class="cn-coins"><img src="../assets/games/century/coin-gold.png" alt="">×۶<img src="../assets/games/century/coin-silver.png" alt="">×۸</div></div>
+ </section></main>
+</div>
+<div hidden></div>
+<script src="hover-place.js"></script>
+<script>
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>.5)el.style.left=(want-dx)+'px';};
+(function(){
+ var rail=document.querySelector('.gd-rail'),top=document.querySelector('.gd-top');
+ function sticky(){if(!rail)return;rail.classList.remove('is-sticky');var fits=rail.getBoundingClientRect().height<=innerHeight-24;rail.classList.toggle('is-sticky',fits);}
+ sticky();addEventListener('resize',sticky);addEventListener('load',sticky);document.fonts&&document.fonts.ready.then(sticky);
+ document.querySelectorAll('.gd-tut button').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.gd-tut');t.classList.toggle('is-open');b.textContent=t.classList.contains('is-open')?'کمتر ▴':'بیشتر ▾';sticky();});});
+ var layer=null,cur=null,ro=null;
+ function hide(){if(layer)layer.remove();if(ro)ro.disconnect();layer=null;cur=null;}
+ function place(){if(!layer||!cur)return;layer.style.translate='none';layer.style.transform='none';var r=bgvPlaceLayer(layer,cur,{prefer:['top','inline-end','inline-start','bottom']});__fixLeft(layer,Math.round(r.x));}
+ document.addEventListener('pointerover',function(e){var t=e.target.closest('[data-zoom]');if(!t||t===cur)return;hide();cur=t;if(!t.id)t.id='z'+Math.random().toString(36).slice(2,8);
+  layer=document.createElement('div');layer.className='gd-pop';layer.setAttribute('role','tooltip');layer.innerHTML=document.getElementById(t.dataset.zoom).innerHTML;document.body.appendChild(layer);
+  place();layer.querySelectorAll('img').forEach(function(i){i.addEventListener('load',place);});ro=new ResizeObserver(place);ro.observe(layer);});
+ document.addEventListener('pointerout',function(e){if(cur&&!cur.contains(e.relatedTarget))hide();});
+ addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+})();
+</script>
+</body>
+</html>

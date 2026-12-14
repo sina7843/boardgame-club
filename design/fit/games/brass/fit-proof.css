@@ -1,0 +1,120 @@
+/* Brass v2 fit proof (REDESIGN-BGA.md; CP1 + CP2 passed 2026-11-27), injected into the live tutorial table.
+   Structural reference: BGA Brass: Lancashire (BGA has no Birmingham). BGA structure:
+   ONE top row (GameBar + status bar) -> map box (board centred, >= 0.546 of the column like BGA, helpers in the margins)
+   -> hand row «below the board» (cards 160x225, wrap, never overlap) ; 260 px rail (players whole, then the log feed).
+   The PAGE scrolls like BGA; no component scrolls inside itself (rule 2). fit-proof.js sets --fp-* from measurements
+   and adds the two proof-only helper cards (own mat overview, link costs). */
+@media (min-width: 900px) {
+  .tbl-screen--brass { --rail-w: 260px; min-block-size: 0; align-items: start; }
+  .tbl-screen--brass > .tbl-top { position: sticky; inset-block-start: 0; z-index: 30; }
+  /* rail: the player panels show whole (never cut), then the log as a feed (the only inner scroll). Static by default: with 4 players
+     the panels are taller than a 900 px screen, and a sticky box taller than the viewport would hide its own bottom. */
+  .tbl-screen--brass > .tbl-rail { position: static; align-self: start; max-block-size: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
+  /* leader 2026-11-27: sticky only when the whole rail fits under the top row (fit-proof.js toggles .fp-rail-sticky) */
+  .tbl-screen--brass > .tbl-rail.fp-rail-sticky { position: sticky; inset-block-start: calc(12px + var(--gamebar-h) + 12px); }
+  .tbl-screen--brass > .tbl-rail > * { flex: none; }
+  .tbl-screen--brass > .tbl-rail > .tbl-moves,
+  .tbl-screen--brass > .tbl-rail .br-log { block-size: auto; max-block-size: 300px; overflow-y: auto; overscroll-behavior: contain; }
+  /* tutorial card: stays in its own grid row under the game column (shell default) */
+
+  /* C: ONE top row. The renderer's status bar (.br-bar) is laid into the GameBar's free middle (fit-proof.js measures it);
+     only its first-level controls stay: turn text, the 7 actions, clock, Back, Confirm. Steps / target list / cost sum
+     are shown on the map (amber slots) and in the hover tip, as on BGA. */
+  /* Scope: only the my-turn bar (it has the action buttons) and the off-turn bar (.is-waiting, one text line). The shortfall
+     bar (renderer.tsx:742-761: tile picker + sum) stays a normal card in the column, with its picker visible. */
+  .tbl-screen--brass > .tbl-top { inset-block-start: 12px; } /* sticks where the fixed bar was measured, so they stay aligned when scrolled */
+  .tbl-screen--brass .br-bar:is(:has(> .br-kinds), .is-waiting) { position: fixed; z-index: 31; inset-block-start: var(--fp-bar-top, 12px); left: var(--fp-bar-l, 400px); inline-size: var(--fp-bar-w, 1200px);
+    block-size: var(--gamebar-h); max-block-size: none; overflow: visible; margin: 0; padding: 0 8px; background: none; box-shadow: none; border-radius: 0;
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 8px; }
+  .tbl-screen--brass .br-bar:has(> .br-kinds) > .br-steps,
+  .tbl-screen--brass .br-bar:has(> .br-kinds) > .br-targets,
+  .tbl-screen--brass .br-bar:has(> .br-kinds) > .br-sum,
+  .tbl-screen--brass .br-bar:is(:has(> .br-kinds), .is-waiting) .br-bar__hint,
+  .tbl-screen--brass .br-bar:is(:has(> .br-kinds), .is-waiting) .br-lang { display: none; }
+  .tbl-screen--brass .br-bar:is(:has(> .br-kinds), .is-waiting) > .br-bar__row { flex: 0 1 auto; flex-wrap: nowrap; gap: 6px; min-inline-size: 0; }
+  .tbl-screen--brass .br-bar.is-waiting .br-bar__text { margin: 0; white-space: nowrap; font-size: 14.5px; }
+  /* proof: on my turn only the bold «نوبت شماست:» stays (code: a short line «نوبت شماست · اقدام ۱ از ۲», renderer.tsx:777) */
+  .tbl-screen--brass .br-bar:has(> .br-kinds) .br-bar__text { margin: 0; white-space: nowrap; font-size: 0; min-inline-size: 0; }
+  .tbl-screen--brass .br-bar:has(> .br-kinds) .br-bar__text > b { font-size: 15px; }
+  .tbl-screen--brass .br-bar > .br-kinds { flex: 0 1 auto; flex-wrap: nowrap; gap: 4px; }
+  .tbl-screen--brass .br-bar > .br-kinds .bgv-btn { padding-inline: 8px; gap: 4px; white-space: nowrap; }
+  .tbl-screen--brass .br-bar:has(> .br-kinds) .bgv-btn { flex: none; white-space: nowrap; }
+  .tbl-screen--brass .br-bar.is-waiting > .br-bar__row { justify-content: center; }
+  /* shortfall bar: an in-flow card; its tile list never scrolls inside */
+  .tbl-screen--brass .br-bar:not(:has(> .br-kinds)):not(.is-waiting) { position: static; max-block-size: none; overflow: visible; }
+  .tbl-screen--brass .br-bar .br-targets { max-block-size: none; overflow: visible; }
+  /* The bar gives way by WIDTH, not by a breakpoint (re-check F5, 2026-11-29): fit-proof.js measures whether any bar control
+     would spill past the bar's box (8 px clearance to the GameBar) and sets .fp-bar-tight on the screen. Tight: costs hide,
+     the turn sentence goes (the turn pill in the same bar says it), and once an action is chosen the other six action
+     buttons give way to Back / Confirm (as on BGA). The <= 1700 px block is only the no-JS fallback. */
+  .tbl-screen--brass.fp-bar-tight .br-bar .br-pill { display: none; }
+  .tbl-screen--brass.fp-bar-tight .br-bar:has(> .br-kinds [aria-pressed="true"]) > .br-kinds .bgv-btn:not([aria-pressed="true"]) { display: none; }
+  .tbl-screen--brass.fp-bar-tight .br-bar:has(> .br-kinds) .br-bar__text { display: none; }
+  .tbl-screen--brass.fp-bar-tight .br-bar > .br-kinds .bgv-btn { padding-inline: 6px; }
+  @media (max-width: 1700px) {
+    .tbl-screen--brass .br-bar .br-pill { display: none; }
+    .tbl-screen--brass .br-bar:has(> .br-kinds [aria-pressed="true"]) > .br-kinds .bgv-btn:not([aria-pressed="true"]) { display: none; }
+    .tbl-screen--brass .br-bar:has(> .br-kinds) .br-bar__text { display: none; }
+    .tbl-screen--brass .br-bar > .br-kinds .bgv-btn { padding-inline: 6px; }
+  }
+
+  /* game column: map box first, then the hand row (BGA #player-cards «below the board») */
+  .tbl-screen--brass .tbl-stage, .tbl-screen--brass .br { overflow: visible; }
+  .tbl-screen--brass .br-main { container-type: inline-size; gap: 12px; }
+  .tbl-screen--brass .br-main > .br-mapzone { order: 1; }
+  .tbl-screen--brass .br-main > .br__hand { order: 2; }
+  .tbl-screen--brass .br-main > :not(.br-mapzone):not(.br__hand):not(.br-bar) { order: 0; }
+
+  /* MAP BOX = BGA #brass-main-container: [left helpers][board][own mat overview]; the board is 62 % of the column (BGA 54.6 % of a wider column; 62 % keeps it >= BGA px at 1440, 1920 and 2560) */
+  .tbl-screen--brass .br-mapzone { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; }
+  .tbl-screen--brass .br-mapzone > .br-mapwrap { grid-column: 2; grid-row: 1 / span 3; inline-size: 62cqi; }
+  .tbl-screen--brass .br-mapzone .br-mapbox { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+  .tbl-screen--brass .br-mapzone > .br-mapinfo { grid-column: 2; grid-row: 4; justify-self: center; }
+  /* left margin (inline-end in RTL = physical left): era / round / deck / coal / iron, zoom, link costs (BGA top-left helpers) */
+  .tbl-screen--brass .br-mapzone > .br-maptools { grid-column: 3; grid-row: 1; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+  .tbl-screen--brass .br-maptools > .br-eraplate { order: -1; display: grid; gap: 8px; block-size: auto; padding: 10px 12px; border-radius: var(--radius-md); }
+  .tbl-screen--brass .br-maptools > .br-eraplate > * { display: flex; align-items: center; gap: 6px; }
+  .tbl-screen--brass .br-maptools__zoom, .tbl-screen--brass .br-maptools__end { margin: 0; flex-wrap: wrap; }
+  .tbl-screen--brass .br-mapzone > .fp-left { grid-column: 3; grid-row: 2; }
+  /* right margin (inline-start = physical right): own mat overview (BGA #player-mat-overview) */
+  .tbl-screen--brass .br-mapzone > .fp-right { grid-column: 1; grid-row: 1 / span 2; }
+  .fp-card { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--radius-md); background: rgba(8, 9, 16, .72); color: #F1ECE2; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); font-size: 13.5px; line-height: 1.5; }
+  .fp-card h3 { margin: 0; font-size: 14px; font-weight: 900; color: #FFFFFF; }
+  .fp-card h3 small { font-size: 12px; font-weight: 700; color: #C9C2B4; margin-inline-start: 6px; }
+  .fp-lk { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: var(--radius-sm); opacity: .6; }
+  .fp-lk.is-on { opacity: 1; background: rgba(232, 166, 66, .16); box-shadow: inset 0 0 0 1px rgba(232, 166, 66, .5); }
+  .fp-lk b { margin-inline-start: auto; font-weight: 900; }
+  .fp-right .br-ntiles { display: block; }
+  .fp-right .br-ntiles > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; margin: 0; padding: 0; list-style: none; }
+  .fp-right .br-ntiles li { display: grid; justify-items: center; gap: 3px; text-align: center; }
+  .fp-right .br-ntiles li img { inline-size: min(72px, 100%); block-size: auto; border-radius: 4px; }
+  .fp-right .br-ntiles li small { font-size: 12px; line-height: 1.35; color: #E6E1D6; }
+  .fp-right .br-matbtn, .fp-right .br-ntiles__more { display: none; }
+  .fp-right .fp-full { inline-size: 100%; }
+
+  /* HAND ROW (A): one row of full cards >= BGA's 150x210; wraps to a second row when narrow, never overlaps */
+  .tbl-screen--brass .br__hand .br-hand { flex-wrap: wrap; gap: 16px 12px; justify-content: center; }
+  .tbl-screen--brass .br__hand .br-card { flex: 0 0 160px; inline-size: 160px; max-inline-size: none; min-inline-size: 160px; }
+
+  /* hover tip of the board (.br-tip) is replaced by a portal clone (fit-proof.js); the in-board one stays hidden */
+  .tbl-screen--brass .br-board .br-tip { visibility: hidden; }
+  .fp-pop { position: fixed; z-index: var(--z-pop, 55); pointer-events: none; translate: none; transform: none; }
+}
+
+/* phone + tablet (< 900): the renderer's own tabs (D: whole board at zoom 1, E: tabs). Only the paddings that shrank the
+   board go, and the hand cards keep 160 px (2 per row on a phone, 4 on a tablet). */
+@media (max-width: 899px) {
+  /* the app shell's 16 px and the table screen's 12 px side paddings cost the board 56 px on a 390 px phone */
+  html[data-immersive] .bgv-app__main:has(.tbl-screen--brass) { padding-inline: 0 !important; }
+  .tbl-screen--brass.bgv-tablescreen { padding-inline: 4px; }
+  .tbl-screen--brass .tbl-felt { padding: 4px; }
+  /* status texts wrap instead of an ellipsis (they were cut before the proof too) */
+  .tbl-screen--brass .br-status__info, .tbl-screen--brass .bgv-turn__text { white-space: normal; overflow: visible; text-overflow: clip; }
+  .tbl-screen--brass .bgv-gamebar__name { font-size: 15px; }
+  .tbl-screen--brass .br-mapzone { padding: 4px; }
+  .tbl-screen--brass .br-zoomfloat { position: static; display: flex; justify-content: flex-end; gap: 6px; margin-block-end: 6px; }
+  .tbl-screen--brass .br__hand .br-hand { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .tbl-screen--brass .br__hand .br-card { flex: 0 0 160px; inline-size: 160px; max-inline-size: none; }
+  .tbl-screen--brass .br-bar .br-targets, .tbl-screen--brass .br-dock .br-targets { max-block-size: none; overflow: visible; }
+  .tbl-screen--brass .br-dock { position: static; }
+}

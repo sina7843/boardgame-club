@@ -1,0 +1,23 @@
+{
+  "_note": "Live 2026-11-28 (re-check fixes F3, F6), owner's Chrome (Metiow), harness on /robots.txt, one iframe pass per size, tutorial table 3e303f5b-… (2 players). Audit v2.1 + BGA verdict. Rects [x, y(page), w, h]. A 15 px page scrollbar sits on the left (RTL), so the content width at 390 is 375.",
+  "p390": {
+    "F3_fixed": {
+      "horizontal_overflow": "none (pageH −15 = the scrollbar; was +8 from .gp-pchips 391 at x 7)",
+      "pchips": [15, 134, 375, 177],
+      "map_at_fit": { "mapbox": [15, 448, 375, 371], "map": [21, 454, 364, 360], "componentScroll": 0, "was": "width:200%, map 666×659 in 343×339, scroll v331 h340" },
+      "gp-bottom": { "rect": [23, 767, 359, 69], "position": "fixed", "overlap": 0, "was": "sticky in flow, overlapped .gp-top 359×35 and scoring 359×69" }
+    },
+    "tabs": {
+      "map": { "fail": ["boardFits"], "componentScroll": 0, "overlap": 0, "clipped": 0, "docH": 1471, "why": "the fixed dock (top 767) covers the last 47 px of the map on the first screen; the page reserves the dock height, so the map is whole after a short scroll (rule 2)" },
+      "research": { "fail": ["boardFits", "hoverOnTop"], "componentScroll": 0, "docH": 1444, "research": [15, 389, 375, 402], "why": "dock as above; hoverOnTop = forced-visible tips that the renderer hides on phone (re-check: audit artefact)" },
+      "scoring": { "fail": ["hoverOnTop"], "componentScroll": 0, "docH": 1722, "scoring_board": [15, 389, 375, 371], "boosters": [15, 770, 375, 142] },
+      "my_board": { "fail": ["hoverOnTop"], "componentScroll": 0, "docH": 1341, "faction_board": [69, 431, 322, 183], "bga_faction_board_w": 171 }
+    }
+  },
+  "d1440": {
+    "map": { "pass": true, "fail": [], "componentScroll": 0, "tipsTested": 25, "tipsBad": 0, "research": [37, 190, 537, 576], "mapbox": [588, 190, 582, 576] },
+    "factions": { "fail": ["boardFits"], "componentScroll": 0, "docH": 1488, "faction_board": [298, 217, 686, 391], "bga_faction_board_w": 525, "pct": 131, "one_per_row": true,
+      "why": "the audit's board is .gp-pboards (two boards stacked, 1012 tall); each board is whole, the page scrolls (rule 2)" },
+    "scoring": { "pass": true, "fail": [], "componentScroll": 0, "tipsTested": 13, "tipsBad": 0, "scoring_board": [31, 184, 565, 559], "boosters": [612, 184, 565, 505] }
+  }
+}

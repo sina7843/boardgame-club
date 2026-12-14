@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ludo v2 1920x1080</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---- Ludo: BGA game column = rules line, then [ · | BOARD (centred, fixed) | dice column ] ---- */
+.gd--ludo{--side:236px}
+/* board: contain-fit to the first screen (bar 60 + gap 12 + felt 10 + rules 40 + felt 12 + page 12 = 146), never below BGA's 700 */
+.gd .ld2-felt{--bd:max(700px, min(calc((100vh - 146px) * 1), calc(100cqi - 316px)))}
+.ld2-felt{direction:rtl;display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;border-radius:var(--radius-md);background:var(--felt);color:var(--felt-ink);box-shadow:var(--shadow-felt,var(--shadow-card))}
+.ld2-rules{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:5px 12px;border-radius:var(--radius-sm);background:var(--felt-plate);font-size:13.5px;line-height:1.5;color:var(--felt-muted)}
+.ld2-rules b{color:var(--felt-ink);font-weight:800}
+.ld2-rules span+span::before{content:"·";margin-inline-end:14px;color:var(--felt-line)}
+.ld2-table{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) var(--bd) minmax(var(--side),1fr);column-gap:28px;align-items:center}
+.ld2-board{grid-column:2;position:relative;inline-size:var(--bd);aspect-ratio:1;background:#fff;border-radius:6px;box-shadow:0 0 0 3px #1b130b,0 8px 22px rgba(0,0,0,.45)}
+.ld2-board>img{display:block;inline-size:100%;block-size:100%;border-radius:6px}
+.ld2-yard{position:absolute;left:calc(var(--x) * 100% / 15);top:calc(var(--y) * 100% / 15);inline-size:calc(200% / 15);block-size:calc(200% / 15);box-sizing:border-box;border:4px dashed var(--felt-gold);border-radius:4px;pointer-events:none}
+.ld2-target{position:absolute;left:calc((var(--x) + .5) * 100% / 15);top:calc((var(--y) + .5) * 100% / 15);translate:-50% -50%;inline-size:calc(88% / 15);aspect-ratio:1;border-radius:50%;border:3px dashed #1b130b;box-sizing:border-box;pointer-events:none}
+.ld2-pawn{position:absolute;left:calc((var(--x) + .5) * 100% / 15);top:calc((var(--y) + .5) * 100% / 15);translate:-50% -50%;inline-size:calc(100% / 15);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:default}
+.ld2-pawn img{display:block;inline-size:76%;block-size:76%;margin:12%;border-radius:50%;box-shadow:0 0 0 2.5px #1b130b,0 2px 3px rgba(0,0,0,.45)}
+.ld2-pawn.is-move{cursor:pointer}
+.ld2-pawn.is-move::after{content:"";position:absolute;inset:1px;border-radius:50%;border:3px solid var(--felt-gold);box-shadow:0 0 0 2px #1b130b}
+.ld2-pawn.is-hit::after{content:"";position:absolute;inset:1px;border-radius:50%;border:3px dashed #E0505C}
+.ld2-pawn:focus-visible{outline:3px solid var(--focus);outline-offset:6px}
+.gd-pop .ld2-pawn{position:static;translate:none}.gd-pop .ld2-pawn img{inline-size:100%;block-size:100%;margin:0}
+.gd-pop .ld2-pawn::after{display:none}
+/* dice + moves column (BGA 75×160; ours also holds the move buttons, which BGA does with token clicks only) */
+.ld2-side{grid-column:3;direction:rtl;justify-self:start;inline-size:var(--side);display:flex;flex-direction:column;align-items:center;gap:10px}
+.ld2-dice{display:flex;align-items:center;gap:12px}
+.ld2-die{inline-size:84px;block-size:84px;overflow:visible;flex:none}
+.ld2-bonus{display:grid;justify-items:center;padding:6px 10px;border-radius:var(--radius-sm);background:var(--felt-plate);font-size:12.5px;line-height:1.3;color:var(--felt-muted)}
+.ld2-bonus b{font-size:22px;font-weight:900;color:var(--felt-ink)}
+.ld2-side__t{margin:0;text-align:center;font-size:14px;line-height:1.6;color:var(--felt-ink)}
+.ld2-choices{display:grid;gap:8px;inline-size:100%}
+.ld2-choices .bgv-btn{display:grid;justify-items:start;gap:0;inline-size:100%;block-size:auto;min-block-size:52px;padding:6px 12px;white-space:normal;text-align:start;line-height:1.45}
+.ld2-choices .bgv-btn small{font-size:12px;font-weight:600;opacity:.8}
+
+</style>
+</head>
+<body>
+<div class="bgv gd gd--ludo" data-theme="light" data-vp="1920x1080">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>منچ</b><small>Ludo</small></span>
+ <span class="gd-top__status"><b>نوبت شماست:</b><span>۶ آوردید؛ مهره‌ای را که می‌خواهید حرکت دهید بزنید</span></span>
+ <span class="gd-top__acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.8" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۰:۲۴</span></span></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین منچ"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="منچ">
+<section class="ld2-felt" aria-label="میز منچ">
+ <p class="ld2-rules" data-zone="rules" data-zl="house-rules line"><b>قانون‌های این میز:</b><span>مهره فقط با ۶ از لانه بیرون می‌آید</span><span>۶ و زدن مهره، تاس جایزه دارند</span><span>ورود به خانه با عدد دقیق</span></p>
+ <div class="ld2-table"><div class="ld2-board" data-zone="board" data-zl="board (contain-fit; BGA 700 fixed)" role="group" aria-label="صفحهٔ منچ"><img src="../assets/ludo/board.png" alt=""><span class="ld2-yard" style="--x:11;--y:11" aria-hidden="true"></span><span class="ld2-target" style="--x:0;--y:8" aria-hidden="true"></span><span class="ld2-target" style="--x:13;--y:8" aria-hidden="true"></span><span class="ld2-target" style="--x:11;--y:6" aria-hidden="true"></span><button class="ld2-pawn is-move" type="button" style="--x:11;--y:11" data-zoom="96" data-zoom-cap="مهرهٔ ۱ آبی، مینا. بیرون آوردن مهره: از لانه به خانهٔ شروع." aria-label="مهرهٔ ۱ آبی (مینا)، در لانه، بیرون آوردن مهره"><img src="../assets/ludo/pawn-blue.png" alt=""></button><button class="ld2-pawn is-move" type="button" style="--x:6;--y:9" data-zoom="96" data-zoom-cap="مهرهٔ ۲ آبی، مینا. زدن مهرهٔ ستاره: مهرهٔ ۲، شش خانه؛ تاس جایزه دارد." aria-label="مهرهٔ ۲ آبی (مینا)، ۱۸ خانه از شروع، زدن مهرهٔ ستاره"><img src="../assets/ludo/pawn-blue.png" alt=""></button><button class="ld2-pawn is-move" type="button" style="--x:8;--y:2" data-zoom="96" data-zoom-cap="مهرهٔ ۳ آبی، مینا. جلو بردن مهرهٔ ۳: شش خانه." aria-label="مهرهٔ ۳ آبی (مینا)، ۴۱ خانه از شروع، جلو بردن مهرهٔ ۳"><img src="../assets/ludo/pawn-blue.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:7.9;--y:7.6" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۴ آبی، مینا. در خانهٔ مرکزی." aria-label="مهرهٔ ۴ آبی (مینا)، در خانهٔ مرکزی"><img src="../assets/ludo/pawn-blue.png" alt=""></button><button class="ld2-pawn is-hit" type="button" style="--x:0;--y:8" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۱ قرمز، ستاره. اگر مهرهٔ ۲ آبی شش خانه جلو برود، دقیقاً روی این مهره می‌نشیند و آن را به لانه برمی‌گرداند." aria-label="مهرهٔ ۱ قرمز (ستاره)، ۱۱ خانه از شروع، با حرکت مهرهٔ ۲ شما زده می‌شود"><img src="../assets/ludo/pawn-red.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:9;--y:6" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۲ قرمز، ستاره. ۳۲ خانه از شروع." aria-label="مهرهٔ ۲ قرمز (ستاره)، ۳۲ خانه از شروع"><img src="../assets/ludo/pawn-red.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:2;--y:12" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۳ قرمز، ستاره. در لانه." aria-label="مهرهٔ ۳ قرمز (ستاره)، در لانه"><img src="../assets/ludo/pawn-red.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:3;--y:12" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۴ قرمز، ستاره. در لانه." aria-label="مهرهٔ ۴ قرمز (ستاره)، در لانه"><img src="../assets/ludo/pawn-red.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:6.4;--y:6.7" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۱ سبز، کیان. در خانهٔ مرکزی." aria-label="مهرهٔ ۱ سبز (کیان)، در خانهٔ مرکزی"><img src="../assets/ludo/pawn-green.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:13;--y:6" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۲ سبز، کیان. ۲۳ خانه از شروع." aria-label="مهرهٔ ۲ سبز (کیان)، ۲۳ خانه از شروع"><img src="../assets/ludo/pawn-green.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:2;--y:3" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۳ سبز، کیان. در لانه." aria-label="مهرهٔ ۳ سبز (کیان)، در لانه"><img src="../assets/ludo/pawn-green.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:3;--y:3" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۴ سبز، کیان. در لانه." aria-label="مهرهٔ ۴ سبز (کیان)، در لانه"><img src="../assets/ludo/pawn-green.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:12;--y:6" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۱ زرد، نیلوفر. ۹ خانه از شروع." aria-label="مهرهٔ ۱ زرد (نیلوفر)، ۹ خانه از شروع"><img src="../assets/ludo/pawn-yellow.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:3;--y:8" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۲ زرد، نیلوفر. ۳۴ خانه از شروع." aria-label="مهرهٔ ۲ زرد (نیلوفر)، ۳۴ خانه از شروع"><img src="../assets/ludo/pawn-yellow.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:11;--y:3" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۳ زرد، نیلوفر. در لانه." aria-label="مهرهٔ ۳ زرد (نیلوفر)، در لانه"><img src="../assets/ludo/pawn-yellow.png" alt=""></button><button class="ld2-pawn" type="button" style="--x:12;--y:3" tabindex="-1" data-zoom="96" data-zoom-cap="مهرهٔ ۴ زرد، نیلوفر. در لانه." aria-label="مهرهٔ ۴ زرد (نیلوفر)، در لانه"><img src="../assets/ludo/pawn-yellow.png" alt=""></button></div><div class="ld2-side" data-zone="dice" data-zl="dice + moves column">
+  <div class="ld2-dice"><svg class="ld2-die" viewBox="0 0 48 48" role="img" aria-label="تاس: ۶"><defs><linearGradient id="ldd-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f6efdc"/><stop offset="1" stop-color="#d8cdb0"/></linearGradient><radialGradient id="ldd-pip" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#5a4a3c"/><stop offset="1" stop-color="#120c06"/></radialGradient></defs><rect x="6" y="8" width="38" height="38" rx="9" fill="#000" opacity="0.35"/><rect x="4" y="4" width="38" height="38" rx="9" fill="url(#ldd-face)"/><rect x="6" y="6" width="34" height="34" rx="7" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="1.2"/><circle cx="12" cy="12" r="3.7" fill="url(#ldd-pip)"/><circle cx="32" cy="12" r="3.7" fill="url(#ldd-pip)"/><circle cx="12" cy="22" r="3.7" fill="url(#ldd-pip)"/><circle cx="32" cy="22" r="3.7" fill="url(#ldd-pip)"/><circle cx="12" cy="32" r="3.7" fill="url(#ldd-pip)"/><circle cx="32" cy="32" r="3.7" fill="url(#ldd-pip)"/></svg><span class="ld2-bonus">تاس جایزه<b>۱</b></span></div>
+  <p class="ld2-side__t">۶ آوردید. مهره‌ای را بزنید:</p>
+  <div class="ld2-choices" role="group" aria-label="مهره‌های قابل حرکت"><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">زدن مهرهٔ ستاره<small>مهرهٔ ۲، شش خانه؛ تاس جایزه دارد</small></button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">بیرون آوردن مهره<small>از لانه به خانهٔ شروع</small></button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">جلو بردن مهرهٔ ۳<small>شش خانه</small></button></div>
+ </div></div>
+</section>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-pl is-turn" style="--pc:#1c63c9" aria-label="مینا، شما">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">م</span><span class="gd-pl__id"><b>مینا <small class="gd-you">شما</small></b><small>آبی، نوبت، ۰:۲۴</small></span><span class="gd-pl__score">۱ از ۴<small>در خانه</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۲<small>روی صفحه</small></span><span class="gd-stat">۱<small>در لانه</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:#d62f35" aria-label="ستاره">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">س</span><span class="gd-pl__id"><b>ستاره</b><small>قرمز، ۰:۳۰</small></span><span class="gd-pl__score">۰ از ۴<small>در خانه</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۲<small>روی صفحه</small></span><span class="gd-stat">۲<small>در لانه</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:#23843f" aria-label="کیان">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ک</span><span class="gd-pl__id"><b>کیان</b><small>سبز، ۰:۳۰</small></span><span class="gd-pl__score">۱ از ۴<small>در خانه</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۱<small>روی صفحه</small></span><span class="gd-stat">۲<small>در لانه</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:#e0a400" aria-label="نیلوفر">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ن</span><span class="gd-pl__id"><b>نیلوفر</b><small>زرد، ۰:۳۰</small></span><span class="gd-pl__score">۰ از ۴<small>در خانه</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۲<small>روی صفحه</small></span><span class="gd-stat">۲<small>در لانه</small></span></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:#1c63c9">شما</b> ۶ آوردید؛ ۳ حرکت ممکن است</li><li><b style="--pc:#e0a400">نیلوفر</b> ۳ آورد و مهره‌اش را جلو برد</li><li><b style="--pc:#23843f">کیان</b> ۵ آورد و مهره‌اش را جلو برد</li><li><b style="--pc:#d62f35">ستاره</b> ۴ آورد و مهرهٔ دیگرش را جلو برد</li><li><b style="--pc:#d62f35">ستاره</b> ۶ آورد و مهرهٔ تازه‌ای بیرون آورد</li><li><small>دور ۱۴</small></li><li><b style="--pc:#23843f">کیان</b> مهره‌اش را به خانهٔ مرکزی رساند</li><li><b style="--pc:#1c63c9">شما</b> ۲ آوردید و مهرهٔ ۳ را جلو بردید</li></ol></section>
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش منچ</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

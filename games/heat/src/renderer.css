@@ -211,3 +211,22 @@
   .gf-stage .ht .ht-pile small { font-size: 10px; line-height: 1.2; }
   .gf-stage .ht .ht__hand { flex-wrap: nowrap; }
 }
+
+/* BGA table (G5): hand cards 212×342 (225×363 on the widest screens), wrapping with no overlap; piles are card-sized slots
+   (~112×180); rival cars get their own mat strip (engine, deck, discard, played cards). */
+.ht__status { font-size: 0.875rem; font-weight: 800; }
+.ht__order { margin: 0; text-align: start; }
+.ht-chip--w small { font-weight: 800; margin-inline-end: var(--space-1); }
+.ht-pile, .ht-engine { box-sizing: border-box; }
+.ht-mat__top--rival { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: stretch; justify-content: flex-start; }
+@media (min-width: 900px) {
+  .ht__hand { flex-wrap: wrap; gap: var(--space-3); }
+  .ht .ht__hand .ht-card--face.ht-card--md, .ht .ht__hand .ht-card--speed.ht-card--md:not(.ht-card--face) { inline-size: 212px; }
+  .ht-pile { min-inline-size: 112px; min-block-size: 180px; align-content: center; }
+  .ht-pile__back, .ht-pile__empty { inline-size: 70px; block-size: 100px; }
+  .ht-pile .ht-card--sm { inline-size: 70px; block-size: auto; }
+}
+@media (min-width: 1920px) { .ht .ht__hand .ht-card--face.ht-card--md, .ht .ht__hand .ht-card--speed.ht-card--md:not(.ht-card--face) { inline-size: 225px; } }
+
+/* the track fits the screen under the sticky bar (design/fit G5) */
+@media (min-width: 900px) { .ht__board { max-inline-size: calc((100dvh - 2 * var(--gamebar-h) - 56px) * 1040 / 660); margin-inline: auto; } }

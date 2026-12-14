@@ -1,0 +1,14 @@
+# High Society, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/089b7b7b-..., harness on robots.txt; group B's shell fixes applied)
+# reference: For Sale + Sushi Go! hand strip (not on BGA). Tutorial step 0: 2 seats, late game; no bids on the table yet (bid notes CSS-only)
+before-2560x1215 | page 1215 | offer 1@128x176, won 5@42x56, hand 5@58x40 | rail static | FAIL boardWhole,noOverlap
+before-1920x1080 | page 1080 | the same | rail static | FAIL boardWhole,noOverlap
+before-1440x900  | page 1068 | the same | rail static | FAIL boardWhole,noOverlap
+after-2560x1215 | page 1215 | offer 1@134x176 (never below the live 128x176), won 5@100x132, hand 5@92x64 | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | the same sizes | rail 240 sticky | pop inline-start | inner 0 | PASS
+after-1440x900  | page 900  | the same sizes | rail 240 sticky | pop not captured (closed by the scroll-to-top) | inner 0 | PASS
+after-768x1024 [حراج] | page 1024 | offer 1@134x176, won 5@100x132 | inner 0 | PASS
+after-768x1024 [پول من] | page 1024 | hand 5@92x64 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [حراج] | page 1244 | offer 1@134x176, won 5@100x132 | inner 0 | PASS
+after-390x844 [پول من] | page 844 | hand 5@92x64 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS

@@ -1,9 +1,8 @@
 /* Snakes and Ladders. The board is a physical object (wooden frame, printed card) and keeps its own palette in both
    themes: dark ink #3a2a1a on pastel squares ≥ 7:1. Light comes from the top-left. */
-.sl { display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%; container-type: inline-size; }
+.sl { display: grid; gap: var(--sp-4); min-inline-size: 0; inline-size: 100%; }
 .sl-main { display: grid; gap: var(--sp-4); }
-@container (min-width: 820px) { .sl-main { grid-template-columns: minmax(0, 600px) minmax(220px, 1fr); align-items: start; } }
-.sl-board { inline-size: min(100%, 600px); block-size: auto; display: block; margin-inline: auto; filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35)); }
+.sl-board { inline-size: 100%; block-size: auto; display: block; margin-inline: auto; filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35)); }
 .sl-frame { stroke: #2e1a09; stroke-width: 2.5; }
 .sl-frame__lip { fill: none; stroke: #2e1a09; stroke-width: 3; }
 .sl-stud { stroke: #4f3908; stroke-width: 0.8; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
@@ -35,10 +34,6 @@
 @media (prefers-reduced-motion: reduce) { .sl-token__body { animation: none; } }
 :root[data-motion='reduce'] .sl-token__body { animation: none; }
 
-/* Phone held sideways: board and panel side by side, board fits the screen height. */
-@media (orientation: landscape) and (max-height: 560px) {
-  .sl-main { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-}
 
 /* Shared frame: pawn discs (design art) with a gold halo for yours; one turn card in the dock row. */
 .sl-walk.is-me image { filter: drop-shadow(0 0 3px #e8a642); }
@@ -56,3 +51,32 @@
 .sl-rail__tip { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: 13.5px; line-height: 1.8; color: var(--text); }
 .sl-rail__tip > svg { flex: none; color: var(--info); margin-block-start: 4px; }
 .sl-rail h3 { font-weight: 800; }
+
+/* BGA fit (S1/S2/S3/S5): one centred column on the felt: board, dice tray at board width, pawn strip. The board comes from
+   viewport units (never below 609), is capped by the column, and uses no container query or size containment. */
+.sl { background: var(--felt); color: var(--felt-ink); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3) var(--space-3); box-sizing: border-box; }
+.sl-main { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); --sl-bw: min(max(609px, calc(100vh - 226px)), calc(100% - 2 * (var(--control-sm) + var(--space-3)))); }
+.sl-main > .zb { inline-size: var(--sl-bw); }
+.sl-side { display: flex; flex-direction: column; gap: var(--space-2); inline-size: var(--sl-bw); }
+.sl-roll { justify-content: center; gap: var(--space-4); min-block-size: 96px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--felt-plate); color: var(--felt-ink); box-sizing: border-box; }
+.sl-roll > .sl-die { inline-size: 72px; block-size: 72px; flex: none; }
+.sl-roll > button { flex: none; }
+.sl-players { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--felt-plate); color: var(--felt-ink); box-sizing: border-box; }
+.sl-players > li { min-inline-size: 0; padding: var(--space-1) var(--space-2); background: none; color: var(--felt-ink); font-size: 13.5px; line-height: 1.35; flex-wrap: wrap; }
+.sl-players__pos, .sl-help { color: var(--felt-ink); }
+@media (min-width: 900px) {
+  .sl-main > .zb > .zb__controls { position: absolute; inset-inline-end: calc(100% + 8px); inset-block-start: 0; flex-direction: column; }
+}
+/* phone + tablet: tray above the board, board whole at the tab width, pawn strip under it, two seats per row */
+@media (max-width: 899px) {
+  .sl { padding-inline: 0; border-radius: 0; }
+  .sl-main { align-items: stretch; --sl-bw: min(750px, 100%); }
+  .sl-main > .zb { margin-inline: auto; }
+  .sl-side { display: contents; }
+  .sl-roll { order: -1; margin-inline: var(--space-2); flex-wrap: wrap; }
+  .sl-players, .sl-help { order: 1; margin-inline: var(--space-2); }
+  .sl-players { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .sl-roll > .sl-die { inline-size: 56px; block-size: 56px; }
+}

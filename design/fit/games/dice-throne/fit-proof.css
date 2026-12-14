@@ -1,0 +1,81 @@
+/* Dice Throne v2 on the live DOM (structural ref: King of Tokyo; CP2 passed): dice strip on top (light card), then the table:
+ * opponent block, combat strip (the renderer's last-3 log), your block. Hero boards at the site's own 1012 wide (CP2 1012×310),
+ * meters beside them. Container >= 2150 (2560): the two blocks side by side. Block headers are the section's aria-label. */
+.fp-dice-throne .dt > .turn { display: none; }
+.fp-dice-throne .dt-b, .fp-dice-throne .dt-b--opp { --bw: 1012px; inline-size: min(var(--bw), calc(100cqi - 160px)); flex: none; }
+.fp-dice-throne .dt-side { flex-direction: row-reverse; gap: 16px; align-items: center; }
+.fp-dice-throne .dt-stats { inline-size: 96px; gap: 10px; }
+.fp-dice-throne .dt-hp { inline-size: 88px; block-size: 88px; outline-width: 6px; outline-offset: -6px; }
+.fp-dice-throne .dt-hp b { font-size: 34px; }
+.fp-dice-throne .dt-cp { inline-size: 64px; block-size: 64px; align-content: center; border-radius: 50%; background: var(--felt-plate); outline: 4px solid #3BA7D9; outline-offset: -4px; }
+.fp-dice-throne .dt-cp b { font-size: 24px; }
+.fp-dice-throne .dt-st span { font-size: 13px; }
+.fp-dice-throne .dt-st img { inline-size: 22px; }
+.fp-dice-throne .dt-box b { font-size: 14px; padding: 2px 10px; }
+/* blocks: header from aria-label, framed */
+.fp-dice-throne .dt-board { box-sizing: border-box; inline-size: auto; justify-self: center; gap: 10px; padding: 12px 14px 14px; border-radius: 16px; background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+.fp-dice-throne .dt-board::before { content: attr(aria-label); justify-self: start; font-size: 15px; font-weight: 900; color: var(--felt-ink); }
+.fp-dice-throne .dt-board--mine { box-shadow: inset 0 0 0 3px #E8A642; }
+/* dice strip */
+.fp-dice-throne .dt-tray { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 12px 20px; padding: 14px 18px; border-radius: var(--radius-md); background: #FBF7EF; color: #2A1C0C; }
+.fp-dice-throne .dt-tray::before { content: 'تاس‌های حمله'; font-size: 15px; font-weight: 900; color: #142B3B; }
+.fp-dice-throne .dt-dice { gap: 12px; }
+.fp-dice-throne .dt-dice .dt-die, .fp-dice-throne .dt-dice .dt-die img { inline-size: 64px; block-size: 64px; }
+.fp-dice-throne .dt-rolls, .fp-dice-throne .dt-defdice small { color: #5A4A36; font-size: 13.5px; font-weight: 700; }
+.fp-dice-throne .dt-defdice .dt-die:not(:has(img)) { background: #EFE6D4; color: #2A1C0C; }
+.fp-dice-throne .dt-defdice .dt-die small { color: #6A5A44; }
+.fp-dice-throne .dt-bar { margin-inline-start: auto; }
+.fp-dice-throne .dt-bar:empty { display: none; }
+/* hover clone (portal on <body>): the die fills the enlarged box */
+.fp-dice-throne .fp-pop .dt-die img { inline-size: 100%; block-size: 100%; }
+.fp-dice-throne .fp-pop .dt-die b { font-size: 1.6em; } .fp-dice-throne .fp-pop .dt-die small { font-size: .6em; }
+/* combat strip */
+.fp-dice-throne .dt-log { box-sizing: border-box; justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; padding: 12px 16px; border-radius: var(--radius-md); background: #FBF7EF; color: #2A1C0C; font-size: 14px; }
+.fp-dice-throne .dt-log bdi { font-weight: 900; color: #142B3B; }
+@media (min-width: 900px) {
+  .fp-dice-throne .dt { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .fp-dice-throne .dt-tray { order: 1; justify-self: stretch; }
+  .fp-dice-throne .dt-board--opp { order: 2; }
+  .fp-dice-throne .dt-log { order: 3; }
+  .fp-dice-throne .dt-board--mine { order: 4; }
+  @container (max-width: 1199px) {
+    .fp-dice-throne .dt-b, .fp-dice-throne .dt-b--opp { inline-size: min(var(--bw), calc(100cqi - 40px)); }
+    .fp-dice-throne .dt-side { flex-direction: column-reverse; align-items: stretch; }
+    .fp-dice-throne .dt-stats { display: flex; inline-size: auto; justify-content: center; align-items: center; gap: 16px; }
+  }
+  @container (min-width: 2150px) {
+    .fp-dice-throne .dt { grid-template-columns: repeat(2, auto); justify-content: center; column-gap: 24px; }
+    .fp-dice-throne .dt-tray, .fp-dice-throne .dt-log { grid-column: 1 / -1; }
+    .fp-dice-throne .dt-b, .fp-dice-throne .dt-b--opp { inline-size: min(var(--bw), calc(50cqi - 50px)); }
+    .fp-dice-throne .dt-side { flex-direction: column-reverse; align-items: stretch; }
+    .fp-dice-throne .dt-stats { display: flex; inline-size: auto; justify-content: center; align-items: center; gap: 16px; }
+    .fp-dice-throne .dt-board--mine { order: 2; grid-row: 2; grid-column: 1; }
+    .fp-dice-throne .dt-board--opp { grid-row: 2; grid-column: 2; }
+  }
+}
+/* tablet / phone: «نبرد» (dice strip, combat strip, your board) · «حریف» (opponent board) */
+@media (max-width: 899px) {
+  .fp-dice-throne .dt { gap: 12px; }
+  .fp-dice-throne .dt-tray { order: 1; justify-self: stretch; justify-content: center; }
+  .fp-dice-throne .dt-log { order: 2; }
+  .fp-dice-throne .dt-board--mine { order: 3; }
+  .fp-dice-throne .dt-bar { margin-inline-start: 0; }
+  .fp-dice-throne[data-fp-tab="fight"] .dt-board--opp { display: none; }
+  .fp-dice-throne[data-fp-tab="rival"] .dt > :not(.dt-board--opp) { display: none; }
+  .fp-dice-throne .dt-board { justify-self: stretch; padding: 10px; }
+  .fp-dice-throne .dt-side { flex-direction: column-reverse; align-items: stretch; }
+  .fp-dice-throne .dt-stats { display: flex; inline-size: auto; justify-content: center; align-items: center; gap: 14px; }
+  .fp-dice-throne .dt-b, .fp-dice-throne .dt-b--opp { inline-size: 100%; }
+}
+@media (max-width: 599px) {
+  .fp-dice-throne .tbl-felt { padding: 2px; }
+  .fp-dice-throne .dt-board { padding: 6px; }
+  .fp-dice-throne .dt-tray { padding: 10px; gap: 10px; }
+  .fp-dice-throne .dt-dice { gap: 6px; }
+  .fp-dice-throne .dt-dice .dt-die, .fp-dice-throne .dt-dice .dt-die img { inline-size: 56px; block-size: 56px; }
+  .fp-dice-throne .dt-hp, .fp-dice-throne .dt-cp { display: grid; place-content: center; justify-items: center; gap: 0; padding: 0; border-radius: 50%; }
+  .fp-dice-throne .dt-hp { inline-size: 72px; block-size: 72px; outline-width: 5px; outline-offset: -5px; }
+  .fp-dice-throne .dt-cp { inline-size: 56px; block-size: 56px; }
+  .fp-dice-throne .dt-cp b { font-size: 20px; }
+  .fp-dice-throne .dt-hp b { font-size: 28px; }
+}

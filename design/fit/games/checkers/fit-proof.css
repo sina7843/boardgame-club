@@ -1,0 +1,16 @@
+/* checkers v2 fit proof (CP1 + CP2 passed; board centred). Checkers: no v2 capture (the live table ended); v1 BGA shot 953554192: board ~636 fixed, centred, captured pile beside it. Closest captured: Reversi.
+   Live DOM (games/checkers/src/renderer.tsx:150-258): .ck > .turn, .ck__bar (.ck-side x2: chip, name, count, .ck-side__caps; .ck__variant), .zb > svg.ck-board, .ck__actions (draw offer, accept, «انتخاب دوباره»), .ck__end, ol.ck__history.
+   Today: .ck-board max-inline-size min(720px, var(--gf-b)) (renderer.css:19). The proof keeps .ck__bar as the side column beside the board (the CP2 piles), moves the actions to the bar, and hides the history list (the rail log is the feed). */
+.fp-checkers { --fp-bga: 636px; --fp-ar: 1; --fp-side: 122px; }
+.fp-checkers .ck-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+.fp-checkers .ck__history { display: none; }
+@media (min-width: 900px) {
+  .fp-checkers .ck { display: grid !important; direction: ltr; grid-template-columns: auto 110px; justify-content: center; align-items: start; column-gap: 12px; }
+  .fp-checkers .ck > * { grid-column: 1 / -1; direction: rtl; }
+  .fp-checkers .ck > .zb { grid-column: 1; grid-row: 2; inline-size: auto; }
+  .fp-checkers .ck > .ck__bar { grid-column: 2; grid-row: 2; display: grid; gap: 12px; align-content: start; }
+  .fp-checkers .ck-side { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); text-align: center; }
+  .fp-checkers .ck-side__caps { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+}
+.fp-checkers .tbl-dock .ck__actions { display: flex; align-items: center; gap: 6px; flex: none; }
+@media (max-width: 899px) { .fp-checkers .ck-board { inline-size: 100%; } }

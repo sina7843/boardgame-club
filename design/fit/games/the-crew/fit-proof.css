@@ -1,0 +1,71 @@
+/* The Crew (Planet Nine) v2 fit proof (CP1 + CP2 passed). BGA (954519721): four corner player areas (402x147: hidden hand,
+   name bar, task cards), the mission book + the 2x2 trick mat in the middle row, the task/discard token grid under it;
+   cards 84x132, task cards ~60x96. Our artboard: trick/hand 110x173 (96 below 1800, 128 at >=2400), tasks 84x130
+   (76 / 96), hand in the bottom row (player view), the space backdrop behind it all.
+   Live DOM (games/the-crew/src/renderer.tsx:97-159, tutorial = !framed):
+   .cw.cw--space > [.turn] section.cw-tasks > .cw-task (span | button.cw-task--can: [.cw-order], img.cw-task__img |
+   .cw-task__what > .cw-card--sm, small.cw-task__who, b.cw-task__st), ul.cw-crew > li.cw-mate (name, small counts,
+   [.cw-comm], img.cw-radio), section.cw-trick (.cw-play | .cw-last | small.cw-empty), section.cw-me > .cw-hand >
+   button.cw-pick > .cw-card--md (img.cw-card--img for 11 delivered faces, else a span with the BGA sprite background). */
+@media (min-width: 900px) {
+  .fp-the-crew .cw { --cw: 110px; --tw: 84px; display: grid; direction: ltr; grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: 'crew crew' 'tasks trick' 'me me'; align-items: start; gap: 14px 16px; padding: 16px; text-align: start; }
+  .fp-the-crew .cw > * { justify-self: stretch !important; }
+  /* crew areas (BGA corner areas): one box per player, spread to the corners of the top row */
+  .fp-the-crew .cw-crew { grid-area: crew; direction: ltr; justify-content: space-between; gap: 12px; }
+  .fp-the-crew .cw-mate { direction: rtl; min-inline-size: 300px; gap: 6px 10px; padding: 10px 14px; border-radius: var(--radius-md); background: rgb(7 10 31 / .72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); font-size: 14px; }
+  .fp-the-crew .cw-mate--me { box-shadow: inset 0 0 0 2px var(--seat-1); }
+  .fp-the-crew .cw-mate--now { box-shadow: inset 0 0 0 2px var(--accent); }
+  .fp-the-crew .cw-mate small { font-size: 13px; }
+  .fp-the-crew .cw-comm .cw-card--sm { inline-size: var(--tw); block-size: auto; aspect-ratio: 100 / 157; }
+  .fp-the-crew .cw-radio, .fp-the-crew .cw-mate__cmd--img { inline-size: 36px; block-size: auto; }
+  /* mission book (middle row, left): the task cards with order tokens, owner and status */
+  .fp-the-crew .cw-tasks { grid-area: tasks; direction: rtl; justify-content: flex-start; align-content: flex-start; gap: 16px 14px; padding: 18px 16px 14px; border-radius: var(--radius-md); background: rgb(7 10 31 / .72); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+  .fp-the-crew .cw-task { min-inline-size: 0; max-inline-size: none; gap: 6px; padding: 10px 10px 8px; }
+  .fp-the-crew .cw-task__img, .fp-the-crew .cw-task .cw-card--sm { inline-size: var(--tw); block-size: auto; aspect-ratio: 100 / 157; border-radius: 6px; }
+  .fp-the-crew .cw-task__img { aspect-ratio: 170 / 264; }
+  .fp-the-crew .cw-task__what { font-size: 13px; }
+  .fp-the-crew .cw-task__who, .fp-the-crew .cw-task__diff { font-size: 12.5px; }
+  .fp-the-crew .cw-task__st { font-size: 15px; }
+  /* trick mat (middle row, right): 2x2 slots */
+  .fp-the-crew .cw-trick { grid-area: trick; display: grid; grid-template-columns: repeat(2, var(--cw)); align-content: center; justify-content: center; gap: 12px 16px; min-inline-size: calc(2 * var(--cw) + 48px); min-block-size: calc(var(--cw) * 157 / 100 + 60px); padding: 16px; border-radius: var(--radius-md); background: rgb(7 10 31 / .55); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+  .fp-the-crew .cw-play { font-size: 13px; }
+  .fp-the-crew .cw-play .cw-card--md { inline-size: var(--cw); block-size: auto; aspect-ratio: 100 / 157; }
+  .fp-the-crew .cw-empty, .fp-the-crew .cw-last, .fp-the-crew .cw-aside { grid-column: 1 / -1; direction: rtl; font-size: 13px; }
+  .fp-the-crew .cw-last .cw-card--sm { inline-size: var(--tw); block-size: auto; aspect-ratio: 100 / 157; }
+  /* hand (player only): the bottom row, side by side, wraps, no fan */
+  .fp-the-crew .cw-me { grid-area: me; justify-items: center; gap: 10px; padding: 14px 16px 16px; border: 0; border-radius: var(--radius-md); background: rgb(7 10 31 / .72); box-shadow: inset 0 0 0 2px var(--seat-1); }
+  .fp-the-crew .cw-hand { direction: ltr; flex-wrap: wrap; justify-content: center; gap: 10px; inline-size: auto; padding-block-start: 8px; }
+  .fp-the-crew .cw-hand > .cw-pick + .cw-pick { margin-inline-start: 0; }
+  .fp-the-crew .cw-hand .cw-card--md { inline-size: var(--cw); block-size: auto; aspect-ratio: 100 / 157; border-radius: 8px; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-the-crew .cw { --cw: 96px; --tw: 76px; } }
+@media (min-width: 2400px) { .fp-the-crew .cw { --cw: 128px; --tw: 96px; } }
+/* hover preview: only the delivered <img> faces (sprite cards lose their sheet outside .cw--space) */
+.fp-the-crew .gd-pop .gd-pop__c.cw-card--img { inline-size: var(--zoom-w); block-size: auto; aspect-ratio: 100 / 157; }
+.fp-the-crew .gd-pop .gd-pop__c.cw-task__img { inline-size: var(--zoom-w); block-size: auto; aspect-ratio: 170 / 264; }
+/* phone + tablet tabs «میز و دست | ماموریت و خدمه | بازیکنان»: trick 2x2 at ~120, hand 4 per row, tasks 3 per row */
+@media (max-width: 899px) {
+  .fp-the-crew .cw { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 8px; text-align: start; }
+  .fp-the-crew .cw-trick { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 120px)); justify-content: center; align-content: center; gap: 10px; min-block-size: 120px; padding: 10px; border-radius: var(--radius-md); background: rgb(7 10 31 / .55); }
+  .fp-the-crew .cw-play .cw-card--md { inline-size: 100%; block-size: auto; aspect-ratio: 100 / 157; }
+  .fp-the-crew .cw-empty, .fp-the-crew .cw-last, .fp-the-crew .cw-aside { grid-column: 1 / -1; }
+  .fp-the-crew .cw-me { order: 2; justify-items: stretch; padding: 10px 8px; border: 0; border-radius: var(--radius-md); background: rgb(7 10 31 / .72); box-shadow: inset 0 0 0 2px var(--seat-1); }
+  .fp-the-crew .cw-hand { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; direction: ltr; inline-size: auto; }
+  .fp-the-crew .cw-hand > .cw-pick + .cw-pick { margin-inline-start: 0; }
+  .fp-the-crew .cw-hand > .cw-pick { inline-size: 100%; }
+  .fp-the-crew .cw-hand .cw-card--md { inline-size: 100%; block-size: auto; aspect-ratio: 100 / 157; }
+  .fp-the-crew .cw-tasks { order: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; direction: rtl; padding: 12px 8px 8px; border-radius: var(--radius-md); background: rgb(7 10 31 / .72); }
+  .fp-the-crew .cw-task { min-inline-size: 0; max-inline-size: none; padding: 8px 6px 6px; }
+  .fp-the-crew .cw-task__img, .fp-the-crew .cw-task .cw-card--sm { inline-size: min(78px, 100%); block-size: auto; aspect-ratio: 100 / 157; }
+  .fp-the-crew .cw-task__img { aspect-ratio: 170 / 264; }
+  .fp-the-crew .cw-crew { order: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fp-the-crew .cw-mate { direction: rtl; border-radius: var(--radius-md); background: rgb(7 10 31 / .72); }
+  .fp-the-crew .cw-comm .cw-card--sm { inline-size: 56px; block-size: auto; aspect-ratio: 100 / 157; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .fp-the-crew .cw-trick { grid-template-columns: repeat(2, 110px); }
+  .fp-the-crew .cw-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .fp-the-crew .cw-hand .cw-card--md { inline-size: 110px; }
+  .fp-the-crew .cw-tasks { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .fp-the-crew .cw-task__img, .fp-the-crew .cw-task .cw-card--sm { inline-size: 84px; }
+}

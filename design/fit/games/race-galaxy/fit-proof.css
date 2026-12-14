@@ -1,0 +1,45 @@
+/* Race for the Galaxy v2 fit proof (CP1+CP2 passed). BGA (table 954519641): phase strip on top, then ONE full-width
+   tableau row per player; cards scale with the column: 112 / 155 / 197 wide at 1440 / 1920 / 2560; rail 240.
+   Ours: phase strip; my hand (player view) under it; one row per player, own first: a 120 label column + the cards,
+   cards 158x222 (1920), 200x281 (>=2400), 120x168 (<=1599); phone 158 (112 at <=600).
+   Live DOM (games/race-galaxy/src/renderer.tsx:106-177, tutorial = !framed):
+   .rg > [.turn] p.rg-info, section.rg-phases > .rg-phase (img.rg-phase__ic, span, small), ul.rg-empires > li.rg-empire
+   (.rg-empire__head, .rg-row > .rg-fly > .rg-card--sm), [section.rg-drawn > .rg-pick], section.rg-hand > .rg-row >
+   button.rg-pick > .rg-card--md, .rg-bar. Cards are HTML (one printed face, tsx:33): text scales with the card width. */
+.fp-race-galaxy { --cw: 158px; --ch: 222px; }
+@media (min-width: 2400px) { .fp-race-galaxy { --cw: 200px; --ch: 281px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .fp-race-galaxy { --cw: 120px; --ch: 168px; } }
+@media (max-width: 600px) { .fp-race-galaxy { --cw: 112px; --ch: 157px; } }
+.fp-race-galaxy .gd-pop .rg-card { --cw: 300px; --ch: 420px; color: #e9ecff; } /* the hover preview: the same card at 300 */
+/* zone order: info, phase strip, drawn, my hand, then the tableau rows (own first) */
+.fp-race-galaxy .rg { gap: 12px; }
+.fp-race-galaxy .rg-info { font-size: 13px; }
+.fp-race-galaxy .rg-empires { order: 1; gap: 12px; }
+.fp-race-galaxy .rg-empire.is-me { order: -1; }
+.fp-race-galaxy .rg-phases { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: rgb(255 255 255 / 0.06); }
+.fp-race-galaxy .rg-phase { flex: 1 1 150px; min-inline-size: 150px; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; justify-items: start; padding: 6px 10px; text-align: start; }
+.fp-race-galaxy .rg-phase__ic { grid-row: span 2; }
+.fp-race-galaxy .rg-phase span { font-size: 14px; font-weight: 900; }
+.fp-race-galaxy .rg-phase small { display: block; font-size: 12px; line-height: 1.4; }
+.fp-race-galaxy .rg-row { justify-content: flex-start; gap: 12px; }
+.fp-race-galaxy .rg-hand { justify-items: stretch; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: var(--felt); }
+.fp-race-galaxy .rg-drawn { gap: 12px; }
+/* one card size for hand and tableau; HTML text in proportion to the card */
+.fp-race-galaxy .rg-card { inline-size: var(--cw); min-block-size: var(--ch); padding: calc(var(--cw) * 0.07) calc(var(--cw) * 0.05); gap: 4px; border-radius: 10px; line-height: 1.3; }
+.fp-race-galaxy .rg-card.rg-card--face { min-block-size: 0; padding: 0; }
+.fp-race-galaxy .rg-card__name { font-size: calc(var(--cw) * 0.09); }
+.fp-race-galaxy .rg-card__tag { font-size: calc(var(--cw) * 0.075); }
+.fp-race-galaxy .rg-card__cost, .fp-race-galaxy .rg-card__vp { font-size: calc(var(--cw) * 0.08); padding: 0 calc(var(--cw) * 0.03); }
+.fp-race-galaxy .rg-card__orb { inline-size: calc(var(--cw) * 0.22); block-size: calc(var(--cw) * 0.22); font-size: calc(var(--cw) * 0.14); margin-block-start: calc(var(--cw) * 0.08); }
+.fp-race-galaxy .rg-good, .fp-race-galaxy .rg-card__gt { inline-size: calc(var(--cw) * 0.14); block-size: calc(var(--cw) * 0.14); }
+@media (min-width: 900px) {
+  .fp-race-galaxy .rg-empire { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; background: #141824; text-align: start; }
+  .fp-race-galaxy .rg-empire__head { flex: none; inline-size: 120px; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12.5px; }
+  .fp-race-galaxy .rg-empire > .rg-row { flex: 1; min-inline-size: 0; }
+}
+/* phone + tablet tabs «مرحله و دست | میزها | بازیکنان»: label row above the cards, cards centred */
+@media (max-width: 899px) {
+  .fp-race-galaxy .rg-phase { min-inline-size: 0; }
+  .fp-race-galaxy .rg-row { justify-content: center; }
+  .fp-race-galaxy .rg-empire { padding: 10px; }
+}

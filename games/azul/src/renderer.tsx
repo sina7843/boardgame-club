@@ -3,7 +3,7 @@
 // board is the printed player board with the tiles laid on its pattern lines, wall and floor line. Tap a tile group, then the line (or floor) to put it on.
 import './renderer.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, DockSlot, RailSlot, TurnIndicator, useFlip, useInFrame, usePrevious, type GameRendererProps } from '@bg/ui';
+import { BarSlot, Button, DockSlot, RailSlot, T, TurnIndicator, tx, useFlip, useInBar, useInFrame, usePrevious, useTermsLang, type GameRendererProps } from '@bg/ui';
 import tileBlue from './art/azul-tile-3.png';
 import tileYellow from './art/azul-tile-4.png';
 import tileRed from './art/azul-tile-5.png';
@@ -11,6 +11,7 @@ import tileBlack from './art/azul-tile-1.png';
 import tileTeal from './art/azul-tile-2.png';
 import tileFirst from './art/azul-tile-0.png';
 import bagArt from './art/azul-bag.png';
+import { terms } from './terms.ts';
 import { FLOOR, endBonus, floorPenalty, wallColor, type AzulView, type Board, type Color } from './rules.ts';
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
@@ -93,6 +94,7 @@ function useTileIds(v: AzulView, sent: { seq: number; seat: number; take: Take }
 }
 
 export default function AzulRenderer({ view: real, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<AzulView>) {
+  useTermsLang(); // re-render when the terms language changes
   const takes = legalActions.filter((a) => a.type === 'take') as unknown as (Pick & { lines: number[] })[];
   const [pick, setPick] = useState<Pick | null>(null);
   // My last take (remembered after the undo window closes) lets tile ids survive a reply that lands in the same update.
@@ -112,17 +114,19 @@ export default function AzulRenderer({ view: real, legalActions, mySeat, seatNam
   useEffect(() => { setPick(null); }, [view.seq, q]);
   const hint = expected as unknown as (Pick & { type: string; line: number | 'floor' }) | null;
   const framed = useInFrame() !== null; // the shell draws seats, scores, turn and events
+  const inBar = useInBar(); // BGA table: status and the line / floor buttons live in the merged top bar
   const who = (s: number) => (s === mySeat ? 'شما' : seatName(s));
   const myTurn = takes.length > 0;
   const chosen = pick ? takes.find((t) => t.from === pick.from && t.color === pick.color) : undefined;
   const status = view.outcome ? null
     // My own move is queued or in flight: the legal actions are stale, so it is not "my turn" until the result.
     : queued ? { tone: 'wait' as const, text: 'حرکت شما در حال ثبت است…' }
-    : myTurn ? { tone: 'mine' as const, text: chosen ? 'ردیف یا کف را انتخاب کنید' : 'یک دسته کاشی هم‌رنگ انتخاب کنید' }
+    : myTurn ? { tone: 'mine' as const, text: chosen ? `${tx(terms.line)} یا ${tx(terms.floor)} را انتخاب کنید` : `یک دسته ${tx(terms.tile)} هم‌رنگ انتخاب کنید` }
       : { tone: 'wait' as const, text: `نوبت ${who(view.current)}` };
   const isPicked = (from: number | 'center', c: Color) => pick?.from === from && pick.color === c;
   const isHint = (from: number | 'center', c: Color) => !pick && hint?.type === 'take' && hint.from === from && hint.color === c;
   const tap = (from: number | 'center', c: Color) => { if (!myTurn || busy) return; setPick(isPicked(from, c) ? null : { from, color: c }); };
+  const handN = pick ? (pick.from === 'center' ? view.center : view.factories[pick.from] ?? []).filter((c) => c === pick.color).length : 0;
   const send = (line: number | 'floor') => { if (pick && !busy) onAction({ type: 'take', from: pick.from, color: pick.color, line }); };
   const order = mySeat === null ? view.boards.map((_, k) => k) : [mySeat, ...view.boards.map((_, k) => k).filter((k) => k !== mySeat)];
   const roundGains = view.last && 'kind' in view.last ? view.last.gains : null;
@@ -135,61 +139,71 @@ export default function AzulRenderer({ view: real, legalActions, mySeat, seatNam
       const n = tiles.filter((t) => t === c).length;
       return (
         <button key={c} type="button" disabled={!myTurn || busy} onClick={() => tap(from, c)} aria-pressed={isPicked(from, c)}
-          className={['az-grp', isPicked(from, c) ? 'az-grp--on' : '', isHint(from, c) ? 'az-hint' : ''].join(' ')} aria-label={`${fa(n)} کاشی ${COLOR_FA[c]}`}>
+          className={['az-grp', isPicked(from, c) ? 'az-grp--on' : '', isHint(from, c) ? 'az-hint' : ''].join(' ')} aria-label={`${fa(n)} ${tx(terms.tile)} ${COLOR_FA[c]}`}>
           {ids.center.filter((_, k) => tiles[k] === c).map((id) => <Tile key={id} c={c} flip={id} from={src} />)}
         </button>
       );
     });
   };
 
+  const actions = chosen && (
+    <>
+      {chosen.lines.map((l) => <Button key={l} variant="primary" disabled={busy} onClick={() => send(l)}>{`بگذار در ${tx(terms.line)} ${fa(l + 1)}`}</Button>)}
+      <Button variant="secondary" disabled={busy} onClick={() => send('floor')}>{inBar ? 'به کف' : <>همه به <T t={terms.floor} /></>}</Button>
+      <Button variant="secondary" onClick={() => setPick(null)}>{inBar ? 'انصراف' : 'لغو'}</Button>
+    </>
+  );
+
   return (
     <div className={framed ? 'az az--framed' : 'az'} data-seq={real.seq} ref={root}>
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
-          <p>هر کاشی که روی دیوار می‌نشیند به اندازهٔ کاشی‌های پیوستهٔ افقی و عمودی‌اش امتیاز می‌گیرد. کف: {FLOOR.map(neg).join('، ')}. پایان بازی: ردیف کامل {fa(2)}+، ستون {fa(7)}+، هر پنج کاشی یک رنگ {fa(10)}+.</p>
+          <p>هر <T t={terms.tile} /> که روی <T t={terms.wall} /> می‌نشیند به اندازهٔ <T t={terms.tilesPl} /> پیوستهٔ افقی و عمودی‌اش امتیاز می‌گیرد. <T t={terms.floor} />: {FLOOR.map(neg).join('، ')}. پایان بازی: <T t={terms.row} /> کامل {fa(2)}+، <T t={terms.column} /> {fa(7)}+، هر پنج <T t={terms.tile} /> یک <T t={terms.color} /> {fa(10)}+.</p>
         </RailSlot>
       )}
-      {framed && myTurn && chosen && (
-        <DockSlot>
-          {chosen.lines.map((l) => <Button key={l} variant="primary" disabled={busy} onClick={() => send(l)}>{`بگذار در ردیف ${fa(l + 1)}`}</Button>)}
-          <Button variant="secondary" disabled={busy} onClick={() => send('floor')}>همه به کف</Button>
-          <Button variant="secondary" onClick={() => setPick(null)}>لغو</Button>
-        </DockSlot>
+      {framed && myTurn && chosen && <DockSlot>{actions}</DockSlot>}
+      {!framed && (
+        <BarSlot>
+          <div className="az__bar">
+            {status && (inBar ? <b className="az__status" data-tone={status.tone}>{status.text}</b> : <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>)}
+            {myTurn && chosen && actions}
+          </div>
+        </BarSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-      {!framed && !view.outcome && <p className="az__round" data-flip-anchor="bag">دور {fa(view.round)}، کیسه: {fa(view.bagCount)} کاشی</p>}
+      {!framed && myTurn && pick && handN > 0 && (
+        <p className="az__hand" role="status">در دست شما: <Tile c={pick.color} size="sm" /> <b>×{fa(handN)}</b> <span>{tx(terms.line)} یا <T t={terms.floor} /> را انتخاب کنید</span></p>
+      )}
 
       {!view.outcome && (
         <div className="az__mkt">
-        <section className="az__market" aria-label="کارگاه‌ها">
+        <section className="az__market" aria-label={tx(terms.factories)}>
           {view.factories.map((f, i) => {
-            const a = (-90 + (360 * i) / view.factories.length) * (Math.PI / 180); // factories sit on a ring around the centre pool
             return (
-            <div key={i} data-flip-anchor={`fac-${i}`} style={{ left: `${50 + 39 * Math.cos(a)}%`, top: `${50 + 39 * Math.sin(a)}%` }} className={`az-factory ${f.length ? '' : 'az-factory--empty'}`} role="group" aria-label={`کارگاه ${fa(i + 1)}`}>
+            <div key={i} data-flip-anchor={`fac-${i}`} className={`az-factory ${f.length ? '' : 'az-factory--empty'}`} role="group" aria-label={`${tx(terms.factory)} ${fa(i + 1)}`}>
               {f.map((c, k) => (
                 <button key={k} type="button" disabled={!myTurn || busy} onClick={() => tap(i, c)} aria-pressed={isPicked(i, c)}
                   className={['az-grp', 'az-ftile', isPicked(i, c) ? 'az-grp--on' : '', isHint(i, c) && f.indexOf(c) === k ? 'az-hint' : ''].join(' ')}
-                  aria-label={`${fa(f.filter((x) => x === c).length)} کاشی ${COLOR_FA[c]}`}><Tile c={c} flip={ids.fac[i]?.[k]} from="bag" /></button>
+                  aria-label={`${fa(f.filter((x) => x === c).length)} ${tx(terms.tile)} ${COLOR_FA[c]}`}><Tile c={c} flip={ids.fac[i]?.[k]} from="bag" /></button>
               ))}
             </div>
             );
           })}
-          <div className="az-center" aria-label="وسط میز" data-flip-anchor="center">
+          <div className="az-center" aria-label={tx(terms.centerTable)} data-flip-anchor="center">
             {view.firstInCenter && <Tile c="first" flip="first" />}
             {group('center', view.center)}
-            {!view.center.length && !view.firstInCenter && <span className="az-center__empty">وسط خالی</span>}
+            {!view.center.length && !view.firstInCenter && <span className="az-center__empty"><T t={terms.center} /> خالی</span>}
           </div>
         </section>
-        {framed && <p className="az__bag" data-flip-anchor="bag"><img src={bagArt} alt="" draggable={false} /><span>کیسه: {fa(view.bagCount)} کاشی<small>دور {fa(view.round)}</small></span></p>}
+        {<p className="az__bag" data-flip-anchor="bag"><img src={bagArt} alt="" draggable={false} /><span>{fa(view.bagCount)} <T t={terms.tile} /> در <T t={terms.bag} /><small><T t={terms.round} /> {fa(view.round)}</small></span></p>}
         </div>
       )}
 
       {roundGains && !view.outcome && (
-        <p className="az__gains" role="status" key={view.seq}>پایان دور: {roundGains.map((g, k) => <span key={k}><bdi>{who(k)}</bdi> {g.length ? g.map((x) => (x > 0 ? `+${fa(x)}` : `−${fa(-x)}`)).join(' ') : '۰'}</span>)}</p>
+        <p className="az__gains" role="status" key={view.seq}><T t={terms.roundEnd} />: {roundGains.map((g, k) => <span key={k}><bdi>{who(k)}</bdi> {g.length ? g.map((x) => (x > 0 ? `+${fa(x)}` : `−${fa(-x)}`)).join(' ') : '۰'}</span>)}</p>
       )}
 
-      <ul className="az__boards" aria-label="تخته‌ها">
+      <ul className="az__boards" aria-label={tx(terms.boards)}>
         {(view.outcome ? view.outcome.placements.map((x) => x.seat) : order).map((s) => {
           const b = view.boards[s]!;
           const mine = s === mySeat && !!chosen;
@@ -199,18 +213,18 @@ export default function AzulRenderer({ view: real, legalActions, mySeat, seatNam
           return (
             <BoardFrame key={s} framed={framed} s={s} b={b} me={s === mySeat} turn={view.current === s && !view.outcome} place={place} name={who(s)} scorePop={!!before && before[s]!.score !== b.score}
               floor={mine
-                ? <button type="button" className={`az-floor az-floor--ok ${hint?.line === 'floor' ? 'az-hint' : ''} ${hurt ? 'bg-hit' : ''}`} onClick={() => send('floor')} aria-label="کف">{floorCells(b.floor, ids.floor[s]!, hurt ? src : undefined)}</button>
-                : <div className={`az-floor ${hurt ? 'bg-hit' : ''}`} aria-label={`کف: ${fa(b.floor.length)} کاشی، ${neg(floorPenalty(b.floor.length))} امتیاز`}>{floorCells(b.floor, ids.floor[s]!, hurt ? src : undefined)}</div>}>
-              <div className="az-lines" aria-label="ردیف‌های الگو">
+                ? <button type="button" className={`az-floor az-floor--ok ${hint?.line === 'floor' ? 'az-hint' : ''} ${hurt ? 'bg-hit' : ''}`} onClick={() => send('floor')} aria-label={tx(terms.floor)}>{floorCells(b.floor, ids.floor[s]!, hurt ? src : undefined)}</button>
+                : <div className={`az-floor ${hurt ? 'bg-hit' : ''}`} aria-label={`${tx(terms.floor)}: ${fa(b.floor.length)} ${tx(terms.tile)}، ${neg(floorPenalty(b.floor.length))} امتیاز`}>{floorCells(b.floor, ids.floor[s]!, hurt ? src : undefined)}</div>}>
+              <div className="az-lines" aria-label={tx(terms.patternLines)}>
                 {b.lines.map((l, r) => {
                   const ok = mine && chosen!.lines.includes(r);
                   const cells = Array.from({ length: r + 1 }, (_, k) => (k < l.n ? <Tile key={k} c={l.color!} size="sm" flip={ids.lines[s]![r]![k]} from={lastTake?.seat === s && lastTake.line === r ? src : undefined} exit="drop" /> : <span key={k} className="az-cell" />));
                   return ok
-                    ? <button key={r} type="button" data-flip-anchor={`line-${s}-${r}`} className={`az-line az-line--ok ${hint?.line === r ? 'az-hint' : ''}`} onClick={() => send(r)} aria-label={`ردیف ${fa(r + 1)}`}>{cells}</button>
+                    ? <button key={r} type="button" data-flip-anchor={`line-${s}-${r}`} className={`az-line az-line--ok ${hint?.line === r ? 'az-hint' : ''}`} onClick={() => send(r)} aria-label={`${tx(terms.line)} ${fa(r + 1)}`}>{cells}</button>
                     : <div key={r} className="az-line" data-flip-anchor={`line-${s}-${r}`}>{cells}</div>;
                 })}
               </div>
-              <div className="az-wall" aria-label={`دیوار: ${fa(b.wall.flat().filter(Boolean).length)} از ۲۵ کاشی`}>
+              <div className="az-wall" aria-label={`${tx(terms.wall)}: ${fa(b.wall.flat().filter(Boolean).length)} از ۲۵ ${tx(terms.tile)}`}>
                 {b.wall.map((row, r) => row.map((on, c) => {
                   const fresh = on && !!was && !was.wall[r]![c];
                   // The tile from the finished line moves onto the wall (the rest of that line goes to the lid).
@@ -234,62 +248,45 @@ function floorCells(floor: (Color | 'first')[], ids: string[], from?: string) {
 }
 
 
-/** The 0–99 score track printed along the top of the real board: five rows of twenty, the marker cube on score mod 100. */
-function ScoreTrack({ score, s }: { score: number; s: number }) {
-  const at = score % 100, laps = Math.floor(score / 100);
-  return (
-    <div className="az-track" aria-label={`مسیر امتیاز: ${fa(score)}`}>
-      {Array.from({ length: 100 }, (_, i) => (
-        <span key={i} className={['az-track__sq', i % 5 === 0 ? 'az-track__sq--five' : ''].join(' ')}>
-          {i % 10 === 0 && i > 0 && <small>{fa(i)}</small>}
-          {i === at && <i className="az-track__cube" data-flip={`score-${s}`} aria-hidden="true" />}
-        </span>
-      ))}
-      {laps > 0 && <b className="az-track__laps">+{fa(laps * 100)}</b>}
-    </div>
-  );
-}
-
 /** The bonus key printed beside the real wall, with what this wall has already earned (counted from the wall itself). */
 function BonusKey({ wall }: { wall: boolean[][] }) {
   const e = endBonus(wall);
   return (
-    <ul className="az-bonus" aria-label="امتیاز پایان بازی">
-      <li title="هر ردیف کامل"><span className="az-bonus__ico az-bonus__ico--row" aria-hidden="true" />ردیف <b>+۲</b><small>×{fa(e.rows)}</small></li>
-      <li title="هر ستون کامل"><span className="az-bonus__ico az-bonus__ico--col" aria-hidden="true" />ستون <b>+۷</b><small>×{fa(e.cols)}</small></li>
-      <li title="هر رنگ کامل (۵ کاشی)"><span className="az-bonus__ico az-bonus__ico--clr" aria-hidden="true" />رنگ <b>+۱۰</b><small>×{fa(e.colors)}</small></li>
+    <ul className="az-bonus" aria-label={tx(terms.endBonus)}>
+      <li title={`هر ${tx(terms.row)} کامل`}><span className="az-bonus__ico az-bonus__ico--row" aria-hidden="true" /><T t={terms.row} /> <b>+۲</b><small>×{fa(e.rows)}</small></li>
+      <li title={`هر ${tx(terms.column)} کامل`}><span className="az-bonus__ico az-bonus__ico--col" aria-hidden="true" /><T t={terms.column} /> <b>+۷</b><small>×{fa(e.cols)}</small></li>
+      <li title={`هر ${tx(terms.color)} کامل (۵ ${tx(terms.tile)})`}><span className="az-bonus__ico az-bonus__ico--clr" aria-hidden="true" /><T t={terms.color} /> <b>+۱۰</b><small>×{fa(e.colors)}</small></li>
     </ul>
   );
 }
 
 /** One player's printed board: score track on top, pattern lines → wall, floor line below. Opponents fold on phones. */
 function BoardFrame({ framed, s, b, me, turn, place, name, scorePop, floor, children }: { framed: boolean; s: number; b: Board; me: boolean; turn: boolean; place?: number; name: string; scorePop: boolean; floor: ReactNode; children: ReactNode }) {
-  const [open, setOpen] = useState(() => framed || me || typeof window === 'undefined' || window.matchMedia('(min-width: 40rem)').matches);
+  const [open, setOpen] = useState(true);
+  useTermsLang();
   const wallN = b.wall.flat().filter(Boolean).length;
   return (
-    <li className={['az-board', me ? 'az-board--me' : 'az-board--opp', turn ? 'az-board--turn' : '', place === 1 ? 'az-board--win' : '', open ? '' : 'az-board--folded'].join(' ')} aria-label={`تختهٔ ${name}`}>
+    <li style={{ ['--az-seat' as string]: `var(--seat-${s + 1})` }} className={['az-board', me ? 'az-board--me' : 'az-board--opp', turn ? 'az-board--turn' : '', place === 1 ? 'az-board--win' : '', open ? '' : 'az-board--folded'].join(' ')} aria-label={`${tx(terms.boardEz)} ${name}`}>
       <div className="az-board__head">
         {place && <b className="az-board__place" title={`رتبهٔ ${fa(place)}`}>{fa(place)}</b>}
         <bdi className="az-board__name">{name}</bdi>
-        {!framed && turn && <span className="az-board__turn">در نوبت</span>}
-        {!framed && <span className={`az-board__score ${scorePop ? 'bg-pop' : ''}`} key={b.score}>{fa(b.score)}<small> امتیاز</small></span>}
+                {!framed && <span className={`az-board__score ${scorePop ? 'bg-pop' : ''}`} key={b.score}>{fa(b.score)}<small> امتیاز</small></span>}
         {!me && !framed && (
-          <button type="button" className="az-board__fold" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={open ? `بستن تختهٔ ${name}` : `باز کردن تختهٔ ${name}`}>
+          <button type="button" className="az-board__fold" aria-expanded={open} onClick={() => setOpen(!open)} aria-label={open ? `بستن ${tx(terms.boardEz)} ${name}` : `باز کردن ${tx(terms.boardEz)} ${name}`}>
             {open ? '▴' : '▾'}
           </button>
         )}
       </div>
       {open ? (
         <>
-          {!framed && <ScoreTrack score={b.score} s={s} />}
-          <div className="az-pb">{children}{floor}</div>
+          <div className="az-pb" data-fit-board={me ? '' : undefined}>{children}{floor}</div>
           {me && !framed && <div className="az-board__foot"><BonusKey wall={b.wall} /></div>}
         </>
       ) : (
         <p className="az-board__sum">
-          <span>دیوار {fa(wallN)}/۲۵</span>
-          <span>ردیف پر {fa(b.lines.filter((l, r) => l.n === r + 1).length)}</span>
-          <span>کف {fa(b.floor.length)} ({neg(floorPenalty(b.floor.length))})</span>
+          <span><T t={terms.wall} /> {fa(wallN)}/۲۵</span>
+          <span><T t={terms.fullLine} /> {fa(b.lines.filter((l, r) => l.n === r + 1).length)}</span>
+          <span><T t={terms.floor} /> {fa(b.floor.length)} ({neg(floorPenalty(b.floor.length))})</span>
         </p>
       )}
     </li>

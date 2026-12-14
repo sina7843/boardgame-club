@@ -8,6 +8,8 @@ export default tseslint.config(
     ignores: [
       // BGV design system: generated/vendored copies of design/system (scripts/bgv-sync.mjs).
       'packages/ui/src/bgv/bgv.js', 'packages/ui/src/bgv/bgv.d.ts', 'packages/ui/src/bgv/reference/**', 'design/**', 'BGV-DesignSystem-Handoff/**', 'scripts/ds-check.mjs', 'scripts/ds-qa-report.mjs',
+      // Verbatim copy of design/fit/audit/fit-audit.js (browser code, injected by e2e/fit.spec.ts); must stay byte-identical.
+      'e2e/fit-audit.js',
       '**/node_modules/**',
       // Local, untracked: handoff drops, test output, scratch folders, Android build output.
       'BGV-*/**', 'Edit-Pack-*/**', '.tmp-trophy/**', '.playwright/**', 'test-results*/**', 'apps/android/android/app/build/**',

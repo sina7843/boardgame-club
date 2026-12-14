@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splendor v2 2560x1440</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---- Splendor: BGA #mainboard, fixed size, centred: tier rows | tokens | nobles ---- */
+.sp2-board{direction:ltr;display:flex;justify-content:center;align-items:flex-start;gap:36px;padding:18px 24px;border-radius:var(--radius-md);background:var(--felt);box-shadow:var(--shadow-felt,var(--shadow-card))}
+.sp2-rows{display:grid;gap:20px}
+.sp2-row{display:flex;gap:14px;align-items:center}
+.sp2-card,.sp2-pile{position:relative;flex:none;inline-size:136px;block-size:176px;padding:0;border:0;border-radius:10px;background:none;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+.sp2-card img,.sp2-pile img{display:block;inline-size:100%;block-size:100%;border-radius:10px}
+.sp2-pile{box-shadow:0 2px 0 #0d151b,0 4px 0 #0d151b,0 6px 8px rgba(0,0,0,.45)}
+.sp2-pile b{position:absolute;inset-block-end:8px;inset-inline-start:50%;translate:-50% 0;min-inline-size:34px;padding:1px 8px;border-radius:12px;background:rgba(0,0,0,.72);color:#fff;font-weight:900;font-size:15px;text-align:center}
+.sp2-card.is-buy{box-shadow:0 0 0 4px var(--success),0 2px 6px rgba(0,0,0,.4)}
+.sp2-card em{direction:rtl;position:absolute;inset-block-start:-10px;inset-inline-end:-10px;padding:2px 8px;border-radius:12px;background:var(--success);color:#fff;font-style:normal;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sp2-lv{writing-mode:vertical-rl;rotate:180deg;font-size:12.5px;font-weight:800;color:var(--felt-muted)}
+.sp2-bank{display:grid;gap:12px;justify-items:center;padding-block-start:6px}
+.sp2-tok{position:relative;inline-size:82px;block-size:82px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.sp2-tok img{inline-size:100%;block-size:100%}
+.sp2-tok b{position:absolute;inset-block-start:-4px;inset-inline-start:-4px;display:grid;place-items:center;min-inline-size:28px;block-size:28px;border-radius:14px;background:var(--surface);color:var(--heading);font-weight:900;font-size:15px}
+.sp2-tok.is-off{opacity:.55;cursor:not-allowed}
+.sp2-nobles{display:grid;gap:12px}
+.sp2-noble{inline-size:138px;block-size:138px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sp2-noble img{display:block;inline-size:100%;block-size:100%;border-radius:8px}
+.sp2-h{direction:rtl;font-size:12.5px;font-weight:800;color:var(--felt-muted);text-align:center;margin:0 0 4px}
+/* own area under the board (player view, derived): bought cards grouped by colour (top card + count), gems, reserved */
+.sp2-me{direction:rtl;display:flex;flex-direction:column;gap:10px;padding:10px 16px 16px;border-radius:var(--radius-md);background:var(--felt);color:var(--felt-ink)}
+.sp2-me__h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;font-size:14.5px}
+.sp2-me__h b{font-weight:900}.sp2-me__h small{color:var(--felt-muted);font-size:12.5px}
+.sp2-me__rows{display:flex;flex-wrap:wrap;gap:16px 36px;align-items:flex-start}
+.sp2-cols{display:flex;flex-wrap:wrap;gap:14px}
+.sp2-col{display:grid;justify-items:center;gap:8px;inline-size:136px}
+.sp2-col .sp2-card{cursor:default}
+.sp2-col .sp2-card[data-n]:not([data-n="1"])::before{content:"";position:absolute;inset:0;translate:4px -4px;border-radius:10px;background:rgba(255,255,255,.5);z-index:-1}
+.sp2-col .sp2-card{isolation:isolate}
+.sp2-n{position:absolute;inset-block-start:-9px;inset-inline-start:-9px;display:grid;place-items:center;min-inline-size:28px;block-size:28px;border-radius:14px;background:var(--surface);color:var(--heading);font-weight:900;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sp2-slot{display:grid;place-items:center;inline-size:136px;block-size:176px;border-radius:10px;border:2px dashed var(--felt-line,rgba(255,255,255,.3));color:var(--felt-muted);font-size:13px}
+.sp2-gem{display:inline-flex;align-items:center;gap:4px;font-weight:900;font-size:15px}
+.sp2-gem img{inline-size:48px;block-size:48px}
+.sp2-gem.is-zero{opacity:.35}
+.sp2-res{display:grid;gap:6px}
+.sp2-res__cards{display:flex;gap:14px}
+/* rail panel: BGA's per-colour grid (cards over gems) */
+.sp2-pg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;direction:ltr}
+.sp2-pg span{display:grid;justify-items:center;gap:1px;padding:2px 0;border-radius:4px;background:var(--surface-sunken);font-weight:900;font-size:13px;line-height:1.2}
+.sp2-pg i{display:grid;place-items:center;inline-size:22px;block-size:16px;border-radius:3px;background:var(--cc);color:var(--ci,#fff);font-style:normal;font-size:12px}
+.sp2-pg img{inline-size:18px;block-size:18px}
+.sp2-pres{display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--text-muted)}
+.sp2-pres img{inline-size:22px;block-size:28px;border-radius:3px}
+
+</style>
+</head>
+<body>
+<div class="bgv gd gd--splendor" data-theme="light" data-vp="2560x1440">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>کهربا</b><small>Splendor</small></span>
+ <span class="gd-top__status"><b>نوبت شماست:</b><span>۳ گوهر مختلف، ۲ گوهر هم‌رنگ، رزرو یا خرید<span class="gd-top__long">؛ کارت‌های حلقه‌سبز را همین حالا می‌توانید بخرید</span></span></span>
+ <span class="gd-top__acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.7" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۱:۳۲</span></span></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین کهربا"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="کهربا">
+<section class="sp2-board" data-zone="board" data-zl="board: tier rows, bank, nobles (fixed size)" aria-label="بازار"><div class="sp2-rows"><div class="sp2-row" role="group" aria-label="بازار سطح ۳"><span class="sp2-lv">سطح ۳</span>
+  <button class="sp2-pile" type="button" aria-label="رزرو از دستهٔ سطح ۳، ۱۶ کارت"><img src="../assets/splendor/splendor-back-3.png" alt=""><b>۱۶</b></button>
+  <button class="sp2-card" data-card="market" type="button" data-zoom="300" data-zoom-cap="هنوز خریدنی نیست؛ می‌توانید رزروش کنید و یک طلا بگیرید" aria-label="کارت سطح ۳"><img src="../assets/splendor/splendor-card-074.png" alt=""></button><button class="sp2-card" data-card="market" type="button" data-zoom="300" data-zoom-cap="هنوز خریدنی نیست؛ می‌توانید رزروش کنید و یک طلا بگیرید" aria-label="کارت سطح ۳"><img src="../assets/splendor/splendor-card-082.png" alt=""></button><button class="sp2-card" data-card="market" type="button" data-zoom="300" data-zoom-cap="هنوز خریدنی نیست؛ می‌توانید رزروش کنید و یک طلا بگیرید" aria-label="کارت سطح ۳"><img src="../assets/splendor/splendor-card-086.png" alt=""></button><button class="sp2-card" data-card="market" type="button" data-zoom="300" data-zoom-cap="هنوز خریدنی نیست؛ می‌توانید رزروش کنید و یک طلا بگیرید" aria-label="کارت سطح ۳"><img src="../assets/splendor/splendor-card-078.png" alt=""></button></div><div class="sp2-row" role="group" aria-label="بازار سطح ۲"><span class="sp2-lv">سطح ۲</span>
+  <button class="sp2-pile" type="button" aria-label="رزرو از دستهٔ سطح ۲، ۲۲ کارت"><img src="../assets/splendor/splendor-back-2.png" alt=""><b>۲۲</b></button>
+  <button class="sp2-card" data-card="market" type="button" data-zoom="300" data-zoom-cap="هنوز خریدنی نیست؛ می‌توانید رزروش کنید و یک طلا بگیرید" aria-label="کارت سطح ۲"><img src="../assets/splendor/splendor-card-044.png" alt=""></button><button class="sp2-card is-buy" data-card="market" type="button" data-zoom="300" data-zoom-cap="خریدنی: بعد از تخفیف ۲ ژتون می‌دهید" aria-label="کارت سطح ۲، خریدنی: ۲ ژتون"><img src="../assets/splendor/splendor-card-061.png" alt=""><em>۲ ژتون</em></button><button class="sp2-card is-buy" data-card="market" type="button" data-zoom="300" data-zoom-cap="خریدنی: بعد از تخفیف ۲ ژتون می‌دهید" aria-label="کارت سطح ۲، خریدنی: ۲ ژتون"><img src="../assets/splendor/splendor-card-066.png" alt=""><em>۲ ژتون</em></button><button class="sp2-card" data-card="market" type="button" data-zoom="300" data-zoom-cap="هنوز خریدنی نیست؛ می‌توانید رزروش کنید و یک طلا بگیرید" aria-label="کارت سطح ۲"><img src="../assets/splendor/splendor-card-053.png" alt=""></button></div><div class="sp2-row" role="group" aria-label="بازار سطح ۱"><span class="sp2-lv">سطح ۱</span>
+  <button class="sp2-pile" type="button" aria-label="رزرو از دستهٔ سطح ۱، ۲۳ کارت"><img src="../assets/splendor/splendor-back-1.png" alt=""><b>۲۳</b></button>
+  <button class="sp2-card is-buy" data-card="market" type="button" data-zoom="300" data-zoom-cap="خریدنی: بعد از تخفیف ۲ ژتون می‌دهید" aria-label="کارت سطح ۱، خریدنی: ۲ ژتون"><img src="../assets/splendor/splendor-card-019.png" alt=""><em>۲ ژتون</em></button><button class="sp2-card is-buy" data-card="market" type="button" data-zoom="300" data-zoom-cap="خریدنی: با تخفیف کارت‌هایتان رایگان است" aria-label="کارت سطح ۱، خریدنی: رایگان"><img src="../assets/splendor/splendor-card-027.png" alt=""><em>رایگان</em></button><button class="sp2-card is-buy" data-card="market" type="button" data-zoom="300" data-zoom-cap="خریدنی: بعد از تخفیف ۲ ژتون می‌دهید" aria-label="کارت سطح ۱، خریدنی: ۲ ژتون"><img src="../assets/splendor/splendor-card-036.png" alt=""><em>۲ ژتون</em></button><button class="sp2-card is-buy" data-card="market" type="button" data-zoom="300" data-zoom-cap="خریدنی: با تخفیف کارت‌هایتان رایگان است" aria-label="کارت سطح ۱، خریدنی: رایگان"><img src="../assets/splendor/splendor-card-011.png" alt=""><em>رایگان</em></button></div></div><div class="sp2-bank" role="group" aria-label="بانک گوهر"><p class="sp2-h">بانک</p><button class="sp2-tok" type="button" aria-label="برداشتن گوهر سفید، ۳ مانده"><img src="../assets/splendor/splendor-token-w.png" alt=""><b>۳</b></button><button class="sp2-tok" type="button" aria-label="برداشتن گوهر آبی، ۳ مانده"><img src="../assets/splendor/splendor-token-u.png" alt=""><b>۳</b></button><button class="sp2-tok" type="button" aria-label="برداشتن گوهر سبز، ۳ مانده"><img src="../assets/splendor/splendor-token-g.png" alt=""><b>۳</b></button><button class="sp2-tok" type="button" aria-label="برداشتن گوهر قرمز، ۱ مانده"><img src="../assets/splendor/splendor-token-r.png" alt=""><b>۱</b></button><button class="sp2-tok" type="button" aria-label="برداشتن گوهر مشکی، ۱ مانده"><img src="../assets/splendor/splendor-token-k.png" alt=""><b>۱</b></button><button class="sp2-tok is-off" type="button" aria-label="برداشتن گوهر طلا، ۳ مانده" aria-disabled="true"><img src="../assets/splendor/splendor-token-gold.png" alt=""><b>۳</b></button></div><div class="sp2-nobles" role="list" aria-label="اشراف"><p class="sp2-h">اشراف</p><span class="sp2-noble" data-card="noble" role="listitem" data-zoom="280" data-zoom-cap="۳ امتیاز؛ نیاز: ۴ سفید و ۴ آبی" aria-label="اشراف، ۳ امتیاز، نیاز: ۴ سفید و ۴ آبی"><img src="../assets/splendor/splendor-noble-03.png" alt=""></span><span class="sp2-noble" data-card="noble" role="listitem" data-zoom="280" data-zoom-cap="۳ امتیاز؛ نیاز: ۳ سفید، ۳ آبی و ۳ مشکی" aria-label="اشراف، ۳ امتیاز، نیاز: ۳ سفید، ۳ آبی و ۳ مشکی"><img src="../assets/splendor/splendor-noble-06.png" alt=""></span><span class="sp2-noble" data-card="noble" role="listitem" data-zoom="280" data-zoom-cap="۳ امتیاز؛ نیاز: ۳ سبز، ۳ قرمز و ۳ مشکی" aria-label="اشراف، ۳ امتیاز، نیاز: ۳ سبز، ۳ قرمز و ۳ مشکی"><img src="../assets/splendor/splendor-noble-07.png" alt=""></span><span class="sp2-noble" data-card="noble" role="listitem" data-zoom="280" data-zoom-cap="۳ امتیاز؛ نیاز: ۳ آبی، ۳ سبز و ۳ قرمز" aria-label="اشراف، ۳ امتیاز، نیاز: ۳ آبی، ۳ سبز و ۳ قرمز"><img src="../assets/splendor/splendor-noble-09.png" alt=""></span></div></section>
+<section class="sp2-me" data-zone="me" data-zl="my cards, gems, reserved (player view)" aria-label="میز شما">
+ <div class="sp2-me__h"><b>میز شما: ۴ از ۱۵ امتیاز</b><small>کارت‌ها: ۱۰</small><small>گوهرها: ۸ از ۱۰</small></div>
+ <div class="sp2-me__rows"><div class="sp2-cols"><div class="sp2-col" aria-label="سفید: ۳ کارت، ۱ گوهر"><span class="sp2-card" data-card="mine" data-n="3" data-zoom="300"><img src="../assets/splendor/splendor-card-007.png" alt=""><span class="sp2-n">۳</span></span><span class="sp2-gem"><img src="../assets/splendor/splendor-token-w.png" alt="">×۱</span></div><div class="sp2-col" aria-label="آبی: ۳ کارت، ۱ گوهر"><span class="sp2-card" data-card="mine" data-n="3" data-zoom="300"><img src="../assets/splendor/splendor-card-049.png" alt=""><span class="sp2-n">۳</span></span><span class="sp2-gem"><img src="../assets/splendor/splendor-token-u.png" alt="">×۱</span></div><div class="sp2-col" aria-label="سبز: ۱ کارت، ۱ گوهر"><span class="sp2-card" data-card="mine" data-n="1" data-zoom="300"><img src="../assets/splendor/splendor-card-022.png" alt=""><span class="sp2-n">۱</span></span><span class="sp2-gem"><img src="../assets/splendor/splendor-token-g.png" alt="">×۱</span></div><div class="sp2-col" aria-label="قرمز: ۱ کارت، ۲ گوهر"><span class="sp2-card" data-card="mine" data-n="1" data-zoom="300"><img src="../assets/splendor/splendor-card-031.png" alt=""><span class="sp2-n">۱</span></span><span class="sp2-gem"><img src="../assets/splendor/splendor-token-r.png" alt="">×۲</span></div><div class="sp2-col" aria-label="مشکی: ۲ کارت، ۲ گوهر"><span class="sp2-card" data-card="mine" data-n="2" data-zoom="300"><img src="../assets/splendor/splendor-card-040.png" alt=""><span class="sp2-n">۲</span></span><span class="sp2-gem"><img src="../assets/splendor/splendor-token-k.png" alt="">×۲</span></div><div class="sp2-col" aria-label="طلا: ۰ کارت، ۱ گوهر"><span class="sp2-slot">طلا، بدون کارت</span><span class="sp2-gem"><img src="../assets/splendor/splendor-token-gold.png" alt="">×۱</span></div></div><div class="sp2-res"><b>رزرو ۱ از ۳</b><div class="sp2-res__cards"><button class="sp2-card is-buy" data-card="reserved" type="button" data-zoom="300" data-zoom-cap="کارت رزروشده؛ بعد از تخفیف ۱ ژتون می‌دهید" aria-label="کارت رزروشده، خریدنی: ۱ ژتون"><img src="../assets/splendor/splendor-card-056.png" alt=""><em>۱ ژتون</em></button><span class="sp2-slot">جای رزرو</span><span class="sp2-slot">جای رزرو</span></div></div></div>
+</section>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش کهربا</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+<section class="gd-pl is-turn" style="--pc:var(--seat-1)" aria-label="مینا، شما">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">م</span><span class="gd-pl__id"><b>مینا <small class="gd-you">شما</small></b><small>نوبت، ۱:۳۲</small></span><span class="gd-pl__score">۴<small>امتیاز</small></span></span>
+ <span class="sp2-pg"><span><i style="--cc:#EDE9DF;--ci:#333">۳</i><img src="../assets/splendor/splendor-token-w.png" alt="">۱</span><span><i style="--cc:#2F6FD0;">۳</i><img src="../assets/splendor/splendor-token-u.png" alt="">۱</span><span><i style="--cc:#2E9A4B;">۱</i><img src="../assets/splendor/splendor-token-g.png" alt="">۱</span><span><i style="--cc:#C8402F;">۱</i><img src="../assets/splendor/splendor-token-r.png" alt="">۲</span><span><i style="--cc:#2B2B2B;">۲</i><img src="../assets/splendor/splendor-token-k.png" alt="">۲</span><span><i style="--cc:#D9A40F;">–</i><img src="../assets/splendor/splendor-token-gold.png" alt="">۱</span></span><span class="sp2-pres">رزرو ۱</span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-2)" aria-label="نیلوفر">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ن</span><span class="gd-pl__id"><b>نیلوفر</b><small>نفر اول، ۲:۱۰</small></span><span class="gd-pl__score">۶<small>امتیاز</small></span></span>
+ <span class="sp2-pg"><span><i style="--cc:#EDE9DF;--ci:#333">۱</i><img src="../assets/splendor/splendor-token-w.png" alt="">۱</span><span><i style="--cc:#2F6FD0;">۲</i><img src="../assets/splendor/splendor-token-u.png" alt="">۰</span><span><i style="--cc:#2E9A4B;">۲</i><img src="../assets/splendor/splendor-token-g.png" alt="">۰</span><span><i style="--cc:#C8402F;">۳</i><img src="../assets/splendor/splendor-token-r.png" alt="">۲</span><span><i style="--cc:#2B2B2B;">۱</i><img src="../assets/splendor/splendor-token-k.png" alt="">۱</span><span><i style="--cc:#D9A40F;">–</i><img src="../assets/splendor/splendor-token-gold.png" alt="">۰</span></span><span class="sp2-pres">رزرو ۲: <img src="../assets/splendor/splendor-back-3.png" alt="سطح ۳"><img src="../assets/splendor/splendor-back-2.png" alt="سطح ۲"></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-6)" aria-label="رضا">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ر</span><span class="gd-pl__id"><b>رضا</b><small>۱:۴۵</small></span><span class="gd-pl__score">۳<small>امتیاز</small></span></span>
+ <span class="sp2-pg"><span><i style="--cc:#EDE9DF;--ci:#333">۲</i><img src="../assets/splendor/splendor-token-w.png" alt="">۰</span><span><i style="--cc:#2F6FD0;">۱</i><img src="../assets/splendor/splendor-token-u.png" alt="">۱</span><span><i style="--cc:#2E9A4B;">۳</i><img src="../assets/splendor/splendor-token-g.png" alt="">۱</span><span><i style="--cc:#C8402F;">۰</i><img src="../assets/splendor/splendor-token-r.png" alt="">۰</span><span><i style="--cc:#2B2B2B;">۲</i><img src="../assets/splendor/splendor-token-k.png" alt="">۱</span><span><i style="--cc:#D9A40F;">–</i><img src="../assets/splendor/splendor-token-gold.png" alt="">۱</span></span><span class="sp2-pres">رزرو ۱: <img src="../assets/splendor/splendor-back-1.png" alt="سطح ۱"></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:var(--seat-2)">نیلوفر</b> ۲ گوهر قرمز برداشت</li><li><b style="--pc:var(--seat-6)">رضا</b> یک کارت سطح ۱ را از دسته رزرو کرد و طلا گرفت</li><li><b style="--pc:var(--seat-2)">نیلوفر</b> کارت سطح ۲ خرید و ۲ امتیاز گرفت</li><li><b style="--pc:var(--seat-1)">مینا</b> ۳ گوهر برداشتید: سفید، آبی و سبز</li><li><b style="--pc:var(--seat-6)">رضا</b> کارت سطح ۱ خرید</li></ol></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+/* Res Arcana v2 fit proof (CP1+CP2 passed). BGA (table 954519309): FIXED full-width bands that wrap, never shrink:
+   opponent band (played 126x176) | market band (items 100x140, monuments 126x176, places of power 150x211) | own band
+   + hand row. Ours: band = 150 head | cards; played/hand/monuments 140x196, places 160x224 at every desktop size.
+   Live DOM (games/res-arcana/src/renderer.tsx:93-155, tutorial = !framed): .ra > [.turn] p.ra-round,
+   ul.ra-rivals > li.ra-rival (.ra-rival__head, .ra-row of ArcCard sm), section.ra-shelf (button.ra-pick > ArcCard md for
+   places + monuments, small.ra-shelf__left), section.ra-me (.ra-me__head, .ra-row of .ra-slot, .ra-hand of .ra-slot +
+   .ra-slot__acts, pass Button). Cards are TEXT plates (RULES E1), so the proof scales them with CSS zoom (text grows
+   with the card); the code sets real sizes (P1). 5:7 plates: min height 143.4 px before zoom. */
+.fp-res-arcana { --fp-z: 1.367; --fp-zp: 1.5625; --fp-zs: 1.902; }
+.fp-res-arcana .ra .ra-card--md { inline-size: 6.4rem; zoom: var(--fp-z); min-block-size: 143.4px; }
+.fp-res-arcana .ra .ra-shelf .ra-k--place { zoom: var(--fp-zp); }
+.fp-res-arcana .ra .ra-rival .ra-card--sm { zoom: var(--fp-zs); min-block-size: 103px; }
+.fp-res-arcana .ra .is-tapped { transform: none; } /* no rotated card over its neighbours: dimmed in place */
+.fp-res-arcana .ra-mini { font-size: 12px; }
+@media (min-width: 900px) {
+  .fp-res-arcana .ra { gap: 12px; padding: 12px; }
+  .fp-res-arcana .ra > * { justify-self: stretch; }
+  .fp-res-arcana .ra-rivals { gap: 12px; }
+  /* bands: head column 150 | cards (artboard .ra2-band / .ra2-head) */
+  .fp-res-arcana .ra-rival, .fp-res-arcana .ra-me { grid-template-columns: 150px minmax(0, 1fr); align-items: start; justify-items: stretch; gap: 12px 18px; padding: 12px 14px; }
+  .fp-res-arcana .ra-rival > *, .fp-res-arcana .ra-me > * { grid-column: 2; }
+  .fp-res-arcana .ra-rival > .ra-rival__head, .fp-res-arcana .ra-me > .ra-me__head { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; font-size: 13px; }
+  .fp-res-arcana .ra-rival > .ra-rival__head { grid-row: 1; }
+  .fp-res-arcana .ra-vp { font-size: 15px; text-align: center; }
+  .fp-res-arcana .ra-vp--lg { font-size: 18px; }
+  .fp-res-arcana .ra-rival__head .ra-gem, .fp-res-arcana .ra-me__head .ra-gem { min-inline-size: 24px; block-size: 28px; font-size: 13px; }
+  .fp-res-arcana .ra-row, .fp-res-arcana .ra-hand, .fp-res-arcana .ra-shelf { gap: 14px; justify-content: flex-start; }
+  .fp-res-arcana .ra-shelf { gap: 16px 14px; padding: 12px 14px; }
+  .fp-res-arcana .ra-shelf__left { font-size: 13px; text-align: start; }
+  .fp-res-arcana .ra-hand { padding: 12px 14px; border-radius: var(--radius-md); background: var(--felt); }
+  .fp-res-arcana .ra-me > .btn { justify-self: start; }
+}
+/* phone + tablet tabs «بازار و حریف‌ها | میز و دست من | بازیکنان» (artboard mobile: market first, then rivals) */
+@media (max-width: 899px) {
+  .fp-res-arcana .ra { display: flex; flex-direction: column; gap: 10px; }
+  .fp-res-arcana .ra-shelf { order: -1; }
+  .fp-res-arcana .ra-row, .fp-res-arcana .ra-hand, .fp-res-arcana .ra-shelf { gap: 10px; }
+}
+@media (max-width: 600px) { .fp-res-arcana { --fp-z: 1.23; --fp-zp: 1.465; --fp-zs: 1.712; } }
+/* preview of a text plate at 330 (the clone sits outside .ra, so it gets its own zoom; action buttons left out) */
+.fp-res-arcana .gd-pop .ra-card--md { zoom: 3.2; }
+.fp-res-arcana .gd-pop .ra-card--sm { zoom: 4.4; }
+.fp-res-arcana .gd-pop .ra-slot__acts, .fp-res-arcana .gd-pop .ra-mini, .fp-res-arcana .gd-pop .ra-drop { display: none; }

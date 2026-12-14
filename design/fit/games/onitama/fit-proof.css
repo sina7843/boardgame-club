@@ -1,0 +1,29 @@
+/* Onitama v2 fit proof (CP2 passed, 1440 decision by the leader). No live BGA Onitama table; closest captured: Quoridor
+   (953584800): board 628×603 fixed, centred. Ours: ONE centred group = zoom | board 5×5 by the board rule | a card column
+   beside it: the opponent's two cards (upside down), the spare card, your two cards; cards 2 per row at 220 (1920),
+   260 (≥2400), 170 (<1600: the whole column, both of your cards included, on the first screen; board ≈724 at 1440).
+   Live DOM (games/onitama/src/renderer.tsx:92-178, tutorial = !framed): .oni (grid, --cw from --gf-b, renderer.css:2) >
+   .turn, .oni__hand--them, .oni__middle (grid: .oni__side | .zb > svg.oni-board), .oni__hand--mine (buttons when
+   selectable), .oni__choice (×2, conditional), .oni__end. Phone rules of its own at renderer.css:15-30.
+   No moves: the grid below places the existing nodes (the middle becomes display: contents). */
+.fp-onitama { --fp-bga: 628px; --fp-ar: 1; --fp-side: 464px; }                       /* 2 × 220 + 12 + gap 12 */
+@media (min-width: 2400px) { .fp-onitama { --fp-side: 544px; } }                       /* 2 × 260 + 12 + 12 */
+@media (min-width: 900px) and (max-width: 1599px) { .fp-onitama { --fp-side: 364px; } } /* 2 × 170 + 12 + 12 */
+.fp-onitama .oni-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+@media (min-width: 900px) {
+  .fp-onitama .oni { --cw: 220px; inline-size: 100%; display: grid; direction: ltr; grid-template-columns: auto calc(2 * var(--cw) + 12px); justify-content: center; align-items: start; gap: 12px; }
+  .fp-onitama .oni__middle { display: contents; }
+  .fp-onitama .oni__middle > .zb { grid-column: 1; grid-row: 1 / span 5; }
+  .fp-onitama .oni__hand--them { grid-column: 2; grid-row: 1; }
+  .fp-onitama .oni__middle > .oni__side { grid-column: 2; grid-row: 2; inline-size: auto; }
+  .fp-onitama .oni__hand--mine { grid-column: 2; grid-row: 3; }
+  .fp-onitama .oni__choice { grid-column: 2; }
+  .fp-onitama .oni__end { grid-column: 2; }
+  .fp-onitama .oni__hand { direction: rtl; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 8px 0; border-radius: var(--radius-md); }
+  /* group headings from the hands' own aria-labels («کارت‌های …», «کارت‌های شما») */
+  .fp-onitama .oni__hand::before { content: attr(aria-label); flex-basis: 100%; font-size: 13.5px; font-weight: 800; color: var(--felt-ink); }
+}
+@media (min-width: 2400px) { .fp-onitama .oni { --cw: 260px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .fp-onitama .oni { --cw: 170px; } }
+.fp-onitama .gd-pop .oni-card--upside.oni-card--art img { transform: none; }          /* the preview reads upright */
+@media (max-width: 899px) { .fp-onitama .oni-board { inline-size: 100%; } }

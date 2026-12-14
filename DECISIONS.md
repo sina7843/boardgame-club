@@ -1680,3 +1680,25 @@ Previously participants only. Now anyone who may view the table (non-tutorial; p
 - Health: `/health/ready` `checks.email` is `ok` (SMTP sender configured, not probed) or `disabled`. It is informational and never fails readiness. The `healthResponse` check enum gains `disabled`.
 - Web: «ایمیل» card in Settings → حساب, shown only when `me.email.available`. Add form (TextField type email, primary «ارسال کد»), then the code step (6-digit numeric TextField, «تأیید», ghost «ارسال دوباره» and «تغییر ایمیل»), then the verified view (address in `<bdi dir="ltr">`, success Badge «تأییدشده», secondary «حذف ایمیل», Switch «ایمیل‌های یادآوری»). The DS icon set has no mail icon, so the section uses `send`.
 - Skipped (YAGNI): purging old `email_verifications` rows (small, rate-limited table); probing SMTP in readiness; a per-kind email preference.
+
+## Chess live fix (handoff v1.3, 2026-11-25, branch fix/chess-live-2026-11-23)
+- Presence comes from the socket.io engine heartbeat (pingInterval 2 s + pingTimeout 3 s ≈ 5 s silence); a clean close waits 5 s before «قطع». The old session-based presence check in the chess frame is gone.
+- Chess (own-frame) tables send every move with no undo window (`bg.undoMs` no longer applies there), so a premove leaves the moment the turn arrives. Other games keep the undo window.
+- First-move deadline by class in `packages/play/src/runtime.ts`: bullet 15 s, blitz 20 s, rapid and longer 30 s.
+- Draw offers: no limit in normal games; `options.drawOfferEvery` (own moves) is the hook for tournaments.
+- Draw decline is a client-side status banner and `notify` sound only. Putting it into the table chat needs a system-message sender (a migration): owner question, not done.
+- Invite links stay `/tables/<id>?invite=…` (2026-11-13 decision); `/t/<code>` is the table URL for seated players and public tables, and `/tables/<uuid>` redirects there when allowed.
+- Friendly private two-player chess tables start when the invited friend joins (U3); limited to chess so other games keep their ready step. The phone Dock is hidden on every table page.
+- Achievement/notification popups are held on table pages, `/play` and new-table forms, and shown on the next ordinary page.
+- Bot ratings in the lobby and the bot bar (حدود ۵۰۰ / ۹۰۰ / ۱,۳۰۰) are estimates from the bot search budgets, not measured; the design's 800/1,200/1,600 are samples. Bot personas stay random per table, so the lobby shows level letters, not names. Owner question.
+- Own-move sound plays at the click (optimistic), by the same priority; `ChessView.checking` (legal moves that give check, computed by the rules) lets the renderer pick `move-check` without computing rules. A server rejection (`frame.rejected`) plays `illegal`.
+- Sounds: the owner-approved `chesslike` set, mp3 only (no ogg fallback bundled). The site theme picked in board settings is written to `bg.prefs` and PrefsProvider re-reads it on `bg:prefs`.
+- Move-list first/last buttons use single chevrons: the DS icon set has no double chevron.
+- `Server-Timing: exec, view` on POST /commands so the live 1.35 s move latency can be split into server and network time; the server part was not measured locally (short code path).
+
+## Developer handoff ALL-2026-11 (lean zip, 2026-12-04, branch feat/handoff-2026-11)
+- Merged `BGV-Developer-Handoff-2026-11/repo/` over the root: 2,157 new files added as-is (`design/fit/**` v3.2 specs, reports, artboard HTML and 1,101 new art files; `design/HANDOFF-ALL.md`; `design/live-fix/`; `design/games/ART-IN-REPO.json`; `e2e/fit.spec.ts`, `e2e/fit-audit.js`; new `/bgv-fit`, `/bgv-fit-qa`, `/bgv-live-site-fix` commands, local only since `.claude/` is git-ignored).
+- Kept the repo version of files the zip carries in an older state: `.github/workflows/design-system.yml` (`package-manager-cache: false`), `design/ds.config.json` (bgv.js and fonts excluded), `scripts/ds-qa-report.mjs` (Peyda allowed, lobby/phone-task exceptions), `scripts/qa-pages.mjs` (eslint globals) and `e2e/design-qa.spec.ts` (QA round 2 fixtures).
+- Dropped the "lean" rewrites the zip makes to existing docs (image paths → canvas links, `reference/dc` → `reference/html`, «در این زیپ نیست» notes): this repo still has the reference images and `reference/dc` sources, so the old paths stay correct. Taken from existing docs: the Jaipur discard-pile rules (S9, A13), the "Layout precedence → design/fit" notes in the package commands, the new `/bgv-start`, and the install.mjs end message.
+- `e2e/fit-audit.js` is excluded from eslint (browser code that must stay byte-identical to `design/fit/audit/fit-audit.js`).
+- `e2e/fit.spec.ts` is the QA gate of phases fit-shell/heavy/groups; it is not in CI and is expected to fail until those phases are built.

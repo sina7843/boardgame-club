@@ -1,0 +1,76 @@
+/* Jaipur v2 fit proof (CP1+CP2 passed). BGA (table 954749960): ONE fixed board 1275x861 = goods token stacks + bonus piles
+   (tokens 78) | discard pile above the draw deck | opponent hand + herd / market (5 cards) / own hand + herd; cards 124x172.
+   Artboard: same zones and order, cards 124x172, tokens 78, hands not fanned; at 1599 and below the token column moves
+   under the trading area. Live DOM (games/jaipur/src/renderer.tsx:110-204, tutorial = !framed):
+   .jp > .turn, p.jp__round, section.jp__tokens (6 goods .jp-stack + 3 bonus .jp-stack), section.jp-stall (opponent:
+   name, .jp-stall__hand backs, .jp-stall__herd, coins), section.jp__market (.jp__carpet, .jp__deck), p.jp__last,
+   [ul.jp__results], section.jp__me (.jp__hand, .jp__herd, .jp__actions). No discard pile is rendered. */
+.fp-jaipur .jp__last { display: none; } /* repeats the shell's move log (.tbl-moves) */
+/* cards 124x172 (art 372x516 / 3; the live card adds its name band under the picture) */
+.fp-jaipur .jp-card--md { inline-size: 124px; }
+.fp-jaipur .jp__carpet { gap: 8px; padding: 10px; }
+.fp-jaipur .jp__deck img { inline-size: 124px; }
+.fp-jaipur .jp__hand { --w: 124px; flex-wrap: wrap; gap: 8px; padding-block-start: 6px; }
+.fp-jaipur .jp__hand > .jp-pick + .jp-pick { margin-inline-start: 0; }
+.fp-jaipur .jp__hand .jp-card--md { inline-size: 124px; }
+.fp-jaipur .jp-stall { gap: 10px 16px; padding: 10px 12px; }
+.fp-jaipur .jp-stall__hand { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-jaipur .jp-stall__hand i { inline-size: 124px; block-size: 172px; border-radius: 9px; }
+.fp-jaipur .jp-stall__herd, .fp-jaipur .jp__herd { gap: 6px 10px; }
+.fp-jaipur .jp-stall__herd { display: inline-flex; align-items: center; gap: 6px; }
+.fp-jaipur .jp-stall__herd .jp-card--sm, .fp-jaipur .jp__herd .jp-card--sm { inline-size: 124px; block-size: 172px; border-radius: 9px; }
+/* goods tokens 78 (BGA 78); the count under or beside the coin, never on it */
+.fp-jaipur .jp__tokens .jp-coin { inline-size: 78px; block-size: 78px; }
+.fp-jaipur .jp__tokens .jp-stack small { font-size: 15px; font-weight: 900; line-height: 1.2; }
+.fp-jaipur .jp-stack--first-bonus { padding-inline-start: 0; border-inline-start: 0; }
+@media (min-width: 900px) {
+  .fp-jaipur .jp { direction: ltr; grid-template-columns: auto auto auto; grid-template-areas: "r r r" "tok deck opp" "tok deck mkt" "tok deck me" "res res res"; justify-content: center; align-items: start; gap: 14px 24px; padding: 20px 22px; }
+  .fp-jaipur .jp > * { direction: rtl; }
+  .fp-jaipur .jp > .jp__round { grid-area: r; justify-self: center; }
+  .fp-jaipur .jp > .jp__tokens { grid-area: tok; justify-self: start; display: grid; grid-template-columns: repeat(3, auto); gap: 10px 12px; justify-content: start; align-content: start; }
+  .fp-jaipur .jp__tokens > .jp-stack[class*="jp-c--"] { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: center; gap: 10px; }
+  .fp-jaipur .jp > .jp__market { display: contents; }
+  .fp-jaipur .jp__deck { grid-area: deck; }
+  /* opponent and own rows LTR as on BGA: cards on the left, the herd on the right; their text stays RTL */
+  .fp-jaipur .jp > .jp-stall { grid-area: opp; justify-self: start; justify-content: flex-start; direction: ltr; }
+  .fp-jaipur .jp-stall__name, .fp-jaipur .jp-stall__coins, .fp-jaipur .jp__herd, .fp-jaipur .jp__actions { direction: rtl; }
+  .fp-jaipur .jp__carpet { grid-area: mkt; justify-self: start; flex-wrap: nowrap; }
+  .fp-jaipur .jp > .jp__me { grid-area: me; justify-self: start; direction: ltr; grid-template-columns: auto auto; justify-content: start; align-items: start; gap: 10px 18px; padding-block: 0; }
+  .fp-jaipur .jp__actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .fp-jaipur .jp__hand { justify-content: flex-start; inline-size: auto; }
+  .fp-jaipur .jp__herd { flex-direction: column; align-items: center; }
+  .fp-jaipur .jp > .jp__results { grid-area: res; }
+}
+/* 1599 and below: BGA's 1275 board is wider than the column (BGA cuts it); the tokens go under the trading area instead */
+@media (min-width: 900px) and (max-width: 1599px) {
+  .fp-jaipur .jp { grid-template-columns: auto auto; grid-template-areas: "r r" "deck opp" "deck mkt" "deck me" "tok tok" "res res"; }
+  .fp-jaipur .jp > .jp__tokens { justify-self: center; grid-template-columns: repeat(9, auto); }
+  .fp-jaipur .jp__tokens > .jp-stack[class*="jp-c--"] { grid-column: auto; grid-auto-flow: row; justify-items: center; }
+}
+/* phone + tablet tabs «بازار | دست من | بازیکنان»: opponent, market + deck, tokens; the hand in its own tab */
+@media (max-width: 899px) {
+  .fp-jaipur .jp { gap: 12px; padding: 10px 4px; }
+  .fp-jaipur .jp > .jp__round { order: 0; }
+  .fp-jaipur .jp > .jp-stall { order: 1; }
+  .fp-jaipur .jp > .jp__market { order: 2; }
+  .fp-jaipur .jp > .jp__tokens { order: 3; gap: 10px; }
+  .fp-jaipur .jp > .jp__me { order: 4; }
+}
+@media (max-width: 599px) {
+  .fp-jaipur .jp__tokens .jp-coin { inline-size: 60px; block-size: 60px; }
+  .fp-jaipur .jp__carpet { display: grid; grid-template-columns: repeat(5, minmax(0, 66px)); justify-content: center; gap: 6px; padding: 6px; inline-size: 100%; box-sizing: border-box; }
+  .fp-jaipur .jp__carpet .jp-card--md { inline-size: 100%; }
+  .fp-jaipur .jp-stall__hand { flex-wrap: nowrap; gap: 6px; }
+  .fp-jaipur .jp-stall__hand i, .fp-jaipur .jp-stall__herd .jp-card--sm { inline-size: 66px; block-size: 92px; }
+  .fp-jaipur .jp__deck img { inline-size: 100px; }
+}
+/* discard pile (owner, 2026-11-30: as on BGA, sold cards face up above the deck). The live engine keeps no discard yet
+   (code items J-D1..J-D6), so the proof draws an EMPTY slot of the card's size (124x172 desktop, 100x139 phone) above the
+   deck, to prove the layout; the real zone shows the top sold card face up with a count. */
+.fp-jaipur .jp__deck { flex-direction: column; }
+.fp-jaipur .jp__deck::before { content: 'دورریخته'; display: grid; place-items: center; inline-size: 124px; aspect-ratio: 372 / 516; box-sizing: border-box; margin-block-end: 14px; border: 2px dashed rgba(90, 44, 8, 0.5); border-radius: 9px; background: rgba(255, 255, 255, 0.16); font-size: 13px; font-weight: 800; color: #5a2c08; }
+@media (max-width: 899px) {
+  .fp-jaipur .jp__deck { flex-direction: row; align-items: center; gap: 10px; }
+  .fp-jaipur .jp__deck::before { margin-block-end: 0; }
+}
+@media (max-width: 599px) { .fp-jaipur .jp__deck::before { inline-size: 100px; } }

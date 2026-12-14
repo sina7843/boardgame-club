@@ -1,0 +1,171 @@
+/* Ark Nova v2 fit proof (REDESIGN-BGA.md, CP1 + CP2 passed 2026-11-27), injected into the live tutorial table.
+   BGA structure (ref/bga-capture/ark-nova): status line across the game area; LEFT column (55%) = display + reputation,
+   icon row, zoo board (partner zoos + universities), action cards; MIDDLE column (45%) = conservation track, played
+   projects, association board, base projects, then the player cards area (hand above played cards, animals | sponsors,
+   2 columns of 150 px); rail 240 on the right. The PAGE scrolls like BGA; no component scrolls inside itself (rule 2).
+   fit-proof.js adds the two column wrappers (.fp-colL / .fp-colM) and sets --fp-card; the code does it in JSX (§6.2). */
+
+@media (min-width: 900px) {
+  /* ---- shell: rail 240 (BGA), page scrolls, tutorial card on top of the rail column ---- */
+  .tbl-screen--ark-nova { --rail-w: 240px; grid-template-rows: var(--gamebar-h) auto 1fr; align-items: start; min-block-size: 0; block-size: auto; }
+  .tbl-screen--ark-nova > .tbl-top { grid-column: 1 / -1; grid-row: 1; }
+  .tbl-screen--ark-nova > .tbl-dock { grid-column: 1; grid-row: 2; align-self: start; margin: 0; }
+  .tbl-screen--ark-nova > .tbl-rail { grid-column: 1; grid-row: 3; align-self: start; block-size: auto; max-block-size: none; overflow: visible; position: static; }
+  .tbl-screen--ark-nova > .tbl-felt { grid-column: 2; grid-row: 2 / 4; align-self: start; block-size: auto; min-block-size: 0; }
+  .tbl-screen--ark-nova .tbl-felt > .bgv-felt__stage, .tbl-screen--ark-nova .tbl-stage { block-size: auto; min-block-size: 0; overflow: visible; }
+  .tbl-screen--ark-nova > .tbl-dock .bgv-actiondock__prompt { display: none; }               /* «حرکت با شماست» repeats the status line */
+  .tbl-screen--ark-nova > .tbl-dock .bgv-actiondock__actions { flex-wrap: wrap; }
+  .tbl-screen--ark-nova > .tbl-dock .bgv-actiondock__actions .bgv-btn { flex: 0 1 auto; inline-size: auto; }
+  /* rail panels at 240: tighter paddings, the 15 icon counts in a 5-column grid */
+  .tbl-screen--ark-nova .tbl-rail .bgv-pcard { padding-inline: 8px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bpi { gap: 0; padding-inline: 2px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bc { block-size: 30px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bc--money > img { inline-size: 28px; block-size: 28px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bc--rep > img { inline-size: 31px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bc--cp > img { inline-size: 26px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bc > b { font-size: 16px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bpa__s { inline-size: 28px; block-size: 28px; }
+  .tbl-screen--ark-nova .tbl-rail .an-bpa__s > img:first-child { inline-size: 26px; block-size: 26px; }
+  .tbl-screen--ark-nova .tbl-rail .an-cfg__row { flex-wrap: wrap; gap: 4px; }
+  .tbl-screen--ark-nova .tbl-rail .an-log { max-block-size: 320px; overflow-y: auto; }        /* the log is a feed (rule 2 exception) */
+
+  /* ---- game area: status line across, then BGA's two columns (left 55% | middle 45%), not mirrored ---- */
+  .tbl-screen--ark-nova .an { --fp-g: 8px; }
+  .tbl-screen--ark-nova .an-desk { display: block; }
+  .tbl-screen--ark-nova .an-main.fp-cols { display: grid; direction: ltr; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: var(--fp-g) 12px; align-items: start; }
+  .tbl-screen--ark-nova .an-main.fp-cols > * { direction: rtl; min-inline-size: 0; }
+  .tbl-screen--ark-nova .an-main.fp-cols > .an-bar { grid-column: 1 / -1; position: static; }
+  .tbl-screen--ark-nova .an-main.fp-cols > .an-phonestat { display: none; }
+  .tbl-screen--ark-nova .fp-colL, .tbl-screen--ark-nova .fp-colM { display: flex; flex-direction: column; gap: var(--fp-g); min-inline-size: 0; }
+  .tbl-screen--ark-nova .fp-colL .an-zone, .tbl-screen--ark-nova .fp-colM .an-zone { padding: 8px; gap: 8px; }
+  /* status line: one row at 1920+; at 1440 the hint goes to «بیشتر ▾» (fit-proof.js) */
+  .tbl-screen--ark-nova .an-bar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 14px; }
+  .tbl-screen--ark-nova .an-bar .an-bar__row:first-child { flex: 1 1 auto; min-inline-size: 0; }
+  .tbl-screen--ark-nova .an-bar .an-options > .an-opt { display: none; }                   /* the action cards themselves are the buttons (BGA) */
+  .tbl-screen--ark-nova .an-bar .an-bar__hint { display: none; }
+  .tbl-screen--ark-nova .an-bar .an-options { flex-wrap: nowrap; }
+
+  /* LEFT 1: display (BGA #cards-pool): 6 folders across the column, card >= BGA (fills the column: 1920 -> ~132 px) */
+  .tbl-screen--ark-nova .fp-disp > .an-zone__head { display: none; }                       /* range = amber ring, as BGA */
+  .tbl-screen--ark-nova .fp-disp .an-pool { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--fp-g); overflow: visible; }
+  .tbl-screen--ark-nova .fp-disp .an-folder { padding: 0 3px 4px; }
+  .tbl-screen--ark-nova .fp-disp .an-folder .an-card { --cw: calc(100% - 0px); }
+  .tbl-screen--ark-nova .fp-disp .an-folder__cost { display: none; }
+  /* LEFT 2-4: zoo section = notebook switch, icon row, zoo board 100% of the column, action cards */
+  .tbl-screen--ark-nova .fp-colL .an-zoo { display: flex; flex-direction: column; gap: var(--fp-g); padding: 8px; }
+  .tbl-screen--ark-nova .fp-colL .an-viewer small { display: none; }
+  .tbl-screen--ark-nova .fp-colL .an-maptext { display: none; }                            /* map ability -> (i) tooltip in the build */
+  .tbl-screen--ark-nova .fp-colL .an-zoomap, .tbl-screen--ark-nova .fp-colL .an-zoomframe { inline-size: 100%; }
+  .tbl-screen--ark-nova .fp-colL .an-actband { margin: 0; padding-block-start: 14px; }
+  .tbl-screen--ark-nova .fp-colL .an-clips { display: none; }
+  .tbl-screen--ark-nova .fp-colL .an-acts { display: flex; justify-content: space-between; gap: var(--fp-g); margin: 0; padding: 0; }
+  .tbl-screen--ark-nova .fp-colL .an-act { flex: 1 1 0; min-inline-size: 0; }
+  .tbl-screen--ark-nova .fp-colL .an-act > img { inline-size: 100%; }
+
+  /* MIDDLE 1: association block (BGA #association-board-container): track, played projects, board, base projects */
+  .tbl-screen--ark-nova .fp-cons .an-assoc2 { display: grid; gap: var(--fp-g); }
+  .tbl-screen--ark-nova .fp-cons .an-zoomhint { display: none; }
+  .tbl-screen--ark-nova .fp-cons .an-projband { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--fp-g); }
+  .tbl-screen--ark-nova .fp-cons .an-projband .an-pbot { inline-size: 100%; max-inline-size: none; }
+  .tbl-screen--ark-nova .fp-cons .an-pname { display: none; }
+  .tbl-screen--ark-nova .fp-cons .an-projband:first-child { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .tbl-screen--ark-nova .fp-cons .an-pslot { min-block-size: 56px; }
+  /* MIDDLE 2: player cards area: hand above played cards (BGA option), cards = display size, wrapping, no overlap */
+  .tbl-screen--ark-nova .fp-colM .an-handzone .an-zone__head small { display: none; }
+  .tbl-screen--ark-nova .fp-colM .an-hand { justify-content: flex-start; gap: 8px; }
+  .tbl-screen--ark-nova .fp-colM .an-handcard { inline-size: var(--fp-card, 128px); }
+  .tbl-screen--ark-nova .fp-colM .an-handcard .an-card { --cw: var(--fp-card, 128px); }
+  /* MIDDLE 3: played animals | sponsors, 2 columns of 150 (BGA), full cards: the stack overlap is removed */
+  .tbl-screen--ark-nova .fp-colM .an-played { direction: ltr; gap: 12px; padding: 8px; justify-content: center; }
+  .tbl-screen--ark-nova .fp-colM .an-pcol { direction: rtl; min-inline-size: 0; }
+  .tbl-screen--ark-nova .fp-colM .an-stack2 { grid-template-columns: repeat(2, 150px); gap: 6px; }
+  .tbl-screen--ark-nova .fp-colM .an-stack2 .an-card { --cw: 150px; }
+  .tbl-screen--ark-nova .fp-colM .an-stackcard { margin: 0 !important; }
+
+  /* hover: the in-place card zoom is replaced by a portal clone placed with bgvPlaceLayer (fit-proof.js) */
+  .tbl-screen--ark-nova .an > .an-zoom { display: none !important; }
+}
+
+/* ---- tablet + phone: 4 tabs over BGA's zones (fit-proof.js adds the 4th tab and drives data-fp-tab) ---- */
+@media (max-width: 899px) {
+  .tbl-screen--ark-nova .an[data-fp-tab] .an-handzone,
+  .tbl-screen--ark-nova .an[data-fp-tab] .an-t-boards,
+  .tbl-screen--ark-nova .an[data-fp-tab] .an-t-zoo,
+  .tbl-screen--ark-nova .an[data-fp-tab] .an-t-players { display: none !important; }
+  /* 1 «میز و باغ‌وحش»: display, icon row, zoo board, action cards */
+  .tbl-screen--ark-nova .an[data-fp-tab="table"] .an-t-boards:not(:has(.an-bab)),
+  .tbl-screen--ark-nova .an[data-fp-tab="table"] .an-t-zoo { display: flex !important; }
+  .tbl-screen--ark-nova .an[data-fp-tab="table"] .an-t-zoo .an-played { display: none; }
+  /* 2 «انجمن»: conservation track, projects, association board */
+  .tbl-screen--ark-nova .an[data-fp-tab="assoc"] .an-t-boards:has(.an-bab) { display: flex !important; }
+  /* 3 «کارت‌های من»: hand + played cards */
+  .tbl-screen--ark-nova .an[data-fp-tab="cards"] .an-handzone,
+  .tbl-screen--ark-nova .an[data-fp-tab="cards"] .an-t-zoo { display: flex !important; }
+  .tbl-screen--ark-nova .an[data-fp-tab="cards"] .an-t-zoo > :not(.an-played) { display: none; }
+  /* 4 «بازیکنان»: full panels + log */
+  .tbl-screen--ark-nova .an[data-fp-tab="players"] .an-t-players { display: grid !important; }
+  .tbl-screen--ark-nova .an[data-fp-tab="players"] .an-rail > .an-bp, .tbl-screen--ark-nova .an[data-fp-tab="players"] .an-rail > .an-log { display: grid !important; }
+  .tbl-screen--ark-nova .an-rail .an-log { max-block-size: none; overflow: visible; }
+  @media (min-width: 600px) { .tbl-screen--ark-nova .an-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tbl-screen--ark-nova .an-rail > .an-sc, .tbl-screen--ark-nova .an-rail > .an-log { grid-column: 1 / -1; } }
+  /* no section scrolls inside itself: the display is a 3x2 (phone) / 6x1 (tablet) grid, the reputation track fits the width */
+  .tbl-screen--ark-nova .an-pool { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  @media (min-width: 600px) { .tbl-screen--ark-nova .an-pool { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .tbl-screen--ark-nova .an-folder .an-card { --cw: calc(100% - 4px); }
+  .tbl-screen--ark-nova .an-rep { min-inline-size: 0; }
+  .tbl-screen--ark-nova .an-zone:has(.an-rep) { overflow: visible; }
+  .tbl-screen--ark-nova .an-zoo .an-acts { display: flex; gap: 4px; padding: 0; }
+  .tbl-screen--ark-nova .an-zoo .an-act { flex: 1 1 0; min-inline-size: 0; }
+  .tbl-screen--ark-nova .an-zoo .an-clips { display: none; }
+  .tbl-screen--ark-nova .an-projband { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  @media (min-width: 600px) { .tbl-screen--ark-nova .an-projband { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tbl-screen--ark-nova .an-projband .an-pbot { inline-size: 100%; max-inline-size: none; }
+  /* played cards: 2 columns of 150 (BGA), full cards, sections stack on a phone */
+  .tbl-screen--ark-nova .an-stack2 { grid-template-columns: repeat(2, 150px); gap: 6px; }
+  .tbl-screen--ark-nova .an-stack2 .an-card { --cw: 150px; }
+  .tbl-screen--ark-nova .an-stackcard { margin: 0 !important; }
+  .tbl-screen--ark-nova .an-handcard { inline-size: calc((100% - 16px) / 3); }
+  .tbl-screen--ark-nova .an-handcard .an-card { --cw: 100%; }
+  @media (min-width: 600px) { .tbl-screen--ark-nova .an-handcard { inline-size: 128px; } .tbl-screen--ark-nova .an-handcard .an-card { --cw: 128px; } }
+  /* the prompt sheet: sticky at the foot, its option row wraps instead of scrolling */
+  .tbl-screen--ark-nova .an-bar { position: sticky; inset-block-end: 0; z-index: var(--z-dock); max-block-size: none; overflow: visible; }
+  .tbl-screen--ark-nova .an-bar .an-options { flex-wrap: wrap; overflow: visible; }
+  .tbl-screen--ark-nova .an-phonestat { flex-wrap: wrap; overflow: visible; }
+}
+
+/* live-run fixes (2026-11-28): the renderer sets --cw inline on hand / played cards, so the override needs !important;
+   the association column centred its items, which collapsed the 100%-wide project tiles to 0; rail names wrap at 240 */
+@media (min-width: 900px) {
+  .tbl-screen--ark-nova .fp-cons .an-assoc2 { justify-items: stretch; }
+  .tbl-screen--ark-nova .fp-cons .an-projband { inline-size: 100%; }
+  .tbl-screen--ark-nova .fp-colM .an-handcard .an-card { --cw: var(--fp-card, 128px) !important; }
+  .tbl-screen--ark-nova .fp-colM .an-stack2 .an-card { --cw: 150px !important; }
+  .tbl-screen--ark-nova .tbl-rail .bgv-pcard__name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+}
+@media (max-width: 899px) {
+  .tbl-screen--ark-nova .an-stack2 .an-card { --cw: 150px !important; }
+  .tbl-screen--ark-nova .an-handcard .an-card { --cw: 100% !important; }
+  .tbl-screen--ark-nova .an-projband { inline-size: 100%; }
+  .tbl-screen--ark-nova .an-assoc2 { justify-items: stretch; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .tbl-screen--ark-nova .an-handcard .an-card { --cw: 128px !important; } }
+/* live-run fixes 2: the app's 32 px page padding + 12 px table padding left the map under BGA's width; the left
+   scrollbar (RTL page scroll) takes 15 px more. 8 px padding, 56/44 split and no inline padding around the board give
+   map >= BGA at 2560 / 1920 / 1440. Played cards 154 on wide screens (BGA owner shot). */
+@media (min-width: 900px) {
+  .bgv-app__main:has(.tbl-screen--ark-nova) { padding-inline: 0; }
+  .tbl-screen--ark-nova { padding: 8px; column-gap: 8px; }
+  .tbl-screen--ark-nova .an-main.fp-cols { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); }
+  .tbl-screen--ark-nova .fp-colL .an-zoo { padding-inline: 0; }
+  .tbl-screen--ark-nova .tbl-rail .bgv-pcard__name b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+}
+@media (min-width: 2400px) { .tbl-screen--ark-nova .fp-colM .an-stack2 { grid-template-columns: repeat(2, 154px); } .tbl-screen--ark-nova .fp-colM .an-stack2 .an-card { --cw: 154px !important; } }
+/* live-run fixes 3: map >= BGA at 1440 (648) needs 56.5 / 43.5; phone and tablet: no app padding, the prompt bar is a
+   normal row on top of the tab (sticky at the foot it covered the map: 320 px), empty project slots fit their cell */
+@media (min-width: 900px) { .tbl-screen--ark-nova .an-main.fp-cols { grid-template-columns: minmax(0, 56.5fr) minmax(0, 43.5fr); } }
+@media (max-width: 899px) {
+  .tbl-screen--ark-nova .an-bar { position: static; order: 0; }
+  .bgv-app__main:has(.tbl-screen--ark-nova) { padding-inline: 0; }
+  .tbl-screen--ark-nova { padding: 8px; }
+  .tbl-screen--ark-nova .an-zoo { padding-inline: 0; }
+}
+.tbl-screen--ark-nova .an-projband .an-pslot { inline-size: auto; min-inline-size: 0; box-sizing: border-box; aspect-ratio: auto; min-block-size: 56px; }

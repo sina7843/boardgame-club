@@ -1,0 +1,40 @@
+/* Star Realms v2 fit proof (CP1+CP2 passed). Not on BGA; closest BGA structure = Race for the Galaxy / Jump Drive:
+   full-width rows in the game column (opponent row, trade row, own row, hand), each row = a 150 head (name, authority,
+   counts) + cards; printed faces 149x181 drawn at 160x194 (1920), 200x243 (>=2400), 130x158 (<=1599); RftG floor 112.
+   Live DOM (games/star-realms/src/renderer.tsx:138-246, tutorial = !framed): .sr > [.turn] section.sr-side--opp
+   (.sr-side__head, .sr-bases) / section.sr-row (5 .sr-slot--row + explorer + .sr-deckcount) / .sr-pool / .sr-fleet (sm)
+   / .sr-scrap / section.sr-side--me (.sr-bases, .sr-side__head, .sr-hand, .sr-bar) / p.sr-last.
+   DOM order already = artboard order, so this is sizing + a head column per side; no DOM moves, no display:contents on
+   .sr-side (it carries the flip anchors). */
+.fp-star-realms .sr-last { display: none; } /* last event = the shell log (.tbl-moves) */
+@media (min-width: 900px) {
+  .fp-star-realms { --fp-cw: 160px; }
+  .fp-star-realms .sr { gap: 12px; padding: 12px; }
+  .fp-star-realms .sr > * { justify-self: stretch; }
+  /* each side = head column 150 | its cards (artboard .sr2-row / .sr2-head) */
+  .fp-star-realms .sr-side { grid-template-columns: 150px minmax(0, 1fr); align-items: start; gap: 12px 18px; padding: 10px 14px 14px; }
+  .fp-star-realms .sr-side > * { grid-column: 2; }
+  .fp-star-realms .sr-side > .sr-side__head { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 6px; font-size: 13px; }
+  .fp-star-realms .sr-side--opp > .sr-side__head { grid-row: 1; }
+  .fp-star-realms .sr-side__name { font-size: 15px; font-weight: 900; }
+  .fp-star-realms .sr-auth { font-size: 30px; line-height: 1.2; text-align: center; }
+  .fp-star-realms .sr-bases, .fp-star-realms .sr-hand, .fp-star-realms .sr-fleet, .fp-star-realms .sr-row { gap: 12px; justify-content: flex-start; }
+  .fp-star-realms .sr-row, .fp-star-realms .sr-fleet { padding: 10px 14px 14px; }
+  .fp-star-realms .sr-pool { justify-content: flex-start; font-size: 15px; }
+  .fp-star-realms .sr-bar { justify-content: flex-start; }
+  .fp-star-realms .sr-deckcount, .fp-star-realms .sr-mini { font-size: 12.5px; }
+}
+@media (min-width: 2400px) { .fp-star-realms { --fp-cw: 200px; } }
+@media (min-width: 900px) and (max-width: 1599px) { .fp-star-realms { --fp-cw: 130px; } }
+/* every card at the row size: market, bases, hand AND the in-play fleet (renderer draws it sm = 51 px) */
+.fp-star-realms .sr .sr-card--md, .fp-star-realms .sr .sr-fleet .sr-card--sm, .fp-star-realms .sr .sr-empty { inline-size: var(--fp-cw); }
+.fp-star-realms .sr .sr-empty, .fp-star-realms .sr .sr-card--md:not(.sr-card--face), .fp-star-realms .sr .sr-fleet .sr-card--sm:not(.sr-card--face) { min-block-size: calc(var(--fp-cw) * 181 / 149); }
+.fp-star-realms .sr .sr-card:not(.sr-card--face) .sr-card__name, .fp-star-realms .sr .sr-card:not(.sr-card--face) .sr-card__fx { font-size: 12px; }
+/* phone + tablet tabs «تجارت و حریف | میز و دست من | بازیکنان» (artboard mobile: trade row first, then the opponent) */
+@media (max-width: 899px) {
+  .fp-star-realms { --fp-cw: 150px; }
+  .fp-star-realms .sr { display: flex; flex-direction: column; gap: 10px; }
+  .fp-star-realms .sr-row { order: -1; }
+  .fp-star-realms .sr-bases, .fp-star-realms .sr-hand, .fp-star-realms .sr-fleet, .fp-star-realms .sr-row { gap: 8px; }
+}
+@media (max-width: 600px) { .fp-star-realms { --fp-cw: 112px; } }

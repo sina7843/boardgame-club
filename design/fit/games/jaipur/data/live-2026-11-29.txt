@@ -1,0 +1,14 @@
+# Jaipur, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/2c73f08c-..., harness on robots.txt; group B's shell fixes applied)
+# columns: key | page height | cards | rail | rule 2. Tutorial step 0: 2 seats; no discard pile in our game (dropped from the design, leader CP3)
+before-2560x1215 | page 1215 | market 5@94x131, hand 3@94x131, oppBack 4@15x22, herd 1@26x34, token 9@32x32, deck 1@94x131 | rail static | FAIL boardWhole,noOverlap
+before-1920x1080 | page 1080 | the same | rail static | FAIL boardWhole,noOverlap
+before-1440x900  | page 1123 | the same | rail static | FAIL boardWhole,noOverlap
+after-2560x1215 | page 1215 | market 5@124x172 (BGA 124x172), hand 3@124x172, oppBack 4@124x172, herd 1@124x172, token 9@78x78 (78), deck 1@124x172 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 1088 | the same sizes | rail 240 sticky | pop not captured (the runner's scroll-to-top closed it, as in C2's runs) | inner 0 | PASS
+after-768x1024 [بازار] | page 1452 | market 5@124x172, oppBack 4@124x172, token 9@78x78, deck 1@124x172 | inner 0 | PASS
+after-768x1024 [دست من] | page 1024 | hand 3@124x172, herd 1@124x172 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [بازار] | page 1137 | market 5@61x85 (BGA 39x54), oppBack 4@66x92, token 9@60x60, deck 1@100x139 | inner 0 | PASS
+after-390x844 [دست من] | page 1112 | hand 3@124x172, herd 1@124x172 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS

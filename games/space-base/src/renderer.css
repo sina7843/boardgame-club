@@ -112,3 +112,54 @@
 .sb-yard__lvl { position: relative; display: inline-block; inline-size: 3.2rem; flex: none; line-height: 0; }
 .sb-yard__lvl img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-xs); box-shadow: var(--shadow-piece); }
 .sb-yard__lvl b { position: absolute; inset-block-end: 0.2rem; inset-inline: 0; margin-inline: auto; inline-size: fit-content; min-inline-size: 1.5rem; padding: 0 0.3rem; border-radius: var(--radius-pill); background: var(--accent); color: var(--text); font-size: 0.8rem; line-height: 1.4; }
+
+/* G6 / BGA fit (space-base P1-P8): ships 96x216 (66x150 at <=600), dice column 230 beside the shop, one full-width printed-board band per player,
+   board min(100%,1600px) centred, all rivals open. Grid areas: "dice yard" "me me" "riv riv". */
+.sb { --sb-art: 72px; }
+.sb-peek { --blue: #4fc3ff; --red: #ff8a5c; inline-size: 200px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); display: block; }
+.sb.sb-peek .sb-ship--md { inline-size: 100%; }
+.sb-barwrap { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: var(--space-2); min-inline-size: 0; }
+.sb-barwrap__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.sb .sb-ship--md { inline-size: 96px; min-block-size: 216px; align-content: start; padding: 22px 4px 6px; gap: 4px; }
+.sb .sb-ship--md .sb-ship__art { block-size: 96px; }
+.sb .sb-ship__sec, .sb .sb-ship__cost, .sb .sb-ship__name, .sb .sb-ship__red { font-size: 12px; }
+.sb .sb-ship__blue { font-size: 13px; }
+.sb .sb-ship__buy { font-size: 11px; }
+.sb .sb-yard__lvl { inline-size: 96px; }
+.sb .sb-yard__row { gap: 10px; justify-content: flex-start; align-items: flex-start; }
+.sb .sb-bays--board { inline-size: min(100%, 1600px); justify-self: center; }
+.sb .sb-bays--board .sb-station__art { block-size: var(--sb-art); }
+.sb .sb-bays--board .sb-station__name, .sb .sb-tuck__card { font-size: 12px; }
+.sb .sb-bays--board .sb-bay { font-size: 13px; }
+.sb .sb-die-img, .sb .sb-console .sb-die { inline-size: 84px; block-size: 84px; }
+.sb .sb-rivals { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sb .sb-rival { padding: 0.55rem; }
+@media (min-width: 900px) {
+  .sb { grid-template-columns: 230px minmax(0, 1fr); grid-template-areas: "dice yard" "me me" "riv riv"; align-items: start; gap: 14px 28px; padding: 14px; }
+  .sb > * { justify-self: stretch; }
+  .sb-console { grid-area: dice; flex-direction: column; flex-wrap: nowrap; padding: 10px; }
+  .sb-console > .btn { inline-size: 100%; white-space: normal; }
+  .sb-yard { grid-area: yard; gap: 14px; }
+  .sb-me { grid-area: me; }
+  .sb-rivals { grid-area: riv; }
+  .sb-rival { grid-area: auto; }
+  .sb-rival__head, .sb-me__head, .sb-readouts { justify-content: flex-start; font-size: 14px; }
+}
+@media (min-width: 900px) and (max-width: 1599px) { .sb { --sb-art: 52px; } .sb, .sb-me { padding-inline: 0; } }
+@media (max-width: 899px) {
+  .sb { --sb-art: 46px; display: flex; flex-direction: column; gap: 10px; }
+  .sb-yard { order: -1; }
+  .sb-rivals { order: 1; }
+  .sb .sb-yard__row { gap: 6px; }
+}
+@media (min-width: 601px) and (max-width: 899px) {
+  .sb-me { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+  .sb-bays--board { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  .sb { --sb-art: 36px; }
+  .sb .sb-ship--md { inline-size: 66px; min-block-size: 150px; padding-block-start: 18px; }
+  .sb .sb-ship--md .sb-ship__art { block-size: 50px; }
+  .sb .sb-ship__name, .sb .sb-ship__red, .sb .sb-ship__buy { font-size: 10.5px; }
+  .sb .sb-yard__lvl { inline-size: 66px; }
+}

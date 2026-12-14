@@ -1,46 +1,57 @@
-/* جمجمه: the handoff mats, stacks and discs (art) on the shell's felt. Only DS tokens for UI chrome. */
-.sk { display: grid; gap: var(--space-3); justify-items: center; text-align: center; color: var(--felt-ink); inline-size: 100%; }
+/* جمجمه: the handoff mats, stacks and discs (art) on the page. Only DS tokens for UI chrome.
+   Fit v3.2 (Love Letter structure): opponents' boxes on top, the banner in the middle, your mat + discs + bid strip at the bottom. */
+.sk { --mw: 296px; --dw: 120px; --nw: 52px; display: grid; gap: var(--space-4); justify-items: center; text-align: center; color: var(--text); inline-size: 100%; }
 .sk-mats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: center; }
-.sk-mat { display: grid; justify-items: center; gap: var(--space-2); color: var(--felt-muted); font-size: 0.78rem; }
+.sk-mat { --seat: var(--seat-1); display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); outline: 3px solid var(--seat); outline-offset: -3px; color: var(--text-muted); font-size: 0.85rem; }
+.sk-mat--seat-2 { --seat: var(--seat-2); } .sk-mat--seat-3 { --seat: var(--seat-3); } .sk-mat--seat-4 { --seat: var(--seat-4); } .sk-mat--seat-5 { --seat: var(--seat-5); }
+.sk-mat--seat-6 { --seat: var(--seat-6); } .sk-mat--seat-7 { --seat: var(--seat-7); } .sk-mat--seat-8 { --seat: var(--seat-8); } .sk-mat--seat-9 { --seat: var(--seat-9); } .sk-mat--seat-10 { --seat: var(--seat-10); }
 .sk-mat__btn { all: unset; box-sizing: border-box; display: grid; justify-items: center; gap: var(--space-2); cursor: pointer; min-block-size: 44px; border-radius: var(--radius-md); }
-.sk-mat__btn:focus-visible { outline: 3px solid var(--focus-on-felt); outline-offset: 3px; }
-.sk-mat__bg { position: relative; display: grid; place-items: center; inline-size: 148px; block-size: 148px; }
+.sk-mat__btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sk-mat__l { order: -1; color: var(--text-muted); }
+.sk-mat__bg { position: relative; display: grid; place-items: center; inline-size: var(--mw); block-size: var(--mw); }
 .sk-mat__img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: var(--radius-sm); object-fit: contain; }
-.sk-stack { position: relative; display: grid; grid-template-areas: 'a'; }
-.sk-slot { grid-area: a; transform: translateY(calc(var(--k) * -5px)); }
+/* the discs lie one by one, two per row (the top one ringed), no pile */
+.sk-stack { position: relative; display: grid; grid-template-columns: repeat(2, var(--dw)); gap: var(--space-1); justify-content: center; align-content: center; }
+.sk-slot { display: block; border-radius: 50%; }
+.sk-slot--top { outline: 3px solid var(--felt-gold); outline-offset: 1px; }
 .sk-disc { display: block; border-radius: 50%; object-fit: contain; }
-.sk-disc--md { inline-size: 108px; block-size: 108px; }
-.sk-disc--sm { inline-size: 56px; block-size: 56px; }
+.sk-disc--md, .sk-disc--sm { inline-size: var(--dw); block-size: var(--dw); }
 .sk-ph { display: grid; place-items: center; background: var(--surface-sunken); color: var(--text-muted); box-shadow: var(--shadow-ring); font-size: 0.75rem; }
 .sk-mat__img.sk-ph { border-radius: var(--radius-sm); }
-.sk-mat__l b { color: var(--felt-ink); }
-.sk-mat__l em { font-style: normal; color: var(--felt-gold); font-weight: 700; }
-.sk-mat.is-me .sk-mat__bg { box-shadow: var(--shadow-ring-strong); border-radius: var(--radius-md); }
-.sk-mat.is-turn .sk-mat__bg { box-shadow: var(--shadow-ring-felt); border-radius: var(--radius-md); }
-.sk-mat.is-click .sk-mat__bg { box-shadow: var(--shadow-ring-strong); border-radius: var(--radius-md); }
+.sk-mat__l b { color: var(--heading); }
+.sk-mat__l em { font-style: normal; color: var(--heading); font-weight: 700; }
+.sk-mat.is-turn { box-shadow: var(--shadow-ring-strong); }
+.sk-mat.is-click { box-shadow: var(--shadow-ring-strong); }
 .sk-mat.is-pass { opacity: 0.7; }
-.sk-mat__cta { font-weight: 900; color: var(--felt-gold); }
-.sk-banner { margin: 0; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); box-shadow: var(--shadow-ring-felt); color: var(--felt-ink); font-size: 0.82rem; line-height: 1.5; }
-.sk-banner small { color: var(--felt-muted); }
-.sk-banner__n { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; background: var(--felt-gold); color: var(--brand-ink); font-size: 1.5rem; font-weight: 900; }
+.sk-mat__cta { font-weight: 900; color: var(--heading); }
+/* the middle row: the bid on a 96 px disc, who bid, the discs on the table, who passed */
+.sk-banner { margin: 0; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-5, 1.5rem); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); font-size: 0.9rem; line-height: 1.6; }
+.sk-banner small { color: var(--text-muted); }
+.sk-banner__n { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 2.6rem; font-weight: 900; }
+.sk__me { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: center; align-items: center; }
 .sk__mine { display: grid; gap: var(--space-3); justify-items: center; }
-.sk__hand { display: flex; gap: var(--space-3); }
+.sk__hand { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
 .sk-handdisc { padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 50%; min-inline-size: 44px; min-block-size: 44px; }
-.sk-handdisc:focus-visible { outline: 3px solid var(--focus-on-felt); outline-offset: 3px; }
+.sk-handdisc:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .sk-handdisc:disabled { cursor: default; opacity: 0.7; }
-.sk-bid { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); color: var(--felt-ink); }
-.sk-n { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; background: var(--felt-control); color: var(--brand-ink); font-size: 1.1rem; font-weight: 800; }
-.sk-n.is-sel { background: var(--felt-gold); }
-.sk-n:focus-visible { outline: 3px solid var(--focus-on-felt); outline-offset: 2px; }
-.sk-hint { animation: sk-pulse 1s ease-in-out infinite; outline: 3px solid var(--felt-gold); outline-offset: 2px; }
+.sk-bid { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); color: var(--text); direction: rtl; }
+.sk-n { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; inline-size: var(--nw); block-size: var(--nw); border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-ring); color: var(--heading); font-size: 1.2rem; font-weight: 800; }
+.sk-n.is-sel { background: var(--selected, var(--primary)); color: var(--on-primary); }
+.sk-n:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sk-hint { animation: sk-pulse 1s ease-in-out infinite; outline: 3px solid var(--focus); outline-offset: 2px; }
 .sk__lost { margin: 0; color: var(--danger); font-weight: 700; }
+.sk-peek { inline-size: 300px; }
+.sk-peek .sk-disc { inline-size: 300px; block-size: 300px; box-shadow: var(--shadow-float); }
 @keyframes sk-pulse { 50% { outline-color: transparent; } }
 @media (prefers-reduced-motion: reduce) { .sk-hint { animation: none; } }
-@media (max-width: 480px) {
+@media (max-width: 1799px) { .sk { --mw: 278px; --dw: 114px; } }
+@media (min-width: 1800px) { .sk { --mw: 296px; --dw: 120px; } }
+@media (min-width: 2400px) { .sk { --mw: 352px; --dw: 144px; } }
+@media (max-width: 899px) {
+  .sk { --mw: 150px; --dw: 60px; --nw: 48px; }
   .sk-mats { gap: var(--space-2); }
-  .sk-mat { font-size: 0.7rem; max-inline-size: 84px; }
-  .sk-mat__bg { inline-size: 78px; block-size: 78px; }
-  .sk-disc--md { inline-size: 56px; block-size: 56px; }
-  .sk-slot { transform: translateY(calc(var(--k) * -3px)); }
-  .sk-banner { padding-inline: var(--space-3); }
+  .sk-mat { padding: var(--space-2); font-size: 0.75rem; }
+  .sk__hand .sk-disc { inline-size: 60px; block-size: 60px; }
+  .sk-banner { padding-inline: var(--space-3); gap: var(--space-3); }
+  .sk-banner__n { inline-size: 72px; block-size: 72px; font-size: 2rem; }
 }

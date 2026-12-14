@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Res Arcana v2 2560x1440</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.ra2-band{direction:rtl;--pc:var(--seat-1);display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 18px;padding:12px 14px;border-radius:var(--radius-md);background:#EFE6D2;color:#3A2E1E;box-shadow:inset -4px 0 0 var(--pc),var(--shadow-card)}
+.ra2-head{flex:none;inline-size:150px;display:grid;align-content:start;gap:6px;font-size:12.5px;color:#6B5A40}
+.ra2-head b{font-size:15px;font-weight:900;color:#2A2014}
+.ra2-pool{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;direction:ltr}
+.ra2-pool span{display:grid;justify-items:center;font-weight:900;font-size:14px;color:#2A2014}
+.ra2-pool img{inline-size:24px;block-size:28px}
+.ra2-pool .is-zero{opacity:.35}
+.ra2-cards{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;min-inline-size:0}
+.ra2-c{display:grid;justify-items:center;gap:5px}
+.ra2-card{position:relative;inline-size:140px;block-size:196px;padding:0;border:0;border-radius:8px;background:none;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.ra2-card img{display:block;inline-size:100%;block-size:100%;border-radius:8px}
+.ra2-tap{display:grid;place-items:center;inline-size:196px;block-size:140px}
+.ra2-tap .ra2-card{rotate:90deg}
+.ra2-card.is-lit{box-shadow:0 0 0 4px #D9A40F,0 2px 6px rgba(0,0,0,.35)}
+.ra2-card.is-ok{box-shadow:0 0 0 4px var(--success),0 2px 6px rgba(0,0,0,.35)}
+.ra2-card.is-dim{opacity:.6}
+.ra2-act{font-size:12px;padding-inline:8px}
+.ra2-market{direction:rtl;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px 32px;padding:12px 14px;border-radius:var(--radius-md);background:#E3D6B8;color:#3A2E1E;box-shadow:var(--shadow-card)}
+.ra2-grp{display:grid;gap:6px}
+.ra2-items{flex:1 1 100%;justify-items:center}
+.ra2-grp h3{margin:0;font-size:13px;font-weight:900;color:#3A2E1E}.ra2-grp h3 small{font-weight:600;color:#6B5A40;margin-inline-start:6px}
+.ra2-item{inline-size:110px;block-size:154px}
+.ra2-pp{inline-size:160px;block-size:224px}
+.ra2-mon{inline-size:140px;block-size:196px}
+.ra2-tag{font-size:11.5px;padding:0 6px;border-radius:8px;background:rgba(0,0,0,.08)}
+.ra2-hand{background:var(--felt);color:var(--felt-ink)}
+.ra2-hand .ra2-head{color:var(--felt-muted)}.ra2-hand .ra2-head b{color:var(--felt-ink)}
+
+</style>
+</head>
+<body>
+<div class="bgv gd gd--res-arcana" data-theme="light" data-vp="2560x1440">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>جادوی کهن</b><small>Res Arcana</small></span>
+ <span class="gd-top__status"><b>نوبت شماست.</b><span class="gd-top__long">شاهین را می‌توانید بازی کنید؛ قدرت‌های آماده قاب طلایی دارند</span></span>
+ <span class="gd-top__acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.7" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۱:۳۲</span></span><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button">دور ریختن کارت</button><button class="bgv-btn bgv-btn--primary bgv-btn--sm" type="button">بازی شاهین</button></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین جادوی کهن"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="جادوی کهن">
+<section class="ra2-band" style="--pc:var(--seat-2)" data-zone="o1" data-zl="نیلوفر's band (played cards 140x196)" aria-label="میز نیلوفر"><span class="ra2-head"><b>نیلوفر</b>۳ امتیاز، دست ۲<span class="ra2-pool"><span class="" title="شور"><img src="../assets/res-arcana/ra-ess-elan.png" alt="شور">۱</span><span class="" title="زندگی"><img src="../assets/res-arcana/ra-ess-life.png" alt="زندگی">۱</span><span class="" title="آرامش"><img src="../assets/res-arcana/ra-ess-calm.png" alt="آرامش">۲</span><span class="" title="مرگ"><img src="../assets/res-arcana/ra-ess-death.png" alt="مرگ">۵</span><span class="is-zero" title="طلا"><img src="../assets/res-arcana/ra-ess-gold.png" alt="طلا">۰</span></span></span><div class="ra2-cards"><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="احضارگر مردگان" aria-label="احضارگر مردگان"><img src="../assets/res-arcana/ra-mage-6.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="آرامش یا شور" aria-label="آرامش یا شور"><img src="../assets/res-arcana/ra-item-72.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="جمجمهٔ نفرین‌شده" aria-label="جمجمهٔ نفرین‌شده"><img src="../assets/res-arcana/ra-art-38.png" alt=""></button></span><span class="ra2-c"><span class="ra2-tap"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="سردابه (چرخانده شده)" aria-label="سردابه، چرخانده شده"><img src="../assets/res-arcana/ra-art-37.png" alt=""></button></span></span><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="چشمهٔ جوانی" aria-label="چشمهٔ جوانی"><img src="../assets/res-arcana/ra-art-50.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="هرم بزرگ" aria-label="هرم بزرگ"><img src="../assets/res-arcana/ra-mon-13.png" alt=""></button></span></div></section>
+<section class="ra2-band" style="--pc:var(--seat-6)" data-zone="o2" data-zl="رضا's band (played cards 140x196)" aria-label="میز رضا"><span class="ra2-head"><b>رضا</b>۲ امتیاز، دست ۱<span class="ra2-tag">نفر اول</span><span class="ra2-tag">پاس داد</span><span class="ra2-pool"><span class="" title="شور"><img src="../assets/res-arcana/ra-ess-elan.png" alt="شور">۲</span><span class="" title="زندگی"><img src="../assets/res-arcana/ra-ess-life.png" alt="زندگی">۱</span><span class="" title="آرامش"><img src="../assets/res-arcana/ra-ess-calm.png" alt="آرامش">۳</span><span class="is-zero" title="مرگ"><img src="../assets/res-arcana/ra-ess-death.png" alt="مرگ">۰</span><span class="" title="طلا"><img src="../assets/res-arcana/ra-ess-gold.png" alt="طلا">۱</span></span></span><div class="ra2-cards"><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="شفادهنده" aria-label="شفادهنده"><img src="../assets/res-arcana/ra-mage-5.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="شیء جادویی (پاس داده)" aria-label="شیء جادویی (پاس داده)"><img src="../assets/res-arcana/ra-item-back.png" alt=""></button></span><span class="ra2-c"><span class="ra2-tap"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="جام زندگی (چرخانده شده)" aria-label="جام زندگی، چرخانده شده"><img src="../assets/res-arcana/ra-art-35.png" alt=""></button></span></span><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="چشمهٔ عناصر" aria-label="چشمهٔ عناصر"><img src="../assets/res-arcana/ra-art-45.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="بلبل" aria-label="بلبل"><img src="../assets/res-arcana/ra-art-59.png" alt=""></button></span><span class="ra2-c"><span class="ra2-tap"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="درخت زندگی (چرخانده شده)" aria-label="درخت زندگی، چرخانده شده"><img src="../assets/res-arcana/ra-art-66.png" alt=""></button></span></span></div></section>
+<section class="ra2-market" data-zone="market" data-zl="market: magic items, monuments, places of power" aria-label="بازار">
+ <div class="ra2-grp ra2-items"><h3>اشیای جادویی آزاد<small>دور ۳</small></h3><div class="ra2-cards"><span class="ra2-c"><button class="ra2-card ra2-item" data-card="item" type="button" data-zoom="330" data-zoom-cap="کیمیا" aria-label="کیمیا"><img src="../assets/res-arcana/ra-item-71.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-item" data-card="item" type="button" data-zoom="330" data-zoom-cap="مرگ یا زندگی" aria-label="مرگ یا زندگی"><img src="../assets/res-arcana/ra-item-73.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-item" data-card="item" type="button" data-zoom="330" data-zoom-cap="پیشگویی" aria-label="پیشگویی"><img src="../assets/res-arcana/ra-item-74.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-item" data-card="item" type="button" data-zoom="330" data-zoom-cap="زنده‌سازی" aria-label="زنده‌سازی"><img src="../assets/res-arcana/ra-item-76.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-item" data-card="item" type="button" data-zoom="330" data-zoom-cap="دگرگونی" aria-label="دگرگونی"><img src="../assets/res-arcana/ra-item-78.png" alt=""></button></span></div></div>
+ <div class="ra2-grp"><h3>بناها<small>دسته: ۶</small></h3><div class="ra2-cards"><span class="ra2-c"><button class="ra2-card ra2-mon" data-card="mon" type="button" data-zoom="330" data-zoom-cap="دستهٔ بناها" aria-label="دستهٔ بناها"><img src="../assets/res-arcana/ra-mon-back.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-mon" data-card="mon" type="button" data-zoom="330" data-zoom-cap="کلوسوس" aria-label="کلوسوس"><img src="../assets/res-arcana/ra-mon-11.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-mon" data-card="mon" type="button" data-zoom="330" data-zoom-cap="کتابخانه" aria-label="کتابخانه"><img src="../assets/res-arcana/ra-mon-15.png" alt=""></button></span></div></div>
+ <div class="ra2-grp"><h3>مکان‌های قدرت</h3><div class="ra2-cards"><span class="ra2-c"><button class="ra2-card ra2-pp" data-card="pp" type="button" data-zoom="330" data-zoom-cap="لانهٔ اژدها" aria-label="لانهٔ اژدها"><img src="../assets/res-arcana/ra-pp-21.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-pp" data-card="pp" type="button" data-zoom="330" data-zoom-cap="قلعهٔ مرجانی" aria-label="قلعهٔ مرجانی"><img src="../assets/res-arcana/ra-pp-23.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-pp" data-card="pp" type="button" data-zoom="330" data-zoom-cap="برج کیمیاگر" aria-label="برج کیمیاگر"><img src="../assets/res-arcana/ra-pp-26.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-pp" data-card="pp" type="button" data-zoom="330" data-zoom-cap="دخمهٔ مردگان" aria-label="دخمهٔ مردگان"><img src="../assets/res-arcana/ra-pp-27.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card ra2-pp" data-card="pp" type="button" data-zoom="330" data-zoom-cap="معدن کوتوله‌ها" aria-label="معدن کوتوله‌ها"><img src="../assets/res-arcana/ra-pp-30.png" alt=""></button></span></div></div></section>
+<section class="ra2-band" data-zone="mine" data-zl="my band: ready powers framed" aria-label="میز شما"><span class="ra2-head"><b>میز شما</b>۲ امتیاز، دسته ۱<span class="ra2-pool"><span class="" title="شور"><img src="../assets/res-arcana/ra-ess-elan.png" alt="شور">۳</span><span class="" title="زندگی"><img src="../assets/res-arcana/ra-ess-life.png" alt="زندگی">۲</span><span class="" title="آرامش"><img src="../assets/res-arcana/ra-ess-calm.png" alt="آرامش">۱</span><span class="" title="مرگ"><img src="../assets/res-arcana/ra-ess-death.png" alt="مرگ">۱</span><span class="" title="طلا"><img src="../assets/res-arcana/ra-ess-gold.png" alt="طلا">۲</span></span></span><div class="ra2-cards"><span class="ra2-c"><button class="ra2-card " data-card="played" type="button" data-zoom="330" data-zoom-cap="درویید" aria-label="درویید"><img src="../assets/res-arcana/ra-mage-3.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card is-lit" data-card="played" type="button" data-zoom="330" data-zoom-cap="پژوهش" aria-label="پژوهش"><img src="../assets/res-arcana/ra-item-77.png" alt=""></button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm ra2-act" type="button">۱ جوهر ← کارت</button></span><span class="ra2-c"><button class="ra2-card is-lit" data-card="played" type="button" data-zoom="330" data-zoom-cap="کلنگ کوتوله‌ها" aria-label="کلنگ کوتوله‌ها"><img src="../assets/res-arcana/ra-art-43.png" alt=""></button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm ra2-act" type="button">۱ شور ← ۱ طلا</button></span><span class="ra2-c"><button class="ra2-card is-lit" data-card="played" type="button" data-zoom="330" data-zoom-cap="گودال آتش" aria-label="گودال آتش"><img src="../assets/res-arcana/ra-art-49.png" alt=""></button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm ra2-act" type="button">زندگی ← شور و مرگ</button></span><span class="ra2-c"><button class="ra2-card is-lit" data-card="played" type="button" data-zoom="330" data-zoom-cap="انگشتر میداس" aria-label="انگشتر میداس"><img src="../assets/res-arcana/ra-art-62.png" alt=""></button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm ra2-act" type="button">ذخیرهٔ طلا</button></span><span class="ra2-c"><button class="ra2-card is-lit" data-card="played" type="button" data-zoom="330" data-zoom-cap="تخم اژدها" aria-label="تخم اژدها"><img src="../assets/res-arcana/ra-art-41.png" alt=""></button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm ra2-act" type="button">اژدها ۴ کمتر</button></span></div></section>
+<section class="ra2-band ra2-hand" data-zone="hand" data-zl="my hand (player view)" aria-label="دست شما"><span class="ra2-head"><b>دست شما</b>۳ کارت<span>شاهین را می‌توانید بازی کنید</span></span><div class="ra2-cards"><span class="ra2-c"><button class="ra2-card is-ok" data-card="hand" type="button" data-zoom="330" data-zoom-cap="شاهین" aria-label="شاهین"><img src="../assets/res-arcana/ra-art-53.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card is-dim" data-card="hand" type="button" data-zoom="330" data-zoom-cap="اسب آسمانی" aria-label="اسب آسمانی"><img src="../assets/res-arcana/ra-art-33.png" alt=""></button></span><span class="ra2-c"><button class="ra2-card is-dim" data-card="hand" type="button" data-zoom="330" data-zoom-cap="اژدهای آتش" aria-label="اژدهای آتش"><img src="../assets/res-arcana/ra-art-48.png" alt=""></button></span></div></section>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش جادوی کهن</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+<section class="gd-pl is-turn" style="--pc:var(--seat-1)" aria-label="مینا، شما">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">م</span><span class="gd-pl__id"><b>مینا <small class="gd-you">شما</small></b><small>نوبت، ۱:۳۲</small></span><span class="gd-pl__score">۲<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۳<small>دست</small></span><span class="gd-stat">۹<small>جوهر</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-2)" aria-label="نیلوفر">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ن</span><span class="gd-pl__id"><b>نیلوفر</b><small>۲:۱۰</small></span><span class="gd-pl__score">۳<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۲<small>دست</small></span><span class="gd-stat">۹<small>جوهر</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-6)" aria-label="رضا">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ر</span><span class="gd-pl__id"><b>رضا</b><small>نفر اول، پاس داد، ۱:۴۵</small></span><span class="gd-pl__score">۲<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">۱<small>دست</small></span><span class="gd-stat">۷<small>جوهر</small></span></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:var(--seat-2)">نیلوفر</b> سردابه را چرخاند: ۲ مرگ</li><li><b style="--pc:var(--seat-6)">رضا</b> پاس داد، ۱ کارت کشید و نفر اول شد</li><li><b style="--pc:var(--seat-2)">نیلوفر</b> چشمهٔ جوانی را بازی کرد</li><li><b style="--pc:var(--seat-1)">مینا</b> نوبت شما</li></ol></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

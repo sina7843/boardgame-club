@@ -1,0 +1,61 @@
+/* For Sale («حراجی») v2 fit proof (CP1+CP2 passed). BGA (table 954599466): full-width bands whose widths follow the
+   column and whose heights are fixed: «Properties Offered» band (cards 100×155) + the deck block on the right; one bid
+   box per player, 3 per row (548×109, coins 60); the seated player's coins + won properties under them (player view).
+   Live DOM (games/for-sale/src/renderer.tsx:136-212, tutorial = !framed):
+   .fs > [.turn] ul.fs__players(li.fs-pl) section.fs__market(.fs__deck, .fs__row) [p.fs__last] section.fs__me(.fs-bid,
+   button, .fs__hand, .fs__mywon). Step 0 = buy phase: market 8 + 25, hand empty. */
+/* felt + panels (artboard .fs2 / .fs2-panel): the shell clears the felt, so the root carries the background */
+.fp-for-sale .fs { gap: 10px; padding: 10px; border-radius: var(--radius-md); background: linear-gradient(#3d5f4a, #2c4a38); }
+.fp-for-sale .fs__row, .fp-for-sale .fs__deck, .fp-for-sale .fs-pl, .fp-for-sale .fs__me { border-radius: 10px; background: rgb(255 252 244 / 0.96); box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); color: var(--text); }
+.fp-for-sale .fs-pl__meta, .fp-for-sale .fs-pl__flag, .fp-for-sale .fs__deck, .fp-for-sale .fs__empty { color: var(--text-muted); }
+.fp-for-sale .fs-pl__flag--ok { color: var(--success); }
+.fp-for-sale .fs__deck b, .fp-for-sale .fs-bid__val { color: var(--heading); }
+.fp-for-sale .fs__mywon { color: var(--text); }
+.fp-for-sale .fs-bid__step { color: var(--text); background: var(--surface-sunken); }
+.fp-for-sale .fs-coins { background: var(--surface-sunken); color: var(--heading); }
+/* bid boxes (BGA 548×109): name, money, owned count, the open bid; own box marked by the seat edge */
+.fp-for-sale .fs-pl { min-block-size: 109px; box-sizing: border-box; align-content: flex-start; justify-content: flex-start; gap: 8px 12px; padding: 10px 12px; font-size: 14px; direction: rtl; text-align: start; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25), inset -4px 0 0 var(--seat-1); }
+.fp-for-sale .fs-pl--me { background: rgb(255 252 244 / 0.96); box-shadow: 0 2px 8px rgb(0 0 0 / 0.25), inset -4px 0 0 var(--felt-gold); }
+.fp-for-sale .fs-pl--turn { box-shadow: 0 0 0 3px var(--felt-gold), inset -4px 0 0 var(--seat-1); }
+.fp-for-sale .fs-pl__name { flex: 1 1 100%; font-size: 14px; font-weight: 900; color: var(--heading); }
+.fp-for-sale .fs-coins img { inline-size: 32px; block-size: 32px; }
+.fp-for-sale .fs-pl__bid { font-size: 16px; padding: 2px 10px; }
+/* property cards at BGA's 100×155 (printed art); the sprite fallback (no printed face) keeps its 86:120 ratio at 100 wide */
+.fp-for-sale .fs-card--art.fs-card--md img, .fp-for-sale .fs-card--art.fs-card--sm img { inline-size: 100px; block-size: 155px; }
+.fp-for-sale .fs-card--prop.fs-card--md svg, .fp-for-sale .fs-card--prop.fs-card--sm svg { inline-size: 100px; block-size: auto; aspect-ratio: 90 / 124; }
+.fp-for-sale .fs__row { gap: 12px; padding: 12px; box-sizing: border-box; min-block-size: 179px; align-content: flex-start; }
+.fp-for-sale .fs__hand { gap: 12px; }
+/* deck block: the live renderer has no deck card, only its counter line (code item), shown in the deck's place */
+.fp-for-sale .fs__deck { display: grid; place-items: center; inline-size: 132px; box-sizing: border-box; padding: 10px; font-size: 13px; line-height: 1.6; }
+.fp-for-sale .fs__market { padding: 0; background: none; box-shadow: none; gap: 10px; }
+.fp-for-sale .fs__me { border: 0; padding: 12px; gap: 12px; }
+/* hover preview (portal on <body>): the printed card is cloned as an img; the sprite card's svg is uncapped */
+.fp-for-sale .gd-pop .fs-card svg { inline-size: 100%; block-size: auto; }
+@media (min-width: 900px) {
+  .fp-for-sale .fs { direction: ltr; grid-template-columns: minmax(0, 1fr); }
+  .fp-for-sale .fs > * { direction: rtl; }
+  /* band 1: offer row (left, LTR as BGA) + deck block (right) */
+  .fp-for-sale .fs > .fs__market { order: 1; direction: ltr; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; justify-items: stretch; }
+  .fp-for-sale .fs__row { grid-column: 1; justify-content: flex-start; }
+  .fp-for-sale .fs__deck { grid-column: 2; grid-row: 1; direction: rtl; }
+  .fp-for-sale .fs > .fs__last { order: 2; }
+  /* band 2: one bid box per player, 3 per row */
+  .fp-for-sale .fs > .fs__players { order: 3; direction: ltr; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  /* band 3: own money controls + won properties (player view) */
+  .fp-for-sale .fs > .fs__me { order: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; }
+  .fp-for-sale .fs__hand { flex: 1 1 100%; justify-content: flex-start; }
+  .fp-for-sale .fs__mywon { flex: 1 1 100%; justify-items: start; }
+  .fp-for-sale .fs > .fs__final { order: 5; }
+}
+/* phone + tablet tabs «حراج | دارایی من | بازیکنان»: cards keep 100×155 and wrap; bid boxes one or two per row */
+@media (max-width: 899px) {
+  .fp-for-sale .fs { padding: 8px; }
+  .fp-for-sale .fs > .fs__market { order: 1; } .fp-for-sale .fs > .fs__last { order: 2; } .fp-for-sale .fs > .fs__players { order: 3; } .fp-for-sale .fs > .fs__me { order: 4; } .fp-for-sale .fs > .fs__final { order: 5; }
+  .fp-for-sale .fs__row { order: 1; } .fp-for-sale .fs__deck { order: 2; }
+  .fp-for-sale .fs > .fs__market { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .fp-for-sale .fs__deck { inline-size: auto; }
+  .fp-for-sale .fs__row { justify-content: center; }
+  .fp-for-sale .fs > .fs__players { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .fp-for-sale .fs-pl { min-block-size: 0; }
+  .fp-for-sale .fs > .fs__me { justify-items: center; }
+}

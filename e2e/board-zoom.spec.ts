@@ -25,6 +25,8 @@ test('catan board zooms, pans and fits a landscape phone', async ({ browser }, i
   await expect.poll(async () => (await board.boundingBox())!.width).toBeGreaterThan(box!.width * 1.8);
 
   // Drag pans the board and does not trigger a click on whatever is under the finger.
+  // The phone shows the player strip above the board (DS phone order: bar, HUD strip, board, dock): bring the board into view first.
+  await p.locator('.zb__viewport').scrollIntoViewIfNeeded();
   const vp = (await p.locator('.zb__viewport').boundingBox())!;
   const before = await p.locator('.zb__content').getAttribute('style');
   await p.mouse.move(vp.x + vp.width / 2, vp.y + vp.height / 2);

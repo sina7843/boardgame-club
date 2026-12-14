@@ -1,0 +1,7 @@
+# The Crew, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/344b1c41-...). Columns as in sushi-go/data. Trick empty at step 0 (CSS-only).
+before-1920x1080 | page 1080 | hand 4@46x66, task 3@52x75, task card 29x40 | rail 296 | FAIL boardWhole, noOverlap
+after-2560x1215 | page 1215 | hand 4@128x201, task 3@116x197 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1920x1080 | page 1080 | hand 4@110x173 (BGA 84x132), task 3@104x178, task card 84x132 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900 | page 900 | hand 4@96x151, task 3@96x166 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [میز و دست | ماموریت و خدمه | بازیکنان] | hand 4@110x173 / task 3@112x167 / rail | PASS x3
+after-390x844 [میز و دست | ماموریت و خدمه | بازیکنان] | hand 4@77x121 / task 3@105x158 / rail | PASS x3

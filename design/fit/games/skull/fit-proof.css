@@ -1,0 +1,76 @@
+/* Skull v2 fit proof (CP1 + CP2 passed). On BGA but no live table; stand-in BGA «Love Letter» (opponents' boxes in a
+   row along the top, centre row, own box bottom centre, a row of round tokens under it).
+   Our artboard: opponents' mats on top (boxes ~320: caption, then the mat 296 with the stack laid out disc by disc, discs
+   120), the bid banner in the middle, your mat + your discs in hand (120) at the bottom, the bid strip (52) under them.
+   Leader (CP2): every disc wears its owner's seat colour (the rail's colour) with a thin outline; the top disc has a gold
+   ring outside it; the bid numbers read right to left. Discs 144 / mats 352 at >=2400, 114 / 278 below 1800.
+   Live DOM (games/skull/src/renderer.tsx:99-174, tutorial = !framed): .sk > [.turn] [p.sk-banner] ul.sk-mats(li.sk-mat,
+   opponents first, .is-me last: .sk-mat__bg(img.sk-mat__img + .sk-stack > .sk-slot > .sk-disc) + .sk-mat__l)
+   [.sk__mine(.sk__hand > button.sk-handdisc > .sk-disc, [.sk-bid > .sk-n…])] [p.sk__lost]. The ul is display:contents and
+   .sk a centred flex-wrap: opponents (order 1), banner (2, full row), your mat (3) + your discs (4) on one line.
+   The live stack piles every disc in one grid cell, 5 px apart (renderer.css:9-10, :44): laid out 2 per row, no overlap.
+   Seat colour: li[data-flip-anchor="seat-N"] (renderer.tsx:142) -> --seat-(N+1), as the rail's .seat-n (bundle.css:203).
+   Tutorial step 0 (2p, renderer phase «first»): both mats on their scored side (points 1:1), empty stacks, your 4 discs. */
+.fp-skull .gd-pop .sk-disc { inline-size: var(--zoom-w); block-size: auto; box-shadow: none; }
+.fp-skull .sk-mat { --pc: var(--seat-1); }
+.fp-skull .sk-mat[data-flip-anchor="seat-1"] { --pc: var(--seat-2); }
+.fp-skull .sk-mat[data-flip-anchor="seat-2"] { --pc: var(--seat-3); }
+.fp-skull .sk-mat[data-flip-anchor="seat-3"] { --pc: var(--seat-4); }
+.fp-skull .sk-mat[data-flip-anchor="seat-4"] { --pc: var(--seat-5); }
+.fp-skull .sk-mat[data-flip-anchor="seat-5"] { --pc: var(--seat-6); }
+.fp-skull .sk:has(.sk-mat.is-me[data-flip-anchor="seat-1"]) { --mc: var(--seat-2); }
+.fp-skull .sk:has(.sk-mat.is-me[data-flip-anchor="seat-2"]) { --mc: var(--seat-3); }
+.fp-skull .sk:has(.sk-mat.is-me[data-flip-anchor="seat-3"]) { --mc: var(--seat-4); }
+.fp-skull .sk:has(.sk-mat.is-me[data-flip-anchor="seat-4"]) { --mc: var(--seat-5); }
+.fp-skull .sk:has(.sk-mat.is-me[data-flip-anchor="seat-5"]) { --mc: var(--seat-6); }
+/* the stack laid out disc by disc (bottom first), 2 per row on the mat; seat-colour ring, gold ring on the top disc */
+.fp-skull .sk-stack { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 16px; max-inline-size: calc(2 * var(--dw) + 16px); grid-template-areas: none; }
+.fp-skull .sk-slot, .fp-skull .sk-stack > .sk-slot { grid-area: auto; transform: none; }
+.fp-skull .sk .sk-disc { inline-size: var(--dw); block-size: var(--dw); }
+.fp-skull .sk-stack .sk-disc { box-shadow: 0 0 0 4px var(--pc), 0 0 0 5px var(--seat-outline); }
+.fp-skull .sk-stack > .sk-slot:last-child .sk-disc { box-shadow: 0 0 0 4px var(--pc), 0 0 0 5px var(--seat-outline), 0 0 0 8px var(--felt-gold); }
+.fp-skull .sk__hand .sk-disc { box-shadow: 0 0 0 4px var(--mc, var(--seat-1)), 0 0 0 5px var(--seat-outline); }
+.fp-skull .sk-bid { direction: rtl; }
+@media (min-width: 900px) {
+  .fp-skull .sk { --mw: 296px; --dw: 120px; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 12px; color: var(--text); }
+  .fp-skull .sk-mats { display: contents; }
+  /* opponents' boxes in a row along the top (BGA Love Letter player boxes); yours on the bottom line */
+  .fp-skull .sk-mat { order: 1; direction: rtl; gap: 8px; box-sizing: border-box; padding: 10px 12px 12px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 13.5px; box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line), inset -4px 0 0 var(--pc); }
+  .fp-skull .sk-mat.is-me { order: 3; box-shadow: var(--shadow-card), inset 0 0 0 2px var(--pc), inset -4px 0 0 var(--pc); }
+  .fp-skull .sk-mat.is-turn { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--felt-gold), inset -4px 0 0 var(--pc); }
+  .fp-skull .sk-mat__btn { gap: 8px; }
+  .fp-skull .sk-mat__l { order: -1; justify-self: stretch; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 4px 10px; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-muted); font-size: 13px; }
+  .fp-skull .sk-mat__l b { color: var(--heading); font-size: 15px; font-weight: 900; }
+  .fp-skull .sk-mat__bg { inline-size: var(--mw); block-size: var(--mw); }
+  /* bid banner, the middle row */
+  .fp-skull .sk-banner { order: 2; flex: 0 0 100%; box-sizing: border-box; justify-content: center; direction: rtl; gap: 16px; padding: 12px 20px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); font-size: 15px; }
+  .fp-skull .sk-banner small { color: var(--text-muted); font-size: 13px; }
+  .fp-skull .sk-banner__n { inline-size: 96px; block-size: 96px; font-size: 44px; }
+  /* your discs in hand + the bid strip, beside your mat */
+  .fp-skull .sk__mine { order: 4; direction: rtl; justify-items: stretch; gap: 10px; box-sizing: border-box; padding: 10px 14px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--mc, var(--seat-1)); }
+  .fp-skull .sk__hand { direction: ltr; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 14px 12px; border-radius: var(--radius-sm); background: var(--felt); }
+  .fp-skull .sk-bid { gap: 8px; color: var(--text); }
+  .fp-skull .sk-n { inline-size: 52px; block-size: 52px; font-size: 20px; }
+  .fp-skull .sk__lost { order: 5; flex: 0 0 100%; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-skull .sk { --mw: 278px; --dw: 114px; } }
+@media (min-width: 2400px) { .fp-skull .sk { --mw: 352px; --dw: 144px; } }
+/* phone + tablet tabs «میز | دیسک‌های من | بازیکنان»: banner + opponents' mats / banner + your mat + discs + bid strip /
+   rail. Discs 120 on phone (stack 2 per row on a full-width mat), 110 on tablet (2 mats per row); bid buttons 48 */
+@media (max-width: 899px) {
+  .fp-skull .sk { --mw: min(320px, calc(100vw - 64px)); --dw: 120px; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px; color: var(--text); }
+  .fp-skull .sk-mats { display: contents; }
+  .fp-skull .sk-banner { order: 0; flex: 0 0 100%; box-sizing: border-box; justify-content: center; direction: rtl; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font-size: 14px; }
+  .fp-skull .sk-banner__n { inline-size: 64px; block-size: 64px; font-size: 30px; }
+  .fp-skull .sk-mat { order: 1; flex: 1 1 300px; max-inline-size: none; direction: rtl; gap: 8px; box-sizing: border-box; padding: 8px 10px 10px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 13px; box-shadow: inset 0 0 0 1px var(--line), inset -4px 0 0 var(--pc); }
+  .fp-skull .sk-mat.is-me { order: 3; box-shadow: inset 0 0 0 2px var(--pc), inset -4px 0 0 var(--pc); }
+  .fp-skull .sk-mat__l { order: -1; justify-self: stretch; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-muted); }
+  .fp-skull .sk-mat__l b { color: var(--heading); font-size: 14.5px; font-weight: 900; }
+  .fp-skull .sk-mat__bg { inline-size: var(--mw); block-size: var(--mw); }
+  .fp-skull .sk__mine { order: 4; flex: 1 1 100%; direction: rtl; justify-items: stretch; gap: 8px; box-sizing: border-box; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 2px var(--mc, var(--seat-1)); }
+  .fp-skull .sk__hand { direction: ltr; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 12px 8px; border-radius: var(--radius-sm); background: var(--felt); }
+  .fp-skull .sk-bid { gap: 6px; color: var(--text); }
+  .fp-skull .sk-n { inline-size: 48px; block-size: 48px; }
+  .fp-skull .sk__lost { order: 5; flex: 0 0 100%; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .fp-skull .sk { --mw: 296px; --dw: 110px; } }

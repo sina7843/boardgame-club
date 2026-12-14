@@ -34,3 +34,30 @@ export function RailSlot({ children }: { children: ReactNode }) {
   const toRail = useContext(RailCtx);
   return <>{toRail ? toRail(children) : children}</>;
 }
+
+/**
+ * Turn/action bar of a BGA-layout table (design/fit CODE-CHANGES SH1, GLOBAL-SPEC §0.5): one desktop top bar, the game
+ * bar and the renderer's turn + action strip in one 56–64px row. Same portal pattern as RailSlot: the table page hosts a
+ * node in the middle of its GameBar; without a host (phones, other pages) the content stays where the renderer draws it.
+ */
+const BarCtx = createContext<((node: ReactNode) => ReactNode) | null>(null);
+export const BarSlotHost = BarCtx.Provider;
+/** True when a <BarSlot> lands in the table's top bar (a renderer may drop its own sticky bar chrome then). */
+export const useInBar = () => useContext(BarCtx) !== null;
+
+export function BarSlot({ children }: { children: ReactNode }) {
+  const toBar = useContext(BarCtx);
+  return <>{toBar ? toBar(children) : children}</>;
+}
+
+/**
+ * Extra items for the table's ⋮ sheet (design/fit CODE-CHANGES H2 #5: Blood Rage's فا/EN toggle). The sheet exists only
+ * while open, so the host renders the content there or nowhere; without a host (other pages) it stays inline.
+ */
+const MenuCtx = createContext<((node: ReactNode) => ReactNode) | null>(null);
+export const MenuSlotHost = MenuCtx.Provider;
+
+export function MenuSlot({ children }: { children: ReactNode }) {
+  const toMenu = useContext(MenuCtx);
+  return <>{toMenu ? toMenu(children) : children}</>;
+}

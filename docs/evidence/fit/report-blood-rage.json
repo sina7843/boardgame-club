@@ -1,0 +1,1445 @@
+[
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "2560x1215",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 862,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      2236,
+      996
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.716,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/JNEYPG",
+   "vp": [
+    2560,
+    1215
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2252,
+     80,
+     300,
+     630
+    ],
+    "stage": [
+     8,
+     78,
+     2236,
+     1991
+    ],
+    "actionbar": [
+     288,
+     21,
+     1918,
+     44
+    ],
+    "hand": [
+     1615,
+     1115,
+     618,
+     230
+    ],
+    "panels": [
+     8,
+     1370,
+     2236,
+     344
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      2236,
+      996
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.716,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 862,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 38,
+   "offscreen": 10,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "2560x1440",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 821,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      2236,
+      1181
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.716,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/JNEYPG",
+   "vp": [
+    2560,
+    1440
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     2544,
+     62
+    ],
+    "rail": [
+     2252,
+     80,
+     300,
+     630
+    ],
+    "stage": [
+     8,
+     78,
+     2236,
+     2175
+    ],
+    "actionbar": [
+     288,
+     21,
+     1918,
+     44
+    ],
+    "hand": [
+     1615,
+     1300,
+     618,
+     230
+    ],
+    "panels": [
+     8,
+     1555,
+     2236,
+     344
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      2236,
+      1181
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.716,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 821,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 38,
+   "offscreen": 5,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "1920x1080",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 886,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      1596,
+      886
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.682,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/JNEYPG",
+   "vp": [
+    1920,
+    1080
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1904,
+     62
+    ],
+    "rail": [
+     1612,
+     80,
+     300,
+     630
+    ],
+    "stage": [
+     8,
+     78,
+     1596,
+     1880
+    ],
+    "actionbar": [
+     288,
+     21,
+     1278,
+     44
+    ],
+    "hand": [
+     975,
+     1005,
+     618,
+     230
+    ],
+    "panels": [
+     8,
+     1260,
+     1596,
+     344
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      1596,
+      886
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.682,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 886,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 38,
+   "offscreen": 10,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "1440x900",
+  "tab": "all",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1398,
+   "noPageScroll_v2": false,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      1176,
+      738
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.67,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/JNEYPG",
+   "vp": [
+    1440,
+    900
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     8,
+     12,
+     1424,
+     62
+    ],
+    "rail": [
+     1192,
+     80,
+     240,
+     673
+    ],
+    "stage": [
+     8,
+     78,
+     1176,
+     2212
+    ],
+    "actionbar": [
+     288,
+     21,
+     974,
+     44
+    ],
+    "hand": [
+     555,
+     857,
+     618,
+     230
+    ],
+    "panels": [
+     8,
+     1112,
+     1176,
+     584
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      8,
+      78,
+      1176,
+      738
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.67,
+     "heightVsVp": 0.82,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 1398,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 38,
+   "offscreen": 11,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": true,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": false,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 381,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      12,
+      198,
+      744,
+      717
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.678,
+     "heightVsVp": 0.7,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     912
+    ],
+    "actionbar": [
+     0,
+     919,
+     768,
+     105
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      12,
+      261,
+      744,
+      717
+     ],
+     "obstructed": 0.081,
+     "obstructedBy": [
+      "section.bdr-bar"
+     ],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.678,
+     "heightVsVp": 0.7,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 381,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 20,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 0,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     486
+    ],
+    "actionbar": [
+     0,
+     919,
+     768,
+     105
+    ],
+    "hand": [
+     21,
+     311,
+     726,
+     240
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 0,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 15,
+   "offscreen": 0,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 731,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     1270
+    ],
+    "actionbar": [
+     0,
+     919,
+     768,
+     105
+    ],
+    "panels": [
+     20,
+     275,
+     728,
+     533
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 731,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 15,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "768x1024",
+  "tab": "tab4",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 187,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    768,
+    1024
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     12,
+     12,
+     744,
+     56
+    ],
+    "stage": [
+     12,
+     80,
+     744,
+     726
+    ],
+    "actionbar": [
+     0,
+     919,
+     768,
+     105
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 187,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 13,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab1",
+  "pass": {
+   "boardWhole": true,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 305,
+   "noPageScroll_v2": true,
+   "hasBoard": true,
+   "overlaps": [],
+   "boardsInView": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      4,
+      215,
+      382,
+      502
+     ],
+     "obstructed": 0,
+     "obstructedBy": [],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.583,
+     "heightVsVp": 0.595,
+     "scroller": null
+    }
+   ],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     697
+    ],
+    "actionbar": [
+     0,
+     739,
+     390,
+     105
+    ]
+   },
+   "boards": [
+    {
+     "el": "section.bdr-mapbox",
+     "rect": [
+      4,
+      253,
+      382,
+      502
+     ],
+     "obstructed": 0.03,
+     "obstructedBy": [
+      "section.bdr-bar"
+     ],
+     "inViewport": true,
+     "visibleFrac": 1,
+     "screenShare": 0.583,
+     "heightVsVp": 0.595,
+     "scroller": null
+    }
+   ],
+   "scroll": {
+    "pageV": 305,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 20,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab2",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 229,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     628
+    ],
+    "actionbar": [
+     0,
+     739,
+     390,
+     105
+    ],
+    "hand": [
+     11,
+     303,
+     368,
+     382
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 229,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 15,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab3",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 1137,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     1536
+    ],
+    "actionbar": [
+     0,
+     739,
+     390,
+     105
+    ],
+    "panels": [
+     8,
+     267,
+     374,
+     666
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 1137,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 15,
+   "offscreen": 4,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 0,
+   "underDock": [],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ },
+ {
+  "slug": "blood-rage",
+  "kind": "tutorial",
+  "vp": "390x844",
+  "tab": "tab4",
+  "pass": {
+   "boardWhole": false,
+   "boardNoScroll": true,
+   "noOffBoard": true,
+   "noZoneScroll": true,
+   "noCovered": true,
+   "noClipped": true,
+   "noOverlap": true,
+   "noHorizontal": true,
+   "hoverOnTop": true
+  },
+  "info": {
+   "pageV": 327,
+   "noPageScroll_v2": true,
+   "hasBoard": false,
+   "overlaps": [],
+   "zoneScroll": []
+  },
+  "audit": {
+   "url": "/t/D4TFED",
+   "vp": [
+    390,
+    844
+   ],
+   "root": "main.bgv-app__main",
+   "overlays": [],
+   "layout": {
+    "gamebar": [
+     4,
+     4,
+     382,
+     56
+    ],
+    "stage": [
+     4,
+     72,
+     382,
+     726
+    ],
+    "actionbar": [
+     0,
+     739,
+     390,
+     105
+    ]
+   },
+   "boards": [],
+   "scroll": {
+    "pageV": 327,
+    "pageH": 0,
+    "inner": []
+   },
+   "controls": 13,
+   "offscreen": 2,
+   "offzone": 0,
+   "coveredN": 0,
+   "covered": [],
+   "underDockN": 4,
+   "underDock": [
+    {
+     "el": "button.bdr-tab",
+     "by": "section.bdr-bar"
+    },
+    {
+     "el": "button.bdr-tab",
+     "by": "section.bdr-bar"
+    },
+    {
+     "el": "button.bdr-tab",
+     "by": "section.bdr-bar"
+    },
+    {
+     "el": "button.bdr-tab",
+     "by": "section.bdr-bar"
+    }
+   ],
+   "clippedN": 0,
+   "clipped": [],
+   "overlapN": 0,
+   "overlap": [],
+   "spillN": 0,
+   "spill": [],
+   "zoneOverlap": [],
+   "offBoardN": 0,
+   "offBoard": [],
+   "layersTested": 0,
+   "layerBadN": 0,
+   "layerBad": [],
+   "horiz": {
+    "offX": 0,
+    "samples": []
+   },
+   "pass": {
+    "boardFits": false,
+    "boardNoScroll": true,
+    "noOffBoard": true,
+    "noPageScroll": true,
+    "noCovered": true,
+    "noClipped": true,
+    "noOverlap": true,
+    "noHorizontal": true,
+    "hoverOnTop": true
+   }
+  }
+ }
+]

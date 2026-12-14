@@ -1,0 +1,14 @@
+# Coup, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/e1d5e70e-..., harness on robots.txt; group B's shell fixes applied)
+# reference: Love Letter (Coup on BGA had no live table). Tutorial step 0: 2 seats; no court deck/treasury in tutorials (code item), no claim yet
+before-2560x1215 | page 1215 | opp 2@42x58, mine 2@74x101, act 7@297x69 | rail static | FAIL boardWhole
+before-1920x1080 | page 1080 | opp 2@42x58, mine 2@74x101, act 7@206x69 | rail static | FAIL boardWhole
+before-1440x900  | page 900  | opp 2@42x58, mine 2@74x101, act 7@137x69 | rail static | FAIL boardWhole
+after-2560x1215 | page 1215 | opp 2@114x156, mine 2@114x156 (LL hand 114x156), act 7@306x69 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | opp 2@114x156, mine 2@114x156, act 7@214x69 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 900  | opp 2@114x156, mine 2@114x156, act 7@146x69 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [میز] | page 1024 | opp 2@114x156 | inner 0 | PASS
+after-768x1024 [نفوذهای من] | page 1024 | mine 2@114x156, act 7@116x90 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [میز] | page 844 | opp 2@114x156 | inner 0 | PASS
+after-390x844 [نفوذهای من] | page 883 | mine 2@114x156, act 7@108x69 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS

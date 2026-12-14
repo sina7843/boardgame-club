@@ -1,0 +1,65 @@
+/* Space Base v2 fit proof (CP1+CP2 passed). BGA (table 954739922): everything FIXED, the page scrolls: shop (3 tier
+   rows x 6 ships 83x194) + dice -> ONE full-width band per player (12-slot ship rail ~1150 wide). Ours: shop ships
+   96x216 with the dice column beside the rows; bands = my printed 12-slot board at min(1600, column) (= BGA's 1150 at
+   1440), then each rival's band full width.
+   Live DOM (games/space-base/src/renderer.tsx:176-230, tutorial = !framed): .sb > [.turn] ul.sb-rivals (li.sb-rival >
+   details.sb-fold > summary + Ledger compact + .sb-bays--compact), section.sb-console (.sb-dice + inline DockSlot
+   buttons), section.sb-yard (3 .sb-yard__row: .sb-yard__lvl deck + 6 button.sb-pick > ShipCard md), section.sb-me
+   (.sb-me__head, Ledger, .sb-bays--board). Ship cards are text + sprite (not the printed cards), so the proof sizes the
+   box and its parts. Grid areas reorder without DOM moves (RTL: column 1 = right = the dice). */
+.fp-space-base { --fp-art: 72px; }
+@media (min-width: 900px) {
+  .fp-space-base .sb { grid-template-columns: 230px minmax(0, 1fr); grid-template-areas: "dice yard" "me me" "riv riv"; align-items: start; gap: 14px 28px; padding: 14px; }
+  .fp-space-base .sb > * { justify-self: stretch; }
+  .fp-space-base .sb-console { grid-area: dice; flex-direction: column; flex-wrap: nowrap; padding: 10px; }
+  .fp-space-base .sb-console .sb-die-img, .fp-space-base .sb-console .sb-die { inline-size: 84px; block-size: 84px; }
+  .fp-space-base .sb-console > .btn { inline-size: 100%; white-space: normal; }
+  .fp-space-base .sb-yard { grid-area: yard; gap: 14px; }
+  .fp-space-base .sb-yard__row { gap: 10px; justify-content: flex-start; align-items: flex-start; }
+  .fp-space-base .sb-me { grid-area: me; }
+  .fp-space-base .sb-rivals { grid-area: riv; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .fp-space-base .sb-bays--compact .sb-bay { padding: 6px 2px; font-size: 13px; }
+  .fp-space-base .sb-bays--compact .sb-bay__n { font-size: 13px; }
+  .fp-space-base .sb-rival__head, .fp-space-base .sb-me__head, .fp-space-base .sb-readouts { justify-content: flex-start; font-size: 14px; }
+}
+@media (min-width: 900px) and (max-width: 1599px) {
+  .fp-space-base { --fp-art: 52px; }
+  .fp-space-base .sb, .fp-space-base .sb-me { padding-inline: 0; }
+}
+/* shop ships 96x216 (BGA 83x194), deck stack at ship size */
+.fp-space-base .sb .sb-ship--md { inline-size: 96px; min-block-size: 216px; align-content: start; padding: 22px 4px 6px; gap: 4px; }
+.fp-space-base .sb .sb-ship--md .sb-ship__art { block-size: 96px; }
+.fp-space-base .sb .sb-ship__sec, .fp-space-base .sb .sb-ship__cost, .fp-space-base .sb .sb-ship__name, .fp-space-base .sb .sb-ship__red { font-size: 12px; }
+.fp-space-base .sb .sb-ship__blue { font-size: 13px; }
+.fp-space-base .sb .sb-ship__buy { font-size: 11px; }
+.fp-space-base .sb .sb-yard__lvl { inline-size: 96px; }
+/* my printed board: min(1600, column), stations at the slot's scale */
+.fp-space-base .sb .sb-bays--board { inline-size: min(100%, 1600px); justify-self: center; }
+.fp-space-base .sb-bays--board .sb-station__art { block-size: var(--fp-art); }
+.fp-space-base .sb-bays--board .sb-station__name, .fp-space-base .sb-tuck__card { font-size: 12px; }
+.fp-space-base .sb-bays--board .sb-bay { font-size: 13px; }
+/* phone + tablet tabs «کارگاه و تاس | ایستگاه‌ها | بازیکنان» (artboard mobile: shop rows, then the dice; my band first) */
+@media (max-width: 899px) {
+  .fp-space-base { --fp-art: 46px; } .fp-space-base .sb-bays--board .sb-bay { min-inline-size: 0; }
+  .fp-space-base .sb { display: flex; flex-direction: column; gap: 10px; }
+  .fp-space-base .sb-yard { order: -1; }
+  .fp-space-base .sb-rivals { order: 1; grid-template-columns: minmax(0, 1fr); }
+  .fp-space-base .sb-yard__row { gap: 6px; }
+}
+@media (max-width: 600px) {
+  .fp-space-base { --fp-art: 36px; }
+  .fp-space-base .sb .sb-ship--md { inline-size: 66px; min-block-size: 150px; padding-block-start: 18px; }
+  .fp-space-base .sb .sb-ship--md .sb-ship__art { block-size: 50px; }
+  .fp-space-base .sb .sb-ship__name, .fp-space-base .sb .sb-ship__red, .fp-space-base .sb .sb-ship__buy { font-size: 10.5px; }
+  .fp-space-base .sb .sb-yard__lvl { inline-size: 66px; }
+}
+/* previews at 200 (the clone sits outside .sb) */
+.fp-space-base .gd-pop .sb-ship--md { zoom: 2.5; }
+.fp-space-base .gd-pop .sb-station, .fp-space-base .gd-pop .sb-tuck { zoom: 1.6; }
+.fp-space-base .gd-pop { --blue: #4fc3ff; --red: #ff8a5c; }
+/* tablet: the 12 bays fit the tab (live at 768: 12 fixed 59 px tracks pushed my band 49 px sideways); phone keeps the renderer's 2 rows of 6 */
+@media (min-width: 601px) and (max-width: 899px) {
+  .fp-space-base .sb-me { grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+  .fp-space-base .sb-bays--board { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+  .fp-space-base .sb-bays--board .sb-station, .fp-space-base .sb-bays--board .sb-tuck { min-inline-size: 0; }
+}

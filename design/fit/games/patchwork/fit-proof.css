@@ -1,0 +1,39 @@
+/* Patchwork v2 fit proof (CP1+CP2 passed). BGA (table 954519728): free layout at fixed sizes: the circle of patches
+   along the top, then the quilts (462, 9x9) and the time board (446) beside them; the 2nd quilt drops below at <=1920
+   when it does not fit, all side by side at 2560. Ours: patch art at native size (cell 42 = piece art 1:1), quilts 462
+   (cell 42 + 42 margin), time board 462; row = my quilt | time board | rival's quilt, wrapping (1440: rival below).
+   Live DOM (games/patchwork/src/renderer.tsx:149-210, tutorial = !framed):
+   .pw > [.turn] section.pw-track (bg image, .pw-track__sq pawns), section.pw__market > button.pw-patch (img.pw-patch__art
+   or .pw-shape) + .pw__left, [.pw__tools], .pw__quilts > section.pw-board--me / --opp (header.pw-board__head,
+   .pw-board__body > .pw-board__quilt > .pw-quilt + ul.pw-pocket), [.pw__actions]. Buttons are inline (DockSlot). */
+.fp-patchwork .pw-track { inline-size: var(--pw-q, 462px); max-inline-size: none; }
+.fp-patchwork .pw-quilt, .fp-patchwork .pw-quilt--big { inline-size: var(--pw-q, 462px); max-inline-size: none; }
+.fp-patchwork .pw-board__head { font-size: 14px; }
+/* the pocket (buttons, income, time, empty, 7x7) as one row under the quilt, so the board stays 462 wide */
+.fp-patchwork .pw-board .pw-board__body { flex-direction: column; flex-wrap: nowrap; }
+.fp-patchwork .pw-board .pw-pocket { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-inline-size: var(--pw-q, 462px); font-size: 13px; }
+.fp-patchwork .pw-pocket__time { flex: 1 1 12rem; }
+/* patches at native size (art = cells x 42 + 36); shapes without art drawn at the same 42 px cell */
+.fp-patchwork .pw-patch__art { max-inline-size: none; }
+.fp-patchwork .pw__market .pw-shape { zoom: 3.75; }
+.fp-patchwork .pw__preview .pw-shape { zoom: 2.625; }
+.fp-patchwork .pw-patch { min-inline-size: 0; padding: 6px 8px; }
+.fp-patchwork .pw-patch__meta { font-size: 12.5px; }
+.fp-patchwork .pw__market { gap: 16px 22px; padding: 14px 18px; border-radius: var(--radius-md); background: rgb(0 0 0 / 0.18); align-items: center; }
+.fp-patchwork .pw__left { font-size: 14px; font-weight: 800; }
+@media (min-width: 900px) {
+  .fp-patchwork .pw { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; }
+  .fp-patchwork .pw__market { order: 0; flex: 1 0 100%; box-sizing: border-box; }
+  .fp-patchwork .pw__tools, .fp-patchwork .pw__actions { order: 1; flex: 1 0 100%; }
+  .fp-patchwork .pw__quilts { display: contents; }
+  .fp-patchwork .pw-board--me { order: 2; }
+  .fp-patchwork .pw-track { order: 3; }
+  .fp-patchwork .pw-board--opp { order: 4; }
+}
+/* phone + tablet tabs «تکه‌ها و زمان | لحاف‌ها | بازیکنان»: patches + time board, then both quilts, whole at the tab width */
+@media (max-width: 899px) {
+  .fp-patchwork { --pw-q: min(462px, calc(100vw - 48px)); }
+  .fp-patchwork .pw__quilts { flex-direction: column; align-items: center; }
+  .fp-patchwork .pw__market { gap: 12px 14px; padding: 10px; }
+}
+@media (max-width: 600px) { .fp-patchwork .pw-patch__art { zoom: 0.7; } .fp-patchwork .pw__market .pw-shape { zoom: 2.6; } }

@@ -1,0 +1,76 @@
+/* Sea Salt & Paper v2 fit proof (CP1 + CP2 passed). BGA (954499314): ONE fixed block, never rescaled: LEFT the table
+   centre (deck + 2 discard piles side by side, the pick row of the two drawn cards under them), RIGHT one table per
+   player (hand row, name strip, played-duos row), stacked at 1920/1440, side by side at 2560; cards 149x208.
+   Our artboard: cards 160x223 at 1920 (150 below 1800 and at >=2400), own table first.
+   Live DOM (games/sea-salt-paper/src/renderer.tsx:99-196, tutorial = !framed):
+   .sp2 > [.turn] p.sp2__round, ul.sp2__players > li.sp2-pl (.sp2-pl__head, [.sp2-pl__took], [.sp2-pl__played]),
+   section.sp2__sea (button.sp2-deck > span.sp2-deck__back, button.sp2-pile x2), [.sp2__choice > button.sp2-pick],
+   section.sp2__me (p.sp2__pts, .sp2__hand > button.sp2-pick > .sp2-card--md, [.sp2__bar]), [table.sp2__log].
+   Cards: a printed face (img) for 15 kinds, else the BGA photo sprite in a coloured frame with the Persian name. */
+@media (min-width: 900px) {
+  .fp-sea-salt-paper .sp2 { --cw: 160px; display: grid; direction: ltr; grid-template-columns: max-content minmax(0, 1fr); grid-template-areas: 'round me' 'sea me' 'choice players' '. players' 'log log'; justify-content: start; align-items: start; gap: 12px 16px; text-align: start; }
+  .fp-sea-salt-paper .sp2 > * { justify-self: stretch !important; }
+  /* table centre (BGA: deck + 2 discard piles, the pick row under them) */
+  .fp-sea-salt-paper .sp2__round { grid-area: round; direction: rtl; padding: 6px 14px; border-radius: var(--radius-sm); background: var(--surface); color: var(--heading); font-size: 14px; font-weight: 800; }
+  .fp-sea-salt-paper .sp2__sea { grid-area: sea; direction: ltr; flex-wrap: nowrap; justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 12px 14px 14px; }
+  .fp-sea-salt-paper .sp2-deck, .fp-sea-salt-paper .sp2-pile { min-inline-size: 0; padding: 5px; gap: 6px; font-size: 13px; font-weight: 700; color: #fff; }
+  .fp-sea-salt-paper .sp2-pile { background: rgba(255,255,255,.18); }
+  .fp-sea-salt-paper .sp2-deck__back, .fp-sea-salt-paper .sp2-pile__empty { inline-size: var(--cw); block-size: auto; aspect-ratio: 149 / 208; border-radius: 10px; }
+  .fp-sea-salt-paper .sp2__choice { grid-area: choice; direction: ltr; justify-content: flex-start; gap: 14px; padding: 12px 14px; background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--felt-gold); }
+  .fp-sea-salt-paper .sp2__note { direction: rtl; font-size: 14px; color: var(--text); }
+  /* own hand (BGA player table: hand row) at the top of the players column */
+  .fp-sea-salt-paper .sp2__me { grid-area: me; direction: rtl; justify-items: stretch; gap: 8px; padding: 10px 14px 14px; border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); }
+  .fp-sea-salt-paper .sp2__pts { font-size: 14px; color: var(--text); text-align: start; }
+  .fp-sea-salt-paper .sp2__hand { direction: ltr; justify-content: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, #1d4f7a 85%, var(--surface)); }
+  .fp-sea-salt-paper .sp2__bar { justify-content: flex-start; }
+  /* one table per player (name strip + played duos), own first */
+  .fp-sea-salt-paper .sp2__players { grid-area: players; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fp-sea-salt-paper .sp2-pl--me { order: -1; }
+  .fp-sea-salt-paper .sp2-pl { direction: rtl; gap: 8px; padding: 10px 14px 12px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-sea-salt-paper .sp2-pl--me { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); }
+  .fp-sea-salt-paper .sp2-pl--turn { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--felt-gold); }
+  .fp-sea-salt-paper .sp2-pl__head { justify-content: flex-start; font-size: 14px; }
+  .fp-sea-salt-paper .sp2-pl__played, .fp-sea-salt-paper .sp2-pl__took { direction: ltr; justify-content: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, #1d4f7a 85%, var(--surface)); opacity: 1; }
+  /* every card at the BGA size or more: 160x223 (150 below 1800 and at >=2400) */
+  .fp-sea-salt-paper .sp2 .sp2-card--md, .fp-sea-salt-paper .sp2 .sp2-card--sm { inline-size: var(--cw); block-size: auto; aspect-ratio: 149 / 208; border-radius: 10px; }
+  .fp-sea-salt-paper .sp2 .sp2-card--face { aspect-ratio: auto; }
+  .fp-sea-salt-paper .sp2 .sp2-card--face img { border-radius: 10px; }
+  .fp-sea-salt-paper .sp2 .sp2-card--sm .sp2-card__art { inline-size: 84%; border-radius: 6px; }
+  .fp-sea-salt-paper .sp2-card--md:not(.sp2-card--face) small { font-size: 13px; }
+  .fp-sea-salt-paper .sp2__log { grid-area: log; justify-self: start !important; direction: rtl; background: var(--surface); color: var(--text); font-size: 13px; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-sea-salt-paper .sp2 { --cw: 150px; } }
+/* 2560: the two player tables side by side, as BGA */
+@media (min-width: 2400px) { .fp-sea-salt-paper .sp2 { --cw: 150px; } .fp-sea-salt-paper .sp2__players { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* hover preview: the printed face is cloned as an <img>; a sprite card is cloned whole and needs its size back */
+.fp-sea-salt-paper .gd-pop .gd-pop__c.sp2-card { inline-size: var(--zoom-w); block-size: auto; aspect-ratio: 149 / 208; border-radius: 12px; }
+.fp-sea-salt-paper .gd-pop .gd-pop__c.sp2-card small { font-size: 18px; }
+/* phone + tablet tabs «میز و دست من | میز حریف | بازیکنان»: piles 3 across, hand 3 per row (5 on tablet) */
+@media (max-width: 899px) {
+  .fp-sea-salt-paper .sp2 { display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: start; }
+  .fp-sea-salt-paper .sp2__round { order: 1; align-self: flex-start; direction: rtl; padding: 4px 12px; border-radius: var(--radius-sm); background: var(--surface); color: var(--heading); }
+  .fp-sea-salt-paper .sp2__sea { order: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; direction: ltr; }
+  .fp-sea-salt-paper .sp2-deck, .fp-sea-salt-paper .sp2-pile { min-inline-size: 0; inline-size: 100%; box-sizing: border-box; padding: 3px; font-size: 12px; color: #fff; }
+  .fp-sea-salt-paper .sp2-deck__back, .fp-sea-salt-paper .sp2-pile__empty, .fp-sea-salt-paper .sp2__sea .sp2-card--md { inline-size: 100%; block-size: auto; aspect-ratio: 149 / 208; }
+  .fp-sea-salt-paper .sp2__choice { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--surface); }
+  .fp-sea-salt-paper .sp2__choice .sp2-card--md { inline-size: 100%; block-size: auto; }
+  .fp-sea-salt-paper .sp2__note { grid-column: 1 / -1; color: var(--text); }
+  .fp-sea-salt-paper .sp2__me { order: 4; direction: rtl; justify-items: stretch; padding: 8px; border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 2px var(--seat-1); }
+  .fp-sea-salt-paper .sp2__pts { color: var(--text); text-align: start; }
+  .fp-sea-salt-paper .sp2__hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; direction: ltr; }
+  .fp-sea-salt-paper .sp2__hand > .sp2-pick, .fp-sea-salt-paper .sp2__hand .sp2-card--md { inline-size: 100%; block-size: auto; }
+  .fp-sea-salt-paper .sp2__hand .sp2-card--md:not(.sp2-card--face) { aspect-ratio: 149 / 208; }
+  .fp-sea-salt-paper .sp2__players { order: 5; grid-template-columns: minmax(0, 1fr); }
+  .fp-sea-salt-paper .sp2-pl--me { order: -1; }
+  .fp-sea-salt-paper .sp2-pl { direction: rtl; background: var(--surface); color: var(--text); }
+  .fp-sea-salt-paper .sp2-pl__played, .fp-sea-salt-paper .sp2-pl__took { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; direction: ltr; }
+  .fp-sea-salt-paper .sp2-pl .sp2-card--sm { inline-size: 100%; block-size: auto; aspect-ratio: 149 / 208; }
+  .fp-sea-salt-paper .sp2-pl .sp2-card--face { aspect-ratio: auto; }
+  .fp-sea-salt-paper .sp2-pl .sp2-card--sm .sp2-card__art { inline-size: 84%; }
+  .fp-sea-salt-paper .sp2__log { order: 6; background: var(--surface); color: var(--text); }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .fp-sea-salt-paper .sp2__sea { grid-template-columns: repeat(3, 132px); justify-content: start; }
+  .fp-sea-salt-paper .sp2__hand { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .fp-sea-salt-paper .sp2-pl__played, .fp-sea-salt-paper .sp2-pl__took { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

@@ -1,0 +1,13 @@
+# Splendor, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/2ddb26e0-..., harness on robots.txt). Columns as in ticket-to-ride/data.
+before-2560x1215 | page 1215 | market 12@73x102, noble 3@104x61, bank gem 32 | rail 296 | FAIL boardWhole (and cards < BGA 124x164)
+before-1920x1080 | page 1081 | market 12@73x102, noble 3@104x61, bank gem 32 | rail 296 | FAIL boardWhole (and cards < BGA)
+before-1440x900  | page 1106 | market 12@73x102, noble 3@104x61, bank gem 32 | rail 296 | FAIL boardWhole (and cards < BGA)
+after-2560x1215 | page 1215 | market 12@136x190, noble 3@122x175 (face 110), bank gem 82 | board 736x614 vis 1 obs 0 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | market 12@136x190, noble 3@122x175, bank gem 82 | board 736x614 vis 1 obs 0 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1440x900  | page 997  | market 12@136x190, noble 3@122x175, bank gem 74x82 | board 736x614 vis 1 obs 0 | rail 240 sticky | pop inline-start, translate none, on body | inner 0 | PASS
+after-768x1024 [بازار] | page 1220 | market 12@141x197 (BGA 114x154), noble 123x80 | board 719x608 vis 1 | tabs visible | inner 0 | PASS
+after-768x1024 [میز من] / [بازیکنان] | page 1024 | ledgers / rail cards wrap (744) | tabs visible | inner 0 | PASS
+after-390x844 [بازار] | page 983 | market 12@65x91 (BGA 60x81), noble 123x80 | board 341x291 vis 1 | tabs visible | inner 0 | PASS
+after-390x844 [میز من] / [بازیکنان] | page 844 | ledgers / rail cards wrap (366) | tabs visible | inner 0 | PASS
+# no reserved cards at tutorial step 0, so the 136 px reserved-card rule is CSS-only (not seen live)
+# fixes during the run: phone gutters 16+12 -> 8+4 (shared), .sp padding 10px 4px and row gap 4px on phone; runner scrolls to top before the audit

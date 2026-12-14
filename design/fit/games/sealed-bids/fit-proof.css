@@ -1,0 +1,70 @@
+/* Sealed Bids v2 fit proof (CP1 + CP2 passed). Not on BGA; stand-in BGA «For Sale»: «Properties Offered» band + the
+   deck block, then #player_bid_zone = one bid box per player, 3 per row (coins 60), the player's coin hand under it.
+   Our artboard: prize band (5 plaques 160x79) + this-round box, one bid box per player 3 per row (chips 60, 72 at
+   >=2400), your tokens 88 (96 at >=2400) on the felt; leader (CP2): the track, the bid rows and the tokens read RIGHT TO LEFT.
+   Live DOM (games/sealed-bids/src/renderer.tsx:38-143, tutorial = !framed): .sb-bids > .sb__round(.sb__prize + .turn)
+   .table-wrap > table.table (one row per seat: name, score, sealed?) p.visually-hidden [.sb-reveal chips] [details.sb__history]
+   .actionbar(.hand > .sb-slot > button.sb-tok > img.sb-chip__img, then the envelope / note). The plaque strip .sb-prizes and
+   the envelope row .sb-seats render only when framed (:51-76), so the tutorial has no plaques: .sb__round is the band.
+   The score table becomes the bid boxes (rows as boxes, 3 per row, RTL); your own row (inline font-weight 800, :84) gets the
+   seat-1 ring. Tutorial step 0 (2p): round 1 of 5, five tokens, no reveal, no history. */
+.fp-sealed-bids .gd-pop .sb-chip__img { inline-size: var(--zoom-w); block-size: auto; }
+@media (min-width: 900px) {
+  .fp-sealed-bids .sb-bids { --chip: 60px; --tok: 88px; gap: 12px; }
+  /* band (BGA «Properties Offered» + deck block): round + prize, RTL */
+  .fp-sealed-bids .sb__round { direction: rtl; justify-content: flex-start; gap: 8px 24px; padding: 14px 18px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-sealed-bids .sb__prize { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+  .fp-sealed-bids .sb__prize .muted { font-size: 15px; font-weight: 700; }
+  .fp-sealed-bids .sb__prize strong { font-size: 32px; font-weight: 900; line-height: 1.2; color: var(--felt-gold); }
+  /* bid boxes, 3 per row (BGA #player_bid_zone 548x109), filled right to left */
+  .fp-sealed-bids .sb-bids > .table-wrap { display: block; }
+  .fp-sealed-bids .sb-bids > .table-wrap > .table { display: block; inline-size: 100%; border: 0; }
+  .fp-sealed-bids .sb-bids > .table-wrap > .table > thead { display: none; }
+  .fp-sealed-bids .sb-bids > .table-wrap > .table > tbody { direction: rtl; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 6px 12px; min-block-size: 96px; box-sizing: border-box; padding: 10px 14px 12px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr:has(> th[style*="800"]) { box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1), inset -4px 0 0 var(--seat-1); }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > th { flex: 1 1 auto; padding: 0; color: var(--heading); font-size: 15.5px; text-align: start; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td { padding: 0; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td.num { color: var(--heading); font-size: 17px; font-weight: 900; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td.num::before { content: "امتیاز "; color: var(--text-muted); font-size: 13px; font-weight: 400; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td:last-child { flex: 0 0 100%; color: var(--text-muted); font-size: 13.5px; }
+  /* last revealed round: the chips at the coin size */
+  .fp-sealed-bids .sb-reveal { direction: rtl; justify-content: flex-start; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); }
+  .fp-sealed-bids .sb-reveal .sb-chip__img { inline-size: var(--chip); block-size: var(--chip); }
+  .fp-sealed-bids .sb__history { padding: 4px 14px 10px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); }
+  .fp-sealed-bids .sb__history .table { inline-size: 100%; font-size: 13.5px; text-align: center; }
+  .fp-sealed-bids .sb__history th, .fp-sealed-bids .sb__history td { padding: 5px 6px; border-block-end: 1px solid var(--line); }
+  /* your tokens (player-only, under the boxes), 1 at the right */
+  .fp-sealed-bids .sb-bids > .actionbar { direction: rtl; justify-content: flex-start; gap: 10px 16px; padding: 10px 14px 12px; border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); font-size: 14px; }
+  .fp-sealed-bids .sb-bids > .actionbar > .hand { flex: 1 1 100%; direction: rtl; justify-content: center; gap: 16px; padding: 12px; border-radius: var(--radius-sm); background: var(--felt); }
+  .fp-sealed-bids .sb-bids > .actionbar .sb-tok .sb-chip__img { inline-size: var(--tok); block-size: var(--tok); }
+  .fp-sealed-bids .sb-bids > .actionbar .sb-env { inline-size: 68px; }
+}
+@media (min-width: 2400px) { .fp-sealed-bids .sb-bids { --chip: 72px; --tok: 96px; } }
+/* phone + tablet tabs «مزایده | ژتون‌های من | بازیکنان»: round + bid boxes (2 per row on tablet, 1 on phone) + reveal /
+   round + tokens (3 per row on phone, 93 at 390; 96 on tablet) / rail */
+@media (max-width: 899px) {
+  .fp-sealed-bids .sb-bids { --chip: 56px; --tok: min(96px, calc((100vw - 110px) / 3)); gap: 10px; }
+  .fp-sealed-bids .sb__round { direction: rtl; justify-content: flex-start; gap: 6px 16px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .fp-sealed-bids .sb__prize { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .fp-sealed-bids .sb__prize strong { font-size: 24px; font-weight: 900; color: var(--felt-gold); }
+  .fp-sealed-bids .sb-bids > .table-wrap { display: block; }
+  .fp-sealed-bids .sb-bids > .table-wrap > .table { display: block; inline-size: 100%; border: 0; }
+  .fp-sealed-bids .sb-bids > .table-wrap > .table > thead { display: none; }
+  .fp-sealed-bids .sb-bids > .table-wrap > .table > tbody { direction: rtl; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line), inset -4px 0 0 var(--seat-2); }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr:has(> th[style*="800"]) { box-shadow: inset 0 0 0 2px var(--seat-1), inset -4px 0 0 var(--seat-1); }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > th { flex: 1 1 auto; padding: 0; color: var(--heading); font-size: 15px; text-align: start; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td { padding: 0; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td.num { color: var(--heading); font-size: 16px; font-weight: 900; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td.num::before { content: "امتیاز "; color: var(--text-muted); font-size: 12.5px; font-weight: 400; }
+  .fp-sealed-bids .sb-bids > .table-wrap tbody > tr > td:last-child { flex: 0 0 100%; color: var(--text-muted); font-size: 13px; }
+  .fp-sealed-bids .sb-reveal { direction: rtl; justify-content: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface); }
+  .fp-sealed-bids .sb-reveal .sb-chip__img { inline-size: var(--chip); block-size: var(--chip); }
+  .fp-sealed-bids .sb__history { padding: 4px 12px 8px; border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
+  .fp-sealed-bids .sb__history .table { inline-size: 100%; font-size: 13px; text-align: center; }
+  .fp-sealed-bids .sb-bids > .actionbar { direction: rtl; justify-content: flex-start; gap: 8px 12px; padding: 8px; border: 0; border-radius: var(--radius-md); background: var(--surface); box-shadow: inset 0 0 0 2px var(--seat-1); font-size: 13.5px; }
+  .fp-sealed-bids .sb-bids > .actionbar > .hand { flex: 1 1 100%; direction: rtl; justify-content: center; gap: 12px; padding: 10px 8px; border-radius: var(--radius-sm); background: var(--felt); }
+  .fp-sealed-bids .sb-bids > .actionbar .sb-tok .sb-chip__img { inline-size: var(--tok); block-size: var(--tok); }
+}
+@media (min-width: 600px) and (max-width: 899px) { .fp-sealed-bids .sb-bids { --chip: 60px; --tok: 96px; } .fp-sealed-bids .sb-bids > .table-wrap > .table > tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

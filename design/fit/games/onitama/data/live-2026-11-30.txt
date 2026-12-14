@@ -1,0 +1,5 @@
+2026-11-30T01:55:46+03:30 start
+2026-11-30T01:56:39+03:30 before 2560x1215 page 1215 cards 126x74 (mine 126x93) => PASS | after 2560x1215 page 1215 cards 260x152 (mine 260x172, 6th = hover clone) sticky true pop inline-end => PASS
+2026-11-30T01:57:05+03:30 before 1920x1080 page 1080 cards 126x74 => PASS | after 1920x1080 page 1080 board 976x976 cards 220x129 (mine 220x148) sticky true pop inline-end => PASS
+2026-11-30T01:57:29+03:30 before 1440x900 page 1077 cards 126x74 => PASS | after 1440x900 page 900 board 665x665 (>= 628 ref; artboard 724) cards 170x100, your 2 cards end at y 553 (first screen) sticky true pop inline-end => PASS
+2026-11-30T01:58:00+03:30 after 768x1024 [board+cards] page 1429 cards 218x128 (mine 236x157) => PASS | [players] => PASS; after 390x844 [board+cards] page 915 cards 105x61 (mine 110x84; artboard 169: renderer phone rules renderer.css:15-30 win; ON2 code note) => PASS | [players] => PASS. GAME DONE: all PASS

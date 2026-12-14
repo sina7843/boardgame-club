@@ -1,0 +1,9 @@
+/* quoridor v2 fit proof (CP1 + CP2 passed; board centred). Quoridor: BGA 953584800, board 628x603 fixed, centred; walls left + goal only in the rail panels.
+   Live DOM (games/quoridor/src/renderer.tsx:116-212): .qd > .turn, ul.qd__players (.qd-pl: pawn, name, walls, steps to goal), .zb > svg.qd-board, .qd__tools (mode segmented: pawn / wall h / wall v; inline in tutorials), .qd__end.
+   Today: .qd-board inline-size min(100%, var(--gf-b, 760px)) (renderer.css:14). */
+.fp-quoridor { --fp-bga: 628px; --fp-ar: 1.04146; }
+.fp-quoridor .qd-board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; }
+.fp-quoridor .tbl-rail .qd__players { display: grid; gap: 6px; margin: 0; padding: 8px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line); color: var(--text); }
+.fp-quoridor .tbl-dock .qd__tools { display: flex; align-items: center; gap: 8px; flex: none; }
+.fp-quoridor .tbl-dock .qd__hint { display: none; } /* keyboard hint: tooltip/menu, not the bar */
+@media (max-width: 899px) { .fp-quoridor .qd-board { inline-size: 100%; } }

@@ -2,16 +2,17 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { type TournamentDetail, BOT_LEVEL_FA, BOT_STYLE_FA, clockClass, clockThresholds, cosmetic, EMOTE_BODY, QUICK_CHAT, parseAvatar, RATING_MODE_FA, type MessageItem, type PublicSummaryView, type TableSnapshot, type UserCard } from '@bg/contracts';
-import { DockSlotHost, FrameKindHost, RailSlotHost, useOnline, useToast, type FrameClockState, type TableFrame } from '@bg/ui';
+import { BarSlotHost, DockSlotHost, FrameKindHost, MenuSlotHost, RailSlotHost, useOnline, useToast, type FrameClockState, type TableFrame } from '@bg/ui';
 import {
   ActionDock, Avatar, CritBar, Badge, League, MoveLog, Spectators, Banner, Breadcrumbs, Button, Card, Connection, Dialog, Felt, FeltPlate, GameBar, Hud, Icon, LobbySeat, PageHead,
   LoginSheet, ReadyCheck, Rematch, Result, Sheet, StateBlock, TableScreen, TextField, TurnPill, emojify,
   type AvatarProps, type ClockState, type PlayerCardProps, type RewardProps, type SeatNo
 } from '@bg/ui/bgv';
+import { useLocalizedSummary } from '../games/summaryTerms.ts';
 import { usePresence } from '../lib/presence.ts';
 import { shareResultImage } from '../lib/resultImage.ts';
 import { NotifyPrompt } from '../social/NotifyPrompt.tsx';
-import { CONFIRMS_IN_RENDERER, GROUP_FRAME, OWN_FRAME, RENDERERS, SEAT_CARDS } from '../games/renderers.tsx';
+import { BGA_LAYOUT, CONFIRMS_IN_RENDERER, GROUP_FRAME, OWN_FRAME, RENDERERS, SEAT_CARDS } from '../games/renderers.tsx';
 import { api, ApiFailure, useApi } from '../lib/api.ts';
 import { AvatarArt, frameProps, ReputationBadge } from '../lib/bgv.tsx';
 import { durationFa, faNum, jalaliDate, PACE_FA, COMPETITION_FA } from '../lib/format.ts';
@@ -20,7 +21,8 @@ import { browserNotificationsEnabled } from '../lib/realtime.tsx';
 import { usePageTitle } from '../lib/usePageTitle.ts';
 import { useTableSession } from '../lib/useTableSession.ts';
 import { useTurnAlerts } from '../lib/alerts.ts';
-import { ChatPanel, type ChatEvent } from '../social/ChatPanel.tsx';
+import { BOT_RATING, clockLabelFa } from '../games/chessClock.ts';
+import { ChatPanel, preloadChat, type ChatEvent } from '../social/ChatPanel.tsx';
 import { QuickChatButton } from '../social/QuickChat.tsx';
 import { InvitePanel } from '../social/InvitePanel.tsx';
 import { ReportDialog } from '../social/ReportDialog.tsx';
@@ -66,7 +68,7 @@ function useNow(ms = 1000) {
 
 function tableMeta(t: Lobby): string[] {
   if (t.isTutorial) return ['میز آموزشی', 'بدون زمان', 'بدون اثر بر رتبه'];
-  return [PACE_FA[t.pace], `${durationFa(t.settings.turnSeconds)} هر نوبت`, COMPETITION_FA[t.competition], t.visibility === 'private' ? 'خصوصی' : 'عمومی',
+  return [PACE_FA[t.pace], clockLabelFa(t.settings.options?.clock) ?? `${durationFa(t.settings.turnSeconds)} هر نوبت`, COMPETITION_FA[t.competition], t.visibility === 'private' ? 'خصوصی' : 'عمومی',
     ...(t.settings.minReputation ? [`حداقل اعتبار ${faNum(t.settings.minReputation)}`] : [])];
 }
 
@@ -80,7 +82,7 @@ function Policies({ table }: { table: Lobby }) {
     <Card title={<span className="bgv-row"><Icon name="shield" />قوانین زمان و ترک میز</span>}>
       {/* Hairline tiles with plain icons (reference .ts-rule): no tinted fill, icons are not pressable tokens. */}
       <div className="tbl-rules">
-        {!table.isTutorial && <Rule icon="timer" title={`${PACE_FA[table.pace]}، ${durationFa(table.settings.turnSeconds)} هر نوبت`} />}
+        {!table.isTutorial && <Rule icon="timer" title={clockLabelFa(table.settings.options?.clock) ?? `${PACE_FA[table.pace]}، ${durationFa(table.settings.turnSeconds)} هر نوبت`} />}
         <Rule icon="alarm-clock" title="اتمام زمان" sub={table.policies.timeoutFa} />
         <Rule icon="wifi-off" title="قطع اتصال" sub={table.policies.disconnectFa} />
         <Rule icon="flag" title="انصراف" sub={table.policies.resignFa} />
@@ -119,6 +121,7 @@ function LobbyView({ snap, invite, onChange }: { snap: TableSnapshot; invite: st
     setBusy(true); setError(undefined);
     try { await fn(); } catch (e) { setError(e instanceof ApiFailure ? e.messageFa : 'انجام نشد.'); } finally { setBusy(false); }
   };
+  // Invite links keep the long URL: /t/<code> never resolves a private table for someone who is not seated yet.
   const inviteLink = t.inviteCode ? `${location.origin}/tables/${t.id}?invite=${t.inviteCode}` : null;
   const empty = t.capacity - t.seats.length;
   const readyCount = t.seats.filter((s) => s.ready).length;
@@ -126,7 +129,7 @@ function LobbyView({ snap, invite, onChange }: { snap: TableSnapshot; invite: st
   const copy = (link: string) => navigator.clipboard.writeText(link).then(() => toast('success', 'لینک دعوت کپی شد.'), () => toast('error', 'کپی ممکن نشد؛ لینک را دستی انتخاب کنید.'));
   const toInvite = () => document.getElementById('table-invite')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   // Public tables can always be shared by plain URL; private ones need the invite code.
-  const shareLink = inviteLink ?? (t.visibility === 'public' ? `${location.origin}/tables/${t.id}` : null);
+  const shareLink = inviteLink ?? (t.visibility === 'public' ? `${location.origin}/${t.code ? `t/${t.code}` : `tables/${t.id}`}` : null);
   const phone = !useWide(900);
   const hasLobbyChat = !!me && !t.isTutorial;
   const [chatOpen, setChatOpen] = useState(false);
@@ -308,7 +311,7 @@ function ResultCard({ snap, onHide, onSnap }: { snap: TableSnapshot; onHide: () 
   // Share the public outcome only (names and places), never hidden game information.
   const share = async () => {
     const text = `${t.gameNameFa}: ${sorted.map((p) => `${faNum(p.place)}. ${name(p.seat)}`).join('، ')}`;
-    const url = `${location.origin}/tables/${t.id}`;
+    const url = `${location.origin}/${t.code ? `t/${t.code}` : `tables/${t.id}`}`;
     try {
       if (navigator.share) await navigator.share({ title: headline, text, url });
       else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('success', 'نتیجه کپی شد.'); }
@@ -562,6 +565,8 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
   // One stable callback per table, so memoized renderers (Gaia) do not re-render on every shell update.
   const { act } = s;
   const confirmsInRenderer = CONFIRMS_IN_RENDERER.has(t.clientBundleRef);
+  /** BGA-structure layout (design/fit GLOBAL-SPEC v3.2): one top bar, 240 rail, page scroll, tutorial card in the rail. */
+  const bga = BGA_LAYOUT.has(t.clientBundleRef);
   const onAction = useCallback((a: Parameters<typeof act>[0]) => act(a, confirmsInRenderer), [act, confirmsInRenderer]);
   // Game turn controls (renderers wrap them in <DockSlot>) render into the action dock through this portal.
   const [dockNode, setDockNode] = useState<HTMLSpanElement | null>(null);
@@ -569,10 +574,17 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
   // Desktop: a renderer's <RailSlot> content (e.g. its log) goes under the player cards in the rail; on phones it stays in place.
   const [railNode, setRailNode] = useState<HTMLDivElement | null>(null);
   const toRail = useCallback((node: ReactNode) => (railNode ? createPortal(node, railNode) : node), [railNode]);
+  // SH1: a BGA renderer's <BarSlot> (turn sentence + actions) sits in the middle of the game bar on desktop: one top bar.
+  const [barNode, setBarNode] = useState<HTMLDivElement | null>(null);
+  const toBar = useCallback((node: ReactNode) => (barNode ? createPortal(node, barNode) : node), [barNode]);
+  // H2 #5: a renderer's <MenuSlot> items (Blood Rage فا/EN) live in the ⋮ sheet; the sheet mounts only while open.
+  const [menuNode, setMenuNode] = useState<HTMLDivElement | null>(null);
+  const toMenu = useCallback((node: ReactNode) => (menuNode ? createPortal(node, menuNode) : null), [menuNode]);
+  const [tutOpen, setTutOpen] = useState(false);
   // BGA tables put the shell's turn pill (with the clock) into their action bar: the renderer exposes `[data-shell-clock]`.
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [clockNode, setClockNode] = useState<Element | null>(null);
-  useLayoutEffect(() => { const n = confirmsInRenderer ? stageRef.current?.querySelector('[data-shell-clock]') ?? null : null; if (n !== clockNode) setClockNode(n); });
+  useLayoutEffect(() => { const n = confirmsInRenderer ? (gameRef.current ?? stageRef.current)?.querySelector('[data-shell-clock]') ?? null : null; /* the whole table: a BarSlot moves it into the top bar */ if (n !== clockNode) setClockNode(n); });
   // Game events for the table chat (DS SystemMessage lines), built from what this table view already receives:
   // public moves (games that publish them), the end of the game. Kept for this visit only.
   const [gameEvents, setGameEvents] = useState<ChatEvent[]>([]);
@@ -593,11 +605,15 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
   const hasChat = !t.isTutorial;
   const isPlayer = t.mySeat !== null;
   // BGA-style tables (handoffs: Gaia, TM, Brass, Ark Nova, Blood Rage) have no chat column: chat opens as a sheet from the game bar.
-  const wide = useWide() && !confirmsInRenderer;
+  const wide = useWide() && !bga;
   const notPhone = useWide(900);
+  // SH2: under 1800 the Latin subtitle and the table info line of a BGA table move into the ⋮ sheet (the bar needs the room).
+  const xl = useWide(1800);
+  const slimBar = bga && !xl;
   const { unread, said, last } = useTableChatAlerts(hasChat ? t.id : null, chat || wide);
   const gameRef = useRef<HTMLDivElement>(null);
   const full = useFullscreen(gameRef);
+  useRailFit(gameRef, bga && notPhone);
   const clock = useTurnClock(s);
   useTurnAlerts(t.id, t.mySeat);
   // Tournament players: the page being hidden/shown is recorded for fair-play review (stated in the tournament rules).
@@ -641,7 +657,7 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
   const clockProps = clock ? { time: clock.time, p: clock.p, state: clock.state, label: 'مهلت نوبت', ...(clock.state === 'stale' ? { sub: 'در حال اتصال دوباره' } : {}) } : undefined;
 
   const placeOf = (seat: number) => g.result?.placements.find((p) => p.seat === seat);
-  const sum = g.summary;
+  const sum = useLocalizedSummary(t.gameId, g.summary);
   const STATUS_FA = { out: 'حذف شد', passed: 'پاس داد', done: 'آماده', winner: 'برنده', playing: undefined } as const;
   const online = usePresence(finished ? [] : t.seats.map((x) => (x.seat === t.mySeat ? null : x.user?.id)));
   // Chess clock: every seat shows its own bank; only the running one counts down (and holds while offline).
@@ -728,10 +744,11 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
 
   return (
     <div ref={gameRef} className={full.max ? 'tbl tbl--max' : 'tbl'}>
-      <TableScreen desk className={`${hasChat ? 'tbl-screen' : 'tbl-screen tbl-screen--nochat'}${confirmsInRenderer ? ` tbl-screen--bga tbl-screen--${t.gameId}` : ''}`}>
-        <div className="tbl-top">
-        <GameBar title={t.isTutorial ? `آموزش ${t.gameNameFa}` : t.gameNameFa} latin={t.gameNameOriginal} onBack={() => navigate('/')} backLabel="بازگشت به خانه"
-          meta={[...(!s.live && !finished ? [<Connection key="c" state="lost" label="قطع" />] : []),
+      <TableScreen desk className={`${hasChat ? 'tbl-screen' : 'tbl-screen tbl-screen--nochat'}${bga ? ` tbl-screen--bga tbl-screen--${t.gameId}` : ''}`}>
+        <div className="tbl-top" data-zone="gamebar">
+        <GameBar title={<span data-clip-ok title={t.isTutorial ? `آموزش ${t.gameNameFa}` : t.gameNameFa}>{t.isTutorial ? `آموزش ${t.gameNameFa}` : t.gameNameFa}</span>}
+          {...(slimBar ? {} : { latin: t.gameNameOriginal })} onBack={() => navigate('/')} backLabel="بازگشت به خانه"
+          meta={slimBar ? (!s.live && !finished ? [<Connection key="c" state="lost" label="قطع" />] : []) : [...(!s.live && !finished ? [<Connection key="c" state="lost" label="قطع" />] : []),
             ...(finished ? [<Badge key="end" size="sm" icon="flag">بازی تمام شد</Badge>, COMPETITION_FA[t.competition]] : []),
             ...(!isPlayer && !finished ? [<Badge key="w" size="sm" icon="eye">تماشا</Badge>] : []), ...(finished ? [] : tableMeta(t)),
             ...(t.spectators > 0 ? [<Spectators key="sp" count={t.spectators} showLabel />] : []),
@@ -740,23 +757,26 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
             {!isPlayer && !finished && <Button variant="leave" size="sm" icon="log-out" iconOnly={!notPhone} onClick={() => navigate('/tables')}>ترک تماشا</Button>}
             {isPlayer && <Button variant="leave" size="sm" icon="log-out" iconOnly={!notPhone}
               onClick={() => (canResign ? setConfirmResign(true) : navigate(t.isTutorial ? `/games/${t.gameId}` : '/tables'))}>ترک میز</Button>}
-            {hasChat && isPlayer && (notPhone || !confirmsInRenderer) && <QuickChatButton post={`/tables/${t.id}/chat`} only={quickFor} />}
-            {(notPhone || !confirmsInRenderer) && <Button variant="ghost" iconOnly icon={full.on ? 'minimize' : 'maximize'} pressed={full.on} onClick={() => void full.toggle()}>{full.on ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'}</Button>}
+            {hasChat && isPlayer && (notPhone || !bga) && <QuickChatButton post={`/tables/${t.id}/chat`} only={quickFor} />}
+            {(notPhone || !bga) && <Button variant="ghost" iconOnly icon={full.on ? 'minimize' : 'maximize'} pressed={full.on} onClick={() => void full.toggle()}>{full.on ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه'}</Button>}
             {hasChat && <Button className="tbl-chatbtn" variant="ghost" iconOnly icon="message-circle" count={unread} onClick={() => setChat(true)}
               aria-label={`گفت‌وگوی میز${isPlayer ? '' : ' (فقط خواندنی)'}${unread > 0 ? `، ${faNum(unread)} پیام تازه` : ''}`}>گفت‌وگوی میز</Button>}
             <Button variant="ghost" iconOnly icon="book-open" onClick={() => setFullRules(true)}>قوانین بازی</Button>
             <Button variant="ghost" iconOnly icon="more-vertical" onClick={() => setDrawer(true)}>بازیکنان و قوانین</Button>
-          </>} />
+          </>}>
+          {bga && notPhone && <div ref={setBarNode} className="tbl-barslot" />}
+        </GameBar>
         {!netOnline && !finished && <Banner className="tbl-offline" tone="danger" icon="wifi-off" title="اتصال شما قطع شد"
           text="کنش‌ها تا اتصال دوباره قفل است؛ ساعت آخرین زمان تأییدشده را نشان می‌دهد."
           action={<Button size="sm" variant="secondary" icon="refresh-cw" onClick={() => window.location.reload()}>تلاش دوباره</Button>} />}
         </div>
 
-        <Hud layout={notPhone ? 'rail' : players.length === 2 && finished ? 'duel' : players.length <= 5 ? 'strip' : 'grid3'} className="tbl-rail" label="بازیکنان" players={players}>
+        <Hud layout={notPhone ? 'rail' : players.length === 2 && finished ? 'duel' : players.length <= 5 ? 'strip' : 'grid3'} className="tbl-rail" label="بازیکنان" players={players} data-zone="rail">
           {notPhone && <div ref={setRailNode} className="tbl-railslot" />}
-          {sum?.moves && (sum.moves.length > 0 || confirmsInRenderer) && <MoveLog className="tbl-moves" label="حرکت‌ها"
+          {sum?.moves && (sum.moves.length > 0 || confirmsInRenderer) && <MoveLog className="tbl-moves" label="حرکت‌ها" data-zone="log" data-scroll-ok=""
             items={sum.moves.map((m, i) => ({ seat: seatNo(m.seat), name: <bdi>{name(m.seat)}</bdi>, text: <bdi>{m.text}</bdi>, isNew: i === sum.moves!.length - 1 }))} />}
           {finished && t.mySeat !== null && !t.isTutorial && <PostGame snap={snap} onReport={() => setReporting(true)} />}
+          {notPhone && g.tutorial && !finished && <TutorialCard tutorial={g.tutorial} open={tutOpen} onToggle={() => setTutOpen((o) => !o)} busy={tutorialBusy} onRestart={() => tutorial('start')} onSkip={() => tutorial('skip')} />}
         </Hud>
 
         <Felt as="main" className="tbl-felt" label={`صفحهٔ بازی ${t.gameNameFa}`}
@@ -770,9 +790,9 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
               <FeltPlate key={p.key} label={p.label} value={p.max !== undefined ? `${faNum(Number(p.value))}/${faNum(p.max)}` : p.value} />
             ))}</span>}
           </> : undefined}
-          stage={<div ref={stageRef} data-theme="dark" data-game={t.gameId} data-hud={g.summary ? 'on' : undefined} className={myTurn ? 'table-night tbl-stage tbl-stage--mine' : 'table-night tbl-stage'}>
+          stage={<div ref={stageRef} data-theme="dark" data-game={t.gameId} data-rev={g.revision} data-hud={g.summary ? 'on' : undefined} className={myTurn ? 'table-night tbl-stage tbl-stage--mine' : 'table-night tbl-stage'}>
             {Renderer
-              ? <RailSlotHost value={notPhone ? toRail : null}><DockSlotHost value={g.tutorial ? null : toDock}><Renderer view={g.view as never} legalActions={g.legalActions} mySeat={t.mySeat} seatName={name} busy={busy} onAction={onAction} expected={g.tutorial?.expected ?? null} queued={s.queued?.cmd.action ?? s.pending?.action ?? null} sending={s.pending?.action ?? null} /></DockSlotHost></RailSlotHost>
+              ? <BarSlotHost value={bga && notPhone ? toBar : null}><MenuSlotHost value={bga ? toMenu : null}><RailSlotHost value={notPhone ? toRail : null}><DockSlotHost value={bga ? (notPhone ? toBar : null) : g.tutorial ? null : toDock}><Renderer view={g.view as never} legalActions={g.legalActions} mySeat={t.mySeat} seatName={name} busy={busy} onAction={onAction} expected={g.tutorial?.expected ?? null} queued={s.queued?.cmd.action ?? s.pending?.action ?? null} sending={s.pending?.action ?? null} /></DockSlotHost></RailSlotHost></MenuSlotHost></BarSlotHost>
               : <StateBlock kind="error" title="رابط این نسخه از بازی در دسترس نیست" text={<>این میز با نسخه <bdi dir="ltr">{t.clientBundleRef}</bdi> شروع شده است که در این نسخه از برنامه وجود ندارد.</>} />}
           </div>}>
           {finished && g.result && !hideResult && <div className="tbl-result-wrap"><ResultCard snap={snap} onHide={() => setHideResult(true)} onSnap={s.accept} /></div>}
@@ -788,7 +808,7 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
           return !finished && n > 0 && sum?.strikesMax ? <Banner className="tbl-strikes" tone="danger" icon="alarm-clock"
             text={`اخطار زمان ${faNum(n)} از ${faNum(sum.strikesMax)}`} /> : null;
         })()}
-        <ActionDock className={confirmsInRenderer && !g.tutorial ? 'tbl-dock tbl-dock--bga' : 'tbl-dock'} waiting={(!myTurn && !finished) || !netOnline}
+        <ActionDock className={bga && (!g.tutorial || notPhone) ? 'tbl-dock tbl-dock--bga' : 'tbl-dock'} data-zone="dock" waiting={(!myTurn && !finished) || !netOnline}
           prompt={<span className="tbl-prompt" role="status" aria-live="polite">
             <Icon name={finished ? 'flag' : !netOnline ? 'wifi-off' : myTurn ? 'play' : 'hourglass'} />
             <strong>{statusText}</strong>
@@ -797,7 +817,7 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
             : clockProps.state === 'stale' ? 'در حال اتصال' : g.pendingSeats.length > 1 ? 'مهلت مشترک' : 'زمان شما' } } : {})}
           actions={<>
             <span ref={setDockNode} className="tbl-dockslot" />
-            {g.tutorial && !finished && <>
+            {g.tutorial && !finished && !notPhone && <>
               <Button size="sm" variant="ghost" icon="rotate-ccw" disabled={tutorialBusy} onClick={() => tutorial('start')}>از اول</Button>
               <Button size="sm" variant="ghost" icon="chevron-left" disabled={tutorialBusy} onClick={() => tutorial('skip')}>رد کردن آموزش</Button>
             </>}
@@ -810,7 +830,7 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
               {unread > 0 && <Badge tone="count" size="sm">{faNum(unread)}</Badge>}
             </button>
           )}
-          {g.tutorial && !finished && (
+          {g.tutorial && !finished && !notPhone && (
             <div className="tbl-tutorial" aria-labelledby="tut-h">
               <b id="tut-h" className="t-label">آموزش: مرحله {faNum(Math.min(g.tutorial.step + 1, g.tutorial.total))} از {faNum(g.tutorial.total)}</b>
               {g.tutorial.step === 0 && <p className="t-body-sm bgv-muted" style={{ margin: 0 }}>{g.tutorial.introFa}</p>}
@@ -833,6 +853,11 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
         <div className="tbl-overlay tbl-overlay--side" onClick={(e) => { if (e.target === e.currentTarget) setDrawer(false); }}>
           <Sheet side title="بازیکنان و قوانین" icon="users" onClose={() => setDrawer(false)} aria-modal="true" aria-label="بازیکنان و قوانین">
             <div className="bgv-stack">
+              {slimBar && <div className="tbl-info">
+                <span className="t-game-latin bgv-latin" lang="en" dir="ltr">{t.gameNameOriginal}</span>
+                <span className="tbl-info__meta">{(finished ? ['بازی تمام شد', COMPETITION_FA[t.competition]] : tableMeta(t)).map((m, i) => <span key={i}>{i > 0 && <span className="bgv-sep" />}{m}</span>)}</span>
+              </div>}
+              {bga && <div className="tbl-menuslot" ref={setMenuNode} />}
               <Hud layout="rail" players={players} label="بازیکنان" />
               <Button variant="secondary" icon="book-open" block onClick={() => { setDrawer(false); setFullRules(true); }}>قوانین کامل بازی</Button>
               <Policies table={t} />
@@ -855,6 +880,51 @@ function GameView({ s }: { s: ReturnType<typeof useTableSession> }) {
       )}
     </div>
   );
+}
+
+/**
+ * Tutorial card at the foot of the desktop rail (design/fit CODE-CHANGES SH5, GLOBAL-SPEC §0.7): collapsed it is the step
+ * title and «بیشتر ▾»; open, only its text scrolls (at most a third of the screen). The top bar already says whose move it
+ * is, so there is no «حرکت با شماست» line; the two buttons are as wide as their text.
+ */
+function TutorialCard({ tutorial: tu, open, onToggle, busy, onRestart, onSkip }: {
+  tutorial: NonNullable<TableSnapshot['game']>['tutorial'] & object; open: boolean; onToggle: () => void; busy: boolean; onRestart: () => void; onSkip: () => void;
+}) {
+  return (
+    <section className={open ? 'tbl-tutorial tbl-tutorial--rail is-open' : 'tbl-tutorial tbl-tutorial--rail'} aria-labelledby="tut-h">
+      <b id="tut-h" className="t-label">آموزش: مرحله {faNum(Math.min(tu.step + 1, tu.total))} از {faNum(tu.total)}</b>
+      {open && <div className="tbl-tutorial__text" data-scroll-ok="" tabIndex={0}>
+        {tu.step === 0 && <p className="t-body-sm bgv-muted">{tu.introFa}</p>}
+        <p className="t-body-sm tbl-tutorial__do">{tu.instructionFa}</p>
+      </div>}
+      <button type="button" className="tbl-tutorial__more" aria-expanded={open} onClick={onToggle}>{open ? 'کمتر ▴' : 'بیشتر ▾'}</button>
+      <div className="tbl-tutorial__btns">
+        <Button size="sm" variant="ghost" icon="rotate-ccw" disabled={busy} onClick={onRestart}>از اول</Button>
+        <Button size="sm" variant="ghost" icon="chevron-left" disabled={busy} onClick={onSkip}>رد کردن آموزش</Button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * SH4: the 240 rail is sticky under the top bar only when ALL of it fits below the bar; otherwise it scrolls away with
+ * the page (no inner scroll). Measured (rail size, window size), set as `tbl-screen--railfit` on the table screen.
+ */
+function useRailFit(root: RefObject<HTMLDivElement | null>, on: boolean) {
+  useEffect(() => {
+    const screen = root.current?.querySelector<HTMLElement>('.tbl-screen');
+    const rail = root.current?.querySelector<HTMLElement>('.tbl-rail');
+    if (!on || !screen || !rail) return;
+    const check = () => {
+      const bar = root.current?.querySelector<HTMLElement>('.tbl-top')?.getBoundingClientRect().height ?? 0;
+      screen.classList.toggle('tbl-screen--railfit', rail.scrollHeight + bar + 24 <= window.innerHeight);
+    };
+    const ro = new ResizeObserver(check);
+    ro.observe(rail);
+    window.addEventListener('resize', check);
+    check();
+    return () => { ro.disconnect(); window.removeEventListener('resize', check); screen.classList.remove('tbl-screen--railfit'); };
+  }, [root, on]);
 }
 
 /** Turn-clock state → clock look of the shared frame (chess clock vocabulary). */
@@ -927,7 +997,7 @@ function FrameView({ s, kind: wanted }: { s: ReturnType<typeof useTableSession>;
     return () => { seen.disconnect(); html.style.removeProperty('--gf-scroll-top'); html.style.removeProperty('--gf-scroll-bottom'); };
   }, [notPhone, full.max]);
   const online = usePresence(finished ? [] : t.seats.map((x) => (x.seat === t.mySeat ? null : x.user?.id)));
-  const sum = g.summary;
+  const sum = useLocalizedSummary(t.gameId, g.summary);
   const kind = wanted === 'duel' && t.seats.length === 2 ? 'duel' : 'seats';
 
   const { queued, cancelQueued } = s;
@@ -1199,7 +1269,9 @@ function OwnFrameView({ s }: { s: ReturnType<typeof useTableSession> }) {
   const navigate = useNavigate();
   const toast = useToast();
   const { act } = s;
-  const onAction = useCallback((a: Parameters<typeof act>[0]) => act(a, false), [act]);
+  // Chess has no undo window (chess.com): a move, premove included, is sent the instant it is made, and the renderer shows
+  // it from `queued` at once (optimistic); a refusal arrives as `frame.rejected`.
+  const onAction = useCallback((a: Parameters<typeof act>[0]) => act(a, true), [act]);
   const Renderer = RENDERERS[t.clientBundleRef];
   const name = seatNameOf(t);
   const finished = t.status === 'finished';
@@ -1214,8 +1286,9 @@ function OwnFrameView({ s }: { s: ReturnType<typeof useTableSession> }) {
   const [showBoard, setShowBoard] = useState(false);
   const { unread } = useTableChatAlerts(t.id, chat || wide);
   useTurnAlerts(t.id, t.mySeat);
-  const online = usePresence(finished || aborted ? [] : t.seats.map((x) => (x.seat === t.mySeat ? null : x.user?.id)));
   const myTurn = t.mySeat !== null && g.pendingSeats.includes(t.mySeat);
+  const botGame = !!t.settings.bot;
+  const notice = useFrameNotice(snap, name);
   // Tournament players: the page being hidden/shown is recorded for fair-play review (stated in the tournament rules).
   const inTournament = !!t.settings.tournament;
   useEffect(() => {
@@ -1245,25 +1318,47 @@ function OwnFrameView({ s }: { s: ReturnType<typeof useTableSession> }) {
     const first = running && !!c.first;
     const ms = flaggedSeat === x.seat ? 0 : running && !first && dueMs !== null ? Math.max(0, dueMs) : c.left[x.seat] ?? 0;
     // Only while my own connection is live: when I am the one offline, the others' status is stale.
-    const off = live && !finished && !aborted && x.seat !== t.mySeat && !!x.user && (x.connected === false || (!!online[x.user.id] && !online[x.user.id]!.online));
+    const off = live && !finished && !aborted && x.seat !== t.mySeat && !!x.user && x.connected === false;
     const state: FrameClockState = flaggedSeat === x.seat ? 'flag' : off ? 'off' : aborted || first ? 'pre'
       : !running ? 'idle' : ms <= 10_000 ? 'crit' : ms <= warnMs ? 'warn' : 'run';
     return { ms, state, ...(first ? { first: true, firstMs: Math.max(0, dueMs ?? 0) } : {}) };
   }) : null;
   fast.current = !!clocks?.some((x) => x.state === 'crit');
 
+  const [rematchBusy, setRematchBusy] = useState(false);
+  const askRematch = async () => {
+    setRematchBusy(true);
+    try { s.accept(await api<TableSnapshot>(`/tables/${t.id}/rematch`, { method: 'POST', body: { vote: 'yes' } })); }
+    catch (e) { toast('error', e instanceof ApiFailure ? e.messageFa : 'درخواست ثبت نشد.'); } finally { setRematchBusy(false); }
+  };
+  const shareGame = async () => {
+    const url = `${location.origin}/${t.code ? `t/${t.code}` : `tables/${t.id}`}`;
+    try {
+      if (navigator.share) await navigator.share({ title: t.gameNameFa, url });
+      else { await navigator.clipboard.writeText(url); toast('success', 'لینک بازی کپی شد.'); }
+    } catch { /* share sheet dismissed */ }
+  };
   const frame: TableFrame = {
     seats: t.seats.map((x) => {
       const n = name(x.seat);
-      return { seat: x.seat, name: n, avatar: <Avatar size="md" {...seatAvatar(x, n)} />, rating: x.rating ?? null, league: x.league ?? null, bot: !!x.bot,
-        offline: live && !finished && x.seat !== t.mySeat && !!x.user && (x.connected === false || (!!online[x.user.id] && !online[x.user.id]!.online)) };
+      return { seat: x.seat, name: n, avatar: <Avatar size="md" {...seatAvatar(x, n)} />, rating: x.bot ? null : x.rating ?? null, league: x.league ?? null, bot: !!x.bot,
+        ...(x.bot ? { botLabel: `ربات ${BOT_LEVEL_FA[x.bot.level]}`, botRating: BOT_RATING[x.bot.level] } : {}),
+        offline: live && !finished && x.seat !== t.mySeat && !!x.user && x.connected === false };
     }),
     clocks, live, finished, aborted,
     timeLabel: timeLabel(t) ?? undefined,
     recordHref: finished ? `/api/tables/${t.id}/record` : undefined,
     result: (finished || aborted) ? <OwnFrameResult snap={snap} onSnap={s.accept} onReport={() => setReporting(true)} toast={toast} /> : undefined,
-    openChat: wide ? undefined : () => setChat(true),
+    resultInfo: finished && snap.table.competition === 'ranked' ? <OwnFrameResult part="info" snap={snap} onSnap={s.accept} onReport={() => setReporting(true)} toast={toast} /> : undefined,
+    rematch: finished && t.mySeat !== null ? {
+      pending: !!t.rematch?.votes.length, busy: rematchBusy, ask: () => void askRematch(),
+      card: <OwnFrameRematch mode="card" snap={snap} onSnap={s.accept} />, bar: <OwnFrameRematch mode="bar" snap={snap} onSnap={s.accept} />
+    } : null,
+    newGameHref: `/play?game=${t.gameId}`,
+    share: () => void shareGame(),
+    openChat: wide && !botGame ? undefined : () => setChat(true),
     unread,
+    rejected: s.rejection, notice,
     tournament: t.settings.tournament ? <OwnFrameTournament id={t.settings.tournament.id} round={t.settings.tournament.round} meId={t.seats.find((x) => x.seat === t.mySeat)?.user?.id} /> : undefined
   };
 
@@ -1287,24 +1382,25 @@ function OwnFrameView({ s }: { s: ReturnType<typeof useTableSession> }) {
             aria-label={`گفت‌وگوی میز${isPlayer ? '' : ' (فقط خواندنی)'}${unread > 0 ? `، ${faNum(unread)} پیام تازه` : ''}`}>گفت‌وگوی میز</Button>}
           {isPlayer && !t.isTutorial && <Button variant="ghost" iconOnly icon="flag" onClick={() => setReporting(true)}>گزارش این میز</Button>}
         </>} />
-      {(snap.incident || s.notice || s.pending) && (
+      {(snap.incident || s.notice || s.pending || notice?.kind === 'drawDeclined') && (
         <div className="tbl-pops tbl-pops--own">
           {snap.incident && <Banner tone="warning" icon="lock" title="توقف سراسری" text={`${snap.incident.reasonFa}. موعدها پس از رفع مشکل جبران می‌شوند.`} />}
+          {notice?.kind === 'drawDeclined' && <Banner tone="info" icon="handshake" text={notice.text} />}
           {s.notice && <Banner tone="danger" text={s.notice} action={<Button variant="secondary" size="sm" onClick={() => s.setNotice(null)}>باشه</Button>} />}
           {s.pending && s.pending.status !== 'sending' && <Banner tone="warning" icon="clock" text="در انتظار تأیید: پاسخ سرور نرسید."
             action={<span className="bgv-row"><Button size="sm" variant="secondary" onClick={s.resendPending}>ارسال دوباره</Button><Button size="sm" variant="ghost" onClick={s.dropPending}>نمایش آخرین وضعیت</Button></span>} />}
         </div>
       )}
-      <div className={wide ? 'tbl-own__body tbl-own__body--chat' : 'tbl-own__body'} data-game={t.gameId}>
+      <div className={wide && !botGame ? 'tbl-own__body tbl-own__body--chat' : 'tbl-own__body'} data-game={t.gameId}>
         {finished && isPlayer && t.settings.tournament && !showBoard
           ? <BetweenRounds tournamentId={t.settings.tournament.id} round={t.settings.tournament.round} tableId={t.id} meId={t.seats.find((x) => x.seat === t.mySeat)?.user?.id} onBoard={() => setShowBoard(true)} />
           : Renderer
           ? <Renderer view={g.view as never} legalActions={g.legalActions} mySeat={t.mySeat} seatName={name} busy={busy} onAction={onAction}
               expected={null} queued={s.queued?.cmd.action ?? s.pending?.action ?? null} sending={s.pending?.action ?? null} frame={frame} />
           : <StateBlock kind="error" title="رابط این نسخه از بازی در دسترس نیست" text={<>این میز با نسخه <bdi dir="ltr">{t.clientBundleRef}</bdi> شروع شده است که در این نسخه از برنامه وجود ندارد.</>} />}
-        {wide && chatPanel({ className: 'tbl-chat tbl-own__chat' })}
+        {wide && !botGame && chatPanel({ className: 'tbl-chat tbl-own__chat' })}
       </div>
-      {chat && !wide && (
+      {chat && (!wide || botGame) && (
         <div className="tbl-overlay" onClick={(e) => { if (e.target === e.currentTarget) setChat(false); }}>
           {chatPanel({ sheet: true, onClose: () => setChat(false), className: 'tbl-chatsheet' })}
         </div>
@@ -1406,8 +1502,43 @@ function OwnFrameTournament({ id, round, meId }: { id: string; round: number; me
   );
 }
 
-/** «بازی دوباره» (CX-11): one vote for a rematch with the same time and swapped colours; the server opens the new table. */
-function OwnFrameRematch({ snap, onSnap }: { snap: TableSnapshot; onSnap: (s: TableSnapshot) => void }) {
+/**
+ * Platform events for the chess frame (`frame.notice`): my draw offer was declined (the offer vanished, the game goes on and
+ * no move was played: a move by the opponent also ends an offer, but that is not a «رد»), and the opponent asked for a
+ * rematch. The renderer plays `notify` once per `seq`; the shell shows the text in the status area.
+ */
+function useFrameNotice(snap: TableSnapshot, name: (seat: number) => string): TableFrame['notice'] {
+  const t = snap.table;
+  const view = snap.game?.view as { drawOffer?: number | null; history?: unknown[] } | null | undefined;
+  const mine = t.mySeat;
+  const offer = view?.drawOffer ?? null;
+  const plies = view?.history?.length ?? 0;
+  const asked = t.rematch?.votes.some((v) => v.seat !== mine && v.vote === 'yes') && !t.rematch.votes.some((v) => v.seat === mine) && !t.rematch.closed;
+  const prev = useRef<{ offer: number | null; plies: number; asked: boolean } | null>(null);
+  const [notice, setNotice] = useState<TableFrame['notice']>(null);
+  const seq = useRef(0);
+  useEffect(() => {
+    const p = prev.current;
+    prev.current = { offer, plies, asked: !!asked };
+    if (!p || mine === null) return;
+    const opp = name(1 - mine);
+    if (p.offer === mine && offer === null && plies === p.plies && t.status === 'active') setNotice({ seq: ++seq.current, kind: 'drawDeclined', text: `${opp} پیشنهاد مساوی را رد کرد.` });
+    else if (!p.asked && asked) setNotice({ seq: ++seq.current, kind: 'rematchOffer', text: `${opp} بازی دوباره می‌خواهد.` });
+  }, [offer, plies, asked, mine, t.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The banner is a short message, not a state: it goes away after a few seconds (the sound already played).
+  useEffect(() => { if (!notice) return; const id = setTimeout(() => setNotice((n) => (n === notice ? null : n)), 6000); return () => clearTimeout(id); }, [notice]);
+  return notice;
+}
+
+/**
+ * «بازی دوباره» (CX-11 / CX-15): either player asks; both votes are live (the server pushes every vote) with one shared
+ * 30 s countdown that started at the request. The asker waits; the other side gets «قبول / رد». «قبول» opens the new
+ * table (same time control, colours swapped by the server) and both players are taken to it.
+ */
+/** «۰:۲۴» for the shared rematch countdown (clock digits: no separator). */
+const clockFa = (secs: number) => `${faNum(Math.floor(secs / 60))}:${faNum(secs % 60).padStart(2, faNum(0))}`;
+
+function OwnFrameRematch({ snap, onSnap, mode }: { snap: TableSnapshot; onSnap: (s: TableSnapshot) => void; /** button: the ask button of the result card; card / bar: the compact request UI (desktop panel / phone line) */ mode: 'button' | 'card' | 'bar' }) {
   const t = snap.table;
   const r = t.rematch;
   const toast = useToast();
@@ -1416,28 +1547,71 @@ function OwnFrameRematch({ snap, onSnap }: { snap: TableSnapshot; onSnap: (s: Ta
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (r?.newTableId) navigate(`/tables/${r.newTableId}`); }, [r?.newTableId, navigate]);
   if (!r || t.mySeat === null) return null;
+  const name = seatNameOf(t);
   const secs = r.deadline ? Math.max(0, Math.ceil((new Date(r.deadline).getTime() - now) / 1000)) : null;
   const myVote = r.votes.find((v) => v.seat === t.mySeat)?.vote;
+  const asker = r.votes.find((v) => v.seat !== t.mySeat && v.vote === 'yes');
   const declined = r.votes.some((v) => v.seat !== t.mySeat && v.vote === 'no');
-  if (r.closed || secs === 0 || declined) return <p className="tbl-ownres__rating">{declined ? 'حریف بازی دوباره را رد کرد.' : 'مهلت بازی دوباره تمام شد.'}</p>;
-  const vote = async () => {
+  if (declined || myVote === 'no') return <p className="tbl-ownres__rating" role="status">{declined ? 'حریف بازی دوباره را رد کرد.' : 'بازی دوباره را رد کردید.'}</p>;
+  if (r.closed || secs === 0) return <p className="tbl-ownres__rating" role="status">مهلت بازی دوباره تمام شد.</p>;
+  const vote = async (v: 'yes' | 'no') => {
     setBusy(true);
-    try { onSnap(await api<TableSnapshot>(`/tables/${t.id}/rematch`, { method: 'POST', body: { vote: 'yes' } })); }
+    try { onSnap(await api<TableSnapshot>(`/tables/${t.id}/rematch`, { method: 'POST', body: { vote: v } })); }
     catch (e) { toast('error', e instanceof ApiFailure ? e.messageFa : 'درخواست ثبت نشد.'); } finally { setBusy(false); }
   };
-  return myVote === 'yes'
-    ? <p className="tbl-ownres__rating" role="status">منتظر جواب حریف…{secs !== null ? ` (${faNum(secs)} ثانیه)` : ''}</p>
-    : <Button variant="primary" icon="refresh-cw" loading={busy} onClick={() => void vote()}>بازی دوباره</Button>;
+  if (!r.votes.length) return mode === 'button' ? <Button variant="primary" icon="refresh-cw" loading={busy} onClick={() => void vote('yes')}>بازی دوباره</Button> : null;
+  if (mode === 'button') return null; // a request is open: it lives in the panel / under the board, the result card closes
+  const askerName = asker ? name(asker.seat) : '';
+  if (mode === 'bar') {
+    return (
+      <div className="ch-offer ch-offer--bar" role="status" data-rematch="bar">
+        <Icon name="refresh-cw" size={20} />
+        <span className="ch-offer__txt ch-offer__txt--wrap">{asker && !myVote ? <><b><bdi>{askerName}</bdi></b> بازی دوباره می‌خواهد؛ رنگ‌ها جابه‌جا.</> : 'منتظر جواب حریف…'}</span>
+        {secs !== null && <span className="ch-offer__time" role="timer" aria-label={`مهلت: ${faNum(secs)} ثانیه`}>{clockFa(secs)}</span>}
+        {asker && !myVote && <>
+          <Button variant="primary" icon="check" loading={busy} onClick={() => void vote('yes')}>قبول</Button>
+          <Button variant="secondary" iconOnly icon="x" disabled={busy} onClick={() => void vote('no')}>رد</Button>
+        </>}
+      </div>
+    );
+  }
+  return (
+    <div className="ch-offer ch-rematch" role="status" data-rematch="card">
+      <div className="ch-offer__t">
+        <Icon name="refresh-cw" size={20} />
+        <span className="ch-offer__grow">{asker && !myVote ? <><b><bdi>{askerName}</bdi> بازی دوباره می‌خواهد.</b> همان زمان، رنگ‌ها جابه‌جا.</> : <><b>منتظر جواب حریف…</b> همان زمان، رنگ‌ها جابه‌جا.</>}</span>
+        {secs !== null && <span className="ch-offer__time" role="timer" aria-label={`مهلت: ${faNum(secs)} ثانیه`}>{clockFa(secs)}</span>}
+      </div>
+      {asker && !myVote && <div className="ch-offer__row">
+        <Button variant="primary" icon="check" loading={busy} onClick={() => void vote('yes')}>قبول</Button>
+        <Button variant="secondary" icon="x" disabled={busy} onClick={() => void vote('no')}>رد</Button>
+      </div>}
+    </div>
+  );
 }
 
 /** The platform half of the chess result (CX-11): my rating change, rematch, new opponent, PGN, share and report. */
-function OwnFrameResult({ snap, onSnap, onReport, toast }: { snap: TableSnapshot; onSnap: (s: TableSnapshot) => void; onReport: () => void; toast: ReturnType<typeof useToast> }) {
+function OwnFrameResult({ snap, onSnap, onReport, toast, part = 'full' }: { snap: TableSnapshot; onSnap: (s: TableSnapshot) => void; onReport: () => void; toast: ReturnType<typeof useToast>; /** info: no action buttons (they sit in the panel / dock) */ part?: 'full' | 'info' }) {
   const t = snap.table;
   const rewards = useRewards(t.id, t.mySeat !== null && t.status === 'finished');
   const d = rewards.data;
   const delta = d?.processed && d.rating ? d.rating.after - d.rating.before : null;
+  // Aborted friendly table: «دوباره با همین دوست» reopens the same kind of table (same settings) and invites the same friend.
+  const navigate = useNavigate();
+  const [again, setAgain] = useState(false);
+  const friend = t.visibility === 'private' && t.competition === 'friendly' && !t.settings.bot && !t.settings.tournament && t.mySeat !== null
+    ? t.seats.find((x) => x.seat !== t.mySeat && x.kind === 'human' && x.user)?.user ?? null : null;
+  const reopen = async () => {
+    if (!friend) return;
+    setAgain(true);
+    try {
+      const { id } = await api<{ id: string }>('/tables', { method: 'POST', body: { gameId: t.gameId, pace: t.pace, visibility: 'private', capacity: t.capacity, turnSeconds: t.settings.turnSeconds, reminders: t.settings.reminders, competition: 'friendly', options: t.settings.options ?? {} } });
+      await api(`/tables/${id}/invites`, { method: 'POST', body: { userId: friend.id } }).catch(() => undefined);
+      navigate(`/tables/${id}`);
+    } catch (e) { toast('error', e instanceof ApiFailure ? e.messageFa : 'ساخت میز انجام نشد.'); } finally { setAgain(false); }
+  };
   const share = async () => {
-    const url = `${location.origin}/tables/${t.id}`;
+    const url = `${location.origin}/${t.code ? `t/${t.code}` : `tables/${t.id}`}`;
     try {
       if (navigator.share) await navigator.share({ title: t.gameNameFa, url });
       else { await navigator.clipboard.writeText(url); toast('success', 'لینک بازی کپی شد.'); }
@@ -1450,19 +1624,18 @@ function OwnFrameResult({ snap, onSnap, onReport, toast }: { snap: TableSnapshot
           ? <p className="tbl-ownres__rating">رتبهٔ شما: <b>{faNum(d.rating.before)} ← {faNum(d.rating.after)}</b> <span className={delta! >= 0 ? 'tbl-ownres__up' : 'tbl-ownres__down'} dir="ltr">({delta! >= 0 ? '+' : '−'}{faNum(Math.abs(delta!))})</span></p>
           : <p className="tbl-ownres__rating" role="status">{rewards.gaveUp ? 'تغییر رتبه بعداً در «پیشرفت» نمایش داده می‌شود.' : 'در حال محاسبهٔ رتبه…'}</p>
       )}
-      {t.competition === 'friendly' && t.status === 'finished' && <p className="tbl-ownres__rating">میز دوستانه روی رتبه اثری ندارد.</p>}
-      <div className="tbl-ownres__btns">
-        {t.status === 'finished' && <OwnFrameRematch snap={snap} onSnap={onSnap} />}
-        <Button variant="secondary" icon="search" href={`/play?game=${t.gameId}`}>حریف جدید</Button>
-      </div>
-      {t.status === 'finished' && (
+      {part === 'full' && t.competition === 'friendly' && t.status === 'finished' && <p className="tbl-ownres__rating">میز دوستانه روی رتبه اثری ندارد.</p>}
+      {part === 'full' && (
+        <div className="tbl-ownres__btns">
+          {t.status === 'finished' && <OwnFrameRematch mode="button" snap={snap} onSnap={onSnap} />}
+          {t.status === 'cancelled' && friend && <Button variant="primary" icon="refresh-cw" loading={again} onClick={() => void reopen()}>دوباره با همین دوست</Button>}
+          <Button variant="secondary" icon="search" href={`/play?game=${t.gameId}`}>حریف جدید</Button>
+        </div>
+      )}
+      {part === 'full' && t.status === 'finished' && (
         <div className="tbl-ownres__foot">
           <Button variant="ghost" size="sm" icon="download" href={`/api/tables/${t.id}/record`}>PGN</Button>
           <Button variant="ghost" size="sm" icon="share-2" onClick={() => void share()}>اشتراک</Button>
-          {snap.game?.result && <Button variant="ghost" size="sm" icon="image" onClick={() => void shareResultImage({ gameNameFa: t.gameNameFa, gameNameLatin: t.gameNameOriginal,
-            places: [...snap.game!.result!.placements].sort((a, b) => a.place - b.place).map((p) => ({ place: p.place, name: seatNameOf(t)(p.seat), score: p.score })),
-            date: t.finishedAt ?? new Date().toISOString() }, `${t.gameId}-${t.id.slice(0, 8)}.png`)}>تصویر نتیجه</Button>}
-          <Button variant="ghost" size="sm" icon="play" href={`/tables/${t.id}/replay`}>بازپخش</Button>
           {t.mySeat !== null && <Button variant="ghost" size="sm" icon="flag" onClick={onReport}>گزارش</Button>}
         </div>
       )}
@@ -1500,13 +1673,29 @@ function GuestTable() {
   );
 }
 
-export function TablePage() {
-  const { id = '' } = useParams();
+/** `id` is given when the page is opened through /t/<code> (TableCodePage resolves the code); /tables/<id> redirects there. */
+export function TablePage({ id: idProp }: { id?: string } = {}) {
+  const { id: routeId = '' } = useParams();
+  const id = idProp ?? routeId;
   const [params] = useSearchParams();
   const invite = params.get('invite');
   const { me, status } = useSession();
   const s = useTableSession(id, invite);
   const snap = s.snapshot;
+  const code = snap?.table.code;
+  const canonical = !!snap && snap.table.code && (snap.table.visibility === 'public' || snap.table.mySeat !== null);
+  // Row 10: /tables/<uuid> → /t/<code>. A private table is reachable by code only for its own players (the API refuses
+  // anyone else), so a guest holding an invite link stays on the long URL.
+  // Only the address bar changes (history.replaceState): a router navigation would remount the table through
+  // TableCodePage and drop a move still waiting in the undo window (seen as tutorials stalling on the first tap).
+  useEffect(() => {
+    if (!idProp && canonical && code) window.history.replaceState(window.history.state, '', `/t/${code}${location.search}`);
+  }, [idProp, canonical, code]);
+  // Table chat is loaded on entry so the sheet opens with messages at once (no «در حال بارگذاری»).
+  const chatId = snap && snap.table.mySeat !== null && !snap.table.isTutorial ? snap.table.id : null;
+  useEffect(() => { if (chatId) preloadChat(`/tables/${chatId}/chat`); }, [chatId]);
+  // The site's bottom navigation never shows on a table page (phones); see table.css.
+  useEffect(() => { document.documentElement.dataset.tablepage = 'true'; return () => { delete document.documentElement.dataset.tablepage; }; }, []);
   usePageTitle(snap ? `${snap.table.isTutorial ? 'آموزش' : 'میز'} ${snap.table.gameNameFa}` : 'میز');
 
   if (status !== 'loading' && !me) {
@@ -1521,7 +1710,9 @@ export function TablePage() {
   // Games with their own frame (chess): live and finished games, and a game aborted before the first move (shows why).
   if (snap.game && OWN_FRAME.has(t.clientBundleRef) && !t.isTutorial && (t.status === 'active' || t.status === 'finished' || (t.status === 'cancelled' && snap.game.clocks?.aborted))) return <OwnFrameView s={s} />;
   // Groups A–D share one frame (live and finished games; tutorials keep the generic view).
-  const frameKind = GROUP_FRAME[t.gameId];
+  // SH6 / S23: BGA-structure games use GameView's BGA variant for real AND tutorial tables (one frame). The rest of the
+  // groups keep FrameView for real tables until their fit stage moves them into BGA_LAYOUT (FrameView has no tutorial UI).
+  const frameKind = BGA_LAYOUT.has(t.clientBundleRef) ? undefined : GROUP_FRAME[t.gameId];
   if (snap.game && frameKind && !t.isTutorial && (t.status === 'active' || t.status === 'finished')) return <FrameView s={s} kind={frameKind} />;
   if (t.status !== 'cancelled' && t.status !== 'open' && snap.game) return <GameView s={s} />;
   if (t.status === 'cancelled') return <StateBlock kind="empty" title="این میز لغو شده است" action={<Button variant="secondary" href="/">بازگشت</Button>} />;

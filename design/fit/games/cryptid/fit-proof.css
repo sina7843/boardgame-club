@@ -1,0 +1,47 @@
+/* Cryptid v2 on the live DOM (CP2: Carcassonne-style single map surface): top band (secret clue, legend, the turn's
+ * actions), the whole map 1113 px wide (1240 at 2560), notes plate (answers per player) under it. The in-felt log repeats
+ * the rail (and scrolls inside itself), so it is hidden. Nothing sits over the map. */
+.fp-cryptid .cr { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-start; gap: 12px 16px; padding: 14px 16px 18px;
+  border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 40%, #3B4A36 0, #2A3527 70%, #1F281C 100%); box-shadow: none; text-align: start; }
+.fp-cryptid .cr-log { display: none; }
+.fp-cryptid .cr > .turn, .fp-cryptid .cr-legend, .fp-cryptid .cr-players, .fp-cryptid .cr-actions, .fp-cryptid .cr-confirm-bar {
+  margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: rgb(250 245 236 / .95); color: #1d2a33; box-shadow: 0 2px 0 rgb(0 0 0 / .25); }
+/* band: clue (right), legend, the turn line with its actions */
+.fp-cryptid .cr-clue { order: 1; justify-self: auto; min-inline-size: min(100%, 440px); padding: 12px 20px; align-content: center; }
+.fp-cryptid .cr-clue__label { font-size: 13px; font-weight: 800; opacity: .8; }
+.fp-cryptid .cr-clue__text { font-size: 22px; font-weight: 900; }
+.fp-cryptid .cr-legend { order: 2; flex: 0 1 520px; justify-content: flex-start; align-content: center; gap: 6px 14px; font-size: 13px; }
+.fp-cryptid .cr-legend::before { content: 'راهنما'; flex-basis: 100%; font-size: 14px; font-weight: 900; color: #142B3B; }
+.fp-cryptid .cr-swatch { inline-size: 22px; block-size: 22px; }
+.fp-cryptid .cr > .turn { order: 3; align-self: center; min-block-size: 0; font-size: 14px; font-weight: 800; animation: none; justify-self: auto; }
+.fp-cryptid .cr > .turn svg { color: #8D581A; }
+.fp-cryptid .cr-actions { order: 4; align-self: center; justify-items: start; }
+.fp-cryptid .cr-confirm-bar { order: 5; align-self: center; }
+.fp-cryptid .cr-mode, .fp-cryptid .cr-target { border-color: rgb(0 0 0 / .18); }
+.fp-cryptid .cr-help { opacity: 1; color: #3c4a52; }
+/* the whole map, centred; its own −/+/⟲ toolbar sits above it, never on it */
+.fp-cryptid .cr-zoom { order: 10; flex: 0 0 100%; display: flex; justify-content: center; max-inline-size: none; background: none; }
+.fp-cryptid .cr-zoom > .zb { inline-size: 1113px; max-inline-size: 100%; }
+.fp-cryptid .zb__controls { align-self: flex-start; }
+.fp-cryptid .zb__viewport { border-radius: 10px; background: #16201a; box-shadow: 0 6px 16px rgb(0 0 0 / .5); }
+/* notes: the answers each player has given (discs = maybe, cubes = no) */
+.fp-cryptid .cr-players { order: 11; display: grid; gap: 6px; min-inline-size: 260px; justify-content: stretch; }
+.fp-cryptid .cr-players::before { content: 'یادداشت‌ها · پاسخ‌های هر بازیکن'; font-size: 14px; font-weight: 900; color: #142B3B; }
+.fp-cryptid .cr-pl { padding: 2px 0; background: none; box-shadow: none; }
+.fp-cryptid .cr-pl__meta { opacity: 1; color: #3c4a52; }
+.fp-cryptid .cr-reveal { order: 6; flex: 1 1 100%; }
+@media (min-width: 900px) {
+  @container (min-width: 2150px) { .fp-cryptid .cr-zoom > .zb { inline-size: 1240px; } }
+  @container (max-width: 1400px) { .fp-cryptid .cr { padding-inline: 4px; } } /* 1440: the map keeps its 1113 px */
+}
+/* tablet / phone: «نقشه» = turn line + actions, the whole map at the tab width, toolbar; «سرنخ و یادداشت» = clue, legend, notes */
+@media (max-width: 899px) {
+  .fp-cryptid .cr { padding: 8px; gap: 8px; }
+  .fp-cryptid .cr > *:not(.cr-zoom) { flex: 1 1 100%; }
+  .fp-cryptid .cr-zoom > .zb { inline-size: 100%; }
+  .fp-cryptid .zb__controls { order: 1; align-self: center; }
+  .fp-cryptid[data-fp-tab="map"] .cr-clue, .fp-cryptid[data-fp-tab="map"] .cr-legend, .fp-cryptid[data-fp-tab="map"] .cr-players { display: none; }
+  .fp-cryptid[data-fp-tab="clue"] .cr-zoom, .fp-cryptid[data-fp-tab="clue"] .cr > .turn, .fp-cryptid[data-fp-tab="clue"] .cr-actions,
+  .fp-cryptid[data-fp-tab="clue"] .cr-confirm-bar { display: none; }
+  .fp-cryptid .cr-clue { min-inline-size: 0; }
+}

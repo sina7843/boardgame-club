@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KingOfTokyo v2 390x844 players</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&amp;display=swap">
+<style>
+html,body{margin:0}
+body{background:var(--bg);font-family:var(--font-fa)}
+.gd{--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;gap:var(--g);align-items:start;direction:ltr}
+.gd *{box-sizing:border-box}
+/* ---- ONE merged top bar ---- */
+.gd-top{grid-column:1/-1;grid-row:1;direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;padding-inline:8px 10px;
+ border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;font-size:14.5px;color:var(--text)}
+.gd-top__game{display:grid;line-height:1.25;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-size:12px;color:var(--text-muted)}
+.gd-top__status{display:inline-flex;align-items:center;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+.gd-top__status b{font-weight:900;color:var(--heading)}
+.gd-top__dot{inline-size:10px;block-size:10px;border-radius:50%;background:var(--pc,#E8A642);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#E8A642) 30%,transparent)}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__acts .bgv-btn{gap:6px;padding-inline:10px}
+.gd-top__go{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.gd-top__tools{display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-clock{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:15px}
+.gd-clock i{inline-size:16px;block-size:16px;border-radius:50%;border:2px solid var(--clock-calm,#3C8D5A);border-inline-start-color:transparent}
+/* ---- game column ---- */
+.gd-game{grid-column:1;grid-row:2;min-inline-size:0;container-type:inline-size;display:flex;flex-direction:column;gap:var(--g)}
+/* ---- rail 240 (BGA #right-side) ---- */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;display:flex;flex-direction:column;gap:8px;min-inline-size:0}
+.gd-rail.is-sticky{position:sticky;top:var(--g)}
+.gd-tut{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px;font-size:13px;color:var(--text)}
+.gd-tut__h{display:flex;align-items:center;gap:6px}
+.gd-tut__h b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h button{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#8D581A;cursor:pointer;padding:2px 4px}
+.gd-tut__body{display:none;margin-block-start:6px;line-height:1.7;max-block-size:33vh}
+.gd-tut.is-open .gd-tut__body{display:block}
+.gd-panel{--pc:#999;position:relative;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px 8px 8px;font-size:13px;color:var(--text);
+ border-inline-start:5px solid var(--pc)}
+.gd-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--primary)}
+.gd-panel.is-me{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.gd-panel__id{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.gd-panel__av{inline-size:30px;block-size:30px;border-radius:50%;flex:none;background:var(--pc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.gd-panel__av.is-light{color:#3A2E1E}
+.gd-panel__name{display:grid;line-height:1.3;min-inline-size:0}
+.gd-panel__name b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-panel__name small{color:var(--text-muted);font-size:11.5px}
+.gd-panel__vp{margin-inline-start:auto;display:grid;justify-items:center;line-height:1.1}
+.gd-panel__vp b{font-size:20px;font-weight:900;color:var(--heading)}
+.gd-panel__vp small{font-size:11px;color:var(--text-muted)}
+.gd-panel__turn{position:absolute;inset-block-start:-7px;inset-inline-end:10px;background:var(--primary);color:#3A2410;font-size:11px;font-weight:900;border-radius:999px;padding:0 8px;line-height:16px}
+.gd-log{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;min-block-size:0}
+.gd-log h3{margin:0;padding:8px 10px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:6px 10px;block-size:var(--log-h,360px);overflow-y:auto;font-size:12.5px;line-height:1.7;color:var(--text)}
+.gd-log li{padding-block:3px;border-block-end:1px dashed var(--line)}
+.gd-log li b{color:var(--heading)}
+.gd-log li.is-turn{color:var(--text-muted);font-weight:700;text-align:center}
+
+/* ===== tablet + phone (< 1140, BGA's mobile threshold): own layout, tabs; the header (bar + tabs) stays visible ===== */
+.gm{box-sizing:border-box;inline-size:100%;min-block-size:100vh;direction:rtl;background:var(--bg);color:var(--text);padding:0 var(--mg,8px) 16px;font-size:14px}
+.gm *{box-sizing:border-box}
+.gm-head{position:sticky;top:0;z-index:20;margin-inline:calc(var(--mg,8px) * -1);padding:6px var(--mg,8px) 0;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+.gm-top{display:flex;align-items:center;gap:6px;min-block-size:48px;padding:4px 6px;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.gm-top__game{display:grid;line-height:1.25;flex:none}
+.gm-top__game b{font-size:15px;font-weight:900;color:var(--heading)}
+.gm-top__status{flex:1;min-inline-size:0;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4}
+.gm-top__status b{font-weight:900;color:var(--heading)}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 2px 0}
+.gm-acts .bgv-btn{gap:5px;padding-inline:9px}
+.gm-acts__go{display:inline-flex;gap:6px;margin-inline-start:auto}
+.gm-tabs{display:flex;gap:4px;margin-block-start:6px;border-block-end:1px solid var(--line)}
+.gm-tabs a{flex:1;text-align:center;padding:9px 4px 8px;font-size:14px;font-weight:900;color:var(--text-muted);text-decoration:none;border-block-end:3px solid transparent;white-space:nowrap}
+.gm-tabs a.is-on{color:var(--heading);border-block-end-color:var(--primary)}
+.gm-tabs a small{font-weight:700;font-size:12px}
+.gm-strip{display:grid;grid-template-columns:repeat(var(--strip-cols,2),minmax(0,1fr));gap:6px;margin-block:8px}
+.gm-chip{--pc:#999;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:4px solid var(--pc);font-size:13px;min-inline-size:0}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--primary)}
+.gm-chip b{font-weight:900;color:var(--heading)}
+.gm-chip span{min-inline-size:0;overflow-wrap:anywhere}
+.gm-chip em{margin-inline-start:auto;font-style:normal;font-weight:900;color:var(--heading)}
+.gm-pane{display:flex;flex-direction:column;gap:10px;min-inline-size:0}
+.gm-panels{display:grid;grid-template-columns:repeat(var(--panel-cols,1),minmax(0,1fr));gap:8px}
+.gm .gd-log ol{block-size:auto;max-block-size:none;overflow:visible}
+/* ---- hover portal ---- */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);pointer-events:none;translate:none;transform:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+
+.kt-dice{direction:rtl;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;min-block-size:84px;padding:10px 16px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line)}
+.kt-dice h3{margin:0;font-size:14px;font-weight:900;color:var(--heading)}
+.kt-dice__row{display:flex;gap:8px;direction:ltr}
+.kt-die{position:relative;inline-size:60px;block-size:60px;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.kt-die img{inline-size:100%;block-size:100%;border-radius:12px;display:block}
+.kt-die.is-kept{outline:3px solid #E8A642;outline-offset:2px}
+.kt-die.is-kept::after{content:"نگه‌داشته";position:absolute;inset-block-end:-18px;inset-inline:0;text-align:center;font-size:11px;font-weight:900;color:#8D581A}
+.kt-dice__sum{font-size:13px;color:var(--text-muted);line-height:1.7}
+.kt-dice__sum b{color:var(--heading)}
+.kt-dice__go{display:flex;gap:6px;margin-inline-start:auto}
+.kt{direction:ltr;position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px;padding:20px;border-radius:var(--radius-md);
+ background:#32507a url(../assets/games/king-of-tokyo/tokyo-arena.jpg) center 30%/cover;box-shadow:var(--shadow-card)}
+.kt::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(220,232,245,.32)}
+.kt>*{position:relative}
+.kt-col{inline-size:440px;display:flex;flex-direction:column;gap:20px;align-items:center}
+.kt-zoom{position:absolute;inset-block-start:12px;inset-inline-end:14px;display:flex;gap:6px;z-index:2}
+.kt-zoom .bgv-btn{background:rgba(255,255,255,.92)}
+/* player table: name banner, board 280x219 (+ dials), energy, kept cards */
+.kt-pt{--pc:#999;inline-size:440px;padding:12px;border-radius:14px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 3px transparent;direction:rtl;display:grid;justify-items:center;gap:10px}
+.kt-pt.is-turn{box-shadow:inset 0 0 0 4px #E8A642}
+.kt-pt__name{font-size:18px;font-weight:900;color:var(--pc);text-shadow:0 1px 0 #fff,0 0 6px #fff}
+.kt-pt__row{display:flex;align-items:center;gap:12px;direction:ltr}
+.kt-board{position:relative;inline-size:300px;block-size:235px;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.kt-board img{inline-size:100%;block-size:100%;display:block}
+.kt-board b{position:absolute;display:grid;place-items:center;inline-size:34px;block-size:30px;border-radius:6px;background:#fff;color:#142B3B;font-size:18px;font-weight:900;font-family:var(--font-fa);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.kt-board .vp{left:62px;top:10px}.kt-board .hp{right:12px;bottom:10px;color:#C8323C}
+.kt-energy{display:grid;justify-items:center;gap:2px;font-weight:900;font-size:18px;color:#142B3B}
+.kt-energy img{inline-size:40px;block-size:44px}
+.kt-energy small{font-size:11.5px;font-weight:700;color:#3A4F5E}
+.kt-tokyo-tag{font-size:12px;font-weight:900;color:#fff;background:#C8323C;border-radius:999px;padding:1px 10px}
+.kt-kept{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl}
+.kt-card{inline-size:174px;block-size:185px;border-radius:10px;overflow:hidden;box-shadow:0 3px 6px rgba(0,0,0,.4);cursor:zoom-in;flex:none}
+.kt-card img{inline-size:100%;block-size:100%;display:block}
+/* shop + Tokyo */
+.kt-shop{display:grid;justify-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.62);direction:rtl}
+.kt-shop h3{margin:0;font-size:14px;font-weight:900;color:#142B3B}
+.kt-shop__deck{display:flex;align-items:center;gap:10px}
+.kt-shop__deck img{inline-size:132px;block-size:185px;rotate:90deg;margin-block:-26px;border-radius:8px;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.kt-shop__cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;direction:rtl}
+.kt-col--mid{inline-size:580px}
+.kt-shop__cards .kt-card{inline-size:174px;block-size:185px} /* BGA 132x185: same height, our art is 242x257 */
+.kt-shop__cards .kt-card.is-buy{outline:3px solid #E8A642;outline-offset:2px}
+.kt-arena{position:relative;inline-size:420px;block-size:460px;border-radius:14px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.45);background:url(../assets/games/king-of-tokyo/tokyo-arena.jpg) center/cover}
+.kt-spot{position:absolute;display:grid;justify-items:center;align-content:center;gap:2px;border:3px dashed rgba(255,255,255,.9);border-radius:50%;color:#fff;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.8);font-size:14px}
+.kt-spot img{inline-size:150px;block-size:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.kt-spot.city{left:110px;top:70px;inline-size:200px;block-size:200px;border-style:solid;background:rgba(200,50,60,.18)}
+.kt-spot.bay{left:250px;top:300px;inline-size:140px;block-size:140px;font-size:12.5px}
+.kt-arena small{position:absolute;inset-block-end:10px;inset-inline-start:12px;font-size:12px;font-weight:700;color:#fff;background:rgba(20,43,59,.7);border-radius:999px;padding:2px 10px}
+.kt-ppl{display:flex;gap:12px;margin-block-start:6px;font-size:12.5px;color:var(--text-muted)}
+.kt-ppl span{display:inline-flex;align-items:center;gap:3px}
+.kt-ppl b{font-size:15px;font-weight:900;color:var(--heading)}
+.kt-zoomcard{inline-size:280px;padding:8px;border-radius:12px;background:#FAF5EC}
+.kt-zoomcard img{inline-size:100%;display:block;border-radius:8px}
+/* tablet / phone */
+.gm .kt{padding:10px;gap:12px}
+.gm .kt-col,.gm .kt-col--mid,.gm .kt-pt{inline-size:100%}
+.gm .kt-dice{padding:8px}
+.gm.is-phone .kt-die{inline-size:46px;block-size:46px}
+.gm.is-phone .kt-board{inline-size:min(300px,100%);block-size:auto;aspect-ratio:280/219}
+.gm.is-phone .kt-arena{inline-size:100%;block-size:auto;aspect-ratio:420/460}
+.gm.is-phone .kt-spot.city{left:26%;top:15%;inline-size:48%;block-size:44%}
+.gm.is-phone .kt-spot.bay{left:60%;top:65%;inline-size:33%;block-size:30%}
+.gm.is-phone .kt-spot img{inline-size:72%}
+.gm.is-phone .kt-shop__cards .kt-card{inline-size:150px;block-size:159px}
+.gm.is-phone .kt-card{inline-size:150px;block-size:159px}
+.gm .kt-shop__deck img{rotate:none;margin:0;inline-size:90px;block-size:126px}
+</style>
+</head>
+<body>
+<div class="gm gd--king-of-tokyo is-phone" style="--mg:8px">
+ <header class="gm-head">
+  <div class="gm-top">
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon bgv-btn--sm" aria-label="بازگشت به لابی">→</button>
+   <span class="gm-top__game"><b>پادشاه توکیو</b></span>
+   <span class="gm-top__status" style="--pc:#c8323c"><i class="gd-top__dot"></i><span><b>نوبت شما · تاس‌ها</b></span></span>
+   <span class="gd-clock" aria-label="زمان شما"><i></i>۱:۴۲</span>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon bgv-btn--sm" aria-label="منو">⋮</button>
+  </div>
+  
+  <nav class="gm-tabs" role="tablist"><a role="tab" href="#" class="" aria-selected="false">توکیو و تاس</a><a role="tab" href="#" class="" aria-selected="false">هیولاها</a><a role="tab" href="#" class="is-on" aria-selected="true">بازیکنان</a></nav>
+ </header>
+ <p style="margin:8px 2px 0;font-size:13px;color:var(--text-muted)">تاس‌هایی را که نمی‌خواهید دوباره بریزید</p>
+ <div class="gm-strip" style="--strip-cols:2"><div class="gm-chip is-turn" style="--pc:#c8323c"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">س</span><span><b>سارا</b> · ❤ ۷ · ⚡ ۴</span><em>۱۲</em></div><div class="gm-chip" style="--pc:#2f62c9"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">آ</span><span><b>آرش</b> · ❤ ۱۰ · ⚡ ۱</span><em>۹</em></div><div class="gm-chip" style="--pc:#3c9a4a"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">ن</span><span><b>نگار</b> · ❤ ۴ · ⚡ ۶</span><em>۱۴</em></div><div class="gm-chip" style="--pc:#e0861a"><span class="gd-panel__av" style="inline-size:24px;block-size:24px;font-size:11px">ب</span><span><b>بهرام</b> · ❤ ۸ · ⚡ ۲</span><em>۷</em></div></div>
+ <section class="gd-tut" style="margin-block-end:8px"><div class="gd-tut__h"><span aria-hidden="true">🎓</span><b>آموزش · گام ۲ از ۶</b><button type="button">بیشتر ▾</button></div><div class="gd-tut__body">روی هر تاس بزنید تا نگه داشته شود. بیرون از توکیو، ضربه‌ها به هیولای داخل توکیو می‌خورد.</div></section>
+ <main class="gm-pane" data-tab="players"><div class="gm-panels" style="--panel-cols:1"><section class="gd-panel is-turn is-me" style="--pc:#c8323c" aria-label="سارا">
+  <span class="gd-panel__turn">نوبت</span>
+  <div class="gd-panel__id"><span class="gd-panel__av">س</span>
+   <span class="gd-panel__name"><b>سارا</b><small>شما</small></span>
+   <span class="gd-panel__vp"><b>۱۲</b><small>امتیاز</small></span></div>
+  <div class="kt-ppl"><span>❤ <b>۷</b> جان</span><span>⚡ <b>۴</b> انرژی</span><span><b>۲</b> کارت</span></div>
+ </section><section class="gd-panel" style="--pc:#2f62c9" aria-label="آرش">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">آ</span>
+   <span class="gd-panel__name"><b>آرش</b><small>نفر ۲</small></span>
+   <span class="gd-panel__vp"><b>۹</b><small>امتیاز</small></span></div>
+  <div class="kt-ppl"><span>❤ <b>۱۰</b> جان</span><span>⚡ <b>۱</b> انرژی</span><span><b>۱</b> کارت</span></div>
+ </section><section class="gd-panel" style="--pc:#3c9a4a" aria-label="نگار">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">ن</span>
+   <span class="gd-panel__name"><b>نگار</b><small>در توکیو</small></span>
+   <span class="gd-panel__vp"><b>۱۴</b><small>امتیاز</small></span></div>
+  <div class="kt-ppl"><span>❤ <b>۴</b> جان</span><span>⚡ <b>۶</b> انرژی</span><span><b>۰</b> کارت</span></div>
+ </section><section class="gd-panel" style="--pc:#e0861a" aria-label="بهرام">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">ب</span>
+   <span class="gd-panel__name"><b>بهرام</b><small>نفر ۴</small></span>
+   <span class="gd-panel__vp"><b>۷</b><small>امتیاز</small></span></div>
+  <div class="kt-ppl"><span>❤ <b>۸</b> جان</span><span>⚡ <b>۲</b> انرژی</span><span><b>۳</b> کارت</span></div>
+ </section></div><section class="gd-log"><h3>گزارش بازی</h3><ol><li class="is-turn">نوبت <b>بهرام</b></li><li><b>بهرام</b> ۲ ضربه زد؛ <b>نگار</b> در توکیو ماند.</li><li><b>بهرام</b> «پناهگاه» را خرید.</li><li class="is-turn">نوبت <b>سارا</b></li><li><b>سارا</b> تاس ریخت و دو ضربه را نگه داشت.</li></ol></section></main>
+</div>
+<div hidden><template id="kz-3"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-3.png" alt=""></div></template><template id="kz-7"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-7.png" alt=""></div></template><template id="kz-12"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-12.png" alt=""></div></template><template id="kz-0"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-0.png" alt=""></div></template><template id="kz-5"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-5.png" alt=""></div></template><template id="kz-9"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-9.png" alt=""></div></template><template id="kz-14"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-14.png" alt=""></div></template><template id="kz-18"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-18.png" alt=""></div></template><template id="kz-20"><div class="kt-zoomcard"><img src="../assets/games/king-of-tokyo/power-20.png" alt=""></div></template></div>
+<script src="hover-place.js"></script>
+<script>
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>.5)el.style.left=(want-dx)+'px';};
+(function(){
+ var rail=document.querySelector('.gd-rail'),top=document.querySelector('.gd-top');
+ function sticky(){if(!rail)return;rail.classList.remove('is-sticky');var fits=rail.getBoundingClientRect().height<=innerHeight-24;rail.classList.toggle('is-sticky',fits);}
+ sticky();addEventListener('resize',sticky);addEventListener('load',sticky);document.fonts&&document.fonts.ready.then(sticky);
+ document.querySelectorAll('.gd-tut button').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.gd-tut');t.classList.toggle('is-open');b.textContent=t.classList.contains('is-open')?'کمتر ▴':'بیشتر ▾';sticky();});});
+ var layer=null,cur=null,ro=null;
+ function hide(){if(layer)layer.remove();if(ro)ro.disconnect();layer=null;cur=null;}
+ function place(){if(!layer||!cur)return;layer.style.translate='none';layer.style.transform='none';var r=bgvPlaceLayer(layer,cur,{prefer:['top','inline-end','inline-start','bottom']});__fixLeft(layer,Math.round(r.x));}
+ document.addEventListener('pointerover',function(e){var t=e.target.closest('[data-zoom]');if(!t||t===cur)return;hide();cur=t;if(!t.id)t.id='z'+Math.random().toString(36).slice(2,8);
+  layer=document.createElement('div');layer.className='gd-pop';layer.setAttribute('role','tooltip');layer.innerHTML=document.getElementById(t.dataset.zoom).innerHTML;document.body.appendChild(layer);
+  place();layer.querySelectorAll('img').forEach(function(i){i.addEventListener('load',place);});ro=new ResizeObserver(place);ro.observe(layer);});
+ document.addEventListener('pointerout',function(e){if(cur&&!cur.contains(e.relatedTarget))hide();});
+ addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+})();
+</script>
+</body>
+</html>

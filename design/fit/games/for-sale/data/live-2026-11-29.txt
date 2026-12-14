@@ -1,0 +1,15 @@
+# For Sale, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/9f204046-..., harness on robots.txt; group B's shell fixes applied)
+# columns: key | page height | cards | rail | rule 2. Tutorial step 0: 2 seats, 2 properties on offer; your coins and properties live in «دارایی من» (step-0 action there: SH16)
+before-2560x1215 | page 1215 | offer 2@80x124, coin 2@16x16 | rail static | FAIL boardWhole
+before-1920x1080 | page 1080 | the same | rail static | FAIL boardWhole
+before-1440x900  | page 916  | the same | rail static | FAIL boardWhole
+after-2560x1215 | page 1215 | offer 2@100x155 (BGA 100x155), coin 2@32x32 (one coin + total per box: code item) | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | the same sizes | rail 240 sticky | pop inline-start | inner 0 | PASS
+after-1440x900  | page 900  | the same sizes | rail 240 sticky | pop inline-start | inner 0 | PASS
+after-768x1024 [حراج] | page 1024 | offer 2@100x155, coin 2@32x32 | inner 0 | PASS
+after-768x1024 [دارایی من] | page 1024 | (no properties yet) | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [حراج] | page 844 | offer 2@100x155 (BGA 57x87) | inner 0 | PASS
+after-390x844 [دارایی من] | page 844 | | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS
+# the extension connection dropped once before this game's first paste; the harness stayed loaded and the paste was re-sent

@@ -1,0 +1,29 @@
+/* Love Letter v2 fit proof (CP1+CP2 passed). BGA (table 954528783): ONE fixed block = opponents' boxes in a row on top
+   (name + tokens, a face-down hand card 114x156, discards 80x109) / centre row: set-aside card 67x91, deck 143x195, last
+   played card 143x195 / own box bottom centre / «cards not revealed» bar. Artboard: deck 145x195, hand 116x156, discards 81x109.
+   Live DOM (games/love-letter/src/renderer.tsx:95-166, tutorial = !framed):
+   .ll > .turn, ul.ll__players > li.ll-pl (one per seat, own = .ll-pl--me), .ll__table (.ll-deck, .ll__faceup),
+   [.ll__seen], [.ll__guess], .ll__hand (2 cards), .ll__log.
+   Rows by flex wrap: ul.ll__players is display:contents, so its boxes join the .ll flex row; .ll__table takes a whole line,
+   which puts every opponent box in the line above it and the own box + hand in the line below (any number of seats). */
+.fp-love-letter .ll__log { display: none; } /* repeats the shell's move log (.tbl-moves) */
+.fp-love-letter .ll { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 18px 24px; padding: 18px 16px; }
+.fp-love-letter .ll__players { display: contents; }
+.fp-love-letter .ll-pl { order: 1; min-inline-size: min(244px, 100%); box-sizing: border-box; }
+.fp-love-letter .ll__table { order: 2; flex: 0 0 100%; flex-wrap: wrap; gap: 22px; padding-block-end: 28px; }
+.fp-love-letter .ll-pl--me { order: 3; }
+.fp-love-letter .ll__hand { order: 3; gap: 14px; padding-block: 4px 0; }
+.fp-love-letter .ll__seen, .fp-love-letter .ll__guess { order: 4; flex: 0 0 100%; }
+.fp-love-letter .ll-pl__head { font-size: 14px; }
+/* cards at the artboard sizes (BGA 114x156 hand, 80x109 discards, 143x195 deck) */
+.fp-love-letter .ll__hand .ll-card--md { inline-size: 120px; block-size: auto; } /* never below the live 120x161 (BGA 114x156) */
+.fp-love-letter .ll-pl__discards { gap: 6px; }
+.fp-love-letter .ll-pl__discards .ll-card--sm, .fp-love-letter .ll__faceup .ll-card--sm { inline-size: 81px; }
+.fp-love-letter .ll__faceup { gap: 6px; }
+.fp-love-letter .ll-deck { inline-size: 145px; block-size: 195px; }
+.fp-love-letter .ll-deck__back { inline-size: 100%; block-size: 100%; box-sizing: border-box; }
+.fp-love-letter .ll-deck__n { inset-block-end: -26px; font-size: 15px; font-weight: 900; }
+@media (max-width: 899px) {
+  .fp-love-letter .ll { gap: 12px; padding: 10px 4px; }
+  .fp-love-letter .ll__table { gap: 12px; }
+}

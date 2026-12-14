@@ -1,0 +1,66 @@
+/* Group D1 v2 shell proof (live GameView DOM, tutorial tables). Scoped to html.fp-d1; the game file adds html.fp-<slug>.
+ * Proves on the real page what the CP1/CP2 artboards show for the frame: ONE merged top bar (game bar + status + the
+ * dock's buttons), rail 240 (sticky only when it fits), tutorial card collapsed in the rail, no inner scroll in the felt. */
+@media (min-width: 900px) {
+  .fp-d1 .tbl-screen.bgv-tablescreen--desk { grid-template-columns: 240px minmax(0, 1fr) !important; grid-template-rows: auto auto !important; align-items: start; min-block-size: 0; }
+  .fp-d1 .tbl-screen > .tbl-chat { display: none !important; }
+  .fp-d1 .tbl-chatbtn { display: inline-flex !important; }
+  /* merged bar: the game bar row stays, the dock (status + buttons) is laid into its free middle by the JS (--fp-bar-*) */
+  .fp-d1 .tbl-top { grid-column: 1 / -1; position: sticky; top: 12px; z-index: var(--z-dock, 30); box-shadow: 0 -12px 0 var(--bg); border-radius: var(--radius-md); }
+  .fp-d1 .tbl-top .bgv-gamebar { min-block-size: 60px; block-size: 60px; padding-block: 0; }
+  .fp-d1 .tbl-top .bgv-gamebar__title { flex: 0 1 auto; }
+  .fp-d1 .tbl-top .bgv-gamebar__actions { margin-inline-start: auto; }
+  .fp-d1 .tbl-dock { position: fixed !important; z-index: calc(var(--z-dock, 30) + 1); top: var(--fp-bar-t, 20px); inset-inline-start: var(--fp-bar-s, 300px); inset-inline-end: var(--fp-bar-e, 300px);
+    block-size: var(--fp-bar-h, 60px); box-sizing: border-box; margin: 0; padding: 0 6px; display: flex !important; flex-direction: row; align-items: center; gap: 10px;
+    background: none !important; border: 0 !important; box-shadow: none !important; overflow: hidden; white-space: nowrap; }
+  .fp-d1 .tbl-dock .bgv-actiondock__prompt { flex: 1 1 auto; min-inline-size: 0; flex-wrap: nowrap; overflow: hidden; }
+  .fp-d1 .tbl-dock .tbl-prompt strong { overflow: hidden; text-overflow: clip; }
+  .fp-d1 .tbl-dock .bgv-spacer { display: none; }
+  .fp-d1 .tbl-dock .bgv-actiondock__actions { flex: none; flex-wrap: nowrap; gap: 6px; }
+  .fp-d1 .tbl-dock .bgv-actiondock__actions > .bgv-btn { flex: none; }
+  .fp-d1 .tbl-dock > .tbl-tutorial { display: none !important; }
+  .fp-d1 .tbl-felt > .bgv-felt-row { display: none; }
+  /* rail 240 (BGA #right-side): tutorial card (collapsed) first, panels, then the log feed (the only inner scroll) */
+  .fp-d1 .tbl-rail { grid-column: 1; grid-row: 2; inline-size: 240px; overflow: visible !important; max-block-size: none !important; min-block-size: 0; align-self: start; }
+  .fp-d1 .tbl-rail.fp-sticky { position: sticky; top: calc(12px + 60px + 12px); }
+  .fp-d1 .tbl-rail .bgv-pcard__stats { flex-wrap: wrap; row-gap: 4px; }
+  .fp-d1 .tbl-rail .bgv-pcard__name b, .fp-d1 .tbl-rail .bgv-pcard__name small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .fp-d1 .tbl-moves { max-block-size: 340px; }
+  .fp-d1 .fp-tut { order: 99; } /* leader 2026-11-29: tutorial card collapsed at the foot of the rail */
+  /* game column: page scroll only */
+  .fp-d1 .tbl-felt { grid-column: 2; grid-row: 2; overflow: visible !important; padding: 12px; min-block-size: 0; }
+  .fp-d1 .tbl-felt > .bgv-felt__stage, .fp-d1 .tbl-stage { overflow: visible !important; max-block-size: none !important; block-size: auto !important; min-block-size: 0 !important; }
+  .fp-d1 .tbl-stage { container-type: inline-size; }
+}
+/* tutorial card in the rail: title + «بیشتر ▾», opens to at most a third of the screen */
+.fp-tut { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--invite-soft, #FFF3DA); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.fp-tut__h { display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 13.5px; color: var(--heading); }
+.fp-tut__h button { margin-inline-start: auto; border: 0; background: none; font: inherit; font-size: 12.5px; color: #8D581A; cursor: pointer; padding: 2px 4px; }
+.fp-tut__b { display: none; font-size: 13px; line-height: 1.7; max-block-size: 33vh; }
+.fp-tut.is-open .fp-tut__b { display: block; }
+.fp-tut__b p { margin: 0 0 4px; }
+/* hover portal (S1): placed by bgvPlaceLayer; translate and transform reset */
+.fp-pop { position: fixed; z-index: var(--z-pop, 55); pointer-events: none; translate: none !important; transform: none !important; padding: 8px; border-radius: 12px; background: #FAF5EC; box-shadow: 0 14px 30px rgba(0,0,0,.45); }
+.fp-pop > * { margin: 0 !important; }
+/* tablet + phone (< 900): own layout with tabs; header (bar + tabs) sticky, tabs always visible */
+@media (max-width: 899px) {
+  .fp-d1 .tbl-top { position: sticky; top: 0; z-index: var(--z-dock, 30); block-size: auto; }
+  .fp-d1 .tbl-top .bgv-gamebar__latin { display: none; }
+  .fp-d1 .tbl-screen.bgv-tablescreen--desk { grid-template-rows: auto !important; grid-auto-rows: auto; }
+  .fp-d1 .tbl-top .bgv-gamebar__title { flex: 1 1 auto; min-inline-size: 0; }
+  .fp-d1 .tbl-top .bgv-gamebar__actions > .bgv-btn--icon:not(:last-child) { display: none; } /* fullscreen + chat go to ⋮ on phones */
+  .fp-d1 .tbl-top .bgv-gamebar__name { white-space: normal; font-size: 14px; line-height: 1.25; overflow: visible; }
+  .fp-d1[data-fp-tab="players"] .tbl-rail { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .fp-d1 .fp-tabs { position: sticky; top: var(--fp-top-h, 60px); z-index: var(--z-dock, 30); display: flex; gap: 4px; background: var(--bg); padding: 4px 0 0; border-block-end: 1px solid var(--line); }
+  .fp-d1 .fp-tabs button { flex: 1; border: 0; background: none; padding: 9px 4px 8px; font: 900 14px var(--font-fa); color: var(--text-muted); border-block-end: 3px solid transparent; cursor: pointer; }
+  .fp-d1 .fp-tabs button.is-on { color: var(--heading); border-block-end-color: var(--primary); }
+  .fp-d1 .tbl-felt, .fp-d1 .tbl-stage, .fp-d1 .tbl-felt > .bgv-felt__stage { overflow: visible !important; max-block-size: none !important; }
+  .fp-d1 .tbl-felt { padding: 4px; }
+  .fp-d1 .tbl-screen.bgv-tablescreen--desk { padding-inline: 6px; column-gap: 6px; } /* live 390: 62 px of gutters left a 313 px stage */
+  .fp-d1 .tbl-rail { overflow: visible !important; }
+  .fp-d1[data-fp-tab]:not([data-fp-tab="players"]) .tbl-rail .bgv-log { display: none; }
+  .fp-d1[data-fp-tab="players"] .tbl-felt { display: none; }
+  .fp-d1 .fp-tut { margin-block: 6px; }
+  .fp-d1 .tbl-felt > .bgv-felt-row { display: none; } /* the dock already shows the status */
+  .fp-d1 .tbl-dock > .tbl-tutorial { display: none !important; }
+}

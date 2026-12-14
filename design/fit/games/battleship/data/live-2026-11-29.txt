@@ -1,0 +1,12 @@
+# Battleship, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/85636d40-c71b-46a8-b070-09290984c145 (active, fire phase), harness on robots.txt)
+# key | page | enemy chart (big) | own chart (small) | fleets | cells | rail | tabs | rule 2
+after-2560x1215 | page 1215 | enemy 573x604 at 1017,545 | own 375x407 | fleets 488x203 | target cells 71@52 | rail 240 sticky | PASS
+after-1920x1080 | page 1080 | enemy 503x535 (BGA big grid 441) | own 329x362 (BGA 288) | fleets 428x203 | cells 46 (BGA 40) | rail 240 sticky | PASS
+after-1440x900 | page 956 | enemy 442x474 | own 289x322 | fleets 376x203 | cells 40 (= BGA) | rail 240 sticky | PASS (sheet cut by the fold as BGA's; target chart whole once scrolled to)
+after-768x1024 [دریای حریف] | page 1112 | enemy chart, cells 64 | tabs visible | PASS
+after-768x1024 [دریای من] | page 1199 | own chart, cells 64; fleets 10 pills | tabs visible | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | PASS
+after-390x844 [دریای حریف] | page 844 | enemy 364x394, cells 32 (BGA ≈ 21) | tabs visible | PASS
+after-390x844 [دریای من] | page 880 | own 349x379, cells 31; fleets | tabs visible | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | PASS
+# fixes during the run (shared): (1) tab rule (see Ludo); (2) the phone players tab FAILED noOverlap first: the live phone rail is a 3-column grid, so the move log was squeezed to 118 px and its lines collided. Shell now makes the phone rail a wrapping flex row with the log and tutorial full width (shared/gd-shell.css:44). Re-run: PASS.

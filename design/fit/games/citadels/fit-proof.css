@@ -1,0 +1,82 @@
+/* Citadels v2 on the live DOM (structural ref: Sea Salt & Paper; CP2 passed): centre block (8 characters in call order,
+ * 4 per row, round/deck line, income/ability tools) and a players column: your characters + hand above your city strip/row,
+ * then one block per opponent. Cards 149 px wide (CP2 149×208). Wide column (>= 1420): two columns side by side; narrower:
+ * centre on top, players below (as CP2 at 1440). Two grid columns with independent stacks: centre items have fixed rows,
+ * the track spans the rest; players items are auto-placed in column 2 in `order`. Boxes are .ct2::before/::after. */
+.fp-citadels .ct2 { --fp-cw: 149px; }
+.fp-citadels .ct2 > .turn { display: none; }
+.fp-citadels .ct2-ch { box-sizing: border-box; inline-size: var(--fp-cw); max-inline-size: none; padding: 5px; border-radius: 10px; }
+.fp-citadels .ct2-ch__art { display: block; inline-size: 100%; block-size: auto; border-radius: 6px; }
+.fp-citadels .ct2-slot { inline-size: var(--fp-cw); font-size: 13px; gap: 4px; align-content: start; }
+.fp-citadels .ct2-slot__who, .fp-citadels .ct2-slot__tag { font-size: 13px; }
+.fp-citadels .ct2-d--md, .fp-citadels .ct2-d--sm { inline-size: var(--fp-cw); box-shadow: none; }
+.fp-citadels .ct2-pick { line-height: 0; border-radius: 10px; }
+.fp-citadels .ct2__track { display: grid; grid-template-columns: repeat(4, var(--fp-cw)); justify-content: center; gap: 14px 10px; inline-size: auto; }
+.fp-citadels .ct2__pool .ct2-ch { inline-size: var(--fp-cw); }
+.fp-citadels .ct2__pool, .fp-citadels .ct2__bar { gap: 10px; }
+.fp-citadels .ct2__round { justify-self: stretch; padding: 8px 12px; border-radius: 10px; background: rgb(255 255 255 / .1); font-size: 14px; font-weight: 700; color: #F2EEE4; }
+.fp-citadels .ct2__ability { font-size: 13px; }
+.fp-citadels .ct2__ability button { font-size: 13px; padding: 6px 10px; }
+/* players column */
+.fp-citadels .ct2__cities, .fp-citadels .ct2__me { display: contents; }
+.fp-citadels .ct2-city { gap: 8px; padding: 12px; border-radius: 16px; background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
+.fp-citadels .ct2-city__head { justify-content: flex-start; gap: 6px 12px; padding: 6px 12px; border-radius: 10px; background: rgb(255 255 255 / .9); border-inline-start: 6px solid #8C6A3A; font-size: 13.5px; color: #1d2a33; }
+.fp-citadels .ct2-city__name { font-size: 16px; font-weight: 900; color: #142B3B; }
+.fp-citadels .ct2-city__head > span:last-child { margin-inline-start: auto; font-weight: 900; color: #142B3B; }
+.fp-citadels .ct2-city__head > span:last-child::before { content: 'شهر '; font-weight: 700; }
+.fp-citadels .ct2-score { color: #7A4A0E; }
+.fp-citadels .ct2-city__row { justify-content: flex-start; gap: 10px; min-block-size: 0; }
+.fp-citadels .ct2-city__row > small { font-size: 13px; color: #E6ECF6; }
+.fp-citadels .ct2__mine { justify-content: flex-start; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 700; color: #E6ECF6; }
+.fp-citadels .ct2__mine .ct2-ch { inline-size: 74px; }
+.fp-citadels .ct2__hand { justify-content: flex-start; gap: 10px; }
+.fp-citadels .ct2__hand::before { content: 'دست شما'; flex-basis: 100%; text-align: start; font-size: 13px; font-weight: 700; color: #E6ECF6; line-height: 1.6; }
+.fp-citadels .ct2__mine { order: 0; } .fp-citadels .ct2__bar, .fp-citadels .ct2__ability { order: 1; } .fp-citadels .ct2__hand { order: 2; } .fp-citadels .ct2__me > :not(.ct2__mine):not(.ct2__hand) { order: 3; justify-self: start; }
+.fp-citadels .ct2-city--me { order: 4; } .fp-citadels .ct2-city:not(.ct2-city--me) { order: 5; }
+@media (min-width: 900px) {
+  .fp-citadels .ct2 { box-sizing: border-box; position: relative; isolation: isolate; direction: ltr; grid-template-columns: minmax(0, 720px); justify-content: center; gap: 0 24px; padding: 20px; border-radius: var(--radius-md);
+    background: radial-gradient(ellipse at 40% 30%, #3E4E6A 0, #2A3550 60%, #1E2740 100%); }
+  .fp-citadels .ct2 > * { direction: rtl; }
+  .fp-citadels .ct2::after { content: ''; z-index: -1; grid-column: 1; grid-row: 3 / 9; margin-block-start: 16px; border-radius: 16px; background: rgb(255 236 190 / .16); box-shadow: inset 0 0 0 3px #E8A642; }
+  /* centre: round line, then the character track (or the draft pool) */
+  .fp-citadels .ct2__round, .fp-citadels .ct2__pool, .fp-citadels .ct2__track { grid-column: 1; align-self: start; margin: 0; }
+  .fp-citadels .ct2__round { grid-row: 1; }
+  .fp-citadels .ct2__pool, .fp-citadels .ct2__track { grid-row: 2; margin-block-start: 12px; }
+  .fp-citadels .ct2__track { padding: 14px; border-radius: 16px; background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+  .fp-citadels .ct2__track::before { content: 'شخصیت‌های این دور، به ترتیب صدا زدن'; grid-column: 1 / -1; text-align: start; font-size: 15px; font-weight: 900; color: #fff; }
+  /* own zone (one box): your characters, income/keep and ability tools, hand, end turn, your city */
+  .fp-citadels .ct2__mine, .fp-citadels .ct2__bar, .fp-citadels .ct2__ability, .fp-citadels .ct2__hand, .fp-citadels .ct2__me > *, .fp-citadels .ct2-city { grid-column: 1; margin: 8px 12px 0; }
+  .fp-citadels .ct2__mine { grid-row: 3; margin-block-start: 28px; } .fp-citadels .ct2__bar { grid-row: 4; justify-content: flex-start; } .fp-citadels .ct2__ability { grid-row: 5; justify-content: flex-start; }
+  .fp-citadels .ct2__hand { grid-row: 6; } .fp-citadels .ct2__me > :not(.ct2__mine):not(.ct2__hand) { grid-row: 7; }
+  .fp-citadels .ct2-city--me { grid-row: 8; margin-block-end: 12px; background: none; box-shadow: none; padding: 0; }
+  .fp-citadels .ct2-city:not(.ct2-city--me) { grid-column: 1; margin: 16px 0 0; }
+  /* wide column: centre (648) left, players (720) right; the centre spans all rows so both stacks start at the top */
+  @container (min-width: 1440px) {
+    .fp-citadels .ct2 { grid-template-columns: 648px 720px; }
+    .fp-citadels .ct2::after, .fp-citadels .ct2__mine, .fp-citadels .ct2__bar, .fp-citadels .ct2__ability, .fp-citadels .ct2__hand, .fp-citadels .ct2__me > *, .fp-citadels .ct2-city, .fp-citadels .ct2-city:not(.ct2-city--me) { grid-column: 2; }
+    .fp-citadels .ct2::after { grid-row: 1 / 7; margin-block-start: 0; }
+    .fp-citadels .ct2__mine { grid-row: 1; margin-block-start: 12px; } .fp-citadels .ct2__bar { grid-row: 2; } .fp-citadels .ct2__ability { grid-row: 3; }
+    .fp-citadels .ct2__hand { grid-row: 4; } .fp-citadels .ct2__me > :not(.ct2__mine):not(.ct2__hand) { grid-row: 5; }
+    .fp-citadels .ct2-city--me { grid-row: 6; }
+    .fp-citadels .ct2__round { grid-row: 1 / 30; }
+    .fp-citadels .ct2__pool, .fp-citadels .ct2__track { grid-row: 1 / 30; margin-block-start: 56px; }
+  }
+}
+/* tablet / phone: «شخصیت‌ها» · «دست و شهر من» · «شهرها» */
+@media (max-width: 899px) {
+  .fp-citadels .ct2 { gap: 12px; }
+  .fp-citadels[data-fp-tab="round"] .ct2__me, .fp-citadels[data-fp-tab="round"] .ct2-city { display: none; }
+  .fp-citadels[data-fp-tab="mine"] .ct2__track, .fp-citadels[data-fp-tab="mine"] .ct2__pool, .fp-citadels[data-fp-tab="mine"] .ct2__round, .fp-citadels[data-fp-tab="mine"] .ct2-city:not(.ct2-city--me) { display: none; }
+  .fp-citadels[data-fp-tab="cities"] .ct2 > :not(.ct2__cities), .fp-citadels[data-fp-tab="cities"] .ct2-city--me { display: none; }
+  .fp-citadels .ct2-city--me { box-shadow: inset 0 0 0 3px #E8A642; }
+}
+@media (max-width: 599px) {
+  .fp-citadels .ct2 { --fp-cw: 103px; }
+  .fp-citadels .ct2__track { grid-template-columns: repeat(3, var(--fp-cw)); gap: 10px; }
+  .fp-citadels .ct2-city, .fp-citadels .ct2__mine, .fp-citadels .ct2__hand { justify-content: center; }
+  .fp-citadels .tbl-felt { padding: 2px; }
+  .fp-citadels .ct2-city { padding: 6px; }
+  .fp-citadels .ct2-city__row, .fp-citadels .ct2__hand { justify-content: center; gap: 8px 6px; }
+}
+/* live 390 (375 wide with the scrollbar): the track and the ability bar spilled .ct2 by 16 px */
+@media (max-width: 599px) { .fp-citadels .ct2 { --fp-cw: 94px; } .fp-citadels .ct2__track { padding: 8px; gap: 8px; } .fp-citadels .ct2__ability { box-sizing: border-box; max-inline-size: 100%; flex-wrap: wrap; margin-inline: 0; } }

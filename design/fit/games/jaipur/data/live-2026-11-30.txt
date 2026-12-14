@@ -1,0 +1,16 @@
+# Jaipur discard pile (owner 2026-11-30), live CP3 run 2026-11-30 (Claude in Chrome, Metiow, original tutorial /tables/2c73f08c-..., plain-chunk harness on robots.txt, checksums matched)
+# The live engine has no discard yet; the proof draws an empty 124x172 slot «دورریخته» above the deck (.jp__deck::before; 100 wide below 600 px).
+# columns: key | page height | cards | discard slot (deckBox = slot + gap + deck; img = deck picture x,y,w,h inside the deck box) | rail | hover pop | tab bar visible at page bottom | rule 2
+before-2560x1215 | page 1215 | market 5@94x131, hand 3@94x131, oppBack 4@15x22, herd 1@26x34, token 9@32x32, deck 1@94x131 | discard none | sticky false | pop - | FAIL boardWhole,noOverlap (hand fan: jp-pick over jp-pick 19x155)   [14:34]
+after-2560x1215 | page 1215 | market 5@124x172, hand 3@124x172, oppBack 4@124x172, herd 1@124x172, token 9@78x78, deck 1@124x172 | discard slot 124x172, deckBox 124x392, img 0,192,124,172 | sticky true | pop inline-end 1219,309,236,348 tr=none | PASS   [14:34]
+before-1920x1080 | page 1080 | market 5@94x131, hand 3@94x131, oppBack 4@15x22, herd 1@26x34, token 9@32x32, deck 1@94x131 | discard none | sticky false | pop - | FAIL boardWhole,noOverlap (hand fan 19x155)   [14:34]
+after-1920x1080 | page 1080 | market 5@124x172, hand 3@124x172, oppBack 4@124x172, herd 1@124x172, token 9@78x78, deck 1@124x172 | discard slot 124x172, deckBox 124x392, img 0,192,124,172 | sticky true | pop inline-end 899,309,236,348 tr=none | PASS   [14:35]
+before-1440x900 | page 1123 | market 5@94x131, hand 3@94x131, oppBack 4@15x22, herd 1@26x34, token 9@32x32, deck 1@94x131 | discard none | sticky false | pop - | FAIL boardWhole,noOverlap (hand fan 19x155)   [14:35]
+after-1440x900 | page 1088 | market 5@124x172, hand 3@124x172, oppBack 4@124x172, herd 1@124x172, token 9@78x78, deck 1@124x172 | discard slot 124x172, deckBox 124x392, img 0,192,124,172 | sticky true | pop inline-end 525,309,236,348 tr=none | PASS (hover captured this time)   [14:35]
+after-768x1024 [بازار] | page 1424 | market 5@124x172, oppBack 4@124x172, token 9@78x78, deck 1@124x172 | discard slot 124x172 beside the deck (row), deckBox 311x172, img 53,0,124,172 | tabs visible | PASS   [14:35]
+after-768x1024 [دست من] | page 1024 | hand 3@124x172, herd 1@124x172 | – | tabs visible | PASS   [14:35]
+after-768x1024 [بازیکنان] | page 1024 | rail | – | tabs visible | PASS   [14:35]
+after-390x844 [بازار] | page 1137 | market 5@61x85, oppBack 4@66x92, token 9@60x60, deck 1@100x139 | discard slot 100x139 beside the deck (row), deckBox 263x139, img 53,0,100,139 | tabs visible | PASS   [14:35]
+after-390x844 [دست من] | page 1112 | hand 3@124x172, herd 1@124x172 | – | tabs visible | PASS   [14:35]
+after-390x844 [بازیکنان] | page 844 | rail | – | tabs visible | PASS   [14:35]
+# Run time 14:34-14:35, no retries, no errors. Before 2026-11-30 matches the 2026-11-29 before values (94x131, backs 15x22, FAIL boardWhole,noOverlap).

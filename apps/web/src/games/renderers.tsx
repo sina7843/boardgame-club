@@ -153,6 +153,22 @@ export const RENDERERS: Record<string, ComponentType<GameRendererProps<never>>> 
  */
 /** Renderers with their own «تأیید» step: their moves skip the shell's undo window (undo happens before confirm). */
 export const CONFIRMS_IN_RENDERER = new Set(['gaia-project@1.0.0', 'terraforming-mars@1.0.0', 'brass@1.0.0', 'ark-nova@1.0.0', 'blood-rage@1.0.0']);
+/**
+ * Games laid out with the BGA structure (design/fit, CODE-CHANGES SH6 / GLOBAL-SPEC §0.8): real AND tutorial tables render
+ * through GameView's BGA variant (`tbl-screen--bga tbl-screen--<game>`: one top bar, a 240 rail that is sticky only when it
+ * fits, page scroll), never through FrameView. Each group stage (G1…G6) adds its games here.
+ */
+const HEAVY = ['gaia-project', 'terraforming-mars', 'brass', 'ark-nova', 'blood-rage'];
+/** Group stages of design/fit (CODE-CHANGES §0): each stage moves its games onto the BGA shell. */
+const FIT_GROUPS: Record<string, string[]> = {
+  G1: ['abalone', 'backgammon', 'checkers', 'go', 'hive', 'line-three', 'onitama', 'othello', 'quoridor', 'santorini', 'tak'],
+  G2: ['amlak', 'battleship', 'camel-up', 'ludo', 'risk', 'snakes-ladders', 'yahtzee'],
+  G3: ['bohnanza', 'cockroach-poker', 'coup', 'crew-deep-sea', 'for-sale', 'hanabi', 'high-society', 'jaipur', 'lost-cities', 'love-letter', 'no-thanks'],
+  G4: ['point-salad', 'scout', 'sea-salt-paper', 'sealed-bids', 'set', 'six-nimmt', 'skull', 'sushi-go', 'the-crew', 'the-mind', 'uno'],
+  G5: ['azul', 'carcassonne', 'catan', 'century', 'citadels', 'cryptid', 'dice-throne', 'dominion', 'el-dorado', 'heat', 'king-of-tokyo'],
+  G6: ['kingdomino', 'machi-koro', 'patchwork', 'race-galaxy', 'res-arcana', 'space-base', 'splendor', 'star-realms', 'ticket-to-ride', 'unmatched', 'wonders-duel'],
+};
+export const BGA_LAYOUT = new Set([...HEAVY, ...Object.values(FIT_GROUPS).flat()].map((g) => `${g}@1.0.0`));
 /** Games that draw their own table frame (design/games/chess): the shell passes `frame` and keeps only the game bar and chat. */
 export const OWN_FRAME = new Set(['chess@1.0.0']);
 

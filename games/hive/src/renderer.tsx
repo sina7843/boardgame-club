@@ -2,7 +2,8 @@
 // Place: tap a bug in your reserve, then a lit spot. Move: tap one of your pieces, then a lit destination.
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, usePieceIds, usePop, type GameRendererProps } from '@bg/ui';
+import { BarSlot, RailSlot, TurnIndicator, ZoomBoard, useFlip, useFresh, useInFrame, usePieceIds, usePop, useTermsLang, tx, type Term, type GameRendererProps } from '@bg/ui';
+import { terms } from './terms.ts';
 import tileWQ from './art/hive-white-queen.png';
 import iconWQ from './art/hive-white-queen-icon.png';
 import tileWS from './art/hive-white-spider.png';
@@ -29,7 +30,8 @@ import { DIRS, START_RESERVE, destinations, key, parse, placements, type Bug, ty
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 const R = 46;
-const BUG_FA: Record<Bug, string> = { Q: 'ملکه زنبور', S: 'عنکبوت', B: 'سوسک', G: 'ملخ', A: 'مورچه' };
+const BUG_T: Record<Bug, Term> = { Q: terms.queen, S: terms.spider, B: terms.beetle, G: terms.grasshopper, A: terms.ant };
+const bugName = (b: Bug) => tx(BUG_T[b]);
 const TILE: Record<Color, Record<Bug, string>> = { w: { Q: tileWQ, S: tileWS, B: tileWB, G: tileWG, A: tileWA }, b: { Q: tileBQ, S: tileBS, B: tileBB, G: tileBG, A: tileBA } };
 const ICON: Record<Color, Record<Bug, string>> = { w: { Q: iconWQ, S: iconWS, B: iconWB, G: iconWG, A: iconWA }, b: { Q: iconBQ, S: iconBS, B: iconBB, G: iconBG, A: iconBA } };
 // Tile art is 130 px with the hexagon ≈ 0.585 of it wide; neighbours are √3·R apart, so the image is √3·R / 0.585 across.
@@ -69,9 +71,10 @@ const WIDE = '(min-width: 900px)';
 const useWide = () => useSyncExternalStore((f) => { const q = matchMedia(WIDE); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, () => matchMedia(WIDE).matches, () => true);
 
 export default function HiveRenderer({ view: served, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<HiveView>) {
+  useTermsLang(); // re-render when the terms language changes
   const framed = useInFrame() !== null; // the shell draws players, the opponent's reserve count, turn number and whose-turn
   const wide = useWide();
-  const inRail = framed && wide;
+  const inRail = wide; // HV2: on desktop both reserves sit in the rail card (RailSlot), on phones mine is under the board
   const me = mySeat ?? 0;
   const myColor: Color = served.colors[me]!;
   const q = queued as Queued | null | undefined;
@@ -107,7 +110,17 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
   const pts = all.map(px);
   const minX = Math.min(...pts.map((p) => p.x)) - R * 1.4, maxX = Math.max(...pts.map((p) => p.x)) + R * 1.4;
   const minY = Math.min(...pts.map((p) => p.y)) - R * 1.4, maxY = Math.max(...pts.map((p) => p.y)) + R * 1.4;
-  const w = Math.max(maxX - minX, R * 8), h = Math.max(maxY - minY, R * 6);
+  // HV3: a young hive must not blow up to ~200px tiles on desktop: the viewBox is at least board px ÷ 1.22 wide (a hex stays ≈98px); phones keep the fit.
+  const [boardPx, setBoardPx] = useState(0);
+  const svgRef = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || !wide) { setBoardPx(0); return; }
+    const ro = new ResizeObserver(() => setBoardPx(Math.round(el.clientWidth / 8) * 8)); // 8px steps: no re-render churn
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [wide]);
+  const w = Math.max(maxX - minX, R * 8, boardPx / 1.22), h = Math.max(maxY - minY, R * 6, boardPx ? w / 1.6 : 0);
   const vb = `${(minX + maxX) / 2 - w / 2} ${(minY + maxY) / 2 - h / 2} ${w} ${h}`;
 
   const tapCell = (hx: Hex) => {
@@ -129,32 +142,41 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
   const status = view.outcome ? null
     // My own move is queued or in flight: the legal actions are stale, so it is not "my turn" until the result.
     : queued ? { tone: 'wait' as const, text: 'حرکت شما در حال ثبت است…' }
-    : canPlace || canMove ? { tone: 'mine' as const, text: mustQueen ? 'نوبت چهارم: باید ملکه را بگذارید' : bug ? `جای ${BUG_FA[bug]} را انتخاب کنید` : from ? 'مقصد را بزنید' : 'نوبت شما: بگذارید یا حرکت دهید' }
+    : canPlace || canMove ? { tone: 'mine' as const, text: mustQueen ? `نوبت چهارم: باید ${tx(terms.queenShort)} را بگذارید` : bug ? `جای ${bugName(bug)} را انتخاب کنید` : from ? 'مقصد را بزنید' : 'نوبت شما: بگذارید یا حرکت دهید' }
       : { tone: 'wait' as const, text: `نوبت ${who(view.turn)}` };
 
-  const myReserve = <Reserve view={view} color={myColor} label="ذخیره شما" selected={bug} onPick={canPlace ? (b) => { setFrom(null); setBug(bug === b ? null : b); } : undefined}
+  const myReserve = <Reserve view={view} color={myColor} label={`${tx(terms.reserve)} شما`} selected={bug} onPick={canPlace ? (b) => { setFrom(null); setBug(bug === b ? null : b); } : undefined}
     only={mustQueen ? 'Q' : undefined} hint={hint?.type === 'place' ? hint.bug : undefined} />;
   const left = (c: Color) => (Object.values(view.reserve[c]) as number[]).reduce((a, b) => a + b, 0);
 
   return (
     <div className="hv" data-turn={view.turnNo} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+      {/* SH1: the turn sentence (and the pass note) sit in the merged top bar; inline on phones */}
+      {!framed && (status || (lastPass && !view.outcome)) && <BarSlot><div className="hv__bar">
+        {status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {lastPass && !view.outcome && <span className="hv__note" role="status">{lastPass.seat === mySeat ? 'کاری نداشتید؛ نوبتتان رد شد' : `${seatName(lastPass.seat)} کاری نداشت و نوبتش رد شد`}</span>}
+      </div></BarSlot>}
+      {!framed && inRail && <RailSlot><div className="hv-rres hv-rres--card">
+        <div className="hv-rres__row"><span className="hv-rres__lab">{tx(terms.reserveEz)} شما <b>{fa(left(myColor))}</b></span>{myReserve}</div>
+        <div className="hv-rres__row"><span className="hv-rres__lab"><bdi>{who(myColor === 'w' ? 'b' : 'w')}</bdi> <b>{fa(left(myColor === 'w' ? 'b' : 'w'))}</b></span>
+          <Reserve view={view} color={myColor === 'w' ? 'b' : 'w'} label={`ذخیره ${who(myColor === 'w' ? 'b' : 'w')}`} small /></div>
+      </div></RailSlot>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
-          <p>{mustQueen ? 'نوبت چهارم شماست: ملکه را باید همین حالا بگذارید.' : 'هر نوبت یا یک مهرهٔ تازه می‌گذارید (کنار مهره‌های خودتان، نه کنار حریف) یا یک مهره را حرکت می‌دهید؛ کندو نباید دو تکه شود، و تا ملکه روی میز نیست مهره‌ای حرکت نمی‌کند.'}</p>
+          <p>{mustQueen ? `نوبت چهارم شماست: ${tx(terms.queenShort)} را باید همین حالا بگذارید.` : `هر نوبت یا یک ${tx(terms.pieceEz)} تازه می‌گذارید (کنار ${tx(terms.pieces)} خودتان، نه کنار حریف) یا یک ${tx(terms.piece)} را حرکت می‌دهید؛ ${tx(terms.hive)} نباید دو تکه شود، و تا ${tx(terms.queenShort)} روی میز نیست ${tx(terms.pieceIndef)} حرکت نمی‌کند.`}</p>
           {lastPass && !view.outcome && <p role="status">{lastPass.seat === mySeat ? 'کاری نداشتید؛ نوبتتان رد شد' : `${seatName(lastPass.seat)} کاری نداشت؛ نوبتش رد شد`}</p>}
           {inRail && <div className="hv-rres">
-            <div className="hv-rres__row"><span className="hv-rres__lab">ذخیرهٔ شما <b>{fa(left(myColor))}</b></span>{myReserve}</div>
+            <div className="hv-rres__row"><span className="hv-rres__lab">{tx(terms.reserveEz)} شما <b>{fa(left(myColor))}</b></span>{myReserve}</div>
             <div className="hv-rres__row"><span className="hv-rres__lab"><bdi>{who(myColor === 'w' ? 'b' : 'w')}</bdi> <b>{fa(left(myColor === 'w' ? 'b' : 'w'))}</b></span>
               <Reserve view={view} color={myColor === 'w' ? 'b' : 'w'} label={`ذخیره ${who(myColor === 'w' ? 'b' : 'w')}`} small /></div>
           </div>}
         </RailSlot>
       )}
-      {!framed && <Reserve view={view} color={myColor === 'w' ? 'b' : 'w'} label={`ذخیره ${who(myColor === 'w' ? 'b' : 'w')}`} small />}
+      {!framed && !inRail && <Reserve view={view} color={myColor === 'w' ? 'b' : 'w'} label={`ذخیره ${who(myColor === 'w' ? 'b' : 'w')}`} small />}
 
-      <ZoomBoard label="کندو">
-        <svg className="hv-board" viewBox={vb} role="grid" aria-label="کندو" style={{ direction: 'ltr' }}>
+      <ZoomBoard label={tx(terms.hive)}>
+        <svg ref={svgRef} className="hv-board" viewBox={vb} role="grid" aria-label={tx(terms.hive)} style={{ direction: 'ltr' }}>
           <defs>
             <filter id="hv-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="5" stdDeviation="3.5" floodOpacity=".5" /></filter>
           </defs>
@@ -178,7 +200,7 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
             const isHint = hint?.type === 'move' && !from && key(hint.from) === k;
             return (
               <g key={k} data-hex={k} role="gridcell" tabIndex={mine ? 0 : -1}
-                aria-label={`${BUG_FA[topPiece.t]} ${topPiece.c === myColor ? 'شما' : 'حریف'}${stack.length > 1 ? `، ${fa(stack.length)} مهره روی هم` : ''}${isSel ? '، انتخاب‌شده' : ''}`}
+                aria-label={`${bugName(topPiece.t)} ${topPiece.c === myColor ? 'شما' : 'حریف'}${stack.length > 1 ? `، ${fa(stack.length)} ${tx(terms.piece)} روی هم` : ''}${isSel ? '، انتخاب‌شده' : ''}`}
                 className={['hv-cell', mine ? 'hv-cell--mine' : '', isSel ? 'hv-cell--sel' : '', isHint ? 'hv-cell--hint' : '',
                   topPiece.t === 'Q' && surrounded.has(topPiece.c) ? 'hv-cell--trapped' : ''].join(' ')}
                 onClick={() => tapCell(hx)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapCell(hx); } }}>
@@ -195,13 +217,13 @@ export default function HiveRenderer({ view: served, legalActions, mySeat, seatN
       </ZoomBoard>
 
       {!inRail && myReserve}
-      {!framed && lastPass && !view.outcome && <p className="hv__note" role="status">{lastPass.seat === mySeat ? 'کاری نداشتید؛ نوبتتان رد شد' : `${seatName(lastPass.seat)} کاری نداشت و نوبتش رد شد`}</p>}
-      {!framed && view.end && <p className="hv__end" role="status">{{ queen: 'ملکه محاصره شد!', draw: 'مساوی', resign: 'انصراف', timeout: 'اتمام زمان', limit: '۳۰۰ نوبت بدون نتیجه — مساوی' }[view.end.kind]}</p>}
+      {!framed && view.end && <p className="hv__end" role="status">{{ queen: `${tx(terms.queenShort)} ${tx(terms.surrounded)}!`, draw: tx(terms.draw), resign: 'انصراف', timeout: 'اتمام زمان', limit: `۳۰۰ نوبت بدون نتیجه — ${tx(terms.draw)}` }[view.end.kind]}</p>}
     </div>
   );
 }
 
 function Reserve({ view, color, label, selected, onPick, only, hint, small }: { view: HiveView; color: Color; label: string; selected?: Bug | null; onPick?: (b: Bug) => void; only?: Bug; hint?: Bug; small?: boolean }) {
+  useTermsLang();
   return (
     <div className={small ? 'hv-reserve hv-reserve--small' : 'hv-reserve'} role="group" aria-label={label}>
       {(Object.keys(START_RESERVE) as Bug[]).map((b) => {
@@ -214,8 +236,8 @@ function Reserve({ view, color, label, selected, onPick, only, hint, small }: { 
           </>
         );
         return onPick
-          ? <button key={b} type="button" disabled={!enabled} aria-pressed={selected === b} aria-label={`${BUG_FA[b]}، ${fa(n)} عدد`} className={['hv-reserve__item', hint === b ? 'hv-reserve__item--hint' : ''].join(' ')} onClick={() => onPick(b)}>{body}</button>
-          : <span key={b} className="hv-reserve__item" aria-label={`${BUG_FA[b]}، ${fa(n)} عدد`}>{body}</span>;
+          ? <button key={b} type="button" disabled={!enabled} aria-pressed={selected === b} aria-label={`${bugName(b)}، ${fa(n)} عدد`} className={['hv-reserve__item', hint === b ? 'hv-reserve__item--hint' : ''].join(' ')} onClick={() => onPick(b)}>{body}</button>
+          : <span key={b} className="hv-reserve__item" aria-label={`${bugName(b)}، ${fa(n)} عدد`}>{body}</span>;
       })}
     </div>
   );

@@ -1,0 +1,60 @@
+/* High Society («طبقه اشرافی») v2 fit proof (CP1+CP2 passed). Not on BGA: For Sale's structure (offer band + deck
+   block, one box per player 3 per row) with Sushi Go!'s hand strip for the money hand. Status card on auction 134×176
+   (art 116×153), won cards 100×132, money 92×64 (art 66×46).
+   Live DOM (games/high-society/src/renderer.tsx:91-160, tutorial = !framed):
+   .hs > [.turn] section.hs__stage(.hs__lamps, .hs-card, .hs__terms, .hs__deck) [p.hs__last]
+   ul.hs__players(li.hs-pl: .hs-pl__head, .hs-pl__bid, .hs-pl__won) section.hs__me(.hs__fan, .hs__actions).
+   Step 0: the yacht (9) on auction, red 2 of 4, no bids yet; won cards on both sides; own hand 1, 2, 6, 10, 12. */
+/* felt + panels (artboard .hs2 / .hs2-panel): the shell clears the felt, so the root carries the background */
+.fp-high-society .hs { gap: 10px; padding: 10px; border-radius: var(--radius-md); background: linear-gradient(#1f3c5a, #122840); }
+.fp-high-society .hs__stage, .fp-high-society .hs-pl, .fp-high-society .hs__me { border: 0; border-radius: 10px; background: rgb(255 252 244 / 0.96); box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); color: var(--text); }
+.fp-high-society .hs__lamps, .fp-high-society .hs__terms, .fp-high-society .hs__deck, .fp-high-society .hs-pl__meta, .fp-high-society .hs-pl__flag, .fp-high-society .hs-pl__money { color: var(--text-muted); }
+.fp-high-society .hs__terms b, .fp-high-society .hs-pl__status, .fp-high-society .hs-pl__name { color: var(--heading); }
+.fp-high-society .hs-pl__money--out { color: var(--danger); }
+.fp-high-society .hs__lamps i { background: #fff; }
+.fp-high-society .hs__lamps i.on { background: var(--danger); box-shadow: none; }
+/* status cards: on auction 134×176 (never below the live 128×176; art aspect 116/153), won 100×132 (printed art); the drawn fallback gets readable type at that size */
+.fp-high-society .hs__stage .hs-card--md { inline-size: 134px; block-size: 176px; }
+.fp-high-society .hs-pl__won .hs-card--sm { inline-size: 100px; block-size: 132px; border-radius: 8px; }
+.fp-high-society .hs-pl__won .hs-card--sm .hs-card__big { font-size: 1.9rem; }
+.fp-high-society .hs-pl__won .hs-card--sm .hs-card__name { font-size: 0.8rem; }
+/* money 92×64: the hand as a flat strip that wraps, no overlap (art 66×46; 6 and 12 keep the drawn note at the printed size) */
+.fp-high-society .hs__fan { --w: 92px; display: flex; flex-wrap: wrap; gap: 10px; padding-block-start: 0; }
+.fp-high-society .hs__fan > .hs-pick + .hs-pick { margin-inline-start: 0; }
+.fp-high-society .hs__fan .hs-note--img.hs-note--md { inline-size: 92px; }
+.fp-high-society .hs-pl__bid .hs-note--img.hs-note--sm { inline-size: 92px; }
+.fp-high-society .hs-pl__bid .hs-note--sm:not(.hs-note--img) { box-sizing: border-box; inline-size: 72px; block-size: 47px; margin: 8px 10px; font-size: 1rem; }
+.fp-high-society .hs-pl__bid, .fp-high-society .hs-pl__won { gap: 6px; justify-content: flex-start; }
+/* boxes (For Sale's bid boxes): name line, then the open bid and the won cards side by side */
+.fp-high-society .hs-pl { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px 16px; padding: 10px 12px; direction: rtl; text-align: start; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25), inset -4px 0 0 var(--seat-1); }
+.fp-high-society .hs-pl--me { background: rgb(255 252 244 / 0.96); box-shadow: 0 2px 8px rgb(0 0 0 / 0.25), inset -4px 0 0 var(--felt-gold); }
+.fp-high-society .hs-pl--turn { box-shadow: 0 0 0 3px var(--felt-gold), inset -4px 0 0 var(--seat-1); }
+.fp-high-society .hs-pl__head { flex: 1 1 100%; justify-content: flex-start; font-size: 14px; }
+.fp-high-society .hs__me { padding: 10px 12px; gap: 10px; direction: rtl; justify-items: start; }
+/* hover preview: the whole status card is cloned (zoomClone), so the drawn fallback keeps its number */
+.fp-high-society .gd-pop .hs-card { inline-size: var(--zoom-w); block-size: auto; aspect-ratio: 116 / 153; }
+.fp-high-society .gd-pop .hs-card__big { font-size: 4rem; }
+@media (min-width: 900px) {
+  .fp-high-society .hs { direction: ltr; grid-template-columns: minmax(0, 1fr); }
+  .fp-high-society .hs > * { direction: rtl; }
+  /* band 1: card on auction | its terms + red-card counter | deck counter (For Sale: offer band + deck block) */
+  .fp-high-society .hs > .hs__stage { order: 1; direction: ltr; grid-template-columns: auto minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: 8px 22px; padding: 12px 14px; }
+  .fp-high-society .hs__stage > .hs-card { grid-column: 1; grid-row: 1 / 3; }
+  .fp-high-society .hs__lamps { grid-column: 2; grid-row: 1; direction: rtl; align-self: end; }
+  .fp-high-society .hs__terms { grid-column: 2; grid-row: 2; direction: rtl; align-self: start; text-align: start; font-size: 14px; }
+  .fp-high-society .hs__deck { grid-column: 3; grid-row: 1 / 3; direction: rtl; display: grid; place-items: center; inline-size: 132px; min-block-size: 156px; box-sizing: border-box; padding: 10px; border-radius: 8px; background: var(--surface-sunken); color: var(--text-muted); font-size: 13px; }
+  .fp-high-society .hs > .hs__last { order: 2; }
+  /* band 2: one box per player, 3 per row */
+  .fp-high-society .hs > .hs__players { order: 3; direction: ltr; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  /* band 3: own money hand (player view) with the bid / pass buttons */
+  .fp-high-society .hs > .hs__me { order: 4; }
+  .fp-high-society .hs__fan { direction: ltr; justify-content: flex-start; }
+}
+/* phone + tablet tabs «حراج | پول من | بازیکنان»: every card keeps its desktop size and rows wrap */
+@media (max-width: 899px) {
+  .fp-high-society .hs { padding: 8px; }
+  .fp-high-society .hs__stage { padding: 12px; }
+  .fp-high-society .hs > .hs__players { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .fp-high-society .hs__fan { display: flex; justify-content: center; }
+  .fp-high-society .hs__fan .hs-note--img.hs-note--md { inline-size: 92px; }
+}

@@ -1,0 +1,14 @@
+# Scout, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/ca50c4e5-..., harness on robots.txt). Columns as in sushi-go/data.
+# tutorial step 0: choose the hand's orientation, so both orientations of the 7-card hand are shown (14 cards); the centre show is still empty (show null: CSS-only)
+before-2560x1215 | page 1215 | hand 14@54x79 | rail 296 | FAIL boardWhole
+before-1920x1080 | page 1080 | hand 14@54x79 | rail 296 | FAIL boardWhole
+before-1440x900 | page 944 | hand 14@54x79 | rail 296 | FAIL boardWhole
+after-2560x1215 | page 1215 | hand 14@136x196 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | hand 14@112x162 (ref The Crew 84x132) | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1440x900 | page 985 | hand 14@96x139 | rail 240 sticky | pop: closed by a scroll event before the measure in the runner; opened by hand: beside the card (card x 236..332, pop x 340), on body | inner 0 | PASS
+after-768x1024 [دست من] | page 1293 | hand 14@104x150 | tabs visible | inner 0 | PASS
+after-768x1024 [میز] | page 1024 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | inner 0 | PASS
+after-390x844 [دست من] | page 1383 | hand 14@78x112 | tabs visible | inner 0 | PASS
+after-390x844 [میز] | page 844 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | inner 0 | PASS

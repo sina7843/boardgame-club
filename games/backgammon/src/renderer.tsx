@@ -9,13 +9,20 @@ import nums2 from './art/backgammon-numbers-13to24.png';
 import possibleArt from './art/backgammon-possible.png';
 import offWhite from './art/backgammon-off-white.png';
 import offRed from './art/backgammon-off-red.png';
-import cube1 from './art/backgammon-cube-1.png';
 import cube2 from './art/backgammon-cube-2.png';
+import cube4 from './art/backgammon-cube-4.png';
+import cube8 from './art/backgammon-cube-8.png';
+import cube16 from './art/backgammon-cube-16.png';
+import cube32 from './art/backgammon-cube-32.png';
+import cube64 from './art/backgammon-cube-64.png';
 import './renderer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, usePieceIds, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
+import { Button, RailSlot, TurnIndicator, ZoomBoard, useFlip, useInFrame, usePieceIds, usePop, useTermsLang, tx, T, type GameRendererProps, BarSlot } from '@bg/ui';
+import { terms } from './terms.ts';
 import { CHECKERS, nextSteps, pipCount, step as applyStep, target, type BgView, type From, type LogEntry, type Pos, type Step } from './rules.ts';
 
+// The doubling cube starts on 64 (value 1), as a physical one does.
+const CUBE_ART: Record<number, string> = { 1: cube64, 2: cube2, 4: cube4, 8: cube8, 16: cube16, 32: cube32, 64: cube64 };
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
 // Geometry of the handoff board art: the PNG (806 x 700) is shown cropped by 40 px, leaving 726 x 536; a point is 5.785 % wide.
 const W = 726, H = 536, F = 12, TRAY = 30, PH = 235;
@@ -61,6 +68,7 @@ function cells(p: Pos): string[] {
 }
 
 export default function BackgammonRenderer({ view, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<BgView>) {
+  useTermsLang(); // re-render when the terms language changes
   const framed = useInFrame() !== null; // the shell draws players, pips, cube and whose-turn
   const me = mySeat ?? 0;
   const flip = me === 1;
@@ -151,42 +159,25 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
     const waiting = view.phase === 'cube' ? 1 - view.current : view.current;
     if (queued) status = { tone: 'wait', text: 'حرکت شما در حال ثبت است…' };
     else if (waiting === mySeat) {
-      status = { tone: 'mine', text: view.phase === 'cube' ? `حریف بازی را دو برابر کرد (${fa(view.cube.value * 2)} امتیاز)` : view.phase === 'roll' ? 'نوبت شماست: تاس بریزید یا دوبل کنید' : complete ? 'حرکت کامل شد' : view.bar[me]! > 0 && !steps.length ? 'اول مهره زده‌شده را از بار وارد کنید' : 'نوبت شماست: یک مهره را بزنید' };
-    } else status = { tone: 'wait', text: view.phase === 'cube' ? `${seatName(waiting)} درباره دوبل تصمیم می‌گیرد` : `نوبت ${seatName(waiting)}` };
+      status = { tone: 'mine', text: view.phase === 'cube' ? `حریف بازی را دو برابر کرد (${fa(view.cube.value * 2)} امتیاز)` : view.phase === 'roll' ? `نوبت شماست: ${tx(terms.rollPolite)} یا ${tx(terms.double)} کنید` : complete ? 'حرکت کامل شد' : view.bar[me]! > 0 && !steps.length ? `اول ${tx(terms.checker)} زده‌شده را از ${tx(terms.bar)} وارد کنید` : `نوبت شماست: یک ${tx(terms.checker)} را بزنید` };
+    } else status = { tone: 'wait', text: view.phase === 'cube' ? `${seatName(waiting)} درباره ${tx(terms.double)} تصمیم می‌گیرد` : `نوبت ${seatName(waiting)}` };
   }
 
-  const pointLabel = (i: number) => `خانه ${fa(me === 0 ? i + 1 : 24 - i)}`;
+  const pointLabel = (i: number) => `${tx(terms.point)} ${fa(me === 0 ? i + 1 : 24 - i)}`;
   const describePoint = (i: number) => {
     const n = pos.pts[i]!;
     const who = n > 0 ? 0 : 1;
-    return `${pointLabel(i)}: ${n === 0 ? 'خالی' : `${fa(Math.abs(n))} مهره ${who === me ? 'شما' : 'حریف'}`}${sources.has(String(i)) ? '، قابل حرکت' : ''}${landings.has(String(i)) ? '، مقصد' : ''}`;
+    return `${pointLabel(i)}: ${n === 0 ? 'خالی' : `${fa(Math.abs(n))} ${tx(terms.checker)} ${who === me ? 'شما' : 'حریف'}`}${sources.has(String(i)) ? '، قابل حرکت' : ''}${landings.has(String(i)) ? '، مقصد' : ''}`;
   };
 
   return (
     <div className="bgm" data-seq={lastSeq} ref={root}>
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
       {framed && (
         <RailSlot>
           {status && <p><b>{status.text}</b></p>}
-          <p>{view.phase === 'cube' ? 'قبول یعنی بازی با کیوب دو برابر ادامه می‌یابد؛ واگذار یعنی همین حالا یک امتیاز می‌دهید.' : 'هر عدد تاس یک حرکت جدا است. اگر مهره‌ای روی بار دارید، اول باید آن را وارد کنید. بیرون بردن فقط وقتی همهٔ مهره‌ها در خانهٔ شما باشند.'}</p>
+          <p>{view.phase === 'cube' ? `${tx(terms.take)} یعنی بازی با ${tx(terms.cube)} دو برابر ادامه می‌یابد؛ ${tx(terms.drop)} یعنی همین حالا یک امتیاز می‌دهید.` : `هر عدد تاس یک حرکت جدا است. اگر ${tx(terms.checkerIndef)} روی ${tx(terms.bar)} دارید، اول باید آن را وارد کنید. ${tx(terms.bearOff)} فقط وقتی همهٔ ${tx(terms.checkers)} در ${tx(terms.homeBoard)} باشند.`}</p>
         </RailSlot>
       )}
-      {!framed && <div className="bgm__players">
-        {[me, 1 - me].map((s) => (
-          <div key={s} className={['bgm-pl', s === view.current && !view.outcome ? 'bgm-pl--turn' : ''].join(' ')}>
-            <span className={`bgm-pl__chip bgm-pl__chip--${s === 0 ? 'ivory' : 'ebony'}`} aria-hidden="true" />
-            <bdi className="bgm-pl__name">{name(s)}</bdi>
-            <span className="bgm-pl__stat" title="مجموع فاصله تا بیرون بردن">پیپ {fa(pips[s]!)}</span>
-            <span key={pos.off[s]} className={`bgm-pl__stat ${offPop[s]}`}>بیرون {fa(pos.off[s]!)} از {fa(CHECKERS)}</span>
-          </div>
-        ))}
-        {view.rules.cube && (
-          <div className="bgm-cube" aria-label={`کیوب ${fa(view.cube.value)}${view.cube.owner === null ? '، وسط' : view.cube.owner === me ? '، دست شما' : '، دست حریف'}`}>
-            <span key={view.cube.value} className={`bgm-cube__face ${cubePop}`} aria-hidden="true">{fa(view.cube.value === 1 ? 64 : view.cube.value)}</span>
-            <small>{view.cube.owner === null ? 'کیوب وسط' : view.cube.owner === me ? 'کیوب دست شما' : 'کیوب دست حریف'}</small>
-          </div>
-        )}
-      </div>}
 
       <ZoomBoard label="صفحه تخته‌نرد">
         <svg className="bgm-board" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="صفحه تخته‌نرد" style={{ direction: 'ltr' }}>
@@ -254,7 +245,7 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
             const isSrc = seat === me && sources.has('bar') && !busy && !sent;
             return (
               <g key={`bar${seat}`} className={['bgm-bar', isSrc ? 'bgm-bar--src' : ''].join(' ')} role="button" tabIndex={isSrc ? 0 : -1}
-                aria-label={`بار: ${fa(n)} مهره ${seat === me ? 'شما' : 'حریف'}${isSrc ? '، اول این را وارد کنید' : ''}`}
+                aria-label={`${tx(terms.bar)}: ${fa(n)} ${tx(terms.checker)} ${seat === me ? 'شما' : 'حریف'}${isSrc ? '، اول این را وارد کنید' : ''}`}
                 onClick={() => seat === me && tapSource('bar')} onKeyDown={(e) => { if (seat === me && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapSource('bar'); } }}>
                 {Array.from({ length: Math.min(n, 3) }, (_, k) => (
                   <g key={ids[cellOf.bar(seat, k)]} data-flip={`ck-${ids[cellOf.bar(seat, k)]}`}><Checker x={BARX} y={bottom ? H / 2 + 58 + k * 2 * R * 0.9 : H / 2 - 58 - k * 2 * R * 0.9} seat={seat} /></g>
@@ -271,7 +262,7 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
             const land = seat === me && landings.has('off');
             return (
               <g key={`off${seat}`} className={['bgm-tray', land ? 'bgm-tray--land' : ''].join(' ')} role={land ? 'button' : undefined} tabIndex={land ? 0 : -1}
-                aria-label={`بیرون‌برده: ${fa(n)} مهره ${seat === me ? 'شما' : 'حریف'}${land ? '، بزنید تا بیرون ببرید' : ''}`}
+                aria-label={`${tx(terms.borneOff)}: ${fa(n)} ${tx(terms.checker)} ${seat === me ? 'شما' : 'حریف'}${land ? '، بزنید تا بیرون ببرید' : ''}`}
                 onClick={() => land && tapLanding('off')} onKeyDown={(e) => { if (land && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapLanding('off'); } }}>
                 <rect x={RIGHT - 6} y={bottom ? H / 2 + 6 : F} width={TRAY + 12} height={H / 2 - F - 6} fill="transparent" />
                 {Array.from({ length: n }, (_, k) => (
@@ -284,12 +275,12 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
 
           {view.rules.cube && (() => {
             const v = view.cube.value, y = view.cube.owner === null ? H / 2 : view.cube.owner === me ? H - F - R - 2 - 4 * 2 * R - 8 : F + R + 2 + 4 * 2 * R + 8;
-            const art = v === 1 ? cube1 : v === 2 ? cube2 : null;
+            const art = CUBE_ART[v] ?? null;
             return (
-              <g className="bgm-cubeart" role="img" aria-label={`کیوب ${fa(v)}${view.cube.owner === null ? '، وسط' : view.cube.owner === me ? '، دست شما' : '، دست حریف'}`}>
+              <g className="bgm-cubeart" role="img" aria-label={`${tx(terms.cube)} ${fa(v)}${view.cube.owner === null ? '، وسط' : view.cube.owner === me ? '، دست شما' : '، دست حریف'}`}>
                 {art
                   ? <image href={art} x={BARX - 22} y={y - 22} width="44" height="44" filter="url(#bgm-shadow)" />
-                  /* art exists only for the faces 1 (64) and 2; higher faces keep a plain numbered square until the art ships. */
+                  /* fallback for a value without a face (none today) */
                   : <g><rect x={BARX - 22} y={y - 22} width="44" height="44" rx="6" className="bgm-cubeface" /><text x={BARX} y={y + 7} className="bgm-cubenum">{fa(v)}</text></g>}
               </g>
             );
@@ -307,7 +298,7 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
             </g>
           )}
           {rolling && (
-            <g className="bgm-dice" transform={`translate(${(BAR_R + RIGHT) / 2} ${H / 2})`} aria-label="تاس‌ها در حال چرخیدن">
+            <g className="bgm-dice" transform={`translate(${(BAR_R + RIGHT) / 2} ${H / 2})`} aria-label={`${tx(terms.dice)} در حال چرخیدن`}>
               {[0, 1].map((k) => (
                 <g key={k} className="bgm-die" transform={`translate(${(k - 0.5) * 43} 0) scale(0.76)`}>
                   <g className="bg-tumble" style={{ ['--i' as string]: k }}><Die value={6} light={view.current === 0} /></g>
@@ -320,24 +311,38 @@ export default function BackgammonRenderer({ view, legalActions, mySeat, seatNam
           )}
         </svg>
       </ZoomBoard>
+      {!framed && <RailSlot><div className="bgm__players">
+        {[me, 1 - me].map((s) => (
+          <div key={s} className={['bgm-pl', s === view.current && !view.outcome ? 'bgm-pl--turn' : ''].join(' ')}>
+            <span className={`bgm-pl__chip bgm-pl__chip--${s === 0 ? 'ivory' : 'ebony'}`} aria-hidden="true" />
+            <bdi className="bgm-pl__name">{name(s)}</bdi>
+            <span className="bgm-pl__stat" title={`مجموع فاصله تا ${tx(terms.bearOff)}`}>{tx(terms.pip)} {fa(pips[s]!)}</span>
+            <span key={pos.off[s]} className={`bgm-pl__stat ${offPop[s]}`}><T t={terms.off} /> {fa(pos.off[s]!)} از {fa(CHECKERS)}</span>
+          </div>
+        ))}
+        {view.rules.cube && (
+          <div className="bgm-cube" aria-label={`${tx(terms.cube)} ${fa(view.cube.value)}${view.cube.owner === null ? '، وسط' : view.cube.owner === me ? '، دست شما' : '، دست حریف'}`}>
+            <span key={view.cube.value} className={`bgm-cube__face ${cubePop}`} aria-hidden="true">{fa(view.cube.value === 1 ? 64 : view.cube.value)}</span>
+            <small>{view.cube.owner === null ? `${tx(terms.cube)} وسط` : view.cube.owner === me ? `${tx(terms.cube)} دست شما` : `${tx(terms.cube)} دست حریف`}</small>
+          </div>
+        )}
+      </div></RailSlot>}
 
-      {/* Turn buttons go to the frame's dock row (they used to push the board below the stage); outside the frame they stay here. */}
-      <div className="bgm__actions">
-        <DockSlot>
-          {myMove && steps.length > 0 && !busy && <Button key="undo" size="sm" variant="ghost" onClick={undoStep}>برگرداندن حرکت</Button>}
-          {complete && !busy && !sent && <Button key="send" size="sm" onClick={() => send(steps)}>ثبت حرکت</Button>}
-          {has('roll') && <Button key="roll" disabled={busy} onClick={() => { setRollAsked(true); onAction({ type: 'roll' }); }}>تاس بریز</Button>}
-          {has('double') && <Button key="double" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'double' })}>دوبل (×۲)</Button>}
-          {has('take') && <Button key="take" disabled={busy} onClick={() => onAction({ type: 'take' })}>قبول ({fa(view.cube.value * 2)} امتیاز)</Button>}
-          {has('drop') && <Button key="drop" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'drop' })}>واگذار ({fa(view.cube.value)} امتیاز)</Button>}
-        </DockSlot>
-        {!framed && myMove && !steps.length && <p className="bgm__help">مهره‌ای را بزنید تا حرکت کند؛ اگر دو مقصد داشته باشد، مقصد روشن را بزنید.</p>}
-      </div>
+      {/* B4 / SH1: the turn sentence and the turn buttons are the renderer's part of the merged top bar (tutorials too); inline on phones. B5: no help line, the status says it. */}
+      <BarSlot><div className="bgm__actions">
+        {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
+        {myMove && steps.length > 0 && !busy && <Button key="undo" size="sm" variant="ghost" onClick={undoStep}>برگرداندن حرکت</Button>}
+        {complete && !busy && !sent && <Button key="send" size="sm" onClick={() => send(steps)}>ثبت حرکت</Button>}
+        {has('roll') && <Button key="roll" size="sm" disabled={busy} onClick={() => { setRollAsked(true); onAction({ type: 'roll' }); }}><T t={terms.roll} /></Button>}
+        {has('double') && <Button key="double" size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'double' })}>{tx(terms.double)} (×۲)</Button>}
+        {has('take') && <Button key="take" size="sm" disabled={busy} onClick={() => onAction({ type: 'take' })}><T t={terms.take} /> ({fa(view.cube.value * 2)} امتیاز)</Button>}
+        {has('drop') && <Button key="drop" size="sm" variant="secondary" disabled={busy} onClick={() => onAction({ type: 'drop' })}><T t={terms.drop} /> ({fa(view.cube.value)} امتیاز)</Button>}
+      </div></BarSlot>
 
       {view.win && (
         <p className="bgm__win" role="status">
           {view.win.seat === mySeat ? 'بردید' : <><bdi>{seatName(view.win.seat)}</bdi> برد</>}
-          {view.win.kind === 'backgammon' ? ' — مارس ترکی' : view.win.kind === 'gammon' ? ' — مارس' : ''}: {fa(view.win.points)} امتیاز
+          {view.win.kind === 'backgammon' ? ` — ${tx(terms.backgammon)}` : view.win.kind === 'gammon' ? ` — ${tx(terms.gammon)}` : ''}: {fa(view.win.points)} امتیاز
         </p>
       )}
     </div>

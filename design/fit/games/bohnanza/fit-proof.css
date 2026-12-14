@@ -1,0 +1,61 @@
+/* Bohnanza («جالیز») v2 fit proof (CP1+CP2 passed). Not on BGA: Sea Salt & Paper's structure (LEFT table centre =
+   deck + discard + pick row; RIGHT one player table per player = name strip + rows), Lost Cities' card width. Beans
+   113×159 (art 84×118), field cards 110×155 in 140-wide fields; own table first, with the hand row in planting order.
+   Live DOM (games/bohnanza/src/renderer.tsx:183-281, tutorial = !framed):
+   .bn > [.turn] ul.bn__rivals(li.bn-rival: .bn-rival__head, .bn-mat--sm) section.bn__market(.bn-deck, .bn__faceup,
+   [.bn__last]) [section.bn__offer] [section.bn__slip] section.bn__me(.bn-mat, [.bn__pending], [button], .bn__hand).
+   Step 0: plant phase, the face-up row is empty, own fields red ×3 + blue ×2, hand red, blue, chili. */
+/* felt + panels (artboard .bo2 / .bo2-panel): the shell clears the felt, so the root carries the background */
+.fp-bohnanza .bn { gap: 14px; padding: 12px; border-radius: var(--radius-md); background: linear-gradient(#5c7a3a, #3f5a26); }
+.fp-bohnanza .bn__market, .fp-bohnanza .bn-rival, .fp-bohnanza .bn__me { border-radius: 12px; background: rgb(255 252 244 / 0.96); box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); color: var(--text); }
+.fp-bohnanza .bn-rival__name { color: var(--heading); }
+.fp-bohnanza .bn-rival__hand, .fp-bohnanza .bn-rival__pending, .fp-bohnanza .bn__cloth, .fp-bohnanza .bn__last { color: var(--text-muted); }
+.fp-bohnanza .bn-rival--now { box-shadow: 0 0 0 3px var(--felt-gold); }
+/* beans 113×159 (hand, face-up), field cards 110×155, empty / locked plots the same, deck 113×141 (art 64:80) */
+.fp-bohnanza .bn__hand { --w: 113px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; padding: 4px 0 0; }
+.fp-bohnanza .bn__hand > .bn-pick + .bn-pick { margin-inline-start: 0; }
+.fp-bohnanza .bn__faceup .bn-card--md, .fp-bohnanza .bn__faceup .bn-card--md.bn-card--art { inline-size: 113px; block-size: 159px; box-sizing: border-box; }
+.fp-bohnanza .bn__faceup { gap: 12px; min-block-size: 159px; }
+.fp-bohnanza .bn-field .bn-card--md.bn-card--art, .fp-bohnanza .bn-field .bn-card--sm.bn-card--art, .fp-bohnanza .bn-field .bn-card--md, .fp-bohnanza .bn-field .bn-card--sm { inline-size: 110px; block-size: 155px; box-sizing: border-box; }
+.fp-bohnanza .bn-field .bn-plot--md, .fp-bohnanza .bn-field .bn-plot--sm, .fp-bohnanza .bn-fields--mine .bn-plot--md { inline-size: 110px; block-size: 155px; box-sizing: border-box; font-size: 12.5px; }
+.fp-bohnanza .bn-field, .fp-bohnanza .bn-fields--mine .bn-field, .fp-bohnanza .bn-mat--sm .bn-field { min-inline-size: 140px; box-sizing: border-box; padding: 8px 10px 10px; gap: 6px; align-content: start; }
+.fp-bohnanza .bn-field__label, .fp-bohnanza .bn-mat--sm .bn-field__label { font-size: 12px; }
+.fp-bohnanza .bn-card__count { min-inline-size: 30px; block-size: 30px; font-size: 15px; inset-block-start: -8px; inset-inline-end: -8px; }
+.fp-bohnanza .bn-fields { gap: 10px; }
+.fp-bohnanza .bn-deck { inline-size: 113px; block-size: 141px; }
+.fp-bohnanza .bn-deck b { font-size: 1.2rem; }
+/* coins: one thaler + the count (artboard), not an overlapping stack */
+.fp-bohnanza .bn-treasury__stack img + img { display: none; }
+.fp-bohnanza .bn-treasury__stack img, .fp-bohnanza .bn-treasury--lg .bn-treasury__stack img { inline-size: 52px; block-size: 52px; margin: 0; }
+.fp-bohnanza .bn-treasury small { font-size: 12px; }
+/* player mats keep the live oak art, at their content width */
+.fp-bohnanza .bn-mat, .fp-bohnanza .bn-mat--sm { inline-size: auto; max-inline-size: 100%; justify-self: start; gap: 8px 12px; }
+.fp-bohnanza .bn-rival, .fp-bohnanza .bn__me { padding: 10px 12px; gap: 8px; direction: rtl; justify-items: start; text-align: start; }
+.fp-bohnanza .bn-rival__head { justify-content: flex-start; font-size: 14px; }
+.fp-bohnanza .bn__me { box-shadow: 0 0 0 3px var(--felt-gold); }
+/* hover preview: the printed bean's img is cloned */
+.fp-bohnanza .gd-pop .bn-card__img { inline-size: var(--zoom-w); block-size: auto; }
+@media (min-width: 900px) {
+  /* LEFT the table centre (deck + the face-up trade cards, then any offer / slip), RIGHT the player tables, own first */
+  .fp-bohnanza .bn { direction: ltr; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .fp-bohnanza .bn > * { direction: rtl; }
+  .fp-bohnanza .bn > .bn__market { grid-column: 1; grid-row: 1; justify-self: start; direction: ltr; inline-size: calc(3 * 113px + 2 * 12px + 24px); box-sizing: border-box; justify-content: flex-start; align-items: flex-start; gap: 12px; padding: 12px; }
+  .fp-bohnanza .bn__faceup, .fp-bohnanza .bn__last { direction: rtl; }
+  .fp-bohnanza .bn > .bn__offer { grid-column: 1; grid-row: 2; inline-size: calc(3 * 113px + 2 * 12px + 24px); box-sizing: border-box; }
+  .fp-bohnanza .bn > .bn__slip { grid-column: 1; grid-row: 3; }
+  .fp-bohnanza .bn > .bn__me { grid-column: 2; grid-row: 1 / span 3; justify-self: stretch; }
+  .fp-bohnanza .bn > .bn__rivals { grid-column: 2; grid-row: 4; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+/* phone + tablet tabs «میز | مزرعه‌های من | بازیکنان»: beans keep 113×159 and fields 140 wide; rows wrap */
+@media (max-width: 899px) {
+  .fp-bohnanza .bn { padding: 8px; gap: 10px; }
+  .fp-bohnanza .bn > .bn__market { order: 1; } .fp-bohnanza .bn > .bn__offer { order: 2; } .fp-bohnanza .bn > .bn__slip { order: 3; } .fp-bohnanza .bn > .bn__rivals { order: 4; } .fp-bohnanza .bn > .bn__me { order: 5; }
+  .fp-bohnanza .bn__market { justify-content: center; }
+  .fp-bohnanza .bn__faceup { flex-wrap: wrap; justify-content: center; }
+  .fp-bohnanza .bn-fields { flex-wrap: wrap; justify-content: flex-start; }
+  .fp-bohnanza .bn-mat, .fp-bohnanza .bn-mat--sm { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'fields' 'bank'; justify-self: stretch; }
+  .fp-bohnanza .bn-mat--sm { grid-template-areas: 'fields' 'bank'; }
+  .fp-bohnanza .bn-mat .bn-treasury { grid-auto-flow: column; align-items: center; justify-self: start; }
+  .fp-bohnanza .bn__hand { order: 0; justify-content: center; }
+  .fp-bohnanza .bn-fields--mine .bn-field { min-inline-size: 140px; padding-inline: 10px; }
+}

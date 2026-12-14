@@ -1,0 +1,14 @@
+# Sea Salt & Paper, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/8fb20654-..., harness on robots.txt). Columns as in sushi-go/data.
+# tutorial step 0: draw step; no duos played yet (played null: CSS-only)
+before-2560x1215 | page 1215 | hand 6@70x98, piles 2@70x98, deck 54x74 | rail 296 | FAIL boardWhole
+before-1920x1080 | page 1080 | same | rail 296 | FAIL boardWhole
+before-1440x900 | page 900 | same | rail 296 | FAIL boardWhole
+after-2560x1215 | page 1215 | hand 6@150x209, piles 2@150x209, deck 150x209 (BGA 149x208) | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | hand 6@160x223, piles 2@160x223, deck 160x223 | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-1440x900 | page 900 | hand 6@150x209, piles 2@150x209, deck 150x209 | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-768x1024 [میز و دست من] | page 1143 | hand 6@136x190, piles 2@126x176, deck 126x176 | tabs visible | inner 0 | PASS
+after-768x1024 [میز حریف] | page 1024 | tabs visible | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | inner 0 | PASS
+after-390x844 [میز و دست من] | page 1043 | hand 6@106x147, piles 2@100x139, deck 100x139 | tabs visible | inner 0 | PASS
+after-390x844 [میز حریف] | page 844 | tabs visible | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | inner 0 | PASS

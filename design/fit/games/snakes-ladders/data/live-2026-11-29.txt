@@ -1,0 +1,14 @@
+# Snakes & Ladders, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/79747051-4b23-45e1-bf7e-31a0b6e2753a (active), harness on robots.txt)
+# key | page | board (.zb rect) | tray (.sl-roll) | strip (.sl-players) | cards | tabs visible | rule 2
+before-2560x1215 | page 1215 | board 600 at 1591,259 | tray 1514x68 (left column) | strip hidden | PASS (rule 2), board 600 < ref 609
+before-1920x1080 | page 1143 | board 600 at 951,196 | tray 859x68 | strip hidden | PASS (rule 2), board 600 < 609
+before-1440x900 | page 1143 | board 600 at 471,72 | tray 379x68 | strip hidden | PASS (rule 2), board 600 < 609
+after-2560x1215 | page 1285 | board 989x989 vis 1 | tray 989x96 at y 1101 | strip 989x54 (2 cells 479x38) | pawn 2@127x145, die 72 | rail 240 sticky | PASS
+after-1920x1080 | page 1150 | board 854x854 vis 1 | tray 854x96 at y 966 (ends 1062, first screen) | strip 854x54 | pawn 2@109x125 | rail 240 sticky | PASS
+after-1440x900 | page 970 | board 674x674 vis 1 | tray 674x96 at y 786 (ends 882, first screen) | strip 674x54 | pawn 2@86x99 | rail 240 sticky | PASS
+after-768x1024 [صفحه] | page 1318 | tray 707x96 above | board 727 vis 1 | strip 707x54 | tabs visible | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | PASS
+after-390x844 [صفحه] | page 976 | tray 329x96 above | board 373 vis 1 | strip 329x66 (2 cells) | pawn 2@48x55, die 56 | tabs visible | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | PASS
+# fixes during the run: (1) shared tab rule (see Ludo); (2) the live page hides ul.sl-players (computed display:none, no matching rule in the repo CSS: the deploy differs from the repo checkout), so the proof forces display:grid !important for BGA's pawn strip (fit-proof.css:21). Code item S3 stands: render the strip under the tray.
+# phone board 373 (ref 370): iframe classic scrollbar 15 px.

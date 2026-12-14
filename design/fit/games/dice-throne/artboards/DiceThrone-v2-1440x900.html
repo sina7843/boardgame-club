@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DiceThrone v2 1440x900</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&amp;display=swap">
+<style>
+html,body{margin:0}
+body{background:var(--bg);font-family:var(--font-fa)}
+.gd{--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;gap:var(--g);align-items:start;direction:ltr}
+.gd *{box-sizing:border-box}
+/* ---- ONE merged top bar ---- */
+.gd-top{grid-column:1/-1;grid-row:1;direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;padding-inline:8px 10px;
+ border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;font-size:14.5px;color:var(--text)}
+.gd-top__game{display:grid;line-height:1.25;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-size:12px;color:var(--text-muted)}
+.gd-top__status{display:inline-flex;align-items:center;gap:8px;padding-inline-end:10px;border-inline-end:1px solid var(--line)}
+.gd-top__status b{font-weight:900;color:var(--heading)}
+.gd-top__dot{inline-size:10px;block-size:10px;border-radius:50%;background:var(--pc,#E8A642);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#E8A642) 30%,transparent)}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__acts .bgv-btn{gap:6px;padding-inline:10px}
+.gd-top__go{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.gd-top__tools{display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-clock{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:15px}
+.gd-clock i{inline-size:16px;block-size:16px;border-radius:50%;border:2px solid var(--clock-calm,#3C8D5A);border-inline-start-color:transparent}
+/* ---- game column ---- */
+.gd-game{grid-column:1;grid-row:2;min-inline-size:0;container-type:inline-size;display:flex;flex-direction:column;gap:var(--g)}
+/* ---- rail 240 (BGA #right-side) ---- */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;display:flex;flex-direction:column;gap:8px;min-inline-size:0}
+.gd-rail.is-sticky{position:sticky;top:var(--g)}
+.gd-tut{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px;font-size:13px;color:var(--text)}
+.gd-tut__h{display:flex;align-items:center;gap:6px}
+.gd-tut__h b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h button{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#8D581A;cursor:pointer;padding:2px 4px}
+.gd-tut__body{display:none;margin-block-start:6px;line-height:1.7;max-block-size:33vh}
+.gd-tut.is-open .gd-tut__body{display:block}
+.gd-panel{--pc:#999;position:relative;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);padding:8px 10px 8px 8px;font-size:13px;color:var(--text);
+ border-inline-start:5px solid var(--pc)}
+.gd-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--primary)}
+.gd-panel.is-me{background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.gd-panel__id{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.gd-panel__av{inline-size:30px;block-size:30px;border-radius:50%;flex:none;background:var(--pc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.gd-panel__av.is-light{color:#3A2E1E}
+.gd-panel__name{display:grid;line-height:1.3;min-inline-size:0}
+.gd-panel__name b{font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-panel__name small{color:var(--text-muted);font-size:11.5px}
+.gd-panel__vp{margin-inline-start:auto;display:grid;justify-items:center;line-height:1.1}
+.gd-panel__vp b{font-size:20px;font-weight:900;color:var(--heading)}
+.gd-panel__vp small{font-size:11px;color:var(--text-muted)}
+.gd-panel__turn{position:absolute;inset-block-start:-7px;inset-inline-end:10px;background:var(--primary);color:#3A2410;font-size:11px;font-weight:900;border-radius:999px;padding:0 8px;line-height:16px}
+.gd-log{border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;min-block-size:0}
+.gd-log h3{margin:0;padding:8px 10px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:6px 10px;block-size:var(--log-h,360px);overflow-y:auto;font-size:12.5px;line-height:1.7;color:var(--text)}
+.gd-log li{padding-block:3px;border-block-end:1px dashed var(--line)}
+.gd-log li b{color:var(--heading)}
+.gd-log li.is-turn{color:var(--text-muted);font-weight:700;text-align:center}
+
+/* ===== tablet + phone (< 1140, BGA's mobile threshold): own layout, tabs; the header (bar + tabs) stays visible ===== */
+.gm{box-sizing:border-box;inline-size:100%;min-block-size:100vh;direction:rtl;background:var(--bg);color:var(--text);padding:0 var(--mg,8px) 16px;font-size:14px}
+.gm *{box-sizing:border-box}
+.gm-head{position:sticky;top:0;z-index:20;margin-inline:calc(var(--mg,8px) * -1);padding:6px var(--mg,8px) 0;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+.gm-top{display:flex;align-items:center;gap:6px;min-block-size:48px;padding:4px 6px;border-radius:var(--radius-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.gm-top__game{display:grid;line-height:1.25;flex:none}
+.gm-top__game b{font-size:15px;font-weight:900;color:var(--heading)}
+.gm-top__status{flex:1;min-inline-size:0;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.4}
+.gm-top__status b{font-weight:900;color:var(--heading)}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 2px 0}
+.gm-acts .bgv-btn{gap:5px;padding-inline:9px}
+.gm-acts__go{display:inline-flex;gap:6px;margin-inline-start:auto}
+.gm-tabs{display:flex;gap:4px;margin-block-start:6px;border-block-end:1px solid var(--line)}
+.gm-tabs a{flex:1;text-align:center;padding:9px 4px 8px;font-size:14px;font-weight:900;color:var(--text-muted);text-decoration:none;border-block-end:3px solid transparent;white-space:nowrap}
+.gm-tabs a.is-on{color:var(--heading);border-block-end-color:var(--primary)}
+.gm-tabs a small{font-weight:700;font-size:12px}
+.gm-strip{display:grid;grid-template-columns:repeat(var(--strip-cols,2),minmax(0,1fr));gap:6px;margin-block:8px}
+.gm-chip{--pc:#999;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:4px solid var(--pc);font-size:13px;min-inline-size:0}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--primary)}
+.gm-chip b{font-weight:900;color:var(--heading)}
+.gm-chip span{min-inline-size:0;overflow-wrap:anywhere}
+.gm-chip em{margin-inline-start:auto;font-style:normal;font-weight:900;color:var(--heading)}
+.gm-pane{display:flex;flex-direction:column;gap:10px;min-inline-size:0}
+.gm-panels{display:grid;grid-template-columns:repeat(var(--panel-cols,1),minmax(0,1fr));gap:8px}
+.gm .gd-log ol{block-size:auto;max-block-size:none;overflow:visible}
+/* ---- hover portal ---- */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);pointer-events:none;translate:none;transform:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+
+.dt2-dice{direction:rtl;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;min-block-size:84px;padding:10px 16px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line)}
+.dt2-dice h3{margin:0;font-size:14px;font-weight:900;color:var(--heading)}
+.dt2-dice h3 small{display:block;font-weight:700;color:var(--text-muted);font-size:12.5px}
+.dt2-row{display:flex;gap:10px;direction:ltr}
+.dt2-die{position:relative;inline-size:64px;block-size:64px}
+.dt2-die img{inline-size:100%;block-size:100%;display:block;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.dt2-die.is-kept img{outline:3px solid #E8A642;outline-offset:2px}
+.dt2-die.is-kept::after{content:"نگه‌داشته";position:absolute;inset-block-end:-18px;inset-inline:0;text-align:center;font-size:11px;font-weight:900;color:#8D581A}
+.dt2-sum{font-size:13px;color:var(--text-muted);line-height:1.7}
+.dt2-sum b{color:var(--heading)}
+.dt2-go{display:flex;gap:6px;margin-inline-start:auto}
+.dt2{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:18px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 40%,#5A4A36 0,#3E3224 70%,#2E251A 100%);box-shadow:var(--shadow-card)}
+.dt2-pl{--pc:#999;direction:rtl;display:grid;gap:8px;justify-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.dt2-pl.is-me{box-shadow:inset 0 0 0 3px #E8A642}
+.dt2-pl__head{inline-size:100%;display:flex;align-items:center;gap:12px;color:#fff;font-size:14px;flex-wrap:wrap}
+.dt2-pl__head b{font-size:16px;font-weight:900}
+.dt2-pl__head span{opacity:.85}
+.dt2-st{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.9);color:#142B3B;border-radius:999px;padding:2px 10px 2px 6px;font-weight:900;font-size:13px}
+.dt2-st img{inline-size:18px;block-size:23px}
+.dt2-board{position:relative;inline-size:1012px;aspect-ratio:1012/310;border-radius:12px;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.dt2-board>img:first-child{inline-size:100%;block-size:100%;display:block}
+.dt2-dial{position:absolute;translate:-50% -50%;inline-size:6.2%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#2B2B2B;color:#fff;font:900 30px var(--font-fa)}
+.dt2-match{position:absolute;left:48.9%;top:5.4%;inline-size:32.8%;block-size:27.9%;border-radius:8px;box-shadow:0 0 0 4px #FFE07A,0 0 18px #FFE07A;pointer-events:none}
+.dt2-combat{flex-basis:100%;direction:rtl;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.92);color:#142B3B;font-size:14px}
+.dt2-combat b{font-weight:900}
+.dt2-combat .dt2-vs{font-size:20px;font-weight:900;color:#C8323C}
+.dt2-pp{display:flex;gap:10px;margin-block-start:6px;font-size:12.5px;color:var(--text-muted)}
+.dt2-pp b{color:var(--heading)}
+@container (min-width:2100px){ .dt2-combat{order:-1} }
+/* tablet / phone: ability list (site HTML) instead of the wide board image */
+.dt2-abl{inline-size:100%;display:grid;grid-template-columns:repeat(var(--abc,1),minmax(0,1fr));gap:8px}
+.dt2-ab{display:grid;gap:2px;padding:8px 10px;border-radius:10px;background:#F3E6CC;color:#2A1C0C;box-shadow:inset 0 0 0 2px #C9A46A;font-size:13px}
+.dt2-ab b{font-size:14.5px;font-weight:900}
+.dt2-ab code{font-family:var(--font-fa);font-weight:900;color:#7A4A0E}
+.dt2-ab.is-match{box-shadow:inset 0 0 0 3px #E8A642,0 0 12px rgba(232,166,66,.8);background:#FFF1D2}
+.dt2-meters{display:flex;gap:10px;justify-content:center}
+.dt2-meter{display:grid;justify-items:center;inline-size:84px;padding:6px;border-radius:12px;background:#2B2B2B;color:#fff;font-size:12px}
+.dt2-meter b{font-size:26px;font-weight:900;line-height:1.1}
+.gm .dt2{padding:8px}
+.gm .dt2-pl{inline-size:100%}
+.gm.is-phone .dt2-die{inline-size:52px;block-size:52px}
+</style>
+</head>
+<body>
+<div class="gd gd--dice-throne" style="--log-h:360px">
+ <header class="gd-top" role="banner">
+  <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="بازگشت به لابی">→</button>
+  <span class="gd-top__game"><b>دایس ترون</b><small>میز آموزشی · ۲ نفر</small></span>
+  <span class="gd-top__status" style="--pc:#c8323c"><i class="gd-top__dot"></i><b>نوبت شما · حمله</b><span>تاس‌ها را نگه دارید یا دوباره بریزید</span></span>
+  <span class="gd-top__acts"></span>
+  <span class="gd-top__go"><span class="gd-clock" aria-label="زمان شما"><i></i>۱:۴۲</span></span>
+  <span class="gd-top__tools">
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="قوانین">؟</button>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="گفتگو">💬</button>
+   <button class="bgv-btn bgv-btn--ghost bgv-btn--icon" aria-label="منو">⋮</button>
+  </span>
+ </header>
+ <main class="gd-game"><section class="dt2-dice" aria-label="تاس‌ها"><h3>تاس‌های حمله<small>پرتاب ۲ از ۳</small></h3>
+  <div class="dt2-row"><span class="dt2-die is-kept"><img src="../assets/games/dice-throne/paladin-die-1.png" alt="⚔"></span><span class="dt2-die is-kept"><img src="../assets/games/dice-throne/paladin-die-2.png" alt="⚔"></span><span class="dt2-die"><img src="../assets/games/dice-throne/paladin-die-1.png" alt="⚔"></span><span class="dt2-die"><img src="../assets/games/dice-throne/paladin-die-3.png" alt="⛨"></span><span class="dt2-die"><img src="../assets/games/dice-throne/paladin-die-6.png" alt="✚"></span></div>
+  <span class="dt2-sum">با این تاس‌ها: <b>ضربهٔ عدالت</b> (۳ شمشیر) · یک ⚔ دیگر = سطح ۲</span>
+  <span class="dt2-go"><button class="bgv-btn bgv-btn--sm">دوباره بریز (۱ بار)</button><button class="bgv-btn bgv-btn--sm bgv-btn--primary">حمله: ضربهٔ عدالت</button></span></section><section class="dt2" aria-label="میز نبرد"><section class="dt2-pl" style="--pc:#e0861a"><div class="dt2-pl__head"><b>آرش</b><span>آتش‌افروز</span><span class="dt2-st"><img src="../assets/games/dice-throne/wound.png" alt="">زخم ×۲</span></div><div class="dt2-board"><img src="../assets/games/dice-throne/pyro-board.png" alt="صفحهٔ قهرمان آتش‌افروز">
+   <span class="dt2-dial" style="left:7.56%;top:22.5%">۱۹</span><span class="dt2-dial" style="left:7.56%;top:54.3%;font-size:26px">۱</span></div></section><div class="dt2-combat"><b>سارا</b> حمله می‌کند<span class="dt2-vs">⚔</span><span>ضربهٔ عدالت: <b>۴ آسیب</b> به آرش، <b>+۱ جان</b> برای شما</span><span>آرش بعد از حمله با تاس‌های دفاع جواب می‌دهد.</span></div><section class="dt2-pl is-me" style="--pc:#c8323c"><div class="dt2-pl__head"><b>سارا</b><span>نگهبان روشنایی · شما</span><span class="dt2-st"><img src="../assets/games/dice-throne/shield.png" alt="">سپر ×۱</span></div><div class="dt2-board"><img src="../assets/games/dice-throne/paladin-board.png" alt="صفحهٔ قهرمان نگهبان روشنایی">
+   <span class="dt2-dial" style="left:7.56%;top:22.5%">۲۴</span><span class="dt2-dial" style="left:7.56%;top:54.3%;font-size:26px">۳</span><span class="dt2-match"></span></div></section></section></main>
+ <aside class="gd-rail" aria-label="بازیکنان و گزارش">
+  <section class="gd-tut"><div class="gd-tut__h"><span aria-hidden="true">🎓</span><b>آموزش · گام ۳ از ۸</b><button type="button">بیشتر ▾</button></div><div class="gd-tut__body">تواناییِ برجسته با تاس‌های فعلی‌تان جور است. می‌توانید یک بار دیگر بریزید تا به سطح بالاتر برسید.</div></section>
+  <section class="gd-panel is-turn is-me" style="--pc:#c8323c" aria-label="سارا">
+  <span class="gd-panel__turn">نوبت</span>
+  <div class="gd-panel__id"><span class="gd-panel__av">س</span>
+   <span class="gd-panel__name"><b>سارا</b><small>نگهبان روشنایی</small></span>
+   <span class="gd-panel__vp"><b>۲۴</b><small>جان</small></span></div>
+  <div class="dt2-pp"><span>CP <b>۳</b></span><span>سپر <b>۱</b></span></div>
+ </section>
+<section class="gd-panel" style="--pc:#e0861a" aria-label="آرش">
+  
+  <div class="gd-panel__id"><span class="gd-panel__av">آ</span>
+   <span class="gd-panel__name"><b>آرش</b><small>آتش‌افروز</small></span>
+   <span class="gd-panel__vp"><b>۱۹</b><small>جان</small></span></div>
+  <div class="dt2-pp"><span>CP <b>۱</b></span><span>زخم <b>۲</b></span></div>
+ </section>
+  <section class="gd-log"><h3>گزارش بازی</h3><ol><li class="is-turn">نوبت <b>آرش</b></li><li><b>آرش</b> با «شعله» ۵ آسیب و یک زخم زد.</li><li><b>سارا</b> با دفاع ۲ آسیب را گرفت.</li><li class="is-turn">نوبت <b>سارا</b></li><li>زخم: ۱ آسیب به <b>آرش</b>.</li></ol></section>
+ </aside>
+</div>
+<div hidden></div>
+<script src="hover-place.js"></script>
+<script>
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>.5)el.style.left=(want-dx)+'px';};
+(function(){
+ var rail=document.querySelector('.gd-rail'),top=document.querySelector('.gd-top');
+ function sticky(){if(!rail)return;rail.classList.remove('is-sticky');var fits=rail.getBoundingClientRect().height<=innerHeight-24;rail.classList.toggle('is-sticky',fits);}
+ sticky();addEventListener('resize',sticky);addEventListener('load',sticky);document.fonts&&document.fonts.ready.then(sticky);
+ document.querySelectorAll('.gd-tut button').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.gd-tut');t.classList.toggle('is-open');b.textContent=t.classList.contains('is-open')?'کمتر ▴':'بیشتر ▾';sticky();});});
+ var layer=null,cur=null,ro=null;
+ function hide(){if(layer)layer.remove();if(ro)ro.disconnect();layer=null;cur=null;}
+ function place(){if(!layer||!cur)return;layer.style.translate='none';layer.style.transform='none';var r=bgvPlaceLayer(layer,cur,{prefer:['top','inline-end','inline-start','bottom']});__fixLeft(layer,Math.round(r.x));}
+ document.addEventListener('pointerover',function(e){var t=e.target.closest('[data-zoom]');if(!t||t===cur)return;hide();cur=t;if(!t.id)t.id='z'+Math.random().toString(36).slice(2,8);
+  layer=document.createElement('div');layer.className='gd-pop';layer.setAttribute('role','tooltip');layer.innerHTML=document.getElementById(t.dataset.zoom).innerHTML;document.body.appendChild(layer);
+  place();layer.querySelectorAll('img').forEach(function(i){i.addEventListener('load',place);});ro=new ResizeObserver(place);ro.observe(layer);});
+ document.addEventListener('pointerout',function(e){if(cur&&!cur.contains(e.relatedTarget))hide();});
+ addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+})();
+</script>
+</body>
+</html>

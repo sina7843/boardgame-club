@@ -1,0 +1,79 @@
+/* Camel Up v2 fit proof (CP1 + CP2 passed). Not on BGA; Downforce not captured, so the substitute is BGA Ludo (leader CP1):
+   [ . | TRACK BOARD contain-fit | side column 236 ] + the leg-bet tiles in a row under the board. Board width
+   = max(772px, min((100vh - 292px) x 772/447, felt column - 316px)) (design: tools/games/camel-up.js L.fit(772, 316, 292));
+   live felt column = 100vw - 355px, so 1249x723 @1920x1080, 1594x923 @2560x1215, 772x447 @1440x900. The camel stack is a real
+   game stack (leader: data-overlap-ok); the audit skips overlaps inside the tagged board (config board = .cu__track).
+   Live DOM (games/camel-up/src/renderer.tsx:153-305, tutorial = !framed):
+   .cu > .turn (TurnIndicator :170), section.cu__track (:172, 6x4 grid of .cu-sp > .cu-stack > img.cu-camel, + .cu-centre),
+   div.cu__bar (:212) > section.cu__bets.cu__grp (:214, button.cu-legtile x5), .cu__actions (:243, desert tile), .cu__rollgrp (:252),
+   .cu__overall (:260, when allowed); section.cu__ovpick (:268, after «برنده»/«بازنده»), ul.cu__players (:290), p.cu__mine (:302), p.cu__log (:303).
+   .cu__bar is display:contents here, so its groups join the .cu grid (this also removes its overflow-x:auto, renderer.css:144).
+   FREEZE GUARD: no container query or size containment added; the track's cqb cap (renderer.css:136) and 46rem cap (:14) are
+   replaced by viewport math (100vw / 100vh). */
+.fp-camel-up .cu__players, .fp-camel-up .cu__log { display: none; } /* repeat the rail cards and .tbl-moves */
+.fp-camel-up .cu__bar { display: contents; }
+.fp-camel-up .cu__grp + .cu__grp { border-inline-start: 0; }
+.fp-camel-up .cu__grpbody { flex-wrap: wrap; }
+/* leg-bet tiles: >= the art's 96 px (design 120), in a row that wraps, never overlapping */
+.fp-camel-up .cu__bets .cu__grpbody { gap: 14px 18px; justify-content: center; }
+.fp-camel-up .cu-legtile__face { inline-size: 120px; padding: 4px; border-radius: 12px; }
+.fp-camel-up .cu-legtile__face .cu-camel { inline-size: 3.2rem !important; block-size: 3.2rem !important; }
+.fp-camel-up .cu-legtile b { inline-size: 2.2rem; block-size: 2.2rem; font-size: 1.15rem; }
+.fp-camel-up .cu-legtile__left { font-size: 12.5px; }
+/* hover preview (stack or leg tile cloned into the portal on <body>, outside .cu: its vars are redeclared) */
+.fp-camel-up .gd-pop { --ink: #3a2410; --gold: #f2c35b; --sand: #f3dfb1; }
+.fp-camel-up .gd-pop .cu-legtile { color: var(--text); }
+.fp-camel-up .gd-pop .cu-legtile__left { color: var(--text-muted); }
+.fp-camel-up .gd-pop .cu-legtile__face { inline-size: 100%; }
+.fp-camel-up .gd-pop .cu-stack .cu-camel { inline-size: 120px !important; block-size: 120px !important; margin-block-end: -66px; }
+.fp-camel-up .gd-pop .cu-stack .cu-camel:last-child { margin-block-end: 0; }
+@media (min-width: 900px) {
+  .fp-camel-up { --fp-bw: max(772px, min(calc((100vh - 292px) * 772 / 447), calc(100vw - 355px - 316px))); --fp-cam: max(3.8rem, calc(var(--fp-bw) * 0.075)); }
+  /* felt panel (design .cu2-felt, padding 12): rows 1 and 5 are flexible, so the side groups (rows 2-4) sit centred on the board */
+  .fp-camel-up .cu { direction: ltr; grid-template-columns: minmax(0, 1fr) var(--fp-bw) minmax(232px, 1fr); grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 28px; row-gap: 12px; align-items: center; padding: 10px 12px 12px; border-radius: var(--radius-md); background: var(--felt); }
+  .fp-camel-up .cu > *, .fp-camel-up .cu__bar > * { grid-column: 1 / -1; direction: rtl; }
+  .fp-camel-up .cu > .cu__track { grid-column: 2; grid-row: 1 / 6; direction: ltr; inline-size: var(--fp-bw); max-inline-size: none; justify-self: center; }
+  /* side column (Ludo's dice column): pyramid roll, desert tile, final bet */
+  .fp-camel-up .cu__bar > .cu__rollgrp { grid-column: 3; grid-row: 2; }
+  .fp-camel-up .cu__bar > .cu__actions { grid-column: 3; grid-row: 3; }
+  .fp-camel-up .cu__bar > .cu__overall { grid-column: 3; grid-row: 4; }
+  .fp-camel-up .cu > .cu__ovpick { grid-column: 3; grid-row: 5; align-self: start; inline-size: 100%; max-inline-size: 236px; }
+  .fp-camel-up .cu__bar > .cu__grp:not(.cu__bets) { justify-self: start; inline-size: 100%; max-inline-size: 236px; padding-inline: 0; }
+  .fp-camel-up .cu__rollgrp .cu__grpbody { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .fp-camel-up .cu__actions .cu__grpbody, .fp-camel-up .cu__overall .cu__grpbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .fp-camel-up .cu__bar .cu-tilebtn { display: inline-flex; justify-content: flex-start; gap: 8px; inline-size: 100%; block-size: auto; min-block-size: 46px; padding: 6px 10px; white-space: normal; font-size: 0.85rem; }
+  .fp-camel-up .cu__bar .cu-tilebtn .cu-pyramid { inline-size: 1.9rem; block-size: 1.9rem; }
+  .fp-camel-up .cu__bar .cu-rollbtn { min-block-size: 56px; }
+  .fp-camel-up .cu__bar .cu-rollbtn .cu-pyramid { inline-size: 2.6rem; block-size: 2.6rem; }
+  .fp-camel-up .cu__cap { font-size: 13.5px; font-weight: 900; }
+  /* leg-bet row under the board, then the player's own final bets */
+  .fp-camel-up .cu__bar > .cu__bets { grid-column: 1 / -1; grid-row: 6; padding: 4px 4px 2px; }
+  .fp-camel-up .cu > .cu__mine { grid-column: 1 / -1; grid-row: 7; }
+  /* pieces scale with the board (design stacks 11.5 % of the board; here 7.5 % so a 2-camel stack stays inside its space) */
+  .fp-camel-up .cu-stack .cu-camel { inline-size: var(--fp-cam) !important; block-size: var(--fp-cam) !important; margin-block-end: calc(var(--fp-cam) * -0.55); }
+  .fp-camel-up .cu-stack .cu-camel:last-child { margin-block-end: 0; }
+  .fp-camel-up .cu-die { inline-size: max(1.7rem, calc(var(--fp-bw) * 0.032)); block-size: max(1.7rem, calc(var(--fp-bw) * 0.032)); }
+  .fp-camel-up .cu__roll, .fp-camel-up .cu-centre__leg, .fp-camel-up .cu-centre__left { font-size: max(0.78rem, calc(var(--fp-bw) * 0.012)); }
+}
+/* phone + tablet tabs «مسیر | شرط‌ها | بازیکنان»: side groups ABOVE the track (BGA mobile), track whole at the tab width,
+   leg-bet tiles in a wrapping grid in «شرط‌ها» */
+@media (max-width: 899px) {
+  .fp-camel-up .cu { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .fp-camel-up .cu > *, .fp-camel-up .cu__bar > * { grid-column: 1 / -1; }
+  .fp-camel-up .cu__bar > .cu__actions, .fp-camel-up .cu__bar > .cu__rollgrp, .fp-camel-up .cu__bar > .cu__overall { grid-column: auto; grid-row: 1; padding-inline: 0; }
+  .fp-camel-up .cu__bar > .cu__rollgrp { order: -3; } .fp-camel-up .cu__bar > .cu__actions { order: -2; } .fp-camel-up .cu__bar > .cu__overall { order: -1; }
+  .fp-camel-up .cu > .cu__track { grid-row: 2; inline-size: 100%; max-inline-size: none; }
+  .fp-camel-up .cu__actions .cu__grpbody, .fp-camel-up .cu__overall .cu__grpbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .fp-camel-up .cu__rollgrp .cu__grpbody { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .fp-camel-up .cu__bar .cu-tilebtn { inline-size: 100%; block-size: auto; min-block-size: 44px; white-space: normal; }
+  .fp-camel-up .cu__bets .cu__grpbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+  .fp-camel-up .cu-legtile, .fp-camel-up .cu-legtile__face { inline-size: 100%; }
+}
+@media (max-width: 600px) {
+  .fp-camel-up .cu { grid-template-columns: minmax(0, 1fr); }
+  .fp-camel-up .cu__bar > .cu__actions, .fp-camel-up .cu__bar > .cu__rollgrp, .fp-camel-up .cu__bar > .cu__overall { grid-column: 1; grid-row: auto; }
+  .fp-camel-up .cu > .cu__track { grid-row: auto; }
+}
+/* live run 2026-11-29: phone track edge to edge over the 8 + 4 px gutters (was 349 at 390, Ludo ref 385) */
+@media (max-width: 600px) { .fp-camel-up .cu > .cu__track { inline-size: calc(100% + 24px); margin-inline: -12px; } }

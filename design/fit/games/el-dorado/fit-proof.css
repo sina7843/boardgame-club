@@ -1,0 +1,68 @@
+/* El Dorado v2 on the live DOM (structural ref: Heat; CP2 passed): race block (sand surface) with the whole map
+ * (620 wide, 700 at 2560) and the market (all card types, 6 columns of 120) beside it; your own block below on a white
+ * card (hand 150 wide, no fan overlap, its use/pay buttons, end-turn bar). Under a 1450 column the market wraps under the
+ * map, as CP2 does at 1440. In-felt crew list hidden (rail). Surfaces are .ed::before/::after on the grid. */
+.fp-el-dorado .ed { --mw: 620px; --fp-mw: 120px; --fp-hw: 150px; }
+.fp-el-dorado .ed > .turn, .fp-el-dorado .ed-crew { display: none; }
+.fp-el-dorado .ed-board { box-sizing: border-box; inline-size: var(--mw); max-inline-size: 100%; padding: 8px; border-radius: 12px; background: #D8C9A8; box-shadow: inset 0 0 0 2px #B8A47E; }
+.fp-el-dorado .ed-mapi > img { border-radius: 8px; }
+.fp-el-dorado .ed-card img { border-radius: 8px; }
+/* market */
+.fp-el-dorado .ed-market { justify-items: start; align-content: start; gap: 8px; color: #5A3A12; }
+.fp-el-dorado .ed-market__title { font-size: 14px; font-weight: 900; color: #5A3A12; }
+.fp-el-dorado .ed-market__title::after { content: ' · کارت‌های کم‌رنگ را الان نمی‌توانید بخرید'; font-size: 12px; font-weight: 700; color: #7A6040; }
+.fp-el-dorado .ed-market__row { direction: rtl; grid-template-columns: repeat(6, var(--fp-mw)); gap: 12px 10px; }
+.fp-el-dorado .ed-market .ed-card, .fp-el-dorado .ed-market .ed-card--sm { inline-size: var(--fp-mw); }
+.fp-el-dorado .ed-buy small { inset-block-start: 6px; inset-inline-end: 6px; min-inline-size: 28px; block-size: 24px; font-size: 13px; font-weight: 800; }
+/* own block */
+.fp-el-dorado .ed-me { box-sizing: border-box; justify-items: start; gap: 12px; color: #2A1C0C; }
+.fp-el-dorado .ed-hand { direction: rtl; flex-wrap: wrap; justify-content: flex-start; gap: 14px; padding: 0; }
+.fp-el-dorado .ed-hand::before { content: 'دست شما'; flex-basis: 100%; text-align: start; font-size: 15px; font-weight: 900; color: #142B3B; }
+.fp-el-dorado .ed-slot, .fp-el-dorado .ed-slot:first-child { margin: 0; gap: 6px; }
+.fp-el-dorado .ed-hand .ed-card { inline-size: var(--fp-hw); }
+.fp-el-dorado .ed-mini { font-size: 13px; padding: 4px 12px; }
+.fp-el-dorado .ed-active { font-size: 14px; }
+.fp-el-dorado .ed-bar { justify-content: flex-start; }
+.fp-el-dorado .ed-bar:empty { display: none; }
+@media (min-width: 900px) {
+  .fp-el-dorado .ed { position: relative; isolation: isolate; direction: ltr; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0 20px; }
+  .fp-el-dorado .ed > * { direction: rtl; }
+  .fp-el-dorado .ed::before, .fp-el-dorado .ed::after { content: ''; grid-column: 1 / -1; z-index: -1; border-radius: var(--radius-md); justify-self: stretch; align-self: stretch; }
+  .fp-el-dorado .ed::before { grid-row: 1 / 3; background: #E9DCC4; box-shadow: var(--shadow-card); }
+  .fp-el-dorado .ed::after { grid-row: 3; margin-block-start: 16px; background: #FFFDF8; box-shadow: var(--shadow-card), inset 0 0 0 1px rgb(90 58 18 / .18); }
+  .fp-el-dorado .ed-board { grid-column: 1; grid-row: 1; margin-block: 16px 8px; }
+  .fp-el-dorado .ed-market { grid-column: 1; grid-row: 2; margin-block: 8px 16px; }
+  .fp-el-dorado .ed-me { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; margin-block-start: 16px; padding: 16px 20px 20px; }
+  @container (min-width: 1450px) {
+    .fp-el-dorado .ed { grid-template-columns: auto auto; justify-content: center; align-items: start; }
+    .fp-el-dorado .ed::before { grid-row: 1; }
+    .fp-el-dorado .ed::after { grid-row: 2; }
+    .fp-el-dorado .ed-board { grid-row: 1; margin-block: 16px; }
+    .fp-el-dorado .ed-market { grid-column: 2; grid-row: 1; margin-block: 16px; }
+    .fp-el-dorado .ed-me { grid-row: 2; }
+  }
+  @container (min-width: 2150px) { .fp-el-dorado .ed { --mw: 700px; } }
+}
+/* tablet / phone: «نقشه» (whole map at the tab width) · «بازار» · «دست من» */
+@media (max-width: 899px) {
+  .fp-el-dorado .ed { --mw: 100%; --fp-mw: 130px; --fp-hw: 130px; gap: 12px; justify-items: stretch; }
+  .fp-el-dorado .ed-market, .fp-el-dorado .ed-me { padding: 10px; border-radius: var(--radius-md); }
+  .fp-el-dorado .ed-market { background: #E9DCC4; justify-items: center; }
+  .fp-el-dorado .ed-me { background: #FFFDF8; justify-items: center; }
+  .fp-el-dorado .ed-market__row { grid-template-columns: repeat(5, var(--fp-mw)); }
+  .fp-el-dorado .ed-hand { justify-content: center; }
+  .fp-el-dorado[data-fp-tab="map"] .ed-market, .fp-el-dorado[data-fp-tab="map"] .ed-me { display: none; }
+  .fp-el-dorado[data-fp-tab="market"] .ed-board, .fp-el-dorado[data-fp-tab="market"] .ed-me { display: none; }
+  .fp-el-dorado[data-fp-tab="mine"] .ed-board, .fp-el-dorado[data-fp-tab="mine"] .ed-market { display: none; }
+}
+@media (max-width: 599px) {
+  .fp-el-dorado .ed { --fp-mw: 112px; --fp-hw: 112px; }
+  .fp-el-dorado .tbl-felt { padding: 2px; }
+  .fp-el-dorado .ed-market, .fp-el-dorado .ed-me { padding: 8px 0; }
+  .fp-el-dorado .ed-market__row { grid-template-columns: repeat(3, var(--fp-mw)); gap: 10px 4px; }
+  .fp-el-dorado .ed-hand { gap: 10px 4px; }
+}
+/* live 768 (753 px with the scrollbar): the 5-card market row spilled by 11 px */
+@media (min-width: 600px) and (max-width: 899px) { .fp-el-dorado .ed { --fp-mw: 124px; } }
+/* live 390: the 3-card market row spilled by 23 px (the .ed column is 321 px) */
+@media (max-width: 599px) { .fp-el-dorado .ed { --fp-mw: 100px; } }

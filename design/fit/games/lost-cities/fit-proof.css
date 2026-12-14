@@ -1,0 +1,56 @@
+/* Lost Cities v2 fit proof (CP1+CP2 passed). BGA (table 954519907): ONE fixed block = draw deck on the left at board level |
+   740-wide centre: opponent expeditions (fanned toward the board) / board (5 discard piles) / own expeditions; cards 113x177;
+   the player's hand strip under the block. Artboard: cards 116x181, columns 148, fan pitch 30, hand under the block.
+   Live DOM (games/lost-cities/src/renderer.tsx:68-144, tutorial = !framed):
+   .lc > .turn, p.lc__score, .lc__board > .lc-col x5 (.lc-col__exp--opp, button.lc-pile, .lc-col__exp--me),
+   .lc__deckrow (button.lc-deck, .lc__last), [table.lc__rounds], section.lc__me (.lc__hand > button.lc-pick, [.lc__actions]).
+   FAN: every expedition card but the top one is cut to a 30 px strip (its printed corner shows) and the top card is whole:
+   the artboard's fan, drawn without any card overlapping another. Piles line up across the 5 columns with subgrid rows. */
+.fp-lost-cities .lc__last { display: none; } /* repeats the shell's move log (.tbl-moves) */
+.fp-lost-cities .lc { --fp-cw: 116px; --fp-pitch: 30px; }
+.fp-lost-cities .lc-col { grid-row: 1 / 4; display: grid; grid-template-rows: subgrid; gap: 8px; }
+.fp-lost-cities .lc-col__exp { gap: 0; padding: 0; }
+.fp-lost-cities .lc-col__exp--opp { align-self: end; }
+.fp-lost-cities .lc-col__exp--me { align-self: start; }
+.fp-lost-cities .lc-col__exp > .lc-card + .lc-card { margin-block-start: 0; }
+.fp-lost-cities .lc-col__exp > .lc-card--sm { inline-size: min(var(--fp-cw), calc(100% - 4px)); block-size: auto; aspect-ratio: 113 / 176; padding: 0; border-radius: 7px; }
+.fp-lost-cities .lc-col__exp > .lc-card:has(+ .lc-card) { block-size: var(--fp-pitch); aspect-ratio: auto; border-end-start-radius: 0; border-end-end-radius: 0; }
+.fp-lost-cities .lc-card--sm .lc-card__art { inset-block-start: 0; }
+/* the expedition score sits on the board side of each column, as on the artboard */
+.fp-lost-cities .lc-col__exp--opp > .lc-col__pts { order: 1; }
+.fp-lost-cities .lc-col__exp--me > .lc-col__pts { order: -1; }
+.fp-lost-cities .lc-col__pts { font-size: 12.5px; padding-block: 3px; }
+/* hand: every card free and whole, wrapping (no fan) */
+.fp-lost-cities .lc__hand { --w: var(--fp-cw); flex-wrap: wrap; gap: 10px; }
+.fp-lost-cities .lc__hand > .lc-pick + .lc-pick { margin-inline-start: 0; }
+.fp-lost-cities .lc__hand .lc-card--md { inline-size: 100%; block-size: auto; aspect-ratio: 113 / 176; padding: 0; }
+.fp-lost-cities .lc-card__n { font-size: 11px; }
+/* draw deck: a whole card back with the count under it */
+.fp-lost-cities .lc-deck { flex-direction: column; gap: 6px; padding: 6px 8px; }
+.fp-lost-cities .lc-deck .lc-card--sm { inline-size: var(--fp-cw); block-size: auto; aspect-ratio: 113 / 176; padding: 0; }
+/* hover preview: the cloned card leaves its sized parent, so it gets its own width and card aspect */
+.fp-lost-cities .gd-pop .gd-pop__c { inline-size: var(--zoom-w); block-size: auto; aspect-ratio: 113 / 176; padding: 0; }
+.fp-lost-cities .gd-pop .lc-card__art { inset-block-start: 0; }
+@media (min-width: 900px) {
+  .fp-lost-cities .lc { direction: ltr; grid-template-columns: auto auto; justify-content: center; column-gap: 20px; row-gap: 8px; padding: 14px 16px; }
+  .fp-lost-cities .lc > * { direction: rtl; }
+  .fp-lost-cities .lc > .lc__score { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+  /* centre column: 5 x 148 (BGA 740); its 3 rows are the block's rows 2-4, so the deck lines up with the piles */
+  .fp-lost-cities .lc > .lc__board { grid-column: 2; grid-row: 2 / 5; direction: ltr; grid-template-columns: repeat(5, 148px); grid-template-rows: subgrid; gap: 8px 0; padding: 0; justify-self: center; }
+  .fp-lost-cities .lc-pile { align-self: center; inline-size: 124px; block-size: 189px; aspect-ratio: auto; padding: 4px; box-sizing: border-box; }
+  .fp-lost-cities .lc > .lc__deckrow { grid-column: 1; grid-row: 3; align-self: center; }
+  .fp-lost-cities .lc > .lc__rounds { grid-column: 1 / -1; grid-row: 5; }
+  .fp-lost-cities .lc > .lc__me { grid-column: 1 / -1; grid-row: 6; justify-self: stretch; }
+}
+/* phone + tablet tabs «میز | دست من | بازیکنان»: deck row, then the block (5 columns at the tab width), hand in its own tab */
+@media (max-width: 899px) {
+  .fp-lost-cities .lc { gap: 10px; padding: 8px 2px; }
+  .fp-lost-cities .lc > .lc__score { order: -2; }
+  .fp-lost-cities .lc > .lc__deckrow { order: -1; }
+  .fp-lost-cities .lc > .lc__board { direction: ltr; grid-template-columns: repeat(5, minmax(0, 148px)); grid-template-rows: auto auto auto; justify-content: center; gap: 6px 0; padding: 0; }
+  .fp-lost-cities .lc-pile { inline-size: min(124px, calc(100% - 2px)); block-size: auto; aspect-ratio: 124 / 189; padding: 3px; box-sizing: border-box; }
+  .fp-lost-cities .lc-deck { flex-direction: row; }
+  .fp-lost-cities .lc-deck .lc-card--sm { inline-size: 76px; }
+  .fp-lost-cities .lc__hand { gap: 8px; }
+}
+@media (max-width: 599px) { .fp-lost-cities .lc { --fp-pitch: 20px; } }

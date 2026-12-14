@@ -1,0 +1,15 @@
+{
+  "_note": "Live 2026-11-28, owner's Chrome (Metiow), harness on /robots.txt, one iframe pass per run, tutorial table 3e303f5b-… (2 players). Audit v2.1 + BGA verdict (page scroll allowed, component scroll = FAIL). Rects [x, y(page), w, h]. Real Chrome shows a 15 px page scrollbar on the LEFT (RTL), so the content width is 753.",
+  "t768_first": { "issues": ["scoring section shown in every tab (tablet zone rule set display after the hide rule, same specificity)", "gamebar at the page bottom (it sits in .tbl-top; the order rule pushed the wrapper last)"] },
+  "t768b_final": {
+    "fixes": ["tab hide rules display:none !important", ".tbl-top order 0"],
+    "order": "gamebar (y 12) → players 2 columns (y 82, 753×155) → action bar (y 245) → BGA tabs (y 589) → tab content",
+    "map": { "fail": ["boardFits", "noOffBoard"], "componentScroll": 0, "clipped": 0, "overlap": 0, "covered": 0, "docH": 2763,
+      "mapbox": [15, 657, 753, 745], "map": [26, 668, 730, 722], "research": [15, 1410, 753, 808], "strip": [15, 2240, 753, 158],
+      "boardFits_why": "map starts at y 657 and runs past the 1024 fold (page scroll, rule 2; BGA's 768 map also runs past the fold)",
+      "noOffBoard_why": "audit artefact: one piece 8 px past .gp-map but inside the map box (11 px room at 97 %); counted only because the map is below the fold (visible 0.05)" },
+    "factions": { "fail": ["boardFits"], "componentScroll": 0, "docH": 2016, "faction_board": [112, 690, 656, 374], "bga_faction_board_w": 337, "one_per_row": true },
+    "scoring": { "fail": ["boardFits"], "componentScroll": 0, "docH": 2293, "tipsTested": 4, "tipsBad": 0, "scoring_board": [15, 657, 753, 745], "boosters": [15, 1412, 753, 294], "bga_round_board_w": 383 }
+  },
+  "bga_768": { "research": "766x823", "map_container": "766x805", "hex_map": "746x784", "faction_board": "337x192", "round_board": "383x378", "note": "BGA capture was headless with hidden scrollbars → full 768 content width" }
+}

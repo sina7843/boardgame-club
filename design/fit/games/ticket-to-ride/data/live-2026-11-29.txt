@@ -1,0 +1,17 @@
+# Ticket to Ride, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/447ea3db-..., harness on robots.txt)
+# columns: key | page height | cards (count@w x h) | board (svg box; vis = visible fraction once scrolled to; obs = covered by sticky) | rail | hover portal | tab bar visible after scrolling to the bottom | inner scrollers (log excluded) | rule 2
+# no freeze: the map is sized from 100vw/100vh only, with no container query added
+before-2560x1215 | page 1814 | faceup 5@85x55, deck 1@84x54, hand 5@54x100, ticket 3@357x66 | board (whole map taller than the screen) | rail 296 | pop - | inner 0 | FAIL boardWhole
+before-1920x1080 | page 1911 | faceup 5@77x50, deck 1@76x48, hand 5@54x100, ticket 3@238x66 | board 919x892 vis 1 | rail 296 | pop - | inner 0 | PASS (rule 2), but cards < BGA 164x105
+before-1440x900 | page 2602 | faceup 5@85x55, deck 1@84x54, hand 5@54x100, ticket 3@229x66 | board 995x966 vis 0.839 | rail 296 | pop - | inner 0 | FAIL boardWhole
+after-2560x1215 | page 2037 | faceup 5@241x156, deck 1@238x152, hand 5@238x178, ticket 3@265x92 | board 1931x1105 vis 1 obs 0 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1817 | faceup 5@174x113, deck 1@172x110, hand 5@172x136, ticket 3@301x92 | board 1357x970 vis 1 obs 0 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1440x900 | page 1591 | faceup 5@137x89, deck 1@136x87, hand 5@136x113, ticket 3@259x92 | board 921x790 vis 1 obs 0 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-768x1024 [نقشه] | page 1485 | faceup 5@158x103, deck 1@156x100 | board 695x675 vis 1 obs 0 | tabs visible | inner 0 | PASS
+after-768x1024 [دست من] | page 1024 | hand 5@104x94, ticket 3@323x66 | tabs visible | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail cards wrap (712) | tabs visible | inner 0 | PASS
+after-390x844 [نقشه] | page 1013 | faceup 5@67x43, deck 1@66x42 | board 317x308 vis 1 obs 0 | tabs visible | inner 0 | PASS
+after-390x844 [دست من] | page 1315 | hand 5@104x94, ticket 3@291x66 | tabs visible | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail cards wrap (334) | tabs visible | inner 0 | PASS
+# note: the board's svg box is wider than the drawn map (preserveAspectRatio meet; the Iran board is ~1.03:1), so the drawn map is ~1000x970 at 1920 (height 970 vs BGA 819), ~1135x1105 at 2560 (BGA 1125), ~810x790 at 1440 (BGA 584)
+# fixes made during the run (all in fit-proof.css / shared): felt column = 100vw - 355 (live gutter 59), map height-led calc(100vh - 110px); phone: auto grid rows + order top/dock/felt/rail, game-bar title wraps; runner: hover portal captured before the board scroll, scroll offset = header height

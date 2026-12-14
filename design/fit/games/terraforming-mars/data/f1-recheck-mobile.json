@@ -1,0 +1,8 @@
+{"source":"live tutorial c3129c9b, Metiow, Claude in Chrome, harness on /robots.txt, exact-size iframe (15 px scrollbar inside the iframe), fit-proof.css incl. F1 fix, audit v2.1 incl. spill, 2026-11-28",
+"390x844":{"hand":{"pass":true,"spill":0,"cards":{"hand":166},"page":[375,1337]},
+ "players":{"pass":true,"spill":0,"cards":{"played":130,"corp":280},"hq":{"sec":315,"card":280,"grid":315,"inside":true},"page":[375,2057],
+  "firstTry":"with played 160 / corp 300: HQ spanned the row (F1 fixed), but section boxes spilled 6 px (HQ) and 29 px (Automated) at the iframe's 375 px; phone cards set to 130 / 280 (BGA 78 / 110)"},
+ "mars":{"pass":true,"spill":0,"cards":{"board":339},"boardWholeWhenScrolled":true}},
+"768x1024":{"hand":{"pass":true,"spill":0,"cards":{"hand":173},"page":[753,1090]},
+ "players":{"pass":true,"spill":0,"cards":{"played":170,"corp":300},"hq":{"sec":693,"card":300,"grid":693,"inside":true},"page":[753,1792]},
+ "mars":{"pass":true,"spill":0,"cards":{"board":717},"boardWholeWhenScrolled":true}}}

@@ -1,0 +1,11 @@
+# Yahtzee, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/d4eaf5b3-b293-4ccd-841d-22e1cac7f8b8 (active, step 0: no roll yet), harness on robots.txt)
+# key | page | tray (.yz__felt) | sheet (.yz__sheets) | rows | rail | tabs | rule 2
+before-2560x1215 / 1920x1080 / 1440x900 | page 1230 | tray under the sheets (felt 960-1440x96, y 772) | two half sheets 982 wide, rows 26 | FAIL boardWhole (tray below the fold at 1440) (live today)
+after-2560x1215 | page 1267 | tray 730x150 at y 147 (= BGA) | sheet 2285x934 (BGA 2247) | 13 rows @54 | rail 240 sticky | PASS
+after-1920x1080 | page 1267 | tray 730x150 | sheet 1645x934 (BGA 1620) | rows 54 (BGA 45) | rail 240 sticky | PASS
+after-1440x900 | page 1267 | tray 730x150 | sheet 1165x934 (BGA 1150) | rows 54 | rail 240 sticky | PASS
+after-768x1024 [تاس و جدول] | page 1426 | tray 727x149 (BGA 730; iframe scrollbar) | sheet 727x780 | rows 44 | tabs visible | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | PASS
+after-390x844 [تاس و جدول] | page 1328 | tray 373x77 (BGA 385x79; iframe scrollbar) | sheet 373x713 (BGA 370) | rows 40 | tabs visible | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | PASS
+# 2 px gutters (leader OK). Page scroll for the sheet's last rows is allowed (leader). Dice and ghost values appear only after a roll (not run: a roll would advance the tutorial).

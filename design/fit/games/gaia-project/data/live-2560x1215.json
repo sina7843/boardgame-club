@@ -1,0 +1,36 @@
+{
+  "_note": "Live tutorial table /tables/3e303f5b-9e63-4eb7-8954-c28c62b9e49b (2 players, map ratio 1.011), owner's Chrome (Metiow), harness iframe 2560x1215, audit v2.1 + BGA verdict (page scroll allowed, component scroll = FAIL). 2026-11-27. Copied from the in-page results (window.__gp2) because the extension could not return full objects; rects are [x, y(page), w, h].",
+  "before": {
+    "css": false,
+    "pass": false,
+    "fail": ["boardFits", "boardNoScroll", "hoverOnTop", "noComponentScroll"],
+    "inner": [{ "el": "div.gp-mapscroll", "v": 113, "h": 12, "size": [1084, 962] }],
+    "pageV": 2269, "docH": 3484,
+    "zones": {
+      "section.gp-top": [59, 300, 2145, 1110], "[data-gp-board=research]": [73, 314, 1009, 1082],
+      ".gp-mapscroll": [1096, 370, 1094, 972], ".gp-map": [1096, 370, 1084, 1072],
+      ".gp-pboards": [73, 1441, 2117, 630], "[data-gp-board=faction]": [205, 1474, 918, 523],
+      "[data-gp-board=scoring]": [73, 2115, 1101, 1088], ".gp-boosters": [1190, 2115, 1000, 398],
+      ".tbl-rail": [2216, 80, 300, 3392], ".bgv-gamebar": [59, 12, 2457, 56], ".gp-actbar": [59, 80, 2145, 204]
+    },
+    "layerBad": [{ "el": "span.gp-tip", "rect": [45, 126, 260, 262], "coveredPts": 6, "by": "button.btn.inline-flex" }, { "el": "span.gp-tip", "rect": [209, 126, 260, 262], "coveredPts": 6, "by": "div.gp-main" }]
+  },
+  "after_run1": {
+    "css": true, "proof": { "ratio": 1.011, "strip": true, "merged": true, "tips": 46 },
+    "map": { "fail": ["boardFits", "boardNoScroll", "noClipped", "noOverlap", "noComponentScroll"], "inner": [{ "el": "div.gp-mapscroll", "v": 3, "h": 12 }], "docH": 1748,
+      "why": "map box overflow:auto → scrollbar feedback (12 px); row not capped (--gp2-top read 0 while the row was hidden); rail names cut at 240 px" },
+    "factions": { "fail": ["noClipped", "noOverlap"], "inner": [], "docH": 1215, "faction_board": [159, 217, 993, 566] }
+  },
+  "after_run3": {
+    "css": true, "fixes": ["map box overflow hidden at fit, auto when zoomed", "--gp2-top from the tab strip", "runner calls window.gaiaV2Proof"],
+    "map": { "fail": ["boardFits", "noOffBoard", "noClipped", "noOverlap"], "inner": [], "pageV": 529, "docH": 1744,
+      "zones": { "section.gp-top": [90, 176, 2146, 1111], "[data-gp-board=research]": [104, 190, 1009, 1083], ".gp-mapscroll": [1128, 190, 1095, 1083], ".gp2-strip": [55, 1295, 2217, 190], ".tbl-rail": [2280, 72, 240, 605], ".bgv-gamebar": [55, 8, 2465, 56], ".gp-actbar": [333, 17, 1907, 39] },
+      "clipped": [{ "el": "b", "t": "Metiow", "ox": 32 }, { "el": "b", "t": "حریف آموزشی", "ox": 13 }],
+      "overlap": [{ "a": "b", "b": "bdi", "px": [77, 20] }],
+      "offBoard": [{ "el": "img.gp-at", "board": "div.gp-map", "px": 12, "visible": 0.9 }],
+      "layerBad": [], "componentScroll": "none" },
+    "factions": { "fail": ["noClipped", "noOverlap"], "inner": [], "pageV": 0, "docH": 1215, "zones": { ".gp-pboards": [48, 184, 2216, 673] } },
+    "after_settle": { "--gp2-top": "188px", "section.gp-top": "2037 x 1055 (cap works once measured after layout)" }
+  },
+  "fixed_in_files_not_yet_rerun_live": ["row cap subtracts the row padding (36 px) → map bottom ≈ 1181 < 1215", "map at fit 97 % centred → edge pieces inside", "rail names wrap at 13 px", "--gp2-top re-measured after 2 frames and 400 ms"]
+}

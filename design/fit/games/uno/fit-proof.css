@@ -1,0 +1,61 @@
+/* UNO v2 fit proof (CP1 + CP2 passed). Not on BGA; analogue (leader): 6 nimmt! (shared table zone on top of the column,
+   hand board beside / under it, rail panels with the count) + Lost Cities (deck + discard, fixed card 113x177, hand strip).
+   Our artboard: opponents' boxes on top (a wrapping grid, up to 9 = 5 + 4 at 1920), table centre with the draw and discard
+   piles 150x209, then the hand row 132x184, wrapping, never a fan (120 / 132 below 1800, 150 / 170 at >=2400).
+   Live DOM (games/uno/src/renderer.tsx:93-240, tutorial = !framed):
+   .uno > p.visually-hidden, .uno__meta, ul.uno-rail > li.uno-opp (.uno-opp__fan > .uno-opp__back, .uno-opp__body),
+   .uno-table (button.uno-pile--draw > .uno-stack + .uno-card--back + .uno-pile__count, .uno-pile--discard >
+   .uno-pile__top > .uno-card--lg + .uno-pile__label), [.turn], [.uno-alert], [.uno-panel], section.uno-hand
+   (.uno-hand__bar, .uno-hand__cards > button.uno-card), [details.uno-scores], details.uno-log.
+   Cards: 10 delivered faces + back (img.uno-face, 132x184), the rest drawn in HTML (fonts scale with --w). */
+@media (min-width: 900px) {
+  .fp-uno .uno { --card-w: 132px; --pw: 150px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
+  /* opponents' boxes (top of the column): a wrapping grid, never a sideways strip */
+  .fp-uno .uno-rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 300px)); gap: 12px; padding: 0; overflow: visible; }
+  .fp-uno .uno-opp { flex: none; min-block-size: 76px; gap: 10px 12px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface); }
+  .fp-uno .uno-opp__fan { inline-size: 76px; block-size: 52px; }
+  .fp-uno .uno-opp__back { inline-size: 32px; block-size: 46px; inset-inline-start: calc(var(--i) * 9px); }
+  .fp-uno .uno-opp__name { max-inline-size: none; overflow: visible; text-overflow: clip; white-space: normal; font-size: 15px; }
+  .fp-uno .uno-opp__count { font-size: 13.5px; }
+  /* table centre: round / colour / direction strip above the draw and discard piles */
+  .fp-uno .uno__meta { justify-self: center; padding: 6px 14px; border-radius: var(--radius-pill, 999px); background: var(--surface); color: var(--text); font-size: 14px; }
+  .fp-uno .uno-table { justify-self: center; gap: 56px; padding: 28px 48px 22px; border-radius: var(--radius-lg); background: var(--felt); box-shadow: var(--shadow-card); }
+  .fp-uno .uno-card--lg { --w: var(--pw); }
+  .fp-uno .uno .uno-card, .fp-uno .uno-stack > span { aspect-ratio: 132 / 184; }
+  .fp-uno .uno-pile__label, .fp-uno .uno-pile__cta { font-size: 14px; }
+  /* hand row: side by side, wraps, no fan; panel not sticky (it slid over the piles while the page scrolls) */
+  .fp-uno .uno-hand { position: static; gap: 10px; padding: 12px 16px 16px; box-shadow: var(--shadow-card), inset 0 0 0 2px var(--seat-1); }
+  .fp-uno .uno-hand__bar > strong { font-size: 15px; }
+  .fp-uno .uno-hand__cards { flex-wrap: wrap; justify-content: center; gap: 14px 12px; padding: 22px 8px 6px; overflow: visible; }
+  .fp-uno .uno-hand__cards > .uno-card + .uno-card { margin-inline-start: 0; }
+  .fp-uno .uno-panel, .fp-uno .uno-alert, .fp-uno .uno-scores { justify-self: center; inline-size: min(100%, 760px); box-sizing: border-box; }
+  .fp-uno .uno-scores { padding: 4px 14px; border-radius: var(--radius-md); background: var(--surface); }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .fp-uno .uno { --card-w: 120px; --pw: 132px; } }
+@media (min-width: 2400px) { .fp-uno .uno { --card-w: 150px; --pw: 170px; } }
+/* the renderer's own event list repeats the rail log (.tbl-moves), the only feed */
+.fp-uno .uno-log { display: none; }
+/* hover preview: the card is cloned whole; on <body> it loses the variables set on .uno, so they are given back */
+.fp-uno .gd-pop { --uno-r: #d62f35; --uno-y: #f2c230; --uno-g: #23843f; --uno-b: #1c63c9; --uno-back: #15102e; --uno-cream: #fdf6e3; --card-w: 300px; }
+.fp-uno .gd-pop .gd-pop__c.uno-card { --w: var(--zoom-w); inline-size: var(--zoom-w); aspect-ratio: 132 / 184; transform: none; filter: none; outline: 0; margin: 0; }
+/* phone + tablet tabs «میز و دست | بازیکنان»: opponents 2 per row, piles ~119 (150 on tablet), hand 4 per row (120 on tablet) */
+@media (max-width: 899px) {
+  .fp-uno .uno { --card-w: 72px; --pw: 119px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .fp-uno .uno-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; overflow: visible; }
+  .fp-uno .uno-opp { flex: none; min-inline-size: 0; padding: 8px; background: var(--surface); }
+  .fp-uno .uno-opp__name { max-inline-size: none; overflow: visible; text-overflow: clip; white-space: normal; }
+  .fp-uno .uno__meta { align-self: center; padding: 4px 12px; border-radius: var(--radius-pill, 999px); background: var(--surface); color: var(--text); }
+  .fp-uno .uno-table { gap: 28px; padding: 22px 16px 16px; border-radius: var(--radius-lg); background: var(--felt); }
+  .fp-uno .uno-card--lg { --w: var(--pw); }
+  .fp-uno .uno .uno-card, .fp-uno .uno-stack > span { aspect-ratio: 132 / 184; }
+  .fp-uno .uno-hand { position: static; padding: 10px 8px; }
+  .fp-uno .uno-hand__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; padding: 18px 0 4px; overflow: visible; }
+  .fp-uno .uno-hand__cards > .uno-card { inline-size: 100%; }
+  .fp-uno .uno-hand__cards > .uno-card + .uno-card { margin-inline-start: 0; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .fp-uno .uno { --card-w: 120px; --pw: 150px; }
+  .fp-uno .uno-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fp-uno .uno-hand__cards { display: flex; flex-wrap: wrap; justify-content: center; }
+  .fp-uno .uno-hand__cards > .uno-card { inline-size: var(--w); }
+}

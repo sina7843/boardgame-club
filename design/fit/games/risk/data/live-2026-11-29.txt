@@ -1,0 +1,14 @@
+# Risk, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/bb4992ef-ad8c-4dd8-a780-b9b81b9e6ebd (active), harness on robots.txt). Reference: BGA Small World.
+# key | page | map (svg.rk-map; vis once scrolled to) | armies | cards | rail | hover | rule 2
+before-1440x900 | page 1888 | map 995x577 | FAIL (live today; see __GD dump)
+after-2560x1215 | page 1893 | map 2299x1332 (SW 2313x1230) vis 0.853 | army 42@80x109 | card 4@128x168 | rail 240 sticky | pop inline-end | boardWhole flag ACCEPTED (leader 2026-11-29: map at BGA width taller than the window; whole once scrolled, as BGA's cut map); all other checks pass
+after-1920x1080 | page 1523 | map 1659x961 (SW 1673x890) vis 1 | army 42@58x79 | card 4@128x168 | rail 240 sticky | pop inline-end | PASS
+after-1440x900 | page 1244 | map 1179x683 (SW 1193x635) vis 1 | army 42@41x55 | rail 240 sticky | pop inline-end | PASS
+after-768x1024 [نقشه] | page 1095 | map 727x421 (SW 766x407) vis 1 | army 42@27 | tabs visible | PASS
+after-768x1024 [کارت و نبرد] | page 1024 | card 3@130x171 | tabs visible | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | PASS
+after-390x844 [نقشه] | page 942 | map 373x216 (SW 388x206) | army 42@17 | tabs visible | PASS
+after-390x844 [کارت و نبرد] | page 844 | card 3@99x133 | tabs visible | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | PASS
+# fixes during the run: (1) shared tab and phone-rail rules (see Ludo, Battleship); (2) desktop FAILED noOverlap first: with --fp-g 2px the row gap under the sticky bar was 2 px and the bar overhung the felt and rail by 4 px; now row-gap 12, column gutters 2 (fit-proof.css:33); (3) phone map bled over the gutters (349 -> 373).
+# map width 14-18 px under Small World's: the harness iframe's classic scrollbar (leader: report only; core item scrollbar-gutter/overlay).

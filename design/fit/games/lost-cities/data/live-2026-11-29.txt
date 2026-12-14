@@ -1,0 +1,15 @@
+# Lost Cities, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/ae460e24-..., harness on robots.txt; group B's shell fixes applied)
+# columns: key | page height | cards (count@w x h; strip = expedition card drawn as a 30 px strip) | rail | rule 2
+# tutorial step 0: 7-card expedition columns, so the block is ~970 px tall; audited board = the pile row (leader, CP3)
+before-2560x1215 | page 1215 | hand 8@58x83, top 5@46x34, strip 19@46x34, pile 2@58x93, deck 1@46x34 | rail static | FAIL noOverlap (the live fan overlaps)
+before-1920x1080 | page 1119 | same | rail static | FAIL noOverlap
+before-1440x900  | page 1119 | same | rail static | FAIL noOverlap
+after-2560x1215 | page 1454 | hand 8@116x181, top 5@116x181, strip 19@116x30, pile 2@116x181, deck 1@116x181 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1454 | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 1454 | the same sizes (block fixed, as on BGA) | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [میز] | page 1584 | top 5@116x181, strip 19@116x30, pile 2@118x183, deck 1@76x118 | inner 0 | PASS
+after-768x1024 [دست من] | page 1024 | hand 8@116x181 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [میز] | page 1239 | top 5@65x101 (BGA 60x93), strip 19@65x20, pile 2@61x96, deck 1@76x118 | inner 0 | PASS
+after-390x844 [دست من] | page 1204 | hand 8@116x181 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS

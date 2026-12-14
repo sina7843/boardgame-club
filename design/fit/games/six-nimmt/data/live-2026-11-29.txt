@@ -1,0 +1,12 @@
+# 6 nimmt!, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/e8b46be8-..., harness on robots.txt). Columns as in sushi-go/data.
+before-2560x1215 | page 1215 | row 11@42x58, hand 4@67x93 | rail 296 | FAIL boardWhole, noOverlap
+before-1920x1080 | page 1080 | row 11@42x58, hand 4@67x93 | rail 296 | FAIL boardWhole, noOverlap
+before-1440x900 | page 1040 | row 11@42x58, hand 4@67x93 | rail 296 | FAIL boardWhole, noOverlap
+after-2560x1215 | page 1215 | row 11@112x173, hand 4@124x192 (BGA 66x102) | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | row 11@92x142, hand 4@104x161 | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-1440x900 | page 900 | row 11@80x124, hand 4@92x142 | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-768x1024 [ردیف‌ها و دست] | page 1413 | row 11@100x155, hand 4@92x142 | tabs visible | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | inner 0 | PASS
+after-390x844 [ردیف‌ها و دست] | page 1104 | row 11@66x102 (one line per row, = BGA desktop), hand 4@76x118 | tabs visible | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | inner 0 | PASS
+# fix during the run: phone rows were 62x96 (live gutters are wider than the artboard's); bull-head column 30 -> 24, gaps 3 -> 2, row padding 3 -> 2/1 (fit-proof.css), rows now 66x102. First run at 390 before the fix: PASS with row 11@62x96.

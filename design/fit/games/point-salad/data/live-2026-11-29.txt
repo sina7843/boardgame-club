@@ -1,0 +1,13 @@
+# Point Salad, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/b53de8a7-..., harness on robots.txt). Columns as in sushi-go/data.
+before-2560x1215 | page 1215 | market 6@67x91, piles 2@88x62, rules 4@104x54, veg 19 px | rail 296 | FAIL boardWhole
+before-1920x1080 | page 1080 | same | rail 296 | FAIL boardWhole
+before-1440x900 | page 1011 | same | rail 296 | FAIL boardWhole
+after-2560x1215 | page 1215 | market 6@140x190, piles 2@140x190, rules 4@140x190 (BGA 100x140) | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | market 6@120x163, piles 2@120x163, rules 4@120x163, veg 40 px | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1440x900 | page 900 | market 6@108x147, piles, rules 108x147 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-768x1024 [بازار] | page 1210 | market 6@110x149, piles 2@110x149, own rules 2@110x149 | tabs visible | inner 0 | PASS
+after-768x1024 [حریف] | page 1024 | rules 2@110x149 | tabs visible | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | tabs visible | inner 0 | PASS
+after-390x844 [بازار] | page 1233 | market 6@106x143, piles 2@106x143, own rules 2@106x143 | tabs visible | inner 0 | PASS
+after-390x844 [حریف] | page 844 | rules 2@111x150 | tabs visible | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | tabs visible | inner 0 | PASS

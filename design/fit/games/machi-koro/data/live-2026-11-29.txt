@@ -1,0 +1,9 @@
+# Machi Koro, live CP3 run 2026-11-29 (tutorial /tables/ac0d3fe3-...). Columns as in ticket-to-ride/data. Reference: Splendor (not on BGA), cards >= 124 wide.
+before-2560x1215 / 1920x1080 / 1440x900 | market 15@84x92, city 8@58x64, landmark 8@57x40 | rail 296 | FAIL boardWhole (and cards < 124)
+after-2560x1215 | page 1215 | market 15@124x136, city 8@124x136, landmark 8@129x90 | board 1172x444 vis 1 | rail 240 sticky | pop inline-end, translate none, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | market 15@124x136, city 8@124x136, landmark 8@129x90 | board 1172x444 vis 1 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 1135 | market 15@124x136, city 8@124x136, landmark 8@129x90 | board 801x444 vis 1 | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [بازار] 15@124x136 / [شهرها] city 124x136, landmark 129x90 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+after-390x844 [بازار] page 1076, market 15@103x113 / [شهرها] page 1468, city 124x136, landmark 92x64 / [بازیکنان] | tabs visible | inner 0 | PASS x3
+# fix during the run: phone market grid padding 12px 10px (stock badges stuck out 6 px -> noOffBoard)
+# dice: no die element at step 0 (CSS-only, not seen live)

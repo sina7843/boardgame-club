@@ -1,0 +1,13 @@
+{
+  "_note": "Live 2026-11-28, owner's Chrome (Metiow), harness on /robots.txt, one iframe pass, tutorial table 3e303f5b-… (2 players). Audit v2.1 + BGA verdict. Rects [x, y(page), w, h].",
+  "a1920": { "all_tabs": "pass", "faction_board": [128, 217, 704, 401], "issue": "704 < BGA 736 (main's 32 px side padding) → main padding 0 on Gaia + booster column 9 %" },
+  "c1920_final": {
+    "map": { "pass": true, "fail": [], "componentScroll": 0, "pageV": 429, "docH": 1509, "tipsTested": 25, "tipsBad": 0,
+      "research": [37, 190, 767, 823], "mapbox": [818, 190, 832, 823], "board": ["div.gp-map", [831, 202, 807, 798], 1] },
+    "factions": { "pass": true, "fail": [], "componentScroll": 0, "pageV": 0, "docH": 1080, "tipsTested": 2, "tipsBad": 0,
+      "faction_board": [95, 217, 737, 420], "bga_faction_board": "736x420", "pct": 100.1 },
+    "scoring": { "pass": true, "fail": [], "componentScroll": 0, "pageV": 307, "docH": 1387, "tipsTested": 13, "tipsBad": 0,
+      "scoring_board": [31, 184, 805, 796], "boosters": [852, 184, 805, 703] }
+  },
+  "bga_1920": { "research": "586x629", "hex_map": "580x609", "faction_board": "736x420", "round_board": "770x759", "booster_w": "≈118" }
+}

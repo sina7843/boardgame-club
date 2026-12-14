@@ -4,7 +4,7 @@
 // per camel, the secret overall bets and the spectators' purses follow.
 import './renderer.css';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, Icon, MOTION, RailSlot, TurnIndicator, useInFrame, motionOff, useFlip, usePop, type GameRendererProps, DockSlot } from '@bg/ui';
+import { TurnIndicator, BarSlot, Button, HoverLayer, Icon, MOTION, RailSlot, T, tx, useInFrame, motionOff, useFlip, usePop, useTermsLang, type GameRendererProps, DockSlot } from '@bg/ui';
 import camelBlue from './art/camel-up-camel-blue.png';
 import camelGreen from './art/camel-up-camel-green.png';
 import camelOrange from './art/camel-up-camel-orange.png';
@@ -13,22 +13,12 @@ import camelWhite from './art/camel-up-camel-white.png';
 import pyramid from './art/camel-up-pyramid.png';
 import oasisArt from './art/camel-up-oasis.png';
 import mirageArt from './art/camel-up-mirage.png';
-import dieBlue1 from './art/camel-up-die-blue-1.png';
-import dieBlue2 from './art/camel-up-die-blue-2.png';
-import dieBlue3 from './art/camel-up-die-blue-3.png';
-import bet_blue_3 from './art/camel-up-bet-blue-3.png';
-import bet_blue_5 from './art/camel-up-bet-blue-5.png';
-import bet_green_2 from './art/camel-up-bet-green-2.png';
-import bet_green_3 from './art/camel-up-bet-green-3.png';
-import bet_green_5 from './art/camel-up-bet-green-5.png';
-import bet_orange_3 from './art/camel-up-bet-orange-3.png';
-import bet_orange_5 from './art/camel-up-bet-orange-5.png';
-import bet_white_5 from './art/camel-up-bet-white-5.png';
-import bet_yellow_5 from './art/camel-up-bet-yellow-5.png';
 
-// Leg-bet tile art exists only for these colour/value pairs; the rest keep the CSS tile.
-const BET_ART: Record<string, string> = { 'blue-3': bet_blue_3, 'blue-5': bet_blue_5, 'green-2': bet_green_2, 'green-3': bet_green_3, 'green-5': bet_green_5, 'orange-3': bet_orange_3, 'orange-5': bet_orange_5, 'white-5': bet_white_5, 'yellow-5': bet_yellow_5 };
-const DIE_BLUE: Record<number, string> = { 1: dieBlue1, 2: dieBlue2, 3: dieBlue3 };
+// Leg-bet tiles (all 15: 5 colours × 2/3/5) and rolled dice (5 colours × faces 1–3) by name.
+const ART = import.meta.glob<string>('./art/camel-up-{bet,die}-*.png', { eager: true, import: 'default' });
+const BET_ART = (c: string, v: number | string) => ART[`./art/camel-up-bet-${c}-${v}.png`];
+const DIE_ART = (c: string, v: number) => ART[`./art/camel-up-die-${c}-${v}.png`];
+import { terms } from './terms.ts';
 import { CAMELS, TRACK, type Camel, type CamelView } from './rules.ts';
 
 const fa = (n: number) => n.toLocaleString('fa-IR').replace(/٬/g, ',');
@@ -37,7 +27,8 @@ export const CAMEL_FA: Record<Camel, string> = { blue: 'آبی', green: 'سبز'
 const CAMEL_ART: Record<Camel, string> = { blue: camelBlue, green: camelGreen, orange: camelOrange, yellow: camelYellow, white: camelWhite };
 
 export function CamelIcon({ c, size = 1.6, walk }: { c: Camel; size?: number; walk?: boolean }) {
-  return <img {...(walk ? { 'data-camel': c } : {})} src={CAMEL_ART[c]} alt={`شتر ${CAMEL_FA[c]}`} draggable={false} className={`cu-camel cu-c--${c}`} style={{ inlineSize: `${size}rem`, blockSize: `${size}rem` }} />;
+  useTermsLang();
+  return <img {...(walk ? { 'data-camel': c } : {})} src={CAMEL_ART[c]} alt={`${tx(terms.camel)} ${CAMEL_FA[c]}`} draggable={false} className={`cu-camel cu-c--${c}`} style={{ inlineSize: `${size}rem`, blockSize: `${size}rem` }} />;
 }
 
 /** Loop geometry on a 6×4 grid (literal, LTR): start bottom-left, run right, up, back along the top, down to the finish. */
@@ -50,7 +41,7 @@ function cell(sp: number): [number, number] {
 
 const PIPS: Record<number, [number, number][]> = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]] };
 function Die({ c, v, roll }: { c: Camel | null; v?: number; roll?: boolean }) {
-  if (c === 'blue' && v) return <img src={DIE_BLUE[v]} alt="" draggable={false} className={`cu-die cu-die--art ${roll ? 'bg-roll' : ''}`} aria-hidden="true" />;
+  if (c && v && DIE_ART(c, v)) return <img src={DIE_ART(c, v)} alt="" draggable={false} className={`cu-die cu-die--art ${roll ? 'bg-roll' : ''}`} aria-hidden="true" />;
   return (
     <svg className={c ? `cu-die cu-c--${c} ${v ? '' : 'cu-die--in'} ${roll ? 'bg-roll' : ''}` : 'cu-die cu-die--pending bg-tumble'} viewBox="-12 -12 24 24" aria-hidden="true">
       <rect x="-11" y="-11" width="22" height="22" rx="5" className="cu-die__body" />
@@ -60,15 +51,17 @@ function Die({ c, v, roll }: { c: Camel | null; v?: number; roll?: boolean }) {
 }
 
 /** A number that bumps when it changes (never on first render). */
+
+/** Board position of each camel (camels past the finish are drawn on the last space). */
+const posOf = (spaces: CamelView['spaces']) => Object.fromEntries(Object.entries(spaces).flatMap(([k, st]) => st.map((c) => [c, Math.min(Number(k), TRACK)]))) as Record<Camel, number>;
+
 function Pop({ v, className, children }: { v: number; className: string; children?: ReactNode }) {
   const pop = usePop(v);
   return <span key={v} className={`${className} ${pop}`}>{children ?? fa(v)}</span>;
 }
 
-/** Board position of each camel (camels past the finish are drawn on the last space). */
-const posOf = (spaces: CamelView['spaces']) => Object.fromEntries(Object.entries(spaces).flatMap(([k, st]) => st.map((c) => [c, Math.min(Number(k), TRACK)]))) as Record<Camel, number>;
-
 export default function CamelRenderer({ view: real, legalActions, mySeat, seatName, busy, onAction, expected, queued }: GameRendererProps<CamelView>) {
+  useTermsLang(); // re-render when the terms language changes (module-level helpers read it through tx)
   const me = mySeat ?? -1;
   // Undo-window preview: a bet, overall bet or desert tile shows at once from what the client knows; a roll only tumbles.
   const q = queued as { type: string; camel?: Camel; which?: 'win' | 'lose'; space?: number; oasis?: boolean } | null | undefined;
@@ -83,6 +76,15 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
   const [rollSent, setRollSent] = useState(-1);
   const rollPending = q?.type === 'roll' || (busy && rollSent === real.seq);
   const root = useRef<HTMLDivElement>(null);
+  // C4: pieces scale with the track; its width is published as --cu-w (no container units, no size containment).
+  const trackRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => el.style.setProperty('--cu-w', `${el.clientWidth}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useFlip(root, `${real.seq}|${q ? JSON.stringify(q) : ''}`);
   const firstSeq = useRef(real.seq);
 
@@ -141,7 +143,7 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
   const status = view.outcome ? null
     // My own move is queued or in flight: the legal actions are stale, so it is not "my turn" until the result.
     : queued ? { tone: 'wait' as const, text: 'حرکت شما در حال ثبت است…' }
-    : myTurn ? { tone: 'mine' as const, text: placing ? 'خانهٔ کاشی را روی مسیر بزنید' : 'شرط ببندید، کاشی بگذارید یا تاس بیندازید' }
+    : myTurn ? { tone: 'mine' as const, text: placing ? `خانهٔ ${tx(terms.tile)} را روی مسیر بزنید` : `${tx(terms.bet)} ببندید، ${tx(terms.tile)} بگذارید یا ${tx(terms.die)} بیندازید` }
       : { tone: 'wait' as const, text: `نوبت ${who(view.current)}` };
   const last = view.last;
   // The die that ended a leg is gone from `rolled` (new leg); `last` still names it, so it is thrown and shown too.
@@ -152,24 +154,23 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
 
   return (
     <div className="cu" data-seq={view.seq} ref={root}>
+      {status && <BarSlot><TurnIndicator tone={status.tone}>{status.text}</TurnIndicator></BarSlot>}
       {framed && (
         <RailSlot>
-          <section className="cu-rail" aria-label="این مرحله">
-            <h3>این مرحله<span className="cu-rail__note">{fa(view.diceLeft)} تاس در هرم</span></h3>
+          <section className="cu-rail" aria-label={tx(terms.thisLeg)}>
+            <h3><T t={terms.thisLeg} /><span className="cu-rail__note">{fa(view.diceLeft)} <T t={terms.diceInPyramid} /></span></h3>
             <div className="cu-rail__rank"><span>ترتیب:</span>{order.map((c) => <CamelIcon key={c} c={c} size={1.8} />)}</div>
             <div className="cu-rail__pills">
-              <span className="bgv-chip">شرط نهایی برنده: {fa(view.winnerCount)}</span>
-              <span className="bgv-chip">بازنده: {fa(view.loserCount)}</span>
+              <span className="bgv-chip"><T t={terms.overallBet} /> <T t={terms.winner} />: {fa(view.winnerCount)}</span>
+              <span className="bgv-chip"><T t={terms.loser} />:{fa(view.loserCount)}</span>
             </div>
           </section>
           <p className="cu-rail__tip"><Icon name="book" size={18} />
-            <span>{placing ? 'واحه یک خانه جلو می‌برد و سراب یک خانه عقب؛ کاشی فقط روی خانه‌های خط‌چین می‌نشیند.' : 'هر تاس هرم شتر همان رنگ را ۱ تا ۳ خانه جلو می‌برد و شترهای روی پشتش را هم می‌برد. آخر مرحله کارت شتر اول عددش را می‌دهد، شتر دوم ۱ سکه و بقیه ۱ سکه جریمه دارند.'}</span>
+            <span>{placing ? <><T t={terms.oasis} /> یک خانه جلو می‌برد و <T t={terms.mirage} /> یک خانه عقب؛ <T t={terms.tile} /> فقط روی خانه‌های خط‌چین می‌نشیند.</> : <>هر <T t={terms.pyramidDie} /> <T t={terms.camel} /> همان رنگ را ۱ تا ۳ خانه جلو می‌برد و <T t={terms.camelsEz} /> روی پشتش را هم می‌برد. آخر <T t={terms.leg} /> <T t={terms.camelCard} /> اول عددش را می‌دهد، <T t={terms.camel} /> دوم ۱ سکه و بقیه ۱ سکه جریمه دارند.</>}</span>
           </p>
         </RailSlot>
       )}
-      {!framed && status && <TurnIndicator tone={status.tone}>{status.text}</TurnIndicator>}
-
-      <section className="cu__track" aria-label="مسیر مسابقه">
+      <section className="cu__track" ref={trackRef} data-fit-board aria-label={tx(terms.track)}>
         {Array.from({ length: TRACK }, (_, i) => i + 1).map((sp) => {
           const stack = sp < TRACK ? view.spaces[sp] ?? [] : Object.entries(view.spaces).filter(([k]) => Number(k) >= TRACK).sort(([a], [b]) => Number(a) - Number(b)).flatMap(([, st]) => st);
           const tile = view.desert.findIndex((d) => d?.space === sp);
@@ -180,27 +181,27 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
           const inner = (
             <>
               <small className="cu-sp__n">{fa(sp)}</small>
-              {tile >= 0 && <span data-flip={`tile-${tile}`} data-flip-from={`seat-${tile}`} data-flip-exit={`seat-${tile}`} className={`cu-tile ${view.desert[tile]!.oasis ? 'cu-tile--oasis' : 'cu-tile--mirage'}`} title={who(tile)}><img src={view.desert[tile]!.oasis ? oasisArt : mirageArt} alt={view.desert[tile]!.oasis ? 'واحه +۱' : 'سراب −۱'} draggable={false} /></span>}
-              <span className="cu-stack" style={{ ['--n' as string]: stack.length }}>{stack.slice().reverse().map((c) => <CamelIcon key={c} c={c} walk />)}</span>
+              {tile >= 0 && <span data-flip={`tile-${tile}`} data-flip-from={`seat-${tile}`} data-flip-exit={`seat-${tile}`} className={`cu-tile ${view.desert[tile]!.oasis ? 'cu-tile--oasis' : 'cu-tile--mirage'}`} title={who(tile)}><img src={view.desert[tile]!.oasis ? oasisArt : mirageArt} alt={view.desert[tile]!.oasis ? `${tx(terms.oasis)} +۱` : `${tx(terms.mirage)} −۱`} draggable={false} /></span>}
+              <span className="cu-stack" id={`cu-stack-${sp}`} data-stack style={{ ['--n' as string]: stack.length }}>{stack.length > 0 && <StackTip sp={sp} stack={stack} />}{stack.slice().reverse().map((c) => <CamelIcon key={c} c={c} walk />)}</span>
             </>
           );
           const style = { gridColumn: col, gridRow: row };
           return can
-            ? <button key={sp} data-sp={sp} type="button" className={cls} style={style} onClick={() => onAction({ type: 'desert', space: sp, oasis: placing === 'oasis' })} aria-label={`گذاشتن کاشی روی خانهٔ ${fa(sp)}`}>{inner}</button>
+            ? <button key={sp} data-sp={sp} type="button" className={cls} style={style} onClick={() => onAction({ type: 'desert', space: sp, oasis: placing === 'oasis' })} aria-label={`گذاشتن ${tx(terms.tile)} روی خانهٔ ${fa(sp)}`}>{inner}</button>
             : <div key={sp} data-sp={sp} className={cls} style={style}>{inner}</div>;
         })}
         <div className="cu-centre">
-          <div className="cu-centre__dice" aria-label={`تاس‌های مانده در هرم: ${fa(view.diceLeft)}`}>
+          <div className="cu-centre__dice" aria-label={`${tx(terms.diceLeftInPyramid)}: ${fa(view.diceLeft)}`}>
             {CAMELS.filter((c) => rolled.has(c)).map((c) => { const fresh = freshRoll && last?.camel === c; return <Die key={fresh ? `${c}-${view.seq}` : c} c={c} v={rolled.get(c)} roll={fresh} />; })}
             {rollPending && <Die c={null} />}
           </div>
           {lastRoll && !rollPending && (
             <p className="cu__roll" role="status" key={view.seq}>
-              {last?.kind === 'roll' ? <bdi>{who(last.seat)}</bdi> : 'آخرین تاس'} <CamelIcon c={lastRoll.camel} size={1.2} /> <b>{fa(lastRoll.value)}</b>
+              {last?.kind === 'roll' ? <bdi>{who(last.seat)}</bdi> : <T t={terms.lastDie} />} <CamelIcon c={lastRoll.camel} size={1.2} /> <b>{fa(lastRoll.value)}</b>
             </p>
           )}
-          {!framed && <small className="cu-centre__leg">مرحلهٔ {fa(view.leg)}</small>}
-          {myTurn && <span className="cu-centre__left">تاس در هرم {fa(view.diceLeft)}</span>}
+          {!framed && <small className="cu-centre__leg"><T t={terms.legEz} /> {fa(view.leg)}</small>}
+          {myTurn && <span className="cu-centre__left"><T t={terms.diceInPyramid} /> {fa(view.diceLeft)}</span>}
         </div>
       </section>
 
@@ -211,17 +212,18 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
         const bar = (
           <div className={framed ? 'cu__bar cu__bar--framed' : 'cu__bar'} data-open={phoneOpen ?? undefined} role="group" aria-label="کارهای نوبت">
             {!view.outcome && (
-              <section className="cu__bets cu__grp" aria-label="شرط مرحله">
-                <h3 className="cu__cap">شرط مرحله</h3>
+              <section className="cu__bets cu__grp" aria-label={tx(terms.legBet)}>
+                <h3 className="cu__cap"><T t={terms.legBet} /></h3>
                 <div className="cu__grpbody">
                   {CAMELS.map((c) => {
                     const v = view.legTiles[c][0];
                     const left = view.legTiles[c].length;
                     return (
                       <button key={c} type="button" data-flip-anchor={`leg-${c}`} className={['cu-legtile', `cu-c--${c}`, hint?.type === 'leg' && hint.camel === c ? 'cu-hint' : ''].join(' ')} style={{ ['--left' as string]: left }}
-                        disabled={!legs.has(c) || busy} onClick={() => onAction({ type: 'leg', camel: c })} aria-label={`شرط مرحله روی ${CAMEL_FA[c]}${v ? `، ${fa(v)} سکه` : '، تمام شده'}`}>
+                        disabled={!legs.has(c) || busy} onClick={() => onAction({ type: 'leg', camel: c })} aria-label={`${tx(terms.legBet)} روی ${CAMEL_FA[c]}${v ? `، ${fa(v)} سکه` : '، تمام شده'}`}>
+                        {v ? <LegTip c={c} v={v} /> : null}
                         <span className="cu-legtile__face">
-                          {v && BET_ART[`${c}-${v}`] ? <img src={BET_ART[`${c}-${v}`]} alt="" className="cu-legtile__art" draggable={false} /> : <><CamelIcon c={c} size={1.5} /><b>{v ? fa(v) : '—'}</b></>}
+                          {v && BET_ART(c, v) ? <img src={BET_ART(c, v)} alt="" className="cu-legtile__art" draggable={false} /> : <><CamelIcon c={c} size={1.5} /><b>{v ? fa(v) : '—'}</b></>}
                         </span>
                         <small className="cu-legtile__left">{fa(left)} مانده</small>
                       </button>
@@ -232,33 +234,33 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
             )}
             {myTurn && framed && (
               <div className="cu__phonebtns">
-                <Button size="sm" variant="secondary" aria-expanded={phoneOpen === 'desert'} disabled={!desert} className={phoneOpen === 'desert' ? 'cu-on' : ''} onClick={() => togglePhone('desert')}><img src={oasisArt} alt="" className="cu-pyramid" draggable={false} />کاشی</Button>
-                <Button size="sm" variant="secondary" disabled={busy} aria-label="تاس از هرم (+۱ سکه)" onClick={() => { setRollSent(real.seq); onAction({ type: 'roll' }); }}><img src={pyramid} alt="" className="cu-pyramid" draggable={false} />تاس از هرم</Button>
-                <Button size="sm" variant="secondary" aria-expanded={phoneOpen === 'final'} disabled={!overall} className={phoneOpen === 'final' ? 'cu-on' : ''} onClick={() => togglePhone('final')}><CamelIcon c={order[0] ?? 'green'} size={1.3} />شرط نهایی</Button>
+                <Button size="sm" variant="secondary" aria-expanded={phoneOpen === 'desert'} disabled={!desert} className={phoneOpen === 'desert' ? 'cu-on' : ''} onClick={() => togglePhone('desert')}><img src={oasisArt} alt="" className="cu-pyramid" draggable={false} /><T t={terms.tile} /></Button>
+                <Button size="sm" variant="secondary" disabled={busy} aria-label={`${tx(terms.rollFromPyramid)} (+۱ سکه)`} onClick={() => { setRollSent(real.seq); onAction({ type: 'roll' }); }}><img src={pyramid} alt="" className="cu-pyramid" draggable={false} /><T t={terms.rollFromPyramid} /></Button>
+                <Button size="sm" variant="secondary" aria-expanded={phoneOpen === 'final'} disabled={!overall} className={phoneOpen === 'final' ? 'cu-on' : ''} onClick={() => togglePhone('final')}><CamelIcon c={order[0] ?? 'green'} size={1.3} /><T t={terms.overallBet} /></Button>
               </div>
             )}
             {myTurn && (
               <>
-                <section className="cu__actions cu__grp" aria-label="کاشی بیابان">
-                  <h3 className="cu__cap">کاشی بیابان</h3>
+                <section className="cu__actions cu__grp" aria-label={tx(terms.desertTile)}>
+                  <h3 className="cu__cap"><T t={terms.desertTile} /></h3>
                   <div className="cu__grpbody">
-                    {desert && <Button size="sm" variant="secondary" aria-pressed={placing === 'oasis'} className={placing === 'oasis' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} onClick={() => setPlacing(placing === 'oasis' ? null : 'oasis')}><img src={oasisArt} alt="" className="cu-pyramid" draggable={false} />واحه +۱</Button>}
-                    {desert && <Button size="sm" variant="secondary" aria-pressed={placing === 'mirage'} className={placing === 'mirage' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} onClick={() => setPlacing(placing === 'mirage' ? null : 'mirage')}><img src={mirageArt} alt="" className="cu-pyramid" draggable={false} />سراب −۱</Button>}
-                    {!desert && <small>کاشی شما روی مسیر است</small>}
+                    {desert && <Button size="sm" variant="secondary" aria-pressed={placing === 'oasis'} className={placing === 'oasis' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} onClick={() => setPlacing(placing === 'oasis' ? null : 'oasis')}><img src={oasisArt} alt="" className="cu-pyramid" draggable={false} /><T t={terms.oasis} /> +۱</Button>}
+                    {desert && <Button size="sm" variant="secondary" aria-pressed={placing === 'mirage'} className={placing === 'mirage' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} onClick={() => setPlacing(placing === 'mirage' ? null : 'mirage')}><img src={mirageArt} alt="" className="cu-pyramid" draggable={false} /><T t={terms.mirage} /> −۱</Button>}
+                    {!desert && <small><T t={terms.tile} /> شما روی مسیر است</small>}
                   </div>
                 </section>
-                <section className="cu__grp cu__rollgrp" aria-label="تاس از هرم">
-                  <h3 className="cu__cap">تاس از هرم <small>{fa(view.diceLeft)} مانده</small></h3>
+                <section className="cu__grp cu__rollgrp" aria-label={tx(terms.rollFromPyramid)}>
+                  <h3 className="cu__cap"><T t={terms.rollFromPyramid} /> <small>{fa(view.diceLeft)} مانده</small></h3>
                   <div className="cu__grpbody">
-                    <Button size="sm" variant="secondary" disabled={busy} aria-label="تاس از هرم (+۱ سکه)" className={['cu-tilebtn', 'cu-rollbtn', hint?.type === 'roll' ? 'cu-hint' : ''].join(' ')} onClick={() => { setRollSent(real.seq); onAction({ type: 'roll' }); }}><img src={pyramid} alt="" className="cu-pyramid" draggable={false} />+۱ سکه</Button>
+                    <Button size="sm" variant="secondary" disabled={busy} aria-label={`${tx(terms.rollFromPyramid)} (+۱ سکه)`} className={['cu-tilebtn', 'cu-rollbtn', hint?.type === 'roll' ? 'cu-hint' : ''].join(' ')} onClick={() => { setRollSent(real.seq); onAction({ type: 'roll' }); }}><img src={pyramid} alt="" className="cu-pyramid" draggable={false} />+۱ سکه</Button>
                   </div>
                 </section>
                 {overall && (
-                  <section className="cu__overall cu__grp" aria-label="شرط نهایی">
-                    <h3 className="cu__cap">شرط نهایی</h3>
+                  <section className="cu__overall cu__grp" aria-label={tx(terms.overallBet)}>
+                    <h3 className="cu__cap"><T t={terms.overallBet} /></h3>
                     <div className="cu__grpbody">
-                      <Button size="sm" variant="secondary" icon="crown" aria-pressed={ovOpen === 'win'} className={ovOpen === 'win' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} disabled={busy} onClick={() => setOvWhich(ovOpen === 'win' ? null : 'win')}>برنده</Button>
-                      <Button size="sm" variant="secondary" aria-pressed={ovOpen === 'lose'} className={ovOpen === 'lose' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} disabled={busy} onClick={() => setOvWhich(ovOpen === 'lose' ? null : 'lose')}>بازنده</Button>
+                      <Button size="sm" variant="secondary" icon="crown" aria-pressed={ovOpen === 'win'} className={ovOpen === 'win' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} disabled={busy} onClick={() => setOvWhich(ovOpen === 'win' ? null : 'win')}><T t={terms.winner} /></Button>
+                      <Button size="sm" variant="secondary" aria-pressed={ovOpen === 'lose'} className={ovOpen === 'lose' ? 'cu-tilebtn cu-on' : 'cu-tilebtn'} disabled={busy} onClick={() => setOvWhich(ovOpen === 'lose' ? null : 'lose')}><T t={terms.loser} /></Button>
                     </div>
                   </section>
                 )}
@@ -267,15 +269,15 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
           </div>
         );
         const pick = ovOpen && overall ? (
-              <section className="cu__ovpick" aria-label={`کارت شتر برای شرط ${ovOpen === 'win' ? 'برنده' : 'بازنده'}`}>
-                <p className="cu__cap">کارت شتر را برای شرط {ovOpen === 'win' ? 'برندهٔ' : 'بازندهٔ'} نهایی انتخاب کنید <small>برنده {fa(view.winnerCount)} مانده، بازنده {fa(view.loserCount)} مانده</small></p>
+              <section className="cu__ovpick" aria-label={`${tx(terms.camelCard)} برای ${tx(terms.bet)} ${tx(ovOpen === 'win' ? terms.winner : terms.loser)}`}>
+                <p className="cu__cap"><T t={terms.camelCard} /> را برای <T t={ovOpen === 'win' ? terms.overallWinnerBet : terms.overallLoserBet} /> انتخاب کنید <small><T t={terms.winner} /> {fa(view.winnerCount)} مانده، <T t={terms.loser} /> {fa(view.loserCount)} مانده</small></p>
                 <div className="cu__ovlist">
                   {CAMELS.map((c) => {
                     const ok = overall.cards.includes(c) && !(q?.type === 'overall' && q.camel === c);
                     return (
                       <span key={c} className={`cu-ov cu-c--${c}`}>
                         <button type="button" className={hint?.type === 'overall' && hint.camel === c && hint.which === ovOpen ? 'cu-hint' : ''} disabled={busy || !ok}
-                          onClick={() => { setOvWhich(null); onAction({ type: 'overall', camel: c, which: ovOpen }); }} aria-label={`شتر ${CAMEL_FA[c]}${ok ? '' : '، کارت مصرف شده'}`}>
+                          onClick={() => { setOvWhich(null); onAction({ type: 'overall', camel: c, which: ovOpen }); }} aria-label={`${tx(terms.camel)} ${CAMEL_FA[c]}${ok ? '' : '، کارت مصرف شده'}`}>
                           <CamelIcon c={c} size={1.8} />
                         </button>
                       </span>
@@ -287,6 +289,7 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
         return framed ? (myTurn || !view.outcome ? <DockSlot>{bar}{pick}</DockSlot> : null) : <>{bar}{pick}</>;
       })()}
 
+      {/* the players' coins and leg bets: the frame showed them on its seat cards, the BGA rail does not */}
       {!framed && <ul className="cu__players" aria-label="تماشاگران">
         {(view.outcome ? view.outcome.placements.map((x) => x.seat) : view.coins.map((_, k) => k)).map((s) => (
           <li key={s} data-flip-anchor={`seat-${s}`} className={['cu-pl', view.current === s && !view.outcome ? 'cu-pl--turn' : '', s === me ? 'cu-pl--me' : '', view.outcome?.placements[0]?.seat === s ? 'cu-pl--win' : ''].join(' ')}>
@@ -294,13 +297,56 @@ export default function CamelRenderer({ view: real, legalActions, mySeat, seatNa
             <Pop v={view.coins[s]!} className="cu-pl__coins" />
             <span className="cu-pl__bets">
               {view.legBets[s]!.map((b, i) => <span key={i} data-flip={`chip-${s}-${i}`} data-flip-from={`leg-${b.camel}`} data-flip-exit={`leg-${b.camel}`} className={`cu-chip cu-c--${b.camel}`}>{fa(b.value)}</span>)}
-              {view.pyramid[s]! > 0 && <Pop v={view.pyramid[s]!} className="cu-pyr"><img src={pyramid} alt="هرم" title="تاس از هرم" draggable={false} />×{fa(view.pyramid[s]!)}</Pop>}
+              {view.pyramid[s]! > 0 && <Pop v={view.pyramid[s]!} className="cu-pyr"><img src={pyramid} alt={tx(terms.pyramid)} title={tx(terms.rollFromPyramid)} draggable={false} />×{fa(view.pyramid[s]!)}</Pop>}
             </span>
           </li>
         ))}
       </ul>}
-      {view.myOverall.length > 0 && !view.outcome && <p className="cu__mine">شرط‌های نهایی شما: {view.myOverall.map((b) => `${CAMEL_FA[b.camel]} (${b.which === 'win' ? 'برنده' : 'بازنده'})`).join('، ')}</p>}
-      {!framed && view.log.length > 0 && <p className="cu__log">آخرین مرحله: {view.log.at(-1)!.gains.map((g, k) => <span key={k}>{k > 0 && '، '}<bdi>{who(k)}</bdi> {g >= 0 ? '+' : '−'}{fa(Math.abs(g))}</span>)}</p>}
+      {view.myOverall.length > 0 && !view.outcome && <p className="cu__mine"><T t={terms.overallBets} /> شما: {view.myOverall.map((b) => `${CAMEL_FA[b.camel]} (${tx(b.which === 'win' ? terms.winner : terms.loser)})`).join('، ')}</p>}
     </div>
+  );
+}
+
+// C6 / SH7: hover or focus preview in the shared HoverLayer (portal above every bar). The hidden anchor's parent is the trigger.
+function useHoverOn() {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const trigger = anchor?.parentElement ?? null;
+  useEffect(() => {
+    if (!trigger) return;
+    const show = () => setOn(true), hide = () => setOn(false);
+    const ev: [string, () => void][] = [['mouseenter', show], ['mouseleave', hide], ['focusin', show], ['focusout', hide]];
+    ev.forEach(([e, f]) => trigger.addEventListener(e, f));
+    return () => ev.forEach(([e, f]) => trigger.removeEventListener(e, f));
+  }, [trigger]);
+  return { setAnchor, trigger, on };
+}
+
+function StackTip({ sp, stack }: { sp: number; stack: Camel[] }) {
+  useTermsLang();
+  const { setAnchor, trigger, on } = useHoverOn();
+  return (
+    <>
+      <span ref={setAnchor} hidden />
+      <HoverLayer trigger={trigger} open={on} className="cu-tip">
+        <p>خانهٔ {fa(sp)}: {stack.map((c) => CAMEL_FA[c]).join('، ')}</p>
+        <div className="cu-tip__stack">{stack.map((c) => <CamelIcon key={c} c={c} size={3.5} />)}</div>
+      </HoverLayer>
+    </>
+  );
+}
+
+function LegTip({ c, v }: { c: Camel; v: number }) {
+  useTermsLang();
+  const { setAnchor, trigger, on } = useHoverOn();
+  const art = BET_ART(c, v);
+  return (
+    <>
+      <span ref={setAnchor} hidden />
+      <HoverLayer trigger={trigger} open={on} className="cu-tip">
+        {art ? <img src={art} alt="" /> : <CamelIcon c={c} size={3.5} />}
+        <p><T t={terms.legBet} />{' '}{CAMEL_FA[c]}: {fa(v)} سکه</p>
+      </HoverLayer>
+    </>
   );
 }

@@ -1,0 +1,49 @@
+/* Snakes & Ladders v2 fit proof (CP1 + CP2 passed). Reference (leader CP1 answer 1): v1's real BGA measure (Extreme Jungle
+   Edition, table 953504910, 2560x1215) in the Ludo frame: BOARD 609 fixed and centred, DICE TRAY under it at board width,
+   PAWN STRIP under that, rail 240. Ours (leader CP1 answer 4): the board is contain-fit so board + tray fill the first
+   screen, never below 609: max(609px, min(100vh - 212px, column)).
+   Live DOM (games/snakes-ladders/src/renderer.tsx:125-209, tutorial = !framed):
+   .sl > p.visually-hidden, .turn (TurnIndicator, :148), .sl-main (:150) > .zb (ZoomBoard :151: .zb__viewport > .zb__content >
+   svg.sl-board, .zb__controls) + .sl-side (:173) > (.sl-roll (:186) > svg.sl-die + button «تاس بریز» (DockSlot renders inline
+   in tutorials, :189), ul.sl-players (:193), p.sl-help (:202, only with a pawn off the board), details.sl-log (:203)).
+   renderer.css:3 makes .sl an inline-size container and :5 lays .sl-main out as [600 | side] under @container; :6 caps the
+   board at 600. This proof sizes the board from 100vw/100vh only and adds no container query or size containment (freeze
+   guard, as Ticket to Ride). The shell strips the felt's background, so the game paints its own felt on .sl. */
+.fp-snakes-ladders .sl-log { display: none; } /* repeats the rail cards' log, .tbl-moves */
+.fp-snakes-ladders .sl { background: var(--felt); color: var(--felt-ink); border-radius: var(--radius-md); padding: 10px 12px 12px; box-sizing: border-box; }
+.fp-snakes-ladders .sl-board { inline-size: 100%; max-inline-size: none; block-size: auto; }
+.fp-snakes-ladders .sl-main { display: flex !important; flex-direction: column; align-items: center; gap: 10px; }
+/* dice tray (BGA's tray under the board): die, roll button */
+.fp-snakes-ladders .sl-roll { justify-content: center; align-items: center; gap: 16px; min-block-size: 96px; padding: 8px 16px; border-radius: var(--radius-md); background: var(--felt-plate); color: var(--felt-ink); box-sizing: border-box; }
+.fp-snakes-ladders .sl-roll > .sl-die { inline-size: 72px; block-size: 72px; flex: none; }
+.fp-snakes-ladders .sl-roll > button { flex: none; }
+/* pawn strip (BGA, under the tray): one cell per seat */
+.fp-snakes-ladders .sl-players { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--felt-plate); color: var(--felt-ink); box-sizing: border-box; }
+.fp-snakes-ladders .sl-players > li { min-inline-size: 0; padding: 4px 8px; background: none; color: var(--felt-ink); font-size: 13.5px; line-height: 1.35; }
+.fp-snakes-ladders .sl-players__pos { color: var(--felt-muted, var(--felt-ink)); }
+.fp-snakes-ladders .sl-help { color: var(--felt-ink); }
+@media (min-width: 900px) {
+  /* felt column = 100vw - 355 (live gutter, TTR run); 120 = the felt padding (2 x 12) + 48 per side for the zoom column on
+     the board's left, kept on both sides so the board stays centred; 226 = page top 104 (main 24 + screen 12 + bar 56 + gap 12) + felt padding 10 + gap 10 + the tray 96, so
+     board + tray fit the first screen (CP2 artboards used 212 for their own frame) */
+  .fp-snakes-ladders { --fp-bd: max(609px, min(calc(100vh - 226px), calc(100vw - 355px - 120px))); }
+  .fp-snakes-ladders .sl-main > .zb { inline-size: var(--fp-bd); max-inline-size: none; margin: 0; }
+  /* zoom buttons on the board's empty left margin (GLOBAL-SPEC §0.11), never over the board, not above it */
+  .fp-snakes-ladders .sl-main > .zb > .zb__controls { position: absolute; right: calc(100% + 8px); top: 0; flex-direction: column; }
+  .fp-snakes-ladders .sl-side { inline-size: var(--fp-bd); display: flex; flex-direction: column; gap: 10px; }
+}
+/* phone + tablet tabs «صفحه | بازیکنان»: tray ABOVE the board (BGA mobile), board whole at the tab width (750 on tablet),
+   edge to edge on phone (>= 370 at 390), pawn strip under the board */
+@media (max-width: 899px) {
+  .fp-snakes-ladders .sl { padding: 8px 0 12px; border-radius: 0; }
+  .fp-snakes-ladders .sl-side { display: contents; }
+  .fp-snakes-ladders .sl-roll { order: -1; align-self: stretch; flex-wrap: wrap; margin-inline: 10px; }
+  .fp-snakes-ladders .sl-main > .zb { order: 0; inline-size: min(750px, 100%); max-inline-size: none; }
+  .fp-snakes-ladders .sl-players, .fp-snakes-ladders .sl-help { order: 1; align-self: stretch; margin-inline: 10px; }
+  .fp-snakes-ladders .sl-players { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* bleed over the app gutters (8 + 4, shell) with % so a classic scrollbar can't push the page sideways (100vw would) */
+@media (max-width: 600px) {
+  .fp-snakes-ladders .sl-main > .zb { inline-size: calc(100% + 24px); margin-inline: -12px; }
+  .fp-snakes-ladders .sl-roll > .sl-die { inline-size: 56px; block-size: 56px; }
+}

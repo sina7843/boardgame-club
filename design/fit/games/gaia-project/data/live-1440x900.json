@@ -1,0 +1,15 @@
+{
+  "_note": "Live 2026-11-28, owner's Chrome (Metiow), harness on /robots.txt, one iframe pass per run, tutorial table 3e303f5b-… (2 players). Audit v2.1 + BGA verdict (page scroll allowed, component scroll = FAIL). Rects [x, y(page), w, h].",
+  "a1440": { "all_tabs_fail": ["noClipped"], "clipped": [{ "el": "span.bgv-gamebar__latin", "t": "GAIA PROJECT", "ox": 56 }] },
+  "b1440": { "after": "Latin subtitle hidden < 1800", "all_tabs_fail": ["noClipped"], "clipped": [{ "el": "span (game name)", "t": "آموزش پروژه گایا", "ox": 24 }, { "el": "p.gp-actbar__say", "t": "یک کنش انتخاب کنید، یا اقدام ویژه را روی…", "ox": 260 }] },
+  "c1440_final": {
+    "after": "game name flex:none; instruction sentence data-clip-ok + title (GLOBAL-SPEC §7)",
+    "map": { "pass": true, "fail": [], "componentScroll": 0, "pageV": 362, "docH": 1262, "tipsTested": 25, "tipsBad": 0,
+      "research": [37, 190, 537, 576], "mapbox": [588, 190, 582, 576], "board": ["div.gp-map", [597, 199, 565, 559], 1] },
+    "factions": { "pass": true, "fail": [], "componentScroll": 0, "pageV": 0, "docH": 900, "tipsTested": 2, "tipsBad": 0,
+      "faction_board": [74, 217, 518, 295], "bga_faction_board_w": 525, "pct": 98.7 },
+    "scoring": { "pass": true, "fail": [], "componentScroll": 0, "pageV": 289, "docH": 1189, "tipsTested": 13, "tipsBad": 0,
+      "scoring_board": [31, 184, 565, 558], "boosters": [612, 184, 565, 505] }
+  },
+  "bga_1440": { "research": "418x449", "hex_map": "408x429", "faction_board_w": 525, "round_board_w": "≈549" }
+}

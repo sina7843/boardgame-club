@@ -1,0 +1,9 @@
+# Skull, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/832354e6-...). Columns as in sushi-go/data. No stacks on the mats at step 0 (stack null: the seat-colour ring is CSS-only).
+before-2560x1215 | page 1215 | hand discs 4@56, mats 2@148 | rail 296 | FAIL boardWhole
+before-1920x1080 | page 1080 | same | rail 296 | FAIL boardWhole
+before-1440x900 | page 900 | same | rail 296 | FAIL boardWhole
+after-2560x1215 | page 1215 | discs 4@144, mats 2@352 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | discs 4@120 (ref Love Letter hand card 114x156), mats 2@296 | rail 240 sticky | pop inline-start, on body | inner 0 | PASS
+after-1440x900 | page 900 | discs 4@114, mats 2@278 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-768x1024 [میز | دیسک‌های من | بازیکنان] | mat 296 / discs 4@110 + mat 296 | tabs visible | PASS x3
+after-390x844 [میز | دیسک‌های من | بازیکنان] | mat 320 / discs 4@120 + mat 320 | tabs visible | PASS x3

@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بلاد ریج v2، هدایای خدایان 1440×900</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.bdr{--pick:#E8A642;--bdr-wolf:#9D3644;--bdr-serpent:#DFA471;--bdr-raven:#428AA7;--bdr-bear:#856348;--bdr-ram:#70A15E;
+ --bdr-wolf-ink:#8A2B38;--bdr-serpent-ink:#8C5A26;--bdr-raven-ink:#2D6E88;--bdr-bear-ink:#6E4F36;--bdr-ram-ink:#4E7F3D;
+ --bdr-sea:#1B2A33;--bdr-plate:rgba(10,12,16,.82);--bdr-blood:#7E1F17;--bdr-parch:#E9DFCB;--bdr-parch-ink:#3B2A1B}
+.bdr[data-theme="dark"]{--bdr-wolf-ink:#F08C99;--bdr-serpent-ink:#F2C08F;--bdr-raven-ink:#8CCBE4;--bdr-bear-ink:#D9B391;--bdr-ram-ink:#A6D894}
+.bdr[lang="en"]{font-family:var(--font-latin)}
+.bdr-num{unicode-bidi:isolate;direction:ltr}
+.bdr-ic{display:inline-block;block-size:18px;inline-size:auto;vertical-align:-4px}
+/* desktop frame: game column + sticky rail on the right (BGA) */
+.bdr-desk{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:var(--gamebar-h) auto;block-size:auto;min-block-size:900px;align-items:start}
+.bdr-desk>.bgv-gamebar{grid-column:1/-1;grid-row:1}
+.bdr-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:14px;min-inline-size:0}
+.bdr-rail{grid-column:2;grid-row:2;position:sticky;inset-block-start:0;max-block-size:100dvh;overflow:auto;display:grid;gap:8px;align-content:start}
+.bdr-lang{display:inline-flex;padding:3px;gap:2px;border-radius:var(--radius-sm);background:var(--surface-sunken);box-shadow:var(--shadow-field)}
+.bdr-lang button{block-size:30px;padding-inline:10px;border:0;border-radius:6px;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--text-muted);cursor:pointer}
+.bdr-lang button[aria-pressed="true"]{background:var(--selected);color:var(--on-selected)}
+/* status / action bar (BGA page title + action buttons): text, the actions with their cost, then the steps */
+.bdr-bar{position:sticky;inset-block-start:0;z-index:var(--z-dock);display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:15px;line-height:1.6;color:var(--text)}
+.bdr-bar.is-waiting{background:var(--surface-sunken)}
+.bdr-bar__row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bdr-bar__text{flex:1 1 360px;min-inline-size:0}
+.bdr-bar__text b{color:var(--heading);font-weight:900}
+.bdr-bar .bgv-btn{white-space:nowrap}
+.bdr-bar__hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--text-muted)}
+.bdr-kinds{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bdr-bar .bdr-kinds .bgv-btn{padding-inline:10px;gap:6px}
+.bdr-kinds .bgv-btn[aria-pressed="true"]{background:var(--selected);color:var(--on-selected);box-shadow:none}
+.bdr-kinds .bgv-btn[aria-pressed="true"] .bdr-pill{background:rgba(255,255,255,.18);color:inherit}
+.bdr-kinds .bgv-btn:disabled .bdr-pill{opacity:.7}
+.bdr-pill{display:inline-flex;align-items:center;gap:3px;padding:0 7px;block-size:24px;border-radius:var(--radius-pill);background:var(--surface-sunken);font-size:13px;font-weight:900;color:var(--heading);vertical-align:middle;white-space:nowrap}
+.bdr-pill .bdr-ic{block-size:16px}
+.bdr-rage{display:inline-flex;align-items:center;gap:2px;font-weight:900;color:var(--bdr-blood)}
+.bdr[data-theme="dark"] .bdr-rage{color:#F0AAA3}
+.bdr-rage img{block-size:18px;border-radius:50%}
+.bdr-steps{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bdr-step{display:inline-flex;align-items:center;gap:4px;block-size:26px;padding-inline:9px;border-radius:var(--radius-pill);font-size:12.5px;font-weight:700;background:var(--surface-sunken);color:var(--text-muted)}
+.bdr-step.is-done{background:var(--success-soft);color:var(--success)}
+.bdr-step.is-cur{background:var(--invite-soft);color:var(--heading)}
+.bdr-step .bgv-icon{inline-size:14px;block-size:14px}
+.bdr-targets{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.bdr-target{display:inline-flex;align-items:center;gap:6px;min-block-size:38px;padding:3px 10px 3px 6px;border-radius:var(--radius-sm);border:1.5px dashed var(--pick);background:var(--surface);font:inherit;font-size:13.5px;color:var(--text);cursor:pointer}
+.bdr-target img{block-size:30px;inline-size:auto}
+.bdr-target small{color:var(--text-muted);font-size:12px}
+.bdr-target[aria-selected="true"],.bdr-target.is-on{border-style:solid;border-width:2.5px;background:var(--invite-soft);color:var(--heading);font-weight:700}
+.bdr-target:disabled{border-color:var(--line);color:var(--on-btn-disabled);cursor:default;background:var(--btn-disabled)}
+.bdr-target:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bdr-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-size:14px}
+.bdr-sum b{font-weight:900;color:var(--heading)}
+.bdr-sum__fx{flex-basis:100%;font-size:13.5px;color:var(--text)}
+.bdr-sum__fx b{color:var(--danger)}
+.bdr-sum__total{margin-inline-start:auto;font-size:15px}
+/* zones on felt */
+.bdr-zone{padding:14px;gap:10px;display:flex;flex-direction:column}
+.bdr-zone__head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--felt-ink);font-size:14px}
+.bdr-zone__head h2{margin:0;font-size:15px;font-weight:900;color:var(--felt-ink)}
+.bdr-zone__head small{color:var(--felt-muted);font-size:12.5px}
+.bdr-zone__head .bgv-btn{margin-inline-start:auto}
+/* cards: BGA card faces (English, user choice), Persian name under each, Persian text in the tooltip */
+.bdr-card{position:relative;display:block;margin:0;padding:0;border:0;background:none;border-radius:6px;cursor:pointer;inline-size:var(--cw,150px);flex:none}
+.bdr-card>img{display:block;inline-size:100%;block-size:auto;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 8px rgba(0,0,0,.3)}
+.bdr-card[data-pick="selectable"]>img{outline:2.5px dashed var(--pick);outline-offset:3px}
+.bdr-card[data-pick="picked"]{transform:translateY(-10px)}
+.bdr-card[data-pick="picked"]>img{outline:3.5px solid var(--pick);outline-offset:3px}
+.bdr-card[data-pick="off"]>img{filter:saturate(.35) brightness(.7)}
+.bdr-card:disabled,.bdr-card[aria-disabled="true"]{cursor:default}
+.bdr-card:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:5px}
+.bdr-card .bdr-check{inset-block-start:-9px;inset-inline-end:-9px}
+.bdr-check{position:absolute;inline-size:26px;block-size:26px;border-radius:50%;background:var(--pick);color:var(--ink-felt);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink-felt);z-index:3}
+.bdr-check .bgv-icon{inline-size:16px;block-size:16px;stroke-width:3}
+.bdr-cardtag{position:absolute;inset-block-end:6px;left:50%;transform:translateX(-50%);max-inline-size:94%;padding:1px 7px;border-radius:var(--radius-pill);background:var(--bdr-plate);color:#FFFFFF;font-size:11.5px;font-weight:700;white-space:nowrap;z-index:2}
+.bdr-hand{display:flex;flex-wrap:wrap;gap:16px 12px;justify-content:center;align-items:flex-end;padding-block-start:10px}
+.bdr-hcard{display:grid;justify-items:center;gap:6px}
+.bdr-hcard small{font-size:12.5px;color:var(--felt-ink);max-inline-size:var(--cw,150px);text-align:center;line-height:1.4;font-weight:700}
+.bdr-hcard small i{display:block;font-style:normal;font-weight:400;color:var(--felt-muted);font-size:11.5px}
+/* tooltip (hover / long-press): English card enlarged + Persian translation */
+.bdr-tip{display:grid;grid-template-columns:auto 1fr;gap:12px;inline-size:420px;padding:12px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-float),inset 0 0 0 1px var(--line);color:var(--text);font-size:14px;line-height:1.7}
+.bdr-tip img{inline-size:150px;border-radius:6px}
+.bdr-tip h3{margin:0;font-size:16px;font-weight:900;color:var(--heading)}
+.bdr-tip h3 small{display:block;font-family:var(--font-latin);font-size:12.5px;font-weight:700;color:var(--text-muted)}
+.bdr-tip p{margin:6px 0 0}
+.bdr-tip .bdr-tip__meta{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:8px}
+/* ---------- the map: BGA board (1600 units) on the sea ---------- */
+.bdr-mapbox{position:relative;border-radius:var(--radius-md);overflow:hidden;background:var(--bdr-sea) center/cover no-repeat;box-shadow:var(--shadow-card)}
+.bdr-mapbox__tools{position:absolute;inset-inline-start:12px;inset-block-start:50%;transform:translateY(-50%);display:grid;gap:8px;z-index:5}
+.bdr-mapbox__top{position:absolute;inset-block-start:12px;inset-inline:12px;display:flex;align-items:flex-start;gap:8px;z-index:5;pointer-events:none}
+.bdr-mapbox__top>*{pointer-events:auto}
+.bdr-mapbox__logo{inline-size:150px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.bdr-mapbox__bottom{position:absolute;inset-block-end:12px;inset-inline-start:12px;display:flex;gap:8px;z-index:5}
+.bdr-age{margin-inline-start:auto;display:grid;gap:2px;padding:6px 14px;border-radius:var(--radius-md);background:var(--bdr-plate);color:#FFFFFF;text-align:center;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.bdr-age b{font-size:17px;font-weight:900}
+.bdr-age small{font-size:12px;color:#D8CDBA}
+.bdr-mapbtn{display:inline-flex;align-items:center;gap:6px;block-size:40px;padding-inline:10px;border:0;border-radius:var(--radius-sm);background:var(--bdr-plate);color:#FFFFFF;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.bdr-mapbtn img{block-size:26px}
+.bdr-mapbtn .bgv-icon{inline-size:20px;block-size:20px}
+.bdr-mapbtn b{font-weight:900}
+.bdr-map{position:relative;margin-inline:auto;aspect-ratio:1;container-type:inline-size}
+.bdr-map>.bdr-base{position:absolute;inset:0;display:block;inline-size:100%;block-size:100%}
+.bdr-at{position:absolute;transform:translate(-50%,-50%)}
+.bdr-tok{inline-size:7.5%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));cursor:pointer}
+.bdr-tok.is-mine{filter:drop-shadow(0 0 0 #FFF) drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.bdr-tok.is-ghost{opacity:.82;filter:drop-shadow(0 0 .6cqi var(--pick)) drop-shadow(0 0 .3cqi var(--pick))}
+.bdr-tok.is-doomed{filter:drop-shadow(0 0 .5cqi #FF5A2A) drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.bdr-tok.is-sel{border-radius:50%;filter:drop-shadow(0 0 .45cqi var(--pick)) drop-shadow(0 0 .2cqi var(--pick)) drop-shadow(0 0 .2cqi var(--pick))}
+.bdr-tok.is-fx{filter:grayscale(.2) drop-shadow(0 0 .6cqi #E0505C);opacity:.9}
+.bdr-x{position:absolute;inset-inline-end:8%;inset-block-start:4%;inline-size:34%;z-index:4}
+.bdr-reward{inline-size:4.4%;border-radius:.4cqi;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.bdr-reward.is-done{inline-size:4.4%}
+.bdr-destroyed{inline-size:10.6%;border-radius:50%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+.bdr-doom{inline-size:4.4%;box-shadow:0 0 0 .25cqi rgba(255,255,255,.65),0 2px 5px rgba(0,0,0,.7);border-radius:.3cqi}
+.bdr-mlabel{position:absolute;transform:translate(-50%,0);padding:.15cqi .8cqi;border-radius:var(--radius-pill);background:var(--bdr-plate);color:#FFFFFF;font-size:max(11px,1.25cqi);font-weight:700;white-space:nowrap;line-height:1.5}
+/* targets of the current action: amber dashed ring; picked = solid ring */
+.bdr-spot{position:absolute;transform:translate(-50%,-50%);inline-size:4.6%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;box-shadow:0 0 0 .3cqi var(--pick),0 0 0 .55cqi rgba(0,0,0,.45)}
+.bdr-spot img{inline-size:70%;margin:15%;display:block;opacity:.95}
+.bdr-spot.is-on{box-shadow:0 0 0 .45cqi var(--pick),0 0 1.4cqi .2cqi var(--pick)}
+.bdr-spot:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:4px}
+.bdr-prov{position:absolute;transform:translate(-50%,-50%);padding:.2cqi .9cqi;border-radius:var(--radius-pill);border:.25cqi dashed var(--pick);background:rgba(10,12,16,.6);color:#FFFFFF;font-size:max(11px,1.3cqi);font-weight:700;white-space:nowrap}
+.bdr-prov.is-on{border-style:solid;background:var(--pick);color:var(--ink-felt)}
+/* ---------- rail ---------- */
+.bdr-dash{padding:12px;display:grid;gap:10px}
+.bdr-dash__tools{display:flex;gap:4px;justify-content:flex-end}
+.bdr-saga{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.bdr-saga span{display:grid;place-items:center;min-block-size:44px;padding:3px;border-radius:6px;background:var(--surface-sunken);font-size:11px;line-height:1.35;text-align:center;color:var(--text-muted);font-weight:700}
+.bdr-saga span.is-done{color:var(--success);background:var(--success-soft)}
+.bdr-saga span.is-cur{background:var(--selected);color:var(--on-selected)}
+.bdr-ages{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.bdr-ages li{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:var(--radius-sm);font-size:13px;background:var(--surface-sunken)}
+.bdr-ages li.is-cur{background:var(--invite-soft);color:var(--heading);font-weight:700}
+.bdr-ages li.is-past{opacity:.6}
+.bdr-ages img{block-size:24px;border-radius:3px}
+.bdr-ages b{font-weight:900}
+.bdr-ages small{margin-inline-start:auto;font-size:12px;white-space:nowrap}
+/* player panel (BGA br_board): clan, glory, rage, cards, first player, stats x/max, figures */
+.bdr-panel{display:grid;gap:8px;padding:10px 12px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);border-inline-start:5px solid var(--cc)}
+.bdr-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pick)}
+.bdr-panel.is-out{background:var(--surface-sunken)}
+.bdr-panel__head{display:flex;align-items:center;gap:10px}
+.bdr-panel__clan{inline-size:48px;block-size:48px;border-radius:50%;box-shadow:0 0 0 2px var(--cc)}
+.bdr-panel__id{flex:1;min-inline-size:0;display:grid;gap:1px}
+.bdr-panel__id b{font-size:15px;font-weight:900;display:flex;align-items:center;gap:6px}
+.bdr-panel__id small{font-size:12px;color:var(--text-muted)}
+.bdr-glory{display:grid;place-items:center;inline-size:54px;block-size:54px;border-radius:50%;background:var(--selected);color:var(--on-selected);line-height:1}
+.bdr-glory b{font-size:21px;font-weight:900}
+.bdr-glory small{font-size:10.5px;font-weight:700;opacity:.85}
+.bdr-panel__row{display:flex;align-items:stretch;gap:6px}
+.bdr-ragebox{position:relative;display:grid;place-items:center;inline-size:58px;block-size:58px;flex:none}
+.bdr-ragebox img{position:absolute;inset:0;inline-size:100%;block-size:100%;border-radius:4px}
+.bdr-ragebox b{position:relative;font-size:26px;font-weight:900;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.bdr-box{flex:1;display:grid;place-items:center;gap:0;padding:4px 2px;border-radius:var(--radius-sm);background:var(--surface-sunken);text-align:center}
+.bdr-box__v{display:inline-flex;align-items:center;gap:4px;font-size:17px;font-weight:900;color:var(--heading)}
+.bdr-box__v img{block-size:24px}
+.bdr-box small{font-size:11px;color:var(--text-muted);line-height:1.3}
+.bdr-box.is-full .bdr-box__v{color:var(--danger)}
+.bdr-stats{display:flex;gap:6px}
+.bdr-stat{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;block-size:32px;border-radius:var(--radius-pill);background:var(--surface-sunken);font-size:13.5px;font-weight:900;color:var(--heading)}
+.bdr-stat img{inline-size:22px;block-size:22px;border-radius:50%}
+.bdr-stat small{font-weight:700;color:var(--text-muted);font-size:12px}
+.bdr-stat.is-legend{box-shadow:inset 0 0 0 1.5px var(--pick)}
+.bdr-panel__foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bdr-fp{block-size:22px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.bdr-chipcount{display:inline-flex;align-items:center;gap:4px;block-size:28px;padding-inline:8px;border-radius:var(--radius-pill);background:var(--surface-sunken);font-size:12.5px;font-weight:700;color:var(--text)}
+.bdr-chipcount img{block-size:20px}
+.bdr-chipcount b{font-weight:900;color:var(--heading)}
+.bdr-panel__foot .bgv-btn{margin-inline-start:auto}
+.bdr-log{max-block-size:260px;overflow:auto}
+/* ---------- clan sheets (BGA: 9 card slots, upgrades on top) ---------- */
+.bdr-sheets{display:grid;gap:12px}
+.bdr-sheet{display:grid;gap:8px;padding:12px;border-radius:var(--radius-md);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.bdr-sheet.is-me{background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 2px var(--cc)}
+.bdr-sheet__head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--felt-ink)}
+.bdr-sheet__head img.bdr-cl{inline-size:34px;block-size:34px;border-radius:50%;box-shadow:0 0 0 2px var(--cc)}
+.bdr-sheet__head h3{margin:0;font-size:15px;font-weight:900}
+.bdr-sheet__head small{color:var(--felt-muted);font-size:12.5px}
+.bdr-sheet__head .bdr-sheet__btns{margin-inline-start:auto;display:flex;gap:6px}
+.bdr-slots{display:grid;grid-template-columns:repeat(9,var(--sw,106px));gap:6px;justify-content:center}
+.bdr-slot{position:relative;inline-size:var(--sw,106px);aspect-ratio:150/230}
+.bdr-slot>img{position:absolute;inset:0;inline-size:100%;block-size:100%;border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.35),0 3px 6px rgba(0,0,0,.25)}
+.bdr-slot>img.is-up{transform:translate(0,0)}
+.bdr-slot__q{position:absolute;inset-block-end:6%;inset-inline:8%;display:flex;justify-content:center}
+.bdr-slot__q img{inline-size:46%;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.6);transform:rotate(-6deg)}
+.bdr-slot__q b{position:absolute;inset-block-start:-10px;inset-inline-end:14%;min-inline-size:22px;block-size:22px;border-radius:11px;background:var(--bdr-blood);color:#FFF;font-size:12.5px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 2px #FFF}
+.bdr-reserve{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;padding:6px 10px;border-radius:var(--radius-sm);background:rgba(0,0,0,.22)}
+.bdr-reserve>span{font-size:12.5px;color:var(--felt-muted);margin-inline-end:8px}
+.bdr-reserve .bdr-rtok{position:relative;inline-size:58px;padding:0;border:0;background:none;cursor:pointer}
+.bdr-reserve .bdr-rtok img{inline-size:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.bdr-reserve .bdr-rtok[data-pick="selectable"]{border-radius:50%;box-shadow:0 0 0 2px var(--pick) inset}
+.bdr-reserve .bdr-rtok[data-pick="picked"] img{filter:drop-shadow(0 0 6px var(--pick)) drop-shadow(0 0 3px var(--pick))}
+.bdr-reserve .bdr-rtok[data-pick="off"] img{opacity:.45}
+.bdr-reserve .bdr-rtok b{position:absolute;inset-block-end:-2px;inset-inline-end:-2px;min-inline-size:20px;block-size:20px;border-radius:10px;background:var(--bdr-plate);color:#FFF;font-size:12px;font-weight:900;display:grid;place-items:center}
+.bdr-reserve .bdr-sep{inline-size:1px;align-self:stretch;background:rgba(255,255,255,.18);margin-inline:8px}
+/* ---------- phase frames ---------- */
+.bdr-frame{display:grid;gap:12px;padding:20px;border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line)}
+.bdr-frame>h2{margin:0;font-size:20px;font-weight:900;color:var(--heading);display:flex;align-items:center;gap:10px}
+.bdr-frame>h2 .bdr-no{display:inline-grid;place-items:center;min-inline-size:32px;block-size:32px;padding-inline:6px;border-radius:var(--radius-pill);background:var(--selected);color:var(--on-selected);font-size:15px}
+.bdr-frame>p{margin:0;font-size:14px;line-height:1.8;color:var(--text-muted);max-inline-size:1100px}
+.bdr-cols{display:grid;gap:14px;align-items:start}
+.bdr-panelbox{display:grid;gap:10px;padding:14px;border-radius:var(--radius-md);background:var(--surface-sunken);box-shadow:inset 0 0 0 1px var(--line)}
+.bdr-panelbox h3{margin:0;font-size:15px;font-weight:900;color:var(--heading);display:flex;gap:8px;align-items:center}
+.bdr-panelbox h3 img{block-size:26px}
+.bdr-panelbox p{margin:0;font-size:13.5px;line-height:1.8}
+.bdr-battle{display:grid;gap:6px}
+.bdr-bline{display:grid;grid-template-columns:170px 64px 70px 1fr;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:5px solid var(--cc)}
+.bdr-bline.is-win{box-shadow:inset 0 0 0 2px var(--success)}
+.bdr-bline.is-lose{opacity:.85}
+.bdr-bline__who{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
+.bdr-bline__who img{inline-size:30px;border-radius:50%}
+.bdr-bline__who small{display:block;font-weight:400;font-size:11.5px;color:var(--text-muted)}
+.bdr-bline__figs{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.bdr-bline__figs img{inline-size:46px}
+.bdr-bline__figs span{font-size:12px;color:var(--text-muted);margin-inline-start:4px}
+.bdr-bline__str{display:grid;place-items:center;inline-size:52px;block-size:52px;border-radius:50%;background:var(--bdr-blood);color:#FFFFFF;font-size:24px;font-weight:900;line-height:1;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.bdr-bline__str small{display:none}
+.bdr-bline__card{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.bdr-bline__card img{inline-size:60px;border-radius:4px}
+.bdr-result{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--success-soft);color:var(--text);font-size:13.5px;line-height:1.7}
+.bdr-result b{color:var(--heading)}
+.bdr-result.is-bad{background:var(--danger-soft)}
+.bdr-q{display:grid;gap:8px;justify-items:center;text-align:center;font-size:13px}
+.bdr-q img{inline-size:110px;border-radius:5px}
+.bdr-q .bgv-badge{font-size:12px}
+.bdr-ok{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:var(--radius-pill);background:var(--success-soft);color:var(--success);font-weight:900;font-size:12.5px}
+.bdr-no2{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:var(--radius-pill);background:var(--danger-soft);color:var(--danger);font-weight:900;font-size:12.5px}
+.bdr-table{inline-size:100%;border-collapse:collapse;font-size:13.5px}
+.bdr-table th,.bdr-table td{padding:7px 8px;text-align:start;border-block-end:1px solid var(--line);vertical-align:top}
+.bdr-table th{font-size:12.5px;color:var(--text-muted);font-weight:700}
+.bdr-table td b{font-weight:900;color:var(--heading)}
+.bdr-table tr.is-win td{background:var(--invite-soft)}
+.bdr-table code{font-family:ui-monospace,Consolas,monospace;font-size:12px;direction:ltr;unicode-bidi:isolate;background:var(--surface-sunken);padding:1px 5px;border-radius:4px}
+.bdr-statboard{position:relative;inline-size:100%;aspect-ratio:800/347}
+.bdr-statboard>img{inline-size:100%;display:block}
+.bdr-statboard .bdr-stok{position:absolute;inline-size:11%;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.bdr-valh{display:flex;flex-wrap:wrap;gap:6px 14px}
+.bdr-valh>div{display:flex;align-items:center;gap:2px;padding:4px 8px;border-radius:var(--radius-sm);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-inline-start:4px solid var(--cc)}
+.bdr-valh img{inline-size:52px}
+.bdr-note{margin:0;padding:8px 12px;border-radius:var(--radius-sm);background:var(--info-soft);color:var(--text);font-size:13px;line-height:1.75}
+.bdr-note b{color:var(--heading)}
+/* ---------- review 1: BGA layout (measured on BGA 1440 px: play column 1178 + boards 240) ---------- */
+.bgv-tablescreen--desk.bdr-desk.bdr{grid-template-columns:minmax(0,1fr) 300px}
+.bdr-bar{padding:10px 14px}
+.bdr-bar__row{justify-content:center}
+.bdr-bar__text{flex:0 1 auto;margin:0;text-align:center;font-size:16px}
+.bdr-bar__note{margin:0;text-align:center;font-size:13px;line-height:1.7;color:var(--text-muted)}
+.bdr-bar__note b{color:var(--danger)}
+.bdr-mapbox__logo{position:absolute;inset-block-start:10px;left:12px;inline-size:180px;z-index:5;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.bdr-mapbox .bdr-mapbox__tools{inset-inline-start:12px}
+.bdr-mapbox .bdr-mapbox__bottom{inset-inline-start:auto;inset-inline-end:auto;left:12px}
+.bdr-mapbox__battle{position:absolute;inset-block-start:12px;left:50%;transform:translateX(-50%);z-index:5}
+.bdr-pager{position:absolute;right:12px;top:12px;display:grid;gap:8px;justify-items:center;z-index:6}
+.bdr-agebadge{block-size:40px;padding-inline:14px;border:0;border-radius:var(--radius-sm);background:var(--surface);color:var(--heading);font:inherit;font-size:16px;font-weight:900;box-shadow:var(--shadow-tile-sm);cursor:pointer}
+.bdr-mapbox>.bdr-map{position:absolute;left:50%;transform:translateX(-50%);inset-block-start:0}
+.bdr-tok{inline-size:11%}
+.bdr-pdone{display:flex;align-items:center;gap:.5cqi;padding:.5cqi .8cqi;border-radius:.5cqi;background:rgba(0,0,0,.86);color:#FFFFFF;font-size:max(10px,1.05cqi);line-height:1.35;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.bdr-pdone img{inline-size:3.2cqi;border-radius:.3cqi}
+.bdr-ztitle{margin:0;text-align:center;font-size:18px;font-weight:900;color:var(--felt-ink)}
+.bdr-zsub{margin:0;text-align:center;font-size:13px;color:var(--felt-muted)}
+.bdr-handzone .bdr-hand{justify-content:flex-start;padding-block-start:6px}
+.bdr-sheetszone{padding:10px}
+.bdr-sheets{gap:10px}
+.bdr-sheet{justify-items:center;gap:10px;padding:12px 10px 16px;background:rgba(255,255,255,.12);box-shadow:none}
+.bdr-sheet__name{margin:0;font-size:18px;font-weight:900;color:var(--felt-ink)}
+.bdr-sheet .bdr-sheet__name{filter:brightness(1.6)}
+.bdr-sheet__btns{display:flex;gap:8px;justify-content:center}
+.bdr-slots{grid-template-columns:repeat(var(--cols,5),var(--sw,150px));gap:10px}
+.bdr-slot.is-void{visibility:hidden}
+.bdr-slot__inv{position:absolute;inset:0;display:grid;place-items:center;border-radius:5px;box-shadow:inset 0 0 0 3px var(--pick);background:rgba(232,166,66,.12)}
+.bdr-slot__inv img{inline-size:30%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.bdr-slot__inv.is-on{box-shadow:inset 0 0 0 4px var(--pick),0 0 12px var(--pick);background:rgba(232,166,66,.25)}
+.bdr-frame,.bdr-cols>*,.bdr-panelbox{min-inline-size:0}
+.bdr-panelbox{grid-template-columns:minmax(0,1fr)}
+.bdr-bline__sum{font-size:12.5px;color:var(--text-muted)}
+.bdr-bline__card{justify-content:center}
+.bdr-resgrid{display:grid;grid-template-columns:repeat(4,90px);gap:6px;justify-content:center}
+.bdr-resgrid img{inline-size:100%}
+/* BGA player board */
+.bdr-panel{gap:6px;padding:10px 12px;border-inline-start:0;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset 0 4px 0 var(--cc)}
+.bdr-panel.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pick),inset 0 5px 0 var(--cc)}
+.bdr-panel__head{display:flex;align-items:center;gap:8px;font-size:15px}
+.bdr-panel__head b{font-weight:900}
+.bdr-panel__head .bgv-clock{margin-inline-start:auto}
+.bdr-panel__score{font-size:14px;color:var(--text-muted)}
+.bdr-panel__score b{font-size:16px;font-weight:900;color:var(--heading)}
+.bdr-panel__score small{font-size:12px}
+.bdr-panel__line1{display:flex;align-items:center;gap:10px}
+.bdr-panel__clan{inline-size:58px;block-size:58px;border-radius:50%;box-shadow:0 0 0 2px var(--cc)}
+.bdr-ragebox{inline-size:52px;block-size:52px}
+.bdr-cardbox{position:relative;display:grid;place-items:center;inline-size:34px;block-size:52px}
+.bdr-cardbox img{position:absolute;inset:0;inline-size:100%;block-size:100%;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.bdr-cardbox b{position:relative;font-size:20px;font-weight:900;color:#1A1A1A}
+.bdr-fp{block-size:28px;margin-inline-start:auto}
+.bdr-stats{gap:5px}
+.bdr-stat{block-size:30px;font-size:13px}
+.bdr-panel__more{justify-self:start}
+
+/* ---------- review 2: responsive (BGA breakpoints: clan sheet 9 cols >=1720, 5 cols, 3 cols <=1090) ---------- */
+.bdr-mapbox{block-size:var(--mh,720px)}
+.bdr-slots{grid-template-columns:repeat(var(--cols,5),minmax(0,var(--sw,150px)))}
+.bdr-slot{inline-size:100%}
+.bdr-frame [style*="overflow:hidden"]{max-inline-size:100%}
+.bdr-frame .bgv-dialog{max-inline-size:100%!important}
+.bdr-frame .bgv-dialog,.bdr-frame .bgv-dialog__body,.bdr-frame .bgv-dialog__body>*,.bdr-bar,.bdr-bar__row{min-inline-size:0}
+@media (min-width:1720px){.bdr-sheetszone .bdr-slots{--cols:9!important}.bdr-sheetszone .bdr-slot.is-void{display:none}}
+@media (max-width:1100px){
+ .bgv-tablescreen--desk.bdr-desk.bdr{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--gamebar-h) auto auto}
+ .bdr-desk.bdr>.bdr-rail{grid-column:1;grid-row:2;position:static;max-block-size:none;display:flex;gap:8px;overflow-x:auto;padding-block-end:4px}
+ .bdr-rail>.bdr-panel{flex:0 0 248px}
+ .bdr-rail>section{flex:0 0 300px;max-block-size:250px;overflow:auto}
+ .bdr-desk.bdr>.bdr-main{grid-column:1;grid-row:3}
+ .bdr-sheetszone .bdr-slots{--cols:3!important}
+ .bdr-sheetszone .bdr-slot.is-void{display:none}
+ .bdr-cols{grid-template-columns:minmax(0,1fr)!important}
+ .bdr-frame [style*="grid-template-columns:200px 1fr"]{grid-template-columns:minmax(0,1fr)!important}
+ .bdr-frame .bgv-dialog{inline-size:auto!important}
+}
+@media (max-width:760px){
+ .bdr-mapbox{block-size:auto;aspect-ratio:1}
+ .bdr-mapbox__logo{inline-size:110px}
+ .bdr-mapbox__tools{display:none}
+ .bdr-hand{gap:8px}
+ .bdr-handzone .bdr-card{--cw:104px!important}
+ .bdr-frame{padding:14px}
+ .bdr-frame [style*="repeat(4,1fr)"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .bdr-bline{grid-template-columns:1fr 56px 60px;row-gap:4px}
+ .bdr-bline__sum{grid-column:1/-1}
+ .bdr-table{font-size:12.5px}
+}
+html,body{margin:0}
+.bgv.bdr{min-block-size:0!important}
+.bgv-tablescreen--desk.bdr-desk.bdr{--bdr-rail:300px;block-size:auto;min-block-size:0;grid-template-columns:minmax(0,1fr) var(--bdr-rail);
+  grid-template-rows:var(--gamebar-h) auto;align-items:start;overflow:visible;column-gap:12px;row-gap:12px}
+.bdr-desk.bdr>.bdr-main{min-block-size:0;display:flex;flex-direction:column;gap:8px}
+/* D1: ONE sticky top row = GameBar + BGA page title (status text, its buttons, clock); the cost/effect note is in the (i) tooltip */
+.bdr-desk>.bgv-gamebar{position:sticky;inset-block-start:0;z-index:30;gap:10px}
+.bdr-gbstatus{flex:1 1 0;min-inline-size:0;display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:8px;border-inline:1px solid var(--line)}
+.bdr-gbstatus .bdr-bar__text{margin:0;min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15.5px;color:var(--text)}
+.bdr-gbstatus .bdr-bar__text b{color:var(--heading);font-weight:900}
+.bdr-gbstatus .bgv-btn{white-space:nowrap;flex:none}
+.bdr-gbstatus .bgv-clock{flex:none}
+.bdr-info{display:inline-grid;place-items:center;inline-size:22px;block-size:22px;border-radius:50%;background:var(--surface-sunken);color:var(--text-muted);font:700 13px/1 var(--font-latin);cursor:help;flex:none}
+/* MAP BOX: BGA #o-map is 80vh with its board at 110%; here 82vh with the board exactly filling it (CP3: nothing outside the
+   box, audit noOffBoard), island = 0.9325 x 82 = 76.5% of the viewport height, BGA ~76.7% */
+.bdr-desk .bdr-mapbox{flex:none;block-size:calc(var(--vh100) * .82)!important;container-type:size}
+.bdr-desk .bdr-mapbox>.bdr-map{inline-size:min(100cqi,100cqb)!important;margin:0!important;top:50%!important;left:50%;transform:translate(-50%,-50%)!important;inset-block-start:auto}
+.bdr-desk .bdr-mapbox__logo{inline-size:clamp(110px,9cqi,180px)}
+/* D3: the map box shows every clan sheet when the pager's lower button is on (rows fitted to the box) */
+.bdr-sheetsview{display:none}
+.bdr-mapbox.is-sheets>:not(.bdr-pager,.bdr-sheetsview){display:none!important}
+.bdr-mapbox.is-sheets>.bdr-sheetsview{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 76px 12px 12px;
+  --bdr-sw:min(150px,calc((100cqi - 88px - 140px - 8 * 6px) / 9),calc(((100cqb - 24px - (var(--np) - 1) * 8px) / var(--np) - 12px) * 150 / 230))}
+.bdr-srow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:var(--radius-md);background:rgba(10,12,16,.62);box-shadow:inset 0 3px 0 var(--cc)}
+.bdr-srow__head{flex:none;inline-size:130px;display:grid;gap:6px;color:#FFFFFF}
+.bdr-srow__head b{font-size:16px;font-weight:900;filter:brightness(1.7)}
+.bdr-srow__head .bgv-btn{justify-content:center}
+.bdr-srow .bdr-slots{--sw:var(--bdr-sw)!important;grid-template-columns:repeat(9,var(--bdr-sw))!important;gap:6px}
+/* CARD ROW right below the map (BGA #o-draft + #o-hand in ONE row); cards always 150x230; wraps to a 2nd line when narrow */
+.bdr-band{flex:none;display:flex;flex-direction:row!important;flex-wrap:wrap;align-items:stretch;gap:26px 10px;padding:14px 10px 10px;border-radius:var(--radius-md)}
+.bdr-grp{position:relative;flex:0 1 auto;display:flex;flex-wrap:wrap;gap:26px 6px;align-items:flex-end;padding:0;margin:0;border:0;min-inline-size:0}
+.bdr-grp+.bdr-grp{padding-inline-start:10px;border-inline-start:2px solid rgba(255,255,255,.18)}
+.bdr-grp>.bdr-legend{position:absolute;inset-block-start:-14px;inset-inline-start:0;transform:translateY(-50%);padding:1px 10px;border-radius:var(--radius-pill);background:var(--bdr-plate);color:#FFFFFF;font-size:12.5px;font-weight:700;line-height:1.6;white-space:nowrap;z-index:2}
+.bdr-grp+.bdr-grp>.bdr-legend{inset-inline-start:10px}
+.bdr-grp>.bdr-legend small{font-weight:400;color:#D8CDBA;margin-inline-start:6px}
+.bdr-band .bdr-card{--cw:150px!important}
+.bdr-band .bdr-card[data-pick="picked"]{transform:none}
+.bdr-band .bdr-check{inset-block-start:auto;inset-block-end:-9px}
+.bdr-band .bdr-empty{align-self:center;margin:0;color:var(--felt-muted);font-size:14px}
+.bdr-mine{margin-inline-start:auto;flex:none;inline-size:136px;min-block-size:230px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding-inline-start:10px;border-inline-start:2px solid rgba(255,255,255,.18);color:var(--felt-ink)}
+.bdr-mine__id{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900}
+.bdr-mine__id img{inline-size:40px;block-size:40px;border-radius:50%;box-shadow:0 0 0 2px var(--cc)}
+.bdr-mine__id b{filter:brightness(1.6)}
+.bdr-mine .bgv-btn{justify-content:center}
+/* CLAN SHEETS below the card row (BGA #br_clansheets): mine first, every card 150x230, 9 in a row; wraps when narrow */
+.bdr-below{display:grid;gap:10px;padding:10px;border-radius:var(--radius-md);container-type:inline-size}
+.bdr-below .bdr-sheet{justify-items:center}
+.bdr-below .bdr-slots{grid-template-columns:repeat(auto-fit,150px)!important;justify-content:center;gap:10px;inline-size:100%}
+.bdr-below .bdr-slot{inline-size:150px}
+.bdr-below .bdr-slot.is-void{display:none}
+/* narrower than one 9-card sheet (1430 + gaps): BGA wraps each sheet 5 + 4 */
+@container (max-width:1530px){.bdr-below .bdr-slots{grid-template-columns:repeat(5,150px)!important}}
+/* RAIL: sticky like BGA; BGA player boards (~199 px), then the log (a feed: the one thing allowed to scroll) */
+.bdr-desk.bdr>.bdr-rail{position:sticky;inset-block-start:calc(var(--gamebar-h) + 12px);max-block-size:calc(var(--vh100) - var(--gamebar-h) - 36px);min-block-size:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.bdr-rail>.bdr-panel{flex:none}
+.bdr-rail>section{flex:1 1 auto;min-block-size:120px;overflow:auto;overscroll-behavior:contain}
+.bdr-rail .bdr-panel{gap:4px;padding:8px 10px}
+.bdr-rail .bdr-panel__clan{inline-size:46px;block-size:46px}
+.bdr-rail .bdr-ragebox{inline-size:44px;block-size:44px}
+.bdr-rail .bdr-ragebox b{font-size:22px}
+.bdr-rail .bdr-cardbox{inline-size:30px;block-size:44px}
+.bdr-rail .bdr-stat{block-size:26px}
+.bdr-rail .bdr-panel__more{block-size:28px;min-block-size:0;padding-block:0}
+.bdr-tip{z-index:55}
+/* L (1200-1799) and M tier, D2: BGA's 240 rail */
+@media (max-width:1799px){
+ .bgv-tablescreen--desk.bdr-desk.bdr{--bdr-rail:240px}
+ .bdr-desk .bgv-gamebar__meta,.bdr-desk .bgv-gamebar .bgv-latin{display:none}
+ .bdr-gbstatus .bdr-bar__text{font-size:14.5px}
+ /* compact L panel (~110 px, leader CP2): clan | name + glory | rage, cards, first player; then rage/axes/horns. Details on click */
+ .bdr-rail .bdr-panel{grid-template-columns:40px minmax(0,1fr) auto auto auto;column-gap:6px;row-gap:4px;padding:6px 8px;align-items:center}
+ .bdr-rail .bdr-panel__line1{display:contents}
+ .bdr-rail .bdr-panel__clan{grid-column:1;grid-row:1/3;inline-size:40px;block-size:40px}
+ .bdr-rail .bdr-panel__head{grid-column:2/-1;grid-row:1;font-size:14px;gap:6px;min-inline-size:0}
+ .bdr-rail .bdr-panel__head .bgv-league{display:none}
+ .bdr-rail .bdr-panel__head .bgv-clock{transform:scale(.9);transform-origin:left center}
+ .bdr-rail .bdr-panel__score{grid-column:2;grid-row:2;font-size:13px}
+ .bdr-rail .bdr-panel__score small{display:none}
+ .bdr-rail .bdr-ragebox{grid-column:3;grid-row:2;inline-size:32px;block-size:32px}
+ .bdr-rail .bdr-ragebox b{font-size:17px}
+ .bdr-rail .bdr-cardbox{grid-column:4;grid-row:2;inline-size:22px;block-size:32px}
+ .bdr-rail .bdr-cardbox b{font-size:15px}
+ .bdr-rail .bdr-fp{grid-column:5;grid-row:2;block-size:22px;margin:0}
+ .bdr-rail .bdr-stats{grid-column:1/-1;grid-row:3;gap:3px}
+ .bdr-rail .bdr-stat{block-size:24px;font-size:12px;gap:2px}
+ .bdr-rail .bdr-stat img{inline-size:18px;block-size:18px}
+ .bdr-rail .bdr-panel__more{display:none}
+ .bdr-desk .bgv-gamebar .bdr-lang{display:none} /* language moves to the ⋮ menu at L */
+}
+</style>
+</helmet>
+<div class="bgv bdr" data-theme="light" dir="rtl" lang="fa" style="inline-size:100%;background:var(--bg)">
+<div style="--vh100:900px" class="bgv-tablescreen bgv-tablescreen--desk bdr-desk bdr" dir="ltr" data-age="2" data-phase="draft">
+<header class="bgv-gamebar" dir="rtl"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button><div class="bgv-gamebar__title"><span class="bgv-gamebar__name">بلاد ریج<span class="bgv-latin" dir="ltr" style="font-size:12.5px;font-weight:600;color:var(--text-muted)">Blood Rage</span></span><span class="bgv-gamebar__meta"><span class="bgv-gamebar__mi is-first">نوبتی</span><span class="bgv-gamebar__mi">۲۴ ساعت هر نوبت</span><span class="bgv-gamebar__mi">۴ نفر</span><span class="bgv-gamebar__mi">رتبه‌ای</span></span></div><div class="bdr-gbstatus" role="status" aria-label="نوار وضعیت"><p class="bdr-bar__text"><b>هدایای خدایان</b>: یک کارت نگه دارید</p><span class="bdr-info" tabindex="0" role="img" aria-label="انتخاب سوم از شش؛ پنج کارت دیگر به نیلوفر می‌رسد" title="انتخاب سوم از شش؛ پنج کارت دیگر به نیلوفر می‌رسد">i</span><button class="bgv-btn bgv-btn--primary bgv-btn--sm" type="button" data-act="keep"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>نگه دار: خردکردن تیر</button><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.875;" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۲۱ ساعت</span></span></div><div class="bdr-lang" role="group" aria-label="زبان بازی"><button type="button" aria-pressed="true">فا</button><button type="button" aria-pressed="false">EN</button></div><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="قوانین بلاد ریج"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--sm" type="button"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg>ترک میز</button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></header>
+<div class="bdr-main" dir="rtl">
+<section class="bdr-mapbox" data-fit-board dir="ltr" style="--mh:720px;background-image:url(../assets/games/blood-rage/sea-background.webp)" aria-label="نقشه">
+ <img src="../assets/games/blood-rage/blood-rage-logo.webp" class="bdr-mapbox__logo" alt="Blood Rage">
+ 
+ <div class="bdr-pager" dir="rtl"><button class="bdr-agebadge" type="button" data-open="ages" aria-label="مسیر عصرها">عصر ۲</button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary" type="button" aria-label="نقشه" aria-pressed="true"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary" type="button" aria-label="صفحه‌های قبیله" aria-pressed="false"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div>
+ <div class="bdr-mapbox__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--secondary" type="button" aria-label="بزرگ‌تر"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary" type="button" aria-label="کل نقشه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary" type="button" aria-label="کوچک‌تر"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button></div>
+ <div class="bdr-mapbox__bottom" dir="rtl"><button class="bgv-btn bgv-btn--icon bgv-btn--secondary" type="button" data-open="archive" aria-label="بایگانی نبردها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary" type="button" data-open="discard" aria-label="کارت‌های نبرد دورریخته: ۳"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="12" height="16" rx="2" /> <path d="M9 3h10a2 2 0 0 1 2 2v12" /></svg></button><button class="bgv-btn bgv-btn--secondary" type="button" data-open="valhalla">والهالا (۲)</button></div>
+ <div class="bdr-map" style="inline-size:min(calc(100% - 24px), 700px);margin-block-start:10px" data-age="2"><img class="bdr-base" src="../assets/games/blood-rage/main-board.webp" alt="نقشهٔ بلاد ریج: ایگدراسیل و هشت استان">
+<img src="../assets/games/blood-rage/icon-yggdrasil.webp" class="bdr-at bdr-reward" style="left:47.875%;top:52.75%" data-province="0" title="پاداش غارت: هر سه ویژگی قبیله یک پله" alt="هر سه ویژگی قبیله یک پله">
+<img src="../assets/games/blood-rage/icon-axe.webp" class="bdr-at bdr-reward" style="left:30.688%;top:29.938%" data-province="1" title="پاداش غارت: ویژگی تبر یک پله" alt="ویژگی تبر یک پله">
+<img src="../assets/games/blood-rage/icon-rage.webp" class="bdr-at bdr-reward" style="left:46.875%;top:20.688%" data-province="2" title="پاداش غارت: ویژگی خشم یک پله" alt="ویژگی خشم یک پله">
+<img src="../assets/games/blood-rage/icon-glory.webp" class="bdr-at bdr-reward" style="left:68%;top:28.75%" data-province="3" title="پاداش غارت: ۵ افتخار" alt="۵ افتخار">
+<img src="../assets/games/blood-rage/ragnarok.webp" class="bdr-at bdr-destroyed" style="left:76%;top:52.938%" data-province="4" alt="موسپلهایم نابود شده">
+<img src="../assets/games/blood-rage/icon-horn.webp" class="bdr-at bdr-reward" style="left:63.75%;top:72.938%" data-province="5" title="پاداش غارت: ویژگی شاخ یک پله" alt="ویژگی شاخ یک پله">
+<img src="../assets/games/blood-rage/ragnarok.webp" class="bdr-at bdr-destroyed" style="left:42.938%;top:78%" data-province="6" alt="اوتگارد نابود شده">
+<img src="../assets/games/blood-rage/icon-rage.webp" class="bdr-at bdr-reward" style="left:25.875%;top:68.563%" data-province="7" title="پاداش غارت: ویژگی خشم یک پله" alt="ویژگی خشم یک پله">
+<span class="bdr-at bdr-pdone" style="left:22.5%;top:48.875%" data-province="8" dir="rtl"><img src="../assets/games/blood-rage/icon-horn.webp" alt=""><span>غارت موفق<br>توسط <b>نیلوفر</b></span></span>
+<img src="../assets/games/blood-rage/icon-destiny.webp" class="bdr-at bdr-doom" style="left:53.25%;top:26.25%" title="نشان نابودی: این استان در راگناروک همین عصر نابود می‌شود" alt="نشان نابودی">
+<span class="bdr-at bdr-tok is-mine" style="left:43.813%;top:45.714%" data-fig="f0" data-seat="0"><img src="../assets/games/blood-rage/raven-leader-token.webp" style="inline-size:100%;display:block" alt="سردار مینا, قدرت ۳"></span>
+<span class="bdr-at bdr-tok" style="left:51.938%;top:45.714%" data-fig="f14" data-seat="1"><img src="../assets/games/blood-rage/wolf-warrior-token.webp" style="inline-size:100%;display:block" alt="جنگجو نیلوفر, قدرت ۱"></span>
+<span class="bdr-at bdr-tok" style="left:56%;top:52.75%" data-fig="f22" data-seat="2"><img src="../assets/games/blood-rage/bear-leader-token.webp" style="inline-size:100%;display:block" alt="سردار آرش, قدرت ۳"></span>
+<span class="bdr-at bdr-tok is-mine" style="left:59.563%;top:13.75%" data-fig="f9" data-seat="0"><img src="../assets/games/blood-rage/raven-card-058-fire-dragons-token.webp" style="inline-size:100%;display:block" alt="کشتی مینا, قدرت ۲"></span>
+<span class="bdr-at bdr-tok" style="left:84.563%;top:72.438%" data-fig="f42" data-seat="3"><img src="../assets/games/blood-rage/serpent-card-024-loki-s-dragons-token.webp" style="inline-size:100%;display:block" alt="کشتی سارا, قدرت ۲"></span>
+<span class="bdr-at bdr-tok" style="left:17.063%;top:34.5%" data-fig="f20" data-seat="1"><img src="../assets/games/blood-rage/wolf-ship-token.webp" style="inline-size:100%;display:block" alt="کشتی نیلوفر, قدرت ۲"></span>
+<span class="bdr-at bdr-tok is-mine" style="left:59.813%;top:29.125%" data-fig="f1" data-seat="0"><img src="../assets/games/blood-rage/raven-card-023-brothers-in-arms-token.webp" style="inline-size:100%;display:block" alt="جنگجو مینا, قدرت ۱"></span>
+<span class="bdr-at bdr-tok is-mine" style="left:65.813%;top:19.25%" data-fig="f2" data-seat="0"><img src="../assets/games/blood-rage/raven-card-023-brothers-in-arms-token.webp" style="inline-size:100%;display:block" alt="جنگجو مینا, قدرت ۱"></span>
+<span class="bdr-at bdr-tok" style="left:24.25%;top:56.063%" data-fig="f11" data-seat="1"><img src="../assets/games/blood-rage/wolf-card-025-lord-of-hammers-token.webp" style="inline-size:100%;display:block" alt="سردار نیلوفر, قدرت ۳"></span>
+<span class="bdr-at bdr-tok" style="left:15.563%;top:54%" data-fig="f12" data-seat="1"><img src="../assets/games/blood-rage/wolf-warrior-token.webp" style="inline-size:100%;display:block" alt="جنگجو نیلوفر, قدرت ۱"></span>
+<span class="bdr-at bdr-tok" style="left:31.375%;top:36.438%" data-fig="f13" data-seat="1"><img src="../assets/games/blood-rage/wolf-warrior-token.webp" style="inline-size:100%;display:block" alt="جنگجو نیلوفر, قدرت ۱"></span>
+<span class="bdr-at bdr-tok" style="left:74.75%;top:22.375%" data-fig="f23" data-seat="2"><img src="../assets/games/blood-rage/bear-card-057-experts-in-arms-token.webp" style="inline-size:100%;display:block" alt="جنگجو آرش, قدرت ۲"></span>
+<span class="bdr-at bdr-tok" style="left:35.938%;top:15.813%" data-fig="f24" data-seat="2"><img src="../assets/games/blood-rage/bear-card-057-experts-in-arms-token.webp" style="inline-size:100%;display:block" alt="جنگجو آرش, قدرت ۲"></span>
+<span class="bdr-at bdr-tok" style="left:74.75%;top:31%" data-fig="f32" data-seat="2"><img src="../assets/games/blood-rage/bear-card-027-dwarf-chieftain-token.webp" style="inline-size:100%;display:block" alt="سرکردهٔ کوتوله‌ها آرش, قدرت ۲"></span>
+<span class="bdr-at bdr-tok" style="left:24.813%;top:78.563%" data-fig="f33" data-seat="3"><img src="../assets/games/blood-rage/serpent-leader-token.webp" style="inline-size:100%;display:block" alt="سردار سارا, قدرت ۳"></span>
+<span class="bdr-at bdr-tok" style="left:60.438%;top:66.063%" data-fig="f34" data-seat="3"><img src="../assets/games/blood-rage/serpent-warrior-token.webp" style="inline-size:100%;display:block" alt="جنگجو سارا, قدرت ۱"></span>
+<span class="bdr-at bdr-tok" style="left:72.5%;top:73.063%" data-fig="f35" data-seat="3"><img src="../assets/games/blood-rage/serpent-warrior-token.webp" style="inline-size:100%;display:block" alt="جنگجو سارا, قدرت ۱"></span>
+<span class="bdr-at bdr-tok" style="left:19.375%;top:65.625%" data-fig="f36" data-seat="3"><img src="../assets/games/blood-rage/serpent-warrior-token.webp" style="inline-size:100%;display:block" alt="جنگجو سارا, قدرت ۱"></span>
+<span class="bdr-at bdr-tok" style="left:40.688%;top:10.375%" data-fig="f43" data-seat="3"><img src="../assets/games/blood-rage/serpent-card-060-valkyrie-token.webp" style="inline-size:100%;display:block" alt="والکیری سارا, قدرت ۲"></span></div>
+<div class="bdr-sheetsview" style="--np:4" dir="rtl" role="region" aria-label="صفحه‌های قبیله"><article class="bdr-srow" style="--cc:var(--bdr-raven)" data-seat="0"><div class="bdr-srow__head"><b style="color:var(--bdr-raven-ink)">مینا</b><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-0">ذخیره: ۶</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-0">مأموریت‌ها: ۰</button></div><div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/raven-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader"><img src="../assets/games/blood-rage/raven-leader-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="warrior" data-card="23" data-flip="card-23"><img src="../assets/games/blood-rage/card-023-brothers-in-arms.webp" alt="Brothers in Arms — برادران سلاح"></div><div class="bdr-slot" data-slot-kind="monster" data-card="26" data-flip="card-26"><img src="../assets/games/blood-rage/card-026-troll.webp" alt="Troll — ترول"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship" data-card="58" data-flip="card-58"><img src="../assets/games/blood-rage/card-058-fire-dragons.webp" alt="Fire Dragons — اژدهاهای آتش"></div><div class="bdr-slot" data-slot-kind="clan0" data-card="33" data-flip="card-33"><img src="../assets/games/blood-rage/card-033-thor-s-glory.webp" alt="Thor's Glory — شکوه تور"></div><div class="bdr-slot" data-slot-kind="clan1"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div></article><article class="bdr-srow" style="--cc:var(--bdr-wolf)" data-seat="1"><div class="bdr-srow__head"><b style="color:var(--bdr-wolf-ink)">نیلوفر</b><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-1">ذخیره: ۵</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-1">مأموریت‌ها: ۰</button></div><div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/wolf-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader" data-card="25" data-flip="card-25"><img src="../assets/games/blood-rage/card-025-lord-of-hammers.webp" alt="Lord of Hammers — سرور پتک‌ها"></div><div class="bdr-slot" data-slot-kind="warrior"><img src="../assets/games/blood-rage/wolf-warrior-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="monster" data-card="28" data-flip="card-28"><img src="../assets/games/blood-rage/card-028-sea-serpent.webp" alt="Sea Serpent — مار دریایی"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship"><img src="../assets/games/blood-rage/wolf-ship-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan0" data-card="30" data-flip="card-30"><img src="../assets/games/blood-rage/card-030-loki-s-domain.webp" alt="Loki's Domain — قلمرو لوکی"></div><div class="bdr-slot" data-slot-kind="clan1" data-card="64" data-flip="card-64"><img src="../assets/games/blood-rage/card-064-thor-s-domain.webp" alt="Thor's Domain — قلمرو تور"></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div></article><article class="bdr-srow" style="--cc:var(--bdr-bear)" data-seat="2"><div class="bdr-srow__head"><b style="color:var(--bdr-bear-ink)">آرش</b><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-2">ذخیره: ۷</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-2">مأموریت‌ها: ۰</button></div><div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/bear-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader"><img src="../assets/games/blood-rage/bear-leader-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="warrior" data-card="57" data-flip="card-57"><img src="../assets/games/blood-rage/card-057-experts-in-arms.webp" alt="Experts in Arms — کارشناسان سلاح"></div><div class="bdr-slot" data-slot-kind="monster" data-card="27" data-flip="card-27"><img src="../assets/games/blood-rage/card-027-dwarf-chieftain.webp" alt="Dwarf Chieftain — سرکردهٔ کوتوله‌ها"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship"><img src="../assets/games/blood-rage/bear-ship-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan0" data-card="31" data-flip="card-31"><img src="../assets/games/blood-rage/card-031-frigga-s-charm.webp" alt="Frigga's Charm — افسون فریگا"></div><div class="bdr-slot" data-slot-kind="clan1"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div></article><article class="bdr-srow" style="--cc:var(--bdr-serpent)" data-seat="3"><div class="bdr-srow__head"><b style="color:var(--bdr-serpent-ink)">سارا</b><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-3">ذخیره: ۵</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-3">مأموریت‌ها: ۰</button></div><div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/serpent-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader"><img src="../assets/games/blood-rage/serpent-leader-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="warrior"><img src="../assets/games/blood-rage/serpent-warrior-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="monster" data-card="60" data-flip="card-60"><img src="../assets/games/blood-rage/card-060-valkyrie.webp" alt="Valkyrie — والکیری"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship" data-card="24" data-flip="card-24"><img src="../assets/games/blood-rage/card-024-loki-s-dragons.webp" alt="Loki's Dragons — اژدهاهای لوکی"></div><div class="bdr-slot" data-slot-kind="clan0" data-card="34" data-flip="card-34"><img src="../assets/games/blood-rage/card-034-frigga-s-succor.webp" alt="Frigga's Succor — یاری فریگا"></div><div class="bdr-slot" data-slot-kind="clan1"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div></article></div></section>
+<section class="bgv-felt bdr-band" data-zone="hand" aria-label="کارت‌های من"><div class="bdr-grp" role="group" aria-label="یک کارت نگه دارید"><span class="bdr-legend">یک کارت نگه دارید<small>انتخاب ۳ از ۶</small></span><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="44" data-flip="card-44" data-pick="picked" style="--cw:150px" aria-label="Tyr's Crush (خردکردن تیر): نبرد · +۴ قدرت"><img src="../assets/games/blood-rage/card-044-tyr-s-crush.webp" alt=""><span class="bdr-check"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></button></div><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="43" data-flip="card-43" data-pick="selectable" style="--cw:150px" aria-label="Tyr's Smash (درهم‌شکستن تیر): نبرد · +۳ قدرت"><img src="../assets/games/blood-rage/card-043-tyr-s-smash.webp" alt=""></button></div><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="62" data-flip="card-62" data-pick="selectable" style="--cw:150px" aria-label="Fire Giant (غول آتش): وقتی این هیولا به استانی یورش می‌برد، همهٔ مهره‌های غیرهیولای دشمن در آن نابود می‌شوند."><img src="../assets/games/blood-rage/card-062-fire-giant.webp" alt=""></button></div><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="68" data-flip="card-68" data-pick="selectable" style="--cw:150px" aria-label="Tyr's Prowess (دلاوری تیر): اگر نبردی را ببرید، می‌توانید هر کدام از کارت‌های آشکارشده‌تان را با ۱ خشم برای هر کارت نگه دارید."><img src="../assets/games/blood-rage/card-068-tyr-s-prowess.webp" alt=""></button></div><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="54" data-flip="card-54" data-pick="selectable" style="--cw:150px" aria-label="Yggdrasil! (ایگدراسیل!): در ایگدراسیل بیشترین قدرت را داشته باشید. اگر انجام شود، یکی از ویژگی‌های قبیله یک پله بالا می‌رود."><img src="../assets/games/blood-rage/card-054-yggdrasil.webp" alt=""></button></div><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="41" data-flip="card-41" data-pick="selectable" style="--cw:150px" aria-label="Heimdall's Eye (چشم هایمدال): می‌توانید این کارت را پس از آشکار شدن کارت‌های نبرد همه بازی کنید (و قدرتش را اضافه کنید)."><img src="../assets/games/blood-rage/card-041-heimdall-s-eye.webp" alt=""></button></div></div><div class="bdr-grp" role="group" aria-label="دست من"><span class="bdr-legend">دست من</span><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="58" data-flip="card-58" style="--cw:150px" aria-label="Fire Dragons (اژدهاهای آتش): هر بار یکی از کشتی‌هایتان نابود شود، ۸ افتخار می‌گیرید."><img src="../assets/games/blood-rage/card-058-fire-dragons.webp" alt=""></button></div><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="48" data-flip="card-48" style="--cw:150px" aria-label="Manheim! (مانهایم!): در یکی از استان‌های مانهایم (زرد) بیشترین قدرت را داشته باشید. اگر انجام شود، یکی از ویژگی‌های قبیله یک پله بالا می‌رود."><img src="../assets/games/blood-rage/card-048-manheim.webp" alt=""></button></div><div class="bdr-hcard"><button class="bdr-card" type="button" data-card="13" data-flip="card-13" style="--cw:150px" aria-label="Tyr's Smite (ضربت تیر): نبرد · +۵ قدرت"><img src="../assets/games/blood-rage/card-013-tyr-s-smite.webp" alt=""><span class="bdr-cardtag">از عصر ۱</span></button></div></div><div class="bdr-mine" style="--cc:var(--bdr-raven)" data-seat="0"><span class="bdr-mine__id"><img src="../assets/games/blood-rage/icon-clan-3.webp" alt="قبیلهٔ کلاغ"><b style="color:var(--bdr-raven-ink)">مینا</b></span><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-0">ذخیره: ۶</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-0">مأموریت‌ها: ۰</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="sheets">صفحه‌های قبیله</button></div></section>
+<section class="bgv-felt bdr-below" data-zone="tableau" aria-label="صفحه‌های قبیله"><article class="bdr-sheet" style="--cc:var(--bdr-raven)" data-seat="0" data-flip-anchor="sheet-0">
+ <h3 class="bdr-sheet__name" style="color:var(--bdr-raven-ink)">مینا</h3>
+ <div class="bdr-sheet__btns"><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-0">ذخیره: ۶</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-0">مأموریت‌ها: ۰</button></div>
+ <div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/raven-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader"><img src="../assets/games/blood-rage/raven-leader-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="warrior" data-card="23" data-flip="card-23"><img src="../assets/games/blood-rage/card-023-brothers-in-arms.webp" alt="Brothers in Arms — برادران سلاح"></div><div class="bdr-slot" data-slot-kind="monster" data-card="26" data-flip="card-26"><img src="../assets/games/blood-rage/card-026-troll.webp" alt="Troll — ترول"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship" data-card="58" data-flip="card-58"><img src="../assets/games/blood-rage/card-058-fire-dragons.webp" alt="Fire Dragons — اژدهاهای آتش"></div><div class="bdr-slot" data-slot-kind="clan0" data-card="33" data-flip="card-33"><img src="../assets/games/blood-rage/card-033-thor-s-glory.webp" alt="Thor's Glory — شکوه تور"></div><div class="bdr-slot" data-slot-kind="clan1"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div>
+</article><article class="bdr-sheet" style="--cc:var(--bdr-wolf)" data-seat="1" data-flip-anchor="sheet-1">
+ <h3 class="bdr-sheet__name" style="color:var(--bdr-wolf-ink)">نیلوفر</h3>
+ <div class="bdr-sheet__btns"><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-1">ذخیره: ۵</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-1">مأموریت‌ها: ۰</button></div>
+ <div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/wolf-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader" data-card="25" data-flip="card-25"><img src="../assets/games/blood-rage/card-025-lord-of-hammers.webp" alt="Lord of Hammers — سرور پتک‌ها"></div><div class="bdr-slot" data-slot-kind="warrior"><img src="../assets/games/blood-rage/wolf-warrior-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="monster" data-card="28" data-flip="card-28"><img src="../assets/games/blood-rage/card-028-sea-serpent.webp" alt="Sea Serpent — مار دریایی"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship"><img src="../assets/games/blood-rage/wolf-ship-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan0" data-card="30" data-flip="card-30"><img src="../assets/games/blood-rage/card-030-loki-s-domain.webp" alt="Loki's Domain — قلمرو لوکی"></div><div class="bdr-slot" data-slot-kind="clan1" data-card="64" data-flip="card-64"><img src="../assets/games/blood-rage/card-064-thor-s-domain.webp" alt="Thor's Domain — قلمرو تور"></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div>
+</article><article class="bdr-sheet" style="--cc:var(--bdr-bear)" data-seat="2" data-flip-anchor="sheet-2">
+ <h3 class="bdr-sheet__name" style="color:var(--bdr-bear-ink)">آرش</h3>
+ <div class="bdr-sheet__btns"><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-2">ذخیره: ۷</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-2">مأموریت‌ها: ۰</button></div>
+ <div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/bear-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader"><img src="../assets/games/blood-rage/bear-leader-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="warrior" data-card="57" data-flip="card-57"><img src="../assets/games/blood-rage/card-057-experts-in-arms.webp" alt="Experts in Arms — کارشناسان سلاح"></div><div class="bdr-slot" data-slot-kind="monster" data-card="27" data-flip="card-27"><img src="../assets/games/blood-rage/card-027-dwarf-chieftain.webp" alt="Dwarf Chieftain — سرکردهٔ کوتوله‌ها"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship"><img src="../assets/games/blood-rage/bear-ship-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan0" data-card="31" data-flip="card-31"><img src="../assets/games/blood-rage/card-031-frigga-s-charm.webp" alt="Frigga's Charm — افسون فریگا"></div><div class="bdr-slot" data-slot-kind="clan1"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div>
+</article><article class="bdr-sheet" style="--cc:var(--bdr-serpent)" data-seat="3" data-flip-anchor="sheet-3">
+ <h3 class="bdr-sheet__name" style="color:var(--bdr-serpent-ink)">سارا</h3>
+ <div class="bdr-sheet__btns"><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="reserve-3">ذخیره: ۵</button><button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" data-open="quests-3">مأموریت‌ها: ۰</button></div>
+ <div class="bdr-slots" dir="ltr" style="--sw:150px;--cols:9"><div class="bdr-slot" data-slot-kind="clan-card"><img src="../assets/games/blood-rage/serpent-icon-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="leader"><img src="../assets/games/blood-rage/serpent-leader-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="warrior"><img src="../assets/games/blood-rage/serpent-warrior-reference.webp" alt=""></div><div class="bdr-slot" data-slot-kind="monster" data-card="60" data-flip="card-60"><img src="../assets/games/blood-rage/card-060-valkyrie.webp" alt="Valkyrie — والکیری"></div><div class="bdr-slot" data-slot-kind="monster2"><img src="../assets/games/blood-rage/slot-monster.webp" alt=""></div><div class="bdr-slot" data-slot-kind="ship" data-card="24" data-flip="card-24"><img src="../assets/games/blood-rage/card-024-loki-s-dragons.webp" alt="Loki's Dragons — اژدهاهای لوکی"></div><div class="bdr-slot" data-slot-kind="clan0" data-card="34" data-flip="card-34"><img src="../assets/games/blood-rage/card-034-frigga-s-succor.webp" alt="Frigga's Succor — یاری فریگا"></div><div class="bdr-slot" data-slot-kind="clan1"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div><div class="bdr-slot" data-slot-kind="clan2"><img src="../assets/games/blood-rage/slot-clan.webp" alt=""></div></div>
+</article></section>
+</div>
+<aside class="bdr-rail" dir="rtl" aria-label="بازیکن‌ها"><div class="bdr-panel is-turn" style="--cc:var(--bdr-raven)" data-seat="0" data-flip-anchor="seat-0" role="button" tabindex="0" aria-label="مینا, قبیلهٔ کلاغ، شما">
+ <div class="bdr-panel__head"><b style="color:var(--bdr-raven-ink)">مینا</b><span class="bgv-league bgv-league--gold">طلا</span><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.875;" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۲۱ ساعت</span></span></div>
+ <div class="bdr-panel__score" title="افتخار"><b class="bdr-num">۲۱</b> ★ <small>افتخار</small></div>
+ <div class="bdr-panel__line1"><img src="../assets/games/blood-rage/icon-clan-3.webp" class="bdr-panel__clan" alt="قبیلهٔ کلاغ" title="قبیلهٔ کلاغ"><span class="bdr-ragebox" title="خشم فعلی؛ شروع هر عصر ۷"><img src="../assets/games/blood-rage/icon-rage.webp" alt=""><b class="bdr-num">۴</b></span><span class="bdr-cardbox" title="کارت در دست"><img src="../assets/games/blood-rage/board-card.webp" alt=""><b class="bdr-num">۵</b></span></div>
+ <div class="bdr-stats"><span class="bdr-stat" title="خشم: پلهٔ ۲ از ۶"><img src="../assets/games/blood-rage/icon-rage-mini.webp" alt=""><span class="bdr-num">۷/۱۲</span></span><span class="bdr-stat" title="تبر: پلهٔ ۱ از ۶"><img src="../assets/games/blood-rage/icon-axe-mini.webp" alt=""><span class="bdr-num">۳/۸</span></span><span class="bdr-stat" title="شاخ: پلهٔ ۲ از ۶"><img src="../assets/games/blood-rage/icon-horn-mini.webp" alt=""><span class="bdr-num">۵/۱۰</span></span></div>
+ <button class="bgv-btn bgv-btn--secondary bgv-btn--sm bdr-panel__more" type="button" data-open="stats-0">جزئیات آمار</button>
+</div><div class="bdr-panel" style="--cc:var(--bdr-wolf)" data-seat="1" data-flip-anchor="seat-1" role="button" tabindex="0" aria-label="نیلوفر, قبیلهٔ گرگ">
+ <div class="bdr-panel__head"><b style="color:var(--bdr-wolf-ink)">نیلوفر</b><span class="bgv-league bgv-league--diamond">الماس</span></div>
+ <div class="bdr-panel__score" title="افتخار"><b class="bdr-num">۲۷</b> ★ <small>افتخار</small></div>
+ <div class="bdr-panel__line1"><img src="../assets/games/blood-rage/icon-clan-1.webp" class="bdr-panel__clan" alt="قبیلهٔ گرگ" title="قبیلهٔ گرگ"><span class="bdr-ragebox" title="خشم فعلی؛ شروع هر عصر ۶"><img src="../assets/games/blood-rage/icon-rage.webp" alt=""><b class="bdr-num">۲</b></span><span class="bdr-cardbox" title="کارت در دست"><img src="../assets/games/blood-rage/board-card.webp" alt=""><b class="bdr-num">۳</b></span><img src="../assets/games/blood-rage/firstplayer.webp" class="bdr-fp" title="بازیکن اول این عصر" alt="بازیکن اول"></div>
+ <div class="bdr-stats"><span class="bdr-stat" title="خشم: پلهٔ ۱ از ۶"><img src="../assets/games/blood-rage/icon-rage-mini.webp" alt=""><span class="bdr-num">۶/۱۲</span></span><span class="bdr-stat" title="تبر: پلهٔ ۳ از ۶"><img src="../assets/games/blood-rage/icon-axe-mini.webp" alt=""><span class="bdr-num">۵/۸</span></span><span class="bdr-stat" title="شاخ: پلهٔ ۲ از ۶"><img src="../assets/games/blood-rage/icon-horn-mini.webp" alt=""><span class="bdr-num">۵/۱۰</span></span></div>
+ <button class="bgv-btn bgv-btn--secondary bgv-btn--sm bdr-panel__more" type="button" data-open="stats-1">جزئیات آمار</button>
+</div><div class="bdr-panel" style="--cc:var(--bdr-bear)" data-seat="2" data-flip-anchor="seat-2" role="button" tabindex="0" aria-label="آرش, قبیلهٔ خرس">
+ <div class="bdr-panel__head"><b style="color:var(--bdr-bear-ink)">آرش</b><span class="bgv-league bgv-league--silver">نقره</span></div>
+ <div class="bdr-panel__score" title="افتخار"><b class="bdr-num">۱۴</b> ★ <small>افتخار</small></div>
+ <div class="bdr-panel__line1"><img src="../assets/games/blood-rage/icon-clan-4.webp" class="bdr-panel__clan" alt="قبیلهٔ خرس" title="قبیلهٔ خرس"><span class="bdr-ragebox" title="خشم فعلی؛ شروع هر عصر ۸"><img src="../assets/games/blood-rage/icon-rage.webp" alt=""><b class="bdr-num">۵</b></span><span class="bdr-cardbox" title="کارت در دست"><img src="../assets/games/blood-rage/board-card.webp" alt=""><b class="bdr-num">۵</b></span></div>
+ <div class="bdr-stats"><span class="bdr-stat" title="خشم: پلهٔ ۳ از ۶"><img src="../assets/games/blood-rage/icon-rage-mini.webp" alt=""><span class="bdr-num">۸/۱۲</span></span><span class="bdr-stat" title="تبر: پلهٔ ۱ از ۶"><img src="../assets/games/blood-rage/icon-axe-mini.webp" alt=""><span class="bdr-num">۳/۸</span></span><span class="bdr-stat" title="شاخ: پلهٔ ۱ از ۶"><img src="../assets/games/blood-rage/icon-horn-mini.webp" alt=""><span class="bdr-num">۴/۱۰</span></span></div>
+ <button class="bgv-btn bgv-btn--secondary bgv-btn--sm bdr-panel__more" type="button" data-open="stats-2">جزئیات آمار</button>
+</div><div class="bdr-panel" style="--cc:var(--bdr-serpent)" data-seat="3" data-flip-anchor="seat-3" role="button" tabindex="0" aria-label="سارا, قبیلهٔ مار">
+ <div class="bdr-panel__head"><b style="color:var(--bdr-serpent-ink)">سارا</b><span class="bgv-league bgv-league--platinum">پلاتین</span></div>
+ <div class="bdr-panel__score" title="افتخار"><b class="bdr-num">۱۹</b> ★ <small>افتخار</small></div>
+ <div class="bdr-panel__line1"><img src="../assets/games/blood-rage/icon-clan-2.webp" class="bdr-panel__clan" alt="قبیلهٔ مار" title="قبیلهٔ مار"><span class="bdr-ragebox" title="خشم فعلی؛ شروع هر عصر ۷"><img src="../assets/games/blood-rage/icon-rage.webp" alt=""><b class="bdr-num">۰</b></span><span class="bdr-cardbox" title="کارت در دست"><img src="../assets/games/blood-rage/board-card.webp" alt=""><b class="bdr-num">۴</b></span></div>
+ <div class="bdr-stats"><span class="bdr-stat" title="خشم: پلهٔ ۲ از ۶"><img src="../assets/games/blood-rage/icon-rage-mini.webp" alt=""><span class="bdr-num">۷/۱۲</span></span><span class="bdr-stat" title="تبر: پلهٔ ۲ از ۶"><img src="../assets/games/blood-rage/icon-axe-mini.webp" alt=""><span class="bdr-num">۴/۸</span></span><span class="bdr-stat" title="شاخ: پلهٔ ۳ از ۶"><img src="../assets/games/blood-rage/icon-horn-mini.webp" alt=""><span class="bdr-num">۶/۱۰</span></span></div>
+ <button class="bgv-btn bgv-btn--secondary bgv-btn--sm bdr-panel__more" type="button" data-open="stats-3">جزئیات آمار</button>
+</div><section class="bgv-card" style="padding:10px 12px" aria-label="گزارش بازی"><ol class="bgv-log bdr-log"><li class="bgv-log__item" style="--cc:var(--bdr-serpent)"><b style="color:var(--bdr-serpent-ink)">سارا</b> با جنگجو به آندلانگ یورش برد؛ خشمش تمام شد</li><li class="bgv-log__item" style="--cc:var(--bdr-bear)"><b style="color:var(--bdr-bear-ink)">آرش</b> از ایگدراسیل به آنگربودا لشکر کشید (۱ خشم)</li><li class="bgv-log__item" style="--cc:var(--bdr-wolf)"><b style="color:var(--bdr-wolf-ink)">نیلوفر</b> به یک مأموریت متعهد شد</li><li class="bgv-log__item" style="--cc:var(--bdr-raven)"><b style="color:var(--bdr-raven-ink)">مینا</b> اژدهاهای آتش را روی کشتی گذاشت (۲ خشم)</li><li class="bgv-log__item" style="--cc:var(--bdr-serpent)"><b style="color:var(--bdr-serpent-ink)">سارا</b> والکیری را ارتقا داد و با آن به الواگار یورش برد</li><li class="bgv-log__item" style="--cc:var(--bdr-bear)"><b style="color:var(--bdr-bear-ink)">آرش</b> با جنگجو به الواگار یورش برد (۲ خشم)</li><li class="bgv-log__item" style="--cc:var(--bdr-wolf)"><b style="color:var(--bdr-wolf-ink)">نیلوفر</b> گیمله را بی‌نبرد غارت کرد: شاخ ۴ → ۵</li></ol></section></aside>
+</div>
+</div>
+</x-dc>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

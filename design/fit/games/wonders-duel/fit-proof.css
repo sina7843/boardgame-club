@@ -1,0 +1,59 @@
+/* 7 Wonders Duel v2 fit proof (CP1+CP2 passed). BGA (table 954519620, "fit to screen" play block 1673x943):
+   wonder column (opponent's top, own bottom) | middle (opponent's built strip, Age pyramid, own strip) | board column
+   (military track VERTICAL + progress tokens). Ours: wonders 200 / pyramid card 105x160 (1920), 230 / 120 (>=2400),
+   150 / 88 (<=1599); our horizontal board art turned 90deg, its long side = min(100vh - 96px, 1100px) x 0.9.
+   Live DOM (games/wonders-duel/src/renderer.tsx:178-259, tutorial = !framed): .wd > [.turn] section.wd-city (opp:
+   .wd-city__head, .wd-city__wonders, .wd-city__cols) / section.wd-board[dir=ltr] (% positioned tokens + pawn) /
+   section.wd-age (.wd-pyr: absolute .wd-slot from --cw/--ch) | section.wd-draft / .wd-acts / p.wd-last / section.wd-city (me).
+   Each city = a subgrid over the wonder + middle columns, so its wonders join the wonder column without DOM moves.
+   Pyramid cards overlap by the game's rule (covered = unavailable), the approved exception. */
+.fp-wonders-duel { --fp-wcw: 200px; --fp-pcw: 105px; --fp-bh: calc(min(100vh - 96px, 1100px) * 0.9); --fp-bw: calc(var(--fp-bh) * 367 / 1300); }
+.fp-wonders-duel .wd-last { display: none; } /* last event = the shell log */
+@media (min-width: 2400px) { .fp-wonders-duel { --fp-wcw: 230px; --fp-pcw: 120px; } }
+@media (max-width: 1599px) { .fp-wonders-duel { --fp-wcw: 150px; --fp-pcw: 88px; } }
+@media (min-width: 1200px) {
+  .fp-wonders-duel .wd { direction: ltr; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: start; gap: 14px; }
+  .fp-wonders-duel .wd > *:not(.wd-board):not(.wd-city), .fp-wonders-duel .wd-city > * { direction: rtl; }
+  .fp-wonders-duel .wd > * { grid-column: 2; justify-self: stretch; }
+  .fp-wonders-duel .wd > .wd-city { grid-column: 1 / 3; grid-row: 4; display: grid; grid-template-columns: subgrid; align-items: start; gap: 8px 14px; }
+  .fp-wonders-duel .wd > section.wd-city:first-of-type { grid-row: 1; }
+  .fp-wonders-duel .wd-city__wonders { grid-column: 1; grid-row: 1 / span 2; display: grid; grid-template-columns: repeat(2, var(--fp-wcw)); gap: 10px; align-content: start; }
+  .fp-wonders-duel .wd-city__head { grid-column: 2; grid-row: 1; }
+  .fp-wonders-duel .wd-city__cols { grid-column: 2; grid-row: 2; }
+  .fp-wonders-duel .wd > .wd-age, .fp-wonders-duel .wd > .wd-draft { grid-row: 2; }
+  .fp-wonders-duel .wd > .wd-acts { grid-row: 3; }
+  /* the board turned 90deg (opponent's capital on top): its layout box is bw wide and bh tall */
+  .fp-wonders-duel .wd > .wd-board { grid-column: 3; grid-row: 1 / span 4; align-self: center; inline-size: var(--fp-bh); max-inline-size: none; margin-block: calc((var(--fp-bh) - var(--fp-bw)) / 2); margin-inline: calc((var(--fp-bw) - var(--fp-bh)) / 2); rotate: 90deg; }
+}
+@media (min-width: 1200px) and (max-width: 1365px) { .fp-wonders-duel .wd-city__wonders { grid-template-columns: var(--fp-wcw); } }
+/* sizes at every width */
+.fp-wonders-duel .wd .wd-pyr { --cw: var(--fp-pcw); --ch: calc(var(--fp-pcw) * 183 / 120); }
+.fp-wonders-duel .wd-pyr .wd-card__band { font-size: calc(var(--fp-pcw) / 9.5); }
+.fp-wonders-duel .wd-pyr .wd-card__name { font-size: calc(var(--fp-pcw) / 8.5); }
+.fp-wonders-duel .wd-pyr .wd-res, .fp-wonders-duel .wd-pyr .wd-coin { inline-size: calc(var(--fp-pcw) / 6); block-size: calc(var(--fp-pcw) / 6); font-size: calc(var(--fp-pcw) / 10); }
+.fp-wonders-duel .wd .wd-city__wonders .wd-wonder--sm { inline-size: var(--fp-wcw); opacity: 1; }
+.fp-wonders-duel .wd .wd-stack .wd-card--sm { inline-size: calc(var(--fp-pcw) * 0.62); block-size: calc(var(--fp-pcw) * 0.62 * 183 / 120); }
+.fp-wonders-duel .wd-stack .wd-card__band, .fp-wonders-duel .wd-stack .wd-card__name { font-size: 10px; }
+.fp-wonders-duel .wd-stack { gap: 4px; }
+.fp-wonders-duel .wd-city__cols { gap: 8px; }
+.fp-wonders-duel .wd-city__head { font-size: 14px; }
+.fp-wonders-duel .wd-age__title { font-size: 13px; }
+/* narrow desktop + tablet + phone: one column, board flat at the column width under my city (artboard mobile);
+   tabs <900 «عصر و نوار نظامی | عجایب | بازیکنان»; wonders span the row */
+@media (max-width: 1199px) {
+  .fp-wonders-duel { --fp-wcw: calc((100vw - 330px) / 2); }
+  .fp-wonders-duel .wd > .wd-board { order: 1; inline-size: min(100%, 700px); }
+}
+@media (max-width: 899px) { .fp-wonders-duel { --fp-wcw: calc((100vw - 56px) / 2); --fp-pcw: min(88px, calc((100vw - 48px) / 6.56)); } }
+@media (max-width: 600px) { .fp-wonders-duel { --fp-wcw: calc(100vw - 48px); } }
+/* previews (the clone sits outside .wd): card 236, wonder 396 */
+.fp-wonders-duel .gd-pop .wd-card--md { zoom: 3.2; }
+.fp-wonders-duel .gd-pop .wd-card--sm { zoom: 4.6; }
+.fp-wonders-duel .gd-pop .wd-wonder { zoom: 4.4; opacity: 1; }
+.fp-wonders-duel .wd-city:not(:has(> *:not(.fp-tab-off))) { display: none; } /* players tab: no empty city boxes */
+/* phone: the live wonders are text tiles (name + effect); at a full row they keep the card aspect and readable text (live: 342x28, 9-11 px) */
+@media (max-width: 600px) {
+  .fp-wonders-duel .wd .wd-city__wonders .wd-wonder--sm { aspect-ratio: 240 / 157; block-size: auto; align-content: center; gap: 6px; }
+  .fp-wonders-duel .wd .wd-city__wonders .wd-wonder__name { font-size: 16px; }
+  .fp-wonders-duel .wd .wd-city__wonders .wd-wonder__fx { font-size: 13px; }
+}

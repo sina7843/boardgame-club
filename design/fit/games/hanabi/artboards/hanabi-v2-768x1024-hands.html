@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanabi v2 768x1024 hands</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+.gm{direction:rtl;box-sizing:border-box;inline-size:100%;min-block-size:100vh;display:flex;flex-direction:column;gap:10px;padding:0 10px 14px;background:var(--bg);font-family:var(--font-fa);color:var(--text);container-type:inline-size;container-name:col}
+.gm-sticky{position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);display:grid;gap:6px;margin-inline:-10px;padding:0 10px 6px;background:var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.gm-top{display:flex;align-items:center;gap:8px;min-block-size:56px;margin-inline:-10px;padding:6px 10px;box-sizing:border-box;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.gm-top__t{display:grid;flex:1;min-inline-size:0;line-height:1.35;font-size:13.5px}
+.gm-top__t b{font-weight:900;color:var(--heading);font-size:14.5px}
+.gm-top__t small{color:var(--text-muted);font-size:12px}
+.gm-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gm-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@container col (max-width:600px){.gm-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gm-chip{--pc:var(--seat-1);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 6px;padding:5px 7px;border-radius:var(--radius-sm);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),inset -3px 0 0 var(--pc);font-size:12.5px;line-height:1.3}
+.gm-chip.is-turn{box-shadow:inset 0 0 0 2px var(--pc),inset -3px 0 0 var(--pc)}
+.gm-chip img{grid-row:span 2;inline-size:30px;block-size:30px;border-radius:50%;object-fit:cover}
+.gm-chip b{font-weight:900;color:var(--heading);white-space:nowrap}
+.gm-chip span{color:var(--text-muted);white-space:nowrap}
+.gm-chip strong{grid-row:span 2;font-size:17px;font-weight:900;color:var(--heading)}
+.gm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--surface-sunken);border-radius:var(--radius-md);background:var(--surface-sunken)}
+.gm-tabs button{min-block-size:44px;border:0;border-radius:var(--radius-sm);background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--text-muted)}
+.gm-tabs button[aria-selected="true"]{background:var(--selected);color:var(--on-selected);font-weight:900}
+.gm .gd-rail{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.gm .gd-tut,.gm .gd-log{grid-column:1/-1}
+
+.gd--hanabi{--cw:81px;--ch:232px;--bw:600px;--bh:312px;--tok:44px;--boxw:400px}
+@media (max-width:1599px){.gd--hanabi{--cw:72px;--ch:206px;--bw:494px;--bh:257px;--tok:40px;--boxw:329px}}
+/* the table surface (BGA wood → our felt); LTR grid like BGA, text RTL */
+.hb2{direction:ltr;display:grid;grid-template-columns:minmax(calc(var(--ch) + 4px),1fr) auto minmax(calc(var(--ch) + 4px),1fr);grid-template-rows:auto auto auto;gap:12px;padding:12px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 40%,#2a4a5e,var(--felt) 70%);color:var(--felt-ink)}
+.hb2 [dir],.hb2-tag,.hb2-box{direction:rtl}
+/* a card = exactly the 81×232 card inside our 93×244 art (6 px transparent margin, so 114.8 % background) */
+.hb2-card{display:block;inline-size:var(--cw);aspect-ratio:81/232;border-radius:7px;background:center/114.8% auto no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.45);position:relative}
+.hb2-card--back{background:url(../assets/hanabi/hanabi-back.png) center/100% 100% no-repeat}
+.hb2-hand{display:grid;gap:4px;justify-items:center;align-content:start}
+.hb2-tag{display:flex;align-items:center;gap:6px;block-size:24px;padding-inline:10px;border-radius:12px;background:rgba(0,0,0,.42);font-size:13px;font-weight:800;color:#fff;box-shadow:inset -4px 0 0 var(--pc)}
+.hb2-tag small{font-weight:600;color:var(--felt-muted)}
+.hb2-hand.is-sel .hb2-row{outline:3px solid var(--felt-gold);outline-offset:5px;border-radius:9px}
+.hb2-row{display:flex;gap:8px}
+.hb2-slot{position:relative;display:grid;justify-items:center;gap:3px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.hb2-know{position:absolute;inset-inline:4px;inset-block-end:6px;z-index:1;pointer-events:none;display:grid;place-items:center;min-block-size:20px;border-radius:6px;background:rgba(0,0,0,.72);font-size:12px;font-weight:900;color:#fff;font-family:var(--font-fa);direction:rtl}
+/* side hands: BGA rotates them 90°, card tops pointing outward; the name tag stays horizontal (readable) */
+.hb2-side .hb2-row{flex-direction:column}
+.hb2-side .hb2-know{inset-inline:40px}
+.hb2-rot{display:block;inline-size:var(--ch);block-size:var(--cw)}
+.hb2-rot .hb2-card{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.gd-pop .hb2-card{position:relative;left:auto;top:auto}
+.hb2-left .hb2-card{rotate:-90deg}.hb2-right .hb2-card{rotate:90deg}
+.hb2-left{grid-column:1;grid-row:2;justify-self:start;align-self:center}
+.hb2-right{grid-column:3;grid-row:2;justify-self:end;align-self:center}
+.hb2-top{grid-column:2;grid-row:1;justify-self:center}
+.hb2-me{grid-column:2;grid-row:3;justify-self:center}
+/* own cards face down: what you know sits on the back */
+.hb2-mine{position:relative}
+.hb2-mine__n{position:absolute;inset-inline:0;inset-block-start:34%;text-align:center;font-size:40px;font-weight:900;color:var(--c,#fff);text-shadow:0 0 6px #000,0 0 2px #000;font-family:var(--font-fa)}
+.hb2-mine.is-col{box-shadow:0 0 0 3px var(--c),0 3px 8px rgba(0,0,0,.45)}
+.hb2-mine .hb2-know{background:rgba(0,0,0,.6)}
+/* central table: deck + 5 piles on the mistakes board (board art = background, 40 px below the piles' top, as on BGA) */
+.hb2-center{grid-column:2;grid-row:2;align-self:center;display:flex;gap:16px;align-items:flex-start}
+.hb2-deck{display:grid;gap:6px;justify-items:center}
+.hb2-deck .hb2-card{display:grid;place-items:center}
+.hb2-deck b{font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 6px #000;font-family:var(--font-fa)}
+.hb2-chip{padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.45);font-size:12.5px;font-weight:800;white-space:nowrap;direction:rtl}
+.hb2-board{position:relative;inline-size:var(--bw);block-size:calc(var(--bh) + 40px);background:url(../assets/hanabi/hanabi-fuse-1.png) 0 40px/var(--bw) var(--bh) no-repeat;border-radius:6px}
+.hb2-piles{display:flex;justify-content:center;gap:calc((var(--bw) - 5 * var(--cw) - 40px) / 4);padding-inline:20px}
+.hb2-pile{display:grid;justify-items:center;gap:2px;padding:0;border:0;background:none;cursor:zoom-in}
+.hb2-pile .hb2-card{box-shadow:0 0 0 3px var(--c),0 4px 10px rgba(0,0,0,.6)}
+.hb2-mis{position:absolute;inset-block-end:8px;inset-inline-end:10px;display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:10px;background:rgba(0,0,0,.6);font-size:13.5px;font-weight:800;color:#fff;direction:rtl}
+.hb2-mis img{inline-size:22px;block-size:22px}
+.hb2-mis img.off{opacity:.3;filter:grayscale(1)}
+/* clue tokens (top right) and discards (bottom left) */
+.hb2-box{border-radius:var(--radius-md);background:rgba(8,14,20,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);padding:10px 12px;display:grid;gap:8px;align-content:start}
+.hb2-box h3{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:900;color:#fff}
+.hb2-box h3 small{font-weight:700;color:var(--felt-muted);font-size:12px}
+.hb2-clues{grid-column:2/4;grid-row:1;justify-self:end;align-self:start;inline-size:var(--boxw);box-sizing:border-box}
+.hb2-tokens{display:grid;grid-template-columns:repeat(4,var(--tok));gap:8px 10px;direction:rtl}
+.hb2-tokens img{inline-size:var(--tok);block-size:var(--tok)}
+.hb2-tokens img.off{opacity:.22;filter:grayscale(1)}
+.hb2-discard{grid-column:1/3;grid-row:3;justify-self:start;align-self:end;inline-size:var(--boxw);box-sizing:border-box}
+.hb2-dis{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.hb2-dis li{display:flex;align-items:center;gap:6px;min-block-size:24px}
+.hb2-dot{inline-size:14px;block-size:14px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.hb2-dis b{display:inline-grid;place-items:center;inline-size:22px;block-size:24px;border-radius:5px;background:rgba(255,255,255,.08);color:var(--c);font-size:16px;font-weight:900;font-family:var(--font-fa)}
+.hb2-dis small{font-size:12px;color:var(--felt-muted);min-inline-size:34px}
+.hb2-opt{justify-self:start;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--felt-gold);cursor:pointer}
+/* clue picker in the merged top bar */
+.hb2-pick{display:inline-flex;align-items:center;gap:5px}
+.hb2-pick > span{font-weight:800;color:var(--heading)}
+.hb2-cl{min-inline-size:34px;block-size:32px;padding:0 9px;border-radius:16px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#fff);font:inherit;font-size:13px;font-weight:900;color:var(--heading);cursor:pointer}
+.hb2-cl--w{background:#fff;border-color:#9aa3b5}
+.hb2-cl--n{--c:var(--heading);background:var(--surface-sunken);border-color:var(--line);border-radius:var(--radius-sm);padding:0}
+@media (max-width:1700px){.hb2-cl:not(.hb2-cl--n){padding:0 7px}}
+
+.gm.gd--hanabi{--cw:81px;--ch:232px;--bw:600px;--bh:312px;--tok:44px}
+@media (max-width:600px){.gm.gd--hanabi{--fw:66px}}
+.gm .hb2-m{direction:ltr;display:grid;gap:10px;padding:10px;border-radius:var(--radius-md);background:radial-gradient(ellipse at 50% 30%,#2a4a5e,var(--felt) 70%);color:var(--felt-ink)}
+.gm .hb2-m > *{grid-column:auto;grid-row:auto;justify-self:stretch;align-self:start}
+.gm .hb2-m--hands{grid-template-columns:repeat(auto-fill,minmax(352px,1fr))}
+.gm .hb2-hand{justify-items:center}
+.gm .hb2-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));inline-size:100%;gap:6px}
+.gm .hb2-pick>span{grid-column:1/-1}
+.gm .hb2-cl{min-block-size:44px}
+.gm .hb2-center{flex-direction:column;align-items:center}
+.gm .hb2-deck{grid-auto-flow:column;align-items:center}
+.gm .hb2-deck .hb2-card{inline-size:56px}
+.gm .hb2-deck b{font-size:22px}
+@container col (max-width:600px){
+ .gm .hb2-board{inline-size:100%;block-size:auto;padding-block-end:44px;background:url(../assets/hanabi/hanabi-fuse-1.png) center 40px/cover no-repeat}
+ .gm .hb2-piles{gap:6px;padding-inline:0}
+ .gm .hb2-pile .hb2-card{inline-size:var(--fw,66px)}
+}
+.gm .hb2-clues,.gm .hb2-discard{inline-size:100%}
+.gm .hb2-dis li{flex-wrap:wrap}
+
+</style>
+</head>
+<body>
+<div class="bgv gm gd--hanabi" data-theme="light" data-vp="768x1024" data-tab="hands">
+<div class="gm-sticky"><header class="gm-top"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button><span class="gm-top__t"><b>نوبت شما: راهنمایی به نیلوفر</b><small>هانابی</small></span><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></header>
+<div class="gm-tabs" role="tablist"><button type="button" role="tab" aria-selected="false">میز</button><button type="button" role="tab" aria-selected="true">دست‌ها</button><button type="button" role="tab" aria-selected="false">بازیکنان</button></div></div>
+<div class="gm-acts"><span class="hb2-pick" role="group" aria-label="راهنمایی به نیلوفر"><span>به نیلوفر:</span><button class="hb2-cl" type="button" style="--c:#ff5a4f">قرمز</button><button class="hb2-cl" type="button" style="--c:#ffd23f">زرد</button><button class="hb2-cl" type="button" style="--c:#4fd17a">سبز</button><button class="hb2-cl" type="button" style="--c:#4fa3ff">آبی</button><button class="hb2-cl hb2-cl--w" type="button" style="--c:#f2f4ff">سفید</button><button class="hb2-cl hb2-cl--n" type="button" aria-label="عدد ۱">۱</button><button class="hb2-cl hb2-cl--n" type="button" aria-label="عدد ۲">۲</button><button class="hb2-cl hb2-cl--n" type="button" aria-label="عدد ۳">۳</button><button class="hb2-cl hb2-cl--n" type="button" aria-label="عدد ۴">۴</button><button class="hb2-cl hb2-cl--n" type="button" aria-label="عدد ۵">۵</button></span><button class="bgv-btn bgv-btn--ghost bgv-btn--sm" type="button">لغو</button><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.7" role="timer" aria-label="زمان شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۱:۲۰</span></span></div>
+<div class="gm-strip" role="list" aria-label="بازیکنان"><span class="gm-chip is-turn" role="listitem" style="--pc:var(--seat-1)"><span class="gd-pl__av gd-pl__ini gm-ini">م</span><b>مینا</b><strong>۴</strong><span>نوبت شما</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-6)"><span class="gd-pl__av gd-pl__ini gm-ini">ر</span><b>رضا</b><strong>۴</strong><span>منتظر</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-2)"><span class="gd-pl__av gd-pl__ini gm-ini">ن</span><b>نیلوفر</b><strong>۴</strong><span>منتظر</span></span><span class="gm-chip" role="listitem" style="--pc:var(--seat-4)"><span class="gd-pl__av gd-pl__ini gm-ini">س</span><b>سارا</b><strong>۴</strong><span>منتظر</span></span></div>
+<div class="hb2-m hb2-m--hands"><section class="hb2-hand hb2-mob is-sel" style="--pc:var(--seat-2)" data-zone="hand-nilufar" data-zl="نیلوفر's hand (top, face up: player view)" aria-label="دست نیلوفر">
+ <span class="hb2-tag">نیلوفر<small>راهنمایی به او</small></span><div class="hb2-row"><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="نیلوفر: قرمز ۴" aria-label="کارت 1 نیلوفر: قرمز ۴"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-r4.png);--c:#ff5a4f" data-zoom-src></span><span class="hb2-know" data-badge>می‌داند: قرمز</span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="نیلوفر: زرد ۱" aria-label="کارت 2 نیلوفر: زرد ۱"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-y1.png);--c:#ffd23f" data-zoom-src></span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="نیلوفر: آبی ۱" aria-label="کارت 3 نیلوفر: آبی ۱"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-b1.png);--c:#4fa3ff" data-zoom-src></span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="نیلوفر: سفید ۵" aria-label="کارت 4 نیلوفر: سفید ۵"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-w5.png);--c:#f2f4ff" data-zoom-src></span><span class="hb2-know" data-badge>می‌داند: ۵</span></button></div></section><section class="hb2-hand hb2-mob" style="--pc:var(--seat-6)" data-zone="hand-reza" data-zl="رضا's hand (top, face up: player view)" aria-label="دست رضا">
+ <span class="hb2-tag">رضا<small>۴ کارت</small></span><div class="hb2-row"><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="رضا: سبز ۱" aria-label="کارت 1 رضا: سبز ۱"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-g1.png);--c:#4fd17a" data-zoom-src></span><span class="hb2-know" data-badge>می‌داند: ۱</span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="رضا: قرمز ۱" aria-label="کارت 2 رضا: قرمز ۱"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-r1.png);--c:#ff5a4f" data-zoom-src></span><span class="hb2-know" data-badge>می‌داند: ۱</span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="رضا: سفید ۱" aria-label="کارت 3 رضا: سفید ۱"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-w1.png);--c:#f2f4ff" data-zoom-src></span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="رضا: زرد ۲" aria-label="کارت 4 رضا: زرد ۲"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-y2.png);--c:#ffd23f" data-zoom-src></span></button></div></section><section class="hb2-hand hb2-mob" style="--pc:var(--seat-4)" data-zone="hand-sara" data-zl="سارا's hand (top, face up: player view)" aria-label="دست سارا">
+ <span class="hb2-tag">سارا<small>۴ کارت</small></span><div class="hb2-row"><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="سارا: سبز ۴" aria-label="کارت 1 سارا: سبز ۴"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-g4.png);--c:#4fd17a" data-zoom-src></span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="سارا: آبی ۳" aria-label="کارت 2 سارا: آبی ۳"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-b3.png);--c:#4fa3ff" data-zoom-src></span><span class="hb2-know" data-badge>می‌داند: آبی</span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="سارا: قرمز ۵" aria-label="کارت 3 سارا: قرمز ۵"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-r5.png);--c:#ff5a4f" data-zoom-src></span></button><button class="hb2-slot" type="button" data-zoom="150" data-zoom-cap="سارا: سبز ۵" aria-label="کارت 4 سارا: سبز ۵"><span class="hb2-card" data-card="hand" style="background-image:url(../assets/hanabi/hanabi-g5.png);--c:#4fd17a" data-zoom-src></span></button></div></section><section class="hb2-hand hb2-me" style="--pc:var(--seat-1)" data-zone="hand-me" data-zl="my hand (face down + what I know)" aria-label="کارت‌های شما"><div class="hb2-row"><button class="hb2-slot" type="button" aria-label="کارت 1 شما"><span class="hb2-card hb2-card--back hb2-mine" data-card="mine" style=""><span class="hb2-know" data-badge>نه ۵</span></span></button><button class="hb2-slot" type="button" aria-label="کارت 2 شما، ۵"><span class="hb2-card hb2-card--back hb2-mine" data-card="mine" style=""><span class="hb2-mine__n">۵</span></span></button><button class="hb2-slot" type="button" aria-label="کارت 3 شما، قرمز"><span class="hb2-card hb2-card--back hb2-mine is-col" data-card="mine" style="--c:#ff5a4f"><span class="hb2-know" data-badge>قرمز</span></span></button><button class="hb2-slot" type="button" aria-label="کارت 4 شما"><span class="hb2-card hb2-card--back hb2-mine" data-card="mine" style=""></span></button></div>
+ <span class="hb2-tag">شما (مینا)<small>کارت‌های خودتان را نمی‌بینید</small></span></section></div>
+</div>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

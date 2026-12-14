@@ -1,0 +1,13 @@
+# No Thanks!, live CP3 run 2026-11-29 (Claude in Chrome, Metiow, tutorial /tables/b826e290-..., harness on robots.txt; group B's shell fixes applied)
+# reference: For Sale (No Thanks on BGA had no live table). Tutorial step 0: 2 seats. «offer 2@» on desktop counts the hover preview's clone too (1 real card)
+before-2560x1215 | page 1215 | offer 1@144x200, won 5@35x48, deck 1@74x106 | rail static | FAIL boardWhole,noOverlap
+before-1920x1080 | page 1080 | the same | rail static | FAIL boardWhole,noOverlap
+before-1440x900  | page 955  | the same | rail static | FAIL boardWhole,noOverlap
+after-2560x1215 | page 1215 | offer 150x228, won 5@102x155 (For Sale 100x155), deck 1@102x155 | rail 240 sticky | pop inline-end, on body | inner 0 | PASS
+after-1920x1080 | page 1080 | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-1440x900  | page 904  | the same sizes | rail 240 sticky | pop inline-end | inner 0 | PASS
+after-768x1024 [میز] | page 1143 | offer 1@150x228, won 5@102x155, deck 1@102x155 | inner 0 | PASS
+after-768x1024 [بازیکنان] | page 1024 | rail | inner 0 | PASS
+after-390x844 [میز] | page 1367 | offer 1@150x228, won 5@102x155, deck 1@102x155 | inner 0 | PASS
+after-390x844 [بازیکنان] | page 844 | rail | inner 0 | PASS
+# fix during the run: at 1440 and 768 the wrapped runs stretched the cards to 102x236 (flex stretch); .nt-run now aligns to the start, and every size re-ran clean

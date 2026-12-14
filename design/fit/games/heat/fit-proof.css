@@ -1,0 +1,68 @@
+/* Heat v2 on the live DOM (BGA Heat zones, CP2): circuit block on top (race facts / weather and the race order on the
+ * left, the circuit 1100 px wide, 1240 at 2560, 1031 at 1440; BGA 1031), then your dashboard (1200 wide) with the
+ * hand at the bottom: cards 225×363 (212×342 at 1440; BGA 225×363 / 197×318). The in-felt log repeats the rail: hidden. */
+.fp-heat .ht { box-sizing: border-box; padding: 16px; gap: 14px 20px; border-radius: var(--radius-md); background: #d8c9a8 linear-gradient(180deg, #e6d9bb, #cdbb94); color: #142B3B; text-align: start; }
+.fp-heat .ht__log { display: none; }
+.fp-heat .ht > .turn { margin: 0; min-block-size: 0; padding: 8px 14px; border-radius: var(--radius-md); background: #FFF6DE; color: #142B3B; box-shadow: inset 0 0 0 1px #E8C779; font-size: 14px; font-weight: 800; animation: none; white-space: normal; }
+.fp-heat .ht > .turn svg { color: #8D581A; }
+/* race facts + weather plate */
+.fp-heat .ht__bar { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 10px 12px; border-radius: var(--radius-md); background: rgb(250 245 236 / .95); box-shadow: 0 2px 0 rgb(0 0 0 / .15); }
+.fp-heat .ht-chip { justify-content: flex-start; background: none; box-shadow: none; color: #142B3B; font-size: 13.5px; padding: 0; }
+.fp-heat .ht-chip--w img { inline-size: 40px; block-size: 40px; }
+/* race order: one compact row per racer (rivals show their played cards and counts here) */
+.fp-heat .ht__racers { align-content: start; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: rgb(250 245 236 / .95); box-shadow: 0 2px 0 rgb(0 0 0 / .15); }
+.fp-heat .ht__racers::before { content: 'ترتیب مسابقه'; font-size: 14px; font-weight: 900; color: #142B3B; }
+.fp-heat .ht-racer { flex-wrap: wrap; color: #f3ead2; }
+.fp-heat .ht-racer__play .ht-card--sm { inline-size: 2.6rem; }
+/* circuit: the ZoomBoard at the CP2 width, its toolbar above it */
+.fp-heat .ht__board { inline-size: min(100%, var(--fp-ht-board, 1100px)); justify-self: center; }
+/* your dashboard */
+.fp-heat .ht__cockpit.ht-mat { inline-size: min(100%, 1200px); box-sizing: border-box; justify-self: center; padding: 18px 20px; color: #f3ead2; }
+.fp-heat .ht-pile__back, .fp-heat .ht-pile__empty { inline-size: 96px; block-size: 154px; }
+.fp-heat .ht-pile .ht-card--sm, .fp-heat .ht-pile .ht-card--face.ht-card--sm { inline-size: 96px; block-size: auto; }
+.fp-heat .ht-pile b { font-size: 1.3rem; } .fp-heat .ht-pile small { font-size: 13px; }
+.fp-heat .ht-engine__flames img { inline-size: 2.4rem; block-size: 2.4rem; }
+.fp-heat .ht-mat__play .ht-card--sm { inline-size: 3.4rem; }
+.fp-heat .ht__hand { flex-wrap: wrap; gap: 10px; }
+.fp-heat .ht__hand .ht-card--face.ht-card--md, .fp-heat .ht__hand .ht-card--speed.ht-card--md:not(.ht-card--face) { inline-size: var(--fp-ht-card, 225px); }
+.fp-heat .ht__hand .ht-card--speed:not(.ht-card--face) .ht-card__v { font-size: 3rem; }
+.fp-heat .ht-slot--on { transform: translateY(-10px); }
+.fp-heat .ht__actions { gap: 8px; }
+@media (min-width: 900px) {
+  .fp-heat .ht { direction: ltr; display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+  .fp-heat .ht > * { direction: rtl; }
+  .fp-heat .ht__bar { grid-column: 1; grid-row: 1; }
+  .fp-heat .ht__racers { grid-column: 1; grid-row: 2; }
+  .fp-heat .ht__board { grid-column: 2; grid-row: 1 / span 3; }
+  .fp-heat .ht > .turn, .fp-heat .ht__draft, .fp-heat .ht__cockpit, .fp-heat .ht__hist { grid-column: 1 / -1; }
+  .fp-heat .ht > .turn { grid-row: 4; justify-self: center; inline-size: min(100%, 1200px); box-sizing: border-box; }
+  .fp-heat .ht__draft { grid-row: 5; } .fp-heat .ht__cockpit { grid-row: 6; } .fp-heat .ht__hist { grid-row: 7; }
+  @container (min-width: 2150px) { .fp-heat .ht { --fp-ht-board: 1240px; } }
+  /* 1440 (column < 1400): the circuit takes the full row first (whole in the first screen), race facts and order in a row under it; hand cards 212 */
+  @container (max-width: 1400px) {
+    .fp-heat .ht { grid-template-columns: auto minmax(0, 1fr); --fp-ht-board: 1031px; --fp-ht-card: 212px; }
+    .fp-heat .ht__bar { grid-column: 1; grid-row: 2; } .fp-heat .ht__racers { grid-column: 2; grid-row: 2; }
+    .fp-heat .ht__board { grid-column: 1 / -1; grid-row: 1; }
+    .fp-heat .ht > .turn { grid-row: 3; }
+  }
+}
+/* tablet / phone: «مسیر» (facts, circuit) · «داشبورد من» (turn line, your dashboard, hand) · «رقیب‌ها» (race order with the rivals) */
+@media (max-width: 899px) {
+  .fp-heat .ht { padding: 8px; gap: 10px; }
+  .fp-heat .ht__bar { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; }
+  .fp-heat .ht__board { inline-size: 100%; }
+  .fp-heat .ht__hand .ht-card--face.ht-card--md, .fp-heat .ht__hand .ht-card--speed.ht-card--md:not(.ht-card--face) { inline-size: min(var(--fp-ht-card, 225px), calc((100vw - 70px) / 3)); }
+  .fp-heat .ht-pile__back, .fp-heat .ht-pile__empty, .fp-heat .ht-pile .ht-card--sm, .fp-heat .ht-pile .ht-card--face.ht-card--sm { inline-size: 64px; }
+  .fp-heat .ht-pile__back, .fp-heat .ht-pile__empty { block-size: 102px; }
+  @media (max-width: 600px) {
+    .fp-heat .ht__cockpit.ht-mat { padding: 12px 10px; }
+    .fp-heat .ht-engine, .fp-heat .ht-pile { box-sizing: border-box; } /* renderer.css:153 sets inline-size 100% on padded boxes */
+    .fp-heat .ht__hand .ht-card--face.ht-card--md, .fp-heat .ht__hand .ht-card--speed.ht-card--md:not(.ht-card--face) { inline-size: calc((100vw - 96px) / 2); }
+    .fp-heat .ht-engine__flames img { inline-size: 1.05rem; block-size: 1.05rem; }
+    .fp-heat .ht-pile__back, .fp-heat .ht-pile__empty, .fp-heat .ht-pile .ht-card--sm, .fp-heat .ht-pile .ht-card--face.ht-card--sm { inline-size: 52px; }
+    .fp-heat .ht-pile__back, .fp-heat .ht-pile__empty { block-size: 84px; }
+  }
+  .fp-heat[data-fp-tab="track"] .ht > :not(.ht__bar):not(.ht__board) { display: none; }
+  .fp-heat[data-fp-tab="mine"] .ht > :not(.turn):not(.ht__cockpit):not(.ht__draft) { display: none; }
+  .fp-heat[data-fp-tab="rivals"] .ht > :not(.ht__racers):not(.ht__hist) { display: none; }
+}

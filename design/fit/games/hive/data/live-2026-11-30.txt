@@ -1,0 +1,5 @@
+2026-11-30T01:52:07+03:30 start
+2026-11-30T01:52:32+03:30 before 2560x1215 page 1320 board 760x683 reserve 10@32 tiles 196 => PASS | after 2560x1215 page 1258 board 1778x1111 reserve 11@36 tiles 319 (young hive fills the box: HV3 min view width needed in code) sticky true pop inline-end => PASS
+2026-11-30T01:52:57+03:30 before 1920x1080 page 1345 board 760x683 tiles 196 => PASS | after 1920x1080 page 1090 board 1509x943 reserve 11@36 tiles 271 (HV3) sticky true pop inline-end => PASS
+2026-11-30T01:53:22+03:30 before 1440x900 page 1318 board 760x630 tiles 181 => PASS | after 1440x900 page 900 board 1029x643 reserve 11@36 tiles 185 sticky true pop inline-end => PASS
+2026-11-30T01:53:54+03:30 after 768x1024 [hive] page 1445 board 727x727 reserve 10@54 => PASS | [players] => PASS; after 390x844 [hive] page 1155 board 349x349 reserve 10@54 tiles 90 => PASS | [players] => PASS. GAME DONE: all PASS (tile size: HV3 code note)

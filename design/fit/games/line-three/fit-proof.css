@@ -1,0 +1,8 @@
+/* line-three v2 fit proof (CP1 + CP2 passed; board centred). Line Three: not on BGA (README: Ultimate Tic Tac Toe / Gomoku, not captured); closest captured = Reversi (one fixed board, centred).
+   Live DOM (games/line-three/src/renderer.tsx:44-90): .lt > .turn, .lt__board (background art, container-type inline-size) > .lt__grid > .lt__row > .lt__cell, then an ActionBar with .muted «یک خانه خالی را بزنید». No ZoomBoard.
+   Today: .lt__board inline-size min(100%, calc(var(--gf-b, 572px) x 372/420)) (renderer.css:5-7). */
+.fp-line-three { --fp-bga: 520px; --fp-ar: 0.88571; }
+.fp-line-three .lt__board { inline-size: var(--fp-board); max-inline-size: none; block-size: auto; margin-inline: auto; }
+.fp-line-three .lt { justify-items: center; }
+.fp-line-three .lt .muted { display: none; } /* repeated by the bar status */
+@media (max-width: 899px) { .fp-line-three .lt__board { inline-size: 100%; } }

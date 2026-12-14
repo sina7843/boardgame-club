@@ -1,0 +1,43 @@
+/* Splendor v2 fit proof (CP1+CP2 passed). BGA: ONE fixed-size board = tier rows (pile + 4) | bank column | nobles column,
+   cards >= 124x164 at every desktop size; our artboard: cards 136 wide, nobles 110+, the ledgers (own area) under the board.
+   Live DOM (games/splendor/src/renderer.tsx): .sp > [.turn] .sp__nobles .sp__table(.sp__bank .sp__market) [.sp__cardbar|.sp__takebar] .sp__players */
+@media (min-width: 900px) {
+  .fp-splendor .sp { display: grid; direction: ltr; grid-template-columns: auto auto auto; justify-content: center; align-items: start; gap: 16px 36px; padding: 18px 24px; border-radius: var(--radius-md); }
+  .fp-splendor .sp > * { justify-self: auto !important; }
+  .fp-splendor .sp__table { display: contents; }
+  .fp-splendor .sp__market { grid-column: 1; grid-row: 1; inline-size: calc(5 * 136px + 4 * 14px) !important; flex: none; gap: 20px; }
+  .fp-splendor .sp__row { gap: 14px; }
+  .fp-splendor .sp__market .sp-card--md { inline-size: 136px; min-block-size: 0; aspect-ratio: 5 / 7; }
+  .fp-splendor .sp__market .sp-cost { inline-size: 1.6rem; block-size: 1.6rem; font-size: 0.95rem; }
+  .fp-splendor .sp__market .sp-card__pts { font-size: 1.6rem; }
+  .fp-splendor .sp-deck:not(.sp-deck--sm) { inline-size: 136px; aspect-ratio: 5 / 7; }
+  .fp-splendor .sp-deck b { font-size: 1rem; }
+  .fp-splendor .sp__bank { grid-column: 2; grid-row: 1; direction: rtl; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-lg); }
+  .fp-splendor .sp__bank .sp-chip--md img { inline-size: 82px; block-size: 82px; }
+  .fp-splendor .sp__bank .sp-chip b { font-size: 1.15rem; }
+  .fp-splendor .sp__nobles { grid-column: 3; grid-row: 1; direction: rtl; flex-direction: column; flex-wrap: nowrap; gap: 12px; }
+  .fp-splendor .sp-noble { grid-template-columns: auto; justify-items: center; padding: 6px; }
+  .fp-splendor .sp-noble__face { inline-size: 110px; block-size: 110px; grid-row: auto; }
+  .fp-splendor .sp-req { inline-size: 1.5rem; block-size: 1.7rem; font-size: 0.95rem; }
+  .fp-splendor .sp__cardbar, .fp-splendor .sp__takebar { grid-column: 1 / -1; grid-row: 2; direction: rtl; justify-self: center !important; }
+  /* own area under the board (BGA: player panel; ours: full size so reserved cards are readable) */
+  .fp-splendor .sp__players { grid-column: 1 / -1; grid-row: 3; direction: rtl; justify-self: stretch !important; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
+  .fp-splendor .sp-pl--me { order: -1; }
+  .fp-splendor .sp-col__bonus { inline-size: 2rem; block-size: 2rem; font-size: 0.95rem; }
+  .fp-splendor .sp-col__tok { inline-size: 2.6rem; block-size: 2.6rem; font-size: 0.95rem; }
+  .fp-splendor .sp-pl__res .sp-slot { inline-size: 136px; }
+  .fp-splendor .sp-pl__res .sp-card--sm { inline-size: 136px; min-block-size: 0; aspect-ratio: 5 / 7; }
+  .fp-splendor .sp-pl__res .sp-deck--sm { inline-size: 136px; block-size: auto; aspect-ratio: 5 / 7; font-size: 0.8rem; }
+}
+/* phone + tablet tabs «بازار | میز من | بازیکنان»: nobles row, bank row, then the 3 tier rows (BGA mobile order) */
+@media (max-width: 899px) {
+  .fp-splendor .sp { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 4px; }
+  .fp-splendor .sp__table { flex-direction: column; align-items: center; gap: 12px; inline-size: 100%; }
+  .fp-splendor .sp__table > .sp__bank { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .fp-splendor .sp__market, .fp-splendor .sp__table > .sp__market { inline-size: min(100%, calc(5 * 136px + 4 * 10px)) !important; flex: none; }
+  .fp-splendor .sp__row { gap: 4px; }
+  .fp-splendor .sp-card--md { min-block-size: 0; aspect-ratio: 5 / 7; }
+  .fp-splendor .sp-noble__face { inline-size: 4.4rem; block-size: 4.4rem; }
+  .fp-splendor .sp-pl__res .sp-slot { inline-size: 104px; }
+  .fp-splendor .sp-pl__res .sp-card--sm, .fp-splendor .sp-pl__res .sp-deck--sm { inline-size: 104px; min-block-size: 0; block-size: auto; aspect-ratio: 5 / 7; }
+}

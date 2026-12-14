@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yahtzee v2 2560x1440</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css">
+<link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+
+html,body{margin:0;background:var(--bg)}
+/* ===== group D2 v2 frame: BGA structure. The PAGE scrolls; no component scrolls inside itself (log feed excepted) ===== */
+.gd{direction:ltr;--g:12px;--rail:240px;box-sizing:border-box;inline-size:100%;min-block-size:100vh;padding:0 var(--g) var(--g);display:grid;
+ grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:auto 1fr;column-gap:var(--g);row-gap:var(--g);background:var(--bg);align-items:start;font-family:var(--font-fa);color:var(--text)}
+/* ONE merged top bar (BGA #topbar + instruction line): back, game, status, game actions, clock, table tools */
+.gd-top{grid-column:1/-1;grid-row:1;position:sticky;inset-block-start:0;z-index:var(--z-sticky,20);direction:rtl;display:flex;align-items:center;gap:10px;block-size:60px;box-sizing:border-box;margin-inline:calc(var(--g) * -1);padding-inline:12px 14px;background:var(--surface);box-shadow:0 1px 0 var(--line),0 4px 12px rgba(0,0,0,.06);white-space:nowrap;font-size:14.5px}
+.gd-top__game{display:grid;line-height:1.2;padding-inline-end:12px;border-inline-end:1px solid var(--line)}
+.gd-top__game b{font-size:15.5px;font-weight:900;color:var(--heading)}
+.gd-top__game small{font-family:var(--font-latin);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--text-muted)}
+.gd-top__status{display:flex;align-items:center;gap:6px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gd-top__status b{color:var(--heading);font-weight:900}
+.gd-top__acts{display:inline-flex;align-items:center;gap:6px}
+.gd-top__tools{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.gd-game{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:var(--g);min-inline-size:0;container-type:inline-size;container-name:col}
+/* rail (BGA #right-side, 240): tutorial card (collapsed), one panel per player, log feed. Sticky only when it fits. */
+.gd-rail{grid-column:2;grid-row:2;direction:rtl;position:static;inset-block-start:72px;display:flex;flex-direction:column;gap:8px}
+.gd-rail.is-sticky{position:sticky}
+.gd-tut{padding:9px 11px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:13px;line-height:1.55}
+.gd-tut__h{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--heading);font-size:13.5px}
+.gd-tut__h .bgv-icon{color:var(--primary)}
+.gd-tut p{margin:4px 0 0;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-tut__more{margin-block-start:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);cursor:pointer}
+.gd-pl{--pc:var(--seat-1);position:relative;display:grid;gap:5px;padding:8px 10px 8px 9px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line),inset -4px 0 0 var(--pc);font-size:13px}
+.gd-pl.is-turn{box-shadow:var(--shadow-card),inset 0 0 0 2px var(--pc),inset -4px 0 0 var(--pc)}
+.gd-pl__head{display:flex;align-items:center;gap:7px}
+.gd-pl__av{inline-size:34px;block-size:34px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--pc)}
+.gd-pl__ini{display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:900;font-size:15px}
+.gd-you{font-size:10.5px;font-weight:800;padding:0 5px;border-radius:8px;background:var(--surface-sunken);color:var(--text-muted)}
+.gm-chip .gm-ini{grid-row:span 2;inline-size:30px;block-size:30px}
+.gd-pl__id{display:grid;line-height:1.25;min-inline-size:0;flex:1}
+.gd-pl__id b{font-weight:900;color:var(--heading);font-size:14px}
+.gd-pl__id small{font-size:11.5px;color:var(--text-muted)}
+.gd-pl__score{display:grid;place-items:center;min-inline-size:38px;block-size:34px;padding-inline:4px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:900;font-size:17px;color:var(--heading);line-height:1}
+.gd-pl__score small{font-size:10px;font-weight:700;color:var(--text-muted)}
+.gd-pl__row{display:flex;flex-wrap:wrap;gap:4px}
+.gd-stat{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--surface-sunken);font-weight:800;font-size:13px;color:var(--text)}
+.gd-stat small{font-weight:600;font-size:11px;color:var(--text-muted)}
+.gd-stat img{block-size:16px;inline-size:auto}
+.gd-pl .bgv-badge{font-size:11px}
+.gd-log{display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);overflow:hidden}
+.gd-log h3{margin:0;padding:8px 11px;font-size:13.5px;font-weight:900;color:var(--heading);border-block-end:1px solid var(--line)}
+.gd-log ol{list-style:none;margin:0;padding:4px 0;block-size:var(--log-h,300px);overflow:auto;font-size:12.5px;line-height:1.55}
+.gd-log li{padding:5px 11px;border-block-end:1px solid var(--line)}
+.gd-log li b{color:var(--pc,var(--heading));font-weight:900}
+.gd-log li small{display:block;color:var(--text-muted);font-size:11px}
+/* hover previews: portal on <body>, position fixed, --z-pop, placed by bgvPlaceLayer (translate:none + __fixLeft) */
+.gd-pop{position:fixed;z-index:var(--z-pop,55);translate:none;transform:none;pointer-events:none}
+@media (max-width:1700px){.gd-top__game small{display:none}}
+@media (max-width:1500px){.gd-top__status .gd-top__long{display:none}}
+
+
+.gd-pop{display:grid;gap:6px;padding:8px;border-radius:var(--radius-md);background:var(--surface);color:var(--text);box-shadow:var(--shadow-float),0 0 0 1px var(--line);font-family:var(--font-fa);direction:rtl}
+.gd-pop__c{inline-size:var(--zoom-w)!important;block-size:auto!important;max-inline-size:none!important;margin:0!important;rotate:none!important;translate:none!important;transform:none!important}
+.gd-pop__c img{inline-size:100%;block-size:auto}
+.gd-pop__cap{margin:0;max-inline-size:var(--zoom-w);font-size:13px;line-height:1.6;color:var(--text)}
+[data-zoom].is-hover{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---- Yahtzee: BGA = dice table (fixed 730×150, centred) above a full-width score sheet (rows fixed 45) ---- */
+.yz2-felt{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) 730px minmax(236px,1fr);column-gap:24px;align-items:center;padding:12px;border-radius:var(--radius-md);background:var(--felt);color:var(--felt-ink);box-shadow:var(--shadow-felt,var(--shadow-card))}
+.yz2-tray{grid-column:2;position:relative;inline-size:730px;aspect-ratio:730/150;background:url(../assets/yahtzee/yahtzee-tray.png) center/100% 100%;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:6px}
+.yz2-die{position:relative;display:grid;place-items:center;inline-size:70px;block-size:70px;padding:0;border:0;background:none;border-radius:12px;cursor:pointer;transition:translate .15s}
+.yz2-die img{display:block;inline-size:100%;block-size:100%}
+.yz2-die.is-kept{translate:0 -10px}
+.yz2-die.is-kept::after{content:"";position:absolute;inset:-5px;border-radius:15px;border:3px solid var(--felt-gold);pointer-events:none}
+.yz2-die small{position:absolute;inset-block-start:calc(100% + 1px);font-size:11.5px;font-weight:800;color:var(--felt-gold);white-space:nowrap;direction:rtl}
+.gd-pop .yz2-die{translate:none}.gd-pop .yz2-die small,.gd-pop .yz2-die::after{display:none}
+.yz2-roll{grid-column:3;direction:rtl;justify-self:start;display:flex;flex-direction:column;align-items:stretch;gap:8px;inline-size:236px}
+.yz2-roll__row{display:flex;align-items:center;gap:8px}
+.yz2-cup{inline-size:58px;block-size:58px;flex:none}
+.yz2-roll .bgv-btn{white-space:normal;block-size:auto;min-block-size:44px;line-height:1.4}
+.yz2-left{display:flex;gap:4px;font-size:12.5px;color:var(--felt-muted)}
+.yz2-left i{inline-size:10px;block-size:10px;border-radius:50%;background:var(--felt-gold)}.yz2-left i.is-used{background:var(--felt-line)}
+/* score sheet: paper, full column width, ONE sheet (upper block, separator, lower block), rows >= BGA's 45 */
+.yz2-sheet{direction:rtl;padding:14px 16px 18px;border-radius:var(--radius-md);background:#FBF7EE url(../assets/yahtzee/paper.webp) center/512px;box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line)}
+.yz2-sheet table{inline-size:100%;border-collapse:collapse;table-layout:fixed;font-size:17px;color:#2B2117}
+.yz2-sheet col.yz2-c-label{inline-size:32%}
+.yz2-sheet th,.yz2-sheet td{block-size:46px;box-sizing:border-box;border:1px solid #CDBF9F;text-align:center;padding:0 8px}
+.yz2-sheet thead th{block-size:44px;font-size:17px;font-weight:900;color:var(--pc,#2B2117)}
+.yz2-sheet thead th i{display:inline-block;inline-size:12px;block-size:12px;border-radius:50%;background:var(--pc);margin-inline-end:6px;vertical-align:middle}
+.yz2-sheet tbody th{text-align:center;font-weight:800;line-height:1.2}
+.yz2-sheet tbody th small{display:block;font-size:12.5px;font-weight:600;color:#6B5A44}
+.yz2-sheet .is-me{background:rgba(106,152,240,.13)}
+.yz2-sheet td b{font-weight:800;font-size:19px}
+.yz2-sheet td.is-open{color:#A89878}
+.yz2-opt{inline-size:100%;block-size:36px;border:2px dashed #7C9A3A;border-radius:8px;background:rgba(169,204,82,.28);font:inherit;font-weight:800;font-size:17px;color:#3E5418;cursor:pointer}
+.yz2-opt.is-best{border-style:solid;border-color:var(--felt-gold,#E8A642);background:rgba(232,166,66,.25);color:#6A4300}
+.yz2-opt.is-zero{opacity:.6}
+.yz2-sep td{block-size:22px;border:0}
+.yz2-sum th,.yz2-sum td{background:rgba(0,0,0,.035)}
+.yz2-total th,.yz2-total td{font-weight:900;font-size:19px;background:rgba(0,0,0,.06)}
+.yz2-sum small{font-size:12.5px;color:#6B5A44}
+
+</style>
+</head>
+<body>
+<div class="bgv gd gd--yahtzee" data-theme="light" data-vp="2560x1440">
+<header class="gd-top" aria-live="polite">
+ <button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
+ <span class="gd-top__game"><b>یاتزی</b><small>Yahtzee</small></span>
+ <span class="gd-top__status"><b>نوبت شماست:</b><span>تاس‌هایی را که می‌خواهید نگه دارید و دوباره بریزید <span class="gd-top__long">(۲ بار مانده)، یا یک خانه را پر کنید</span></span></span>
+ <span class="gd-top__acts"><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.8" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۰:۴۷</span></span><span class="bgv-chip">دور ۹ از ۱۳</span></span>
+ <span class="gd-top__tools"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="قوانین یاتزی"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-btn--sm bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon bgv-btn--sm" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost bgv-btn--sm" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></span>
+</header>
+<main class="gd-game" aria-label="یاتزی">
+<div class="yz2-felt" data-zl="dice table">
+  <div class="yz2-tray" data-zone="tray" data-zl="dice tray 730x150 (BGA 730x150, fixed)" aria-label="تاس‌ها"><button class="yz2-die is-kept" type="button" data-card="die" aria-pressed="true" aria-label="تاس ۶، نگه داشته شده"><img src="../assets/yahtzee/yahtzee-die-6.png" alt=""><small>نگه‌دار</small></button><button class="yz2-die is-kept" type="button" data-card="die" aria-pressed="true" aria-label="تاس ۶، نگه داشته شده"><img src="../assets/yahtzee/yahtzee-die-6.png" alt=""><small>نگه‌دار</small></button><button class="yz2-die" type="button" data-card="die" aria-pressed="false" aria-label="تاس ۱"><img src="../assets/yahtzee/yahtzee-die-1.png" alt=""></button><button class="yz2-die" type="button" data-card="die" aria-pressed="false" aria-label="تاس ۳"><img src="../assets/yahtzee/yahtzee-die-3.png" alt=""></button><button class="yz2-die" type="button" data-card="die" aria-pressed="false" aria-label="تاس ۴"><img src="../assets/yahtzee/yahtzee-die-4.png" alt=""></button></div>
+  <div class="yz2-roll" data-zone="roll" data-zl="roll + record">
+   <div class="yz2-roll__row"><img class="yz2-cup" src="../assets/yahtzee/cup.webp" alt=""><button class="bgv-btn bgv-btn--primary" type="button">دوباره بریز (۲ از ۳)</button></div>
+   <span class="yz2-left" aria-label="۲ پرتاب مانده"><i class="is-used"></i><i></i><i></i>&nbsp;پرتاب ۱ از ۳</span>
+   <button class="bgv-btn bgv-btn--secondary bgv-btn--sm" type="button" disabled>ثبت در جدول (یک خانه را انتخاب کنید)</button>
+  </div>
+ </div><section class="yz2-sheet" data-zone="sheet" data-zl="score sheet (full width, rows 46; BGA rows 45)" aria-label="جدول امتیاز"><table><colgroup><col class="yz2-c-label"><col><col><col><col></colgroup><thead><tr><th scope="col">خانه</th><th scope="col" class="is-me" style="--pc:var(--seat-1)"><i></i>شما</th><th scope="col" class="" style="--pc:var(--seat-6)"><i></i>رضا</th><th scope="col" class="" style="--pc:var(--seat-3)"><i></i>سارا</th><th scope="col" class="" style="--pc:var(--seat-2)"><i></i>نیلوفر</th></tr></thead><tbody>
+<tr data-card="row"><th scope="row" tabindex="0" data-zoom="260" data-zoom-cap="جمع تاس‌های ۱. در بخش بالا جمع ۶۳ یا بیشتر ۳۵ امتیاز پاداش دارد.">یک‌ها<small>جمع ۱ها</small></th><td class="is-me"><b>۲</b></td><td class=""><b>۳</b></td><td class="is-open">–</td><td class=""><b>۱</b></td></tr><tr data-card="row"><th scope="row">دوها<small>جمع ۲ها</small></th><td class="is-me"><b>۶</b></td><td class="is-open">–</td><td class=""><b>۴</b></td><td class=""><b>۸</b></td></tr><tr data-card="row"><th scope="row">سه‌ها<small>جمع ۳ها</small></th><td class="is-me"><b>۹</b></td><td class=""><b>۶</b></td><td class=""><b>۹</b></td><td class="is-open">–</td></tr><tr data-card="row"><th scope="row">چهارها<small>جمع ۴ها</small></th><td class="is-me"><b>۴</b></td><td class=""><b>۱۲</b></td><td class="is-open">–</td><td class=""><b>۱۶</b></td></tr><tr data-card="row"><th scope="row">پنج‌ها<small>جمع ۵ها</small></th><td class="is-me"><button class="yz2-opt is-zero" type="button" aria-label="پنج‌ها: ۰ امتیاز">۰</button></td><td class="is-open">–</td><td class=""><b>۲۰</b></td><td class=""><b>۱۰</b></td></tr><tr data-card="row"><th scope="row">شش‌ها<small>جمع ۶ها</small></th><td class="is-me"><button class="yz2-opt is-best" type="button" aria-label="شش‌ها: ۱۲ امتیاز">۱۲</button></td><td class=""><b>۱۸</b></td><td class=""><b>۲۴</b></td><td class="is-open">–</td></tr>
+<tr class="yz2-sum"><th scope="row">جمع بالا</th><td class="is-me">۲۱<small> از ۶۳</small></td><td class="">۳۹<small> از ۶۳</small></td><td class="">۵۷<small> از ۶۳</small></td><td class="">۳۵<small> از ۶۳</small></td></tr>
+<tr class="yz2-sum"><th scope="row">پاداش (۳۵)</th><td class="is-me"><small>۴۲ تا پاداش</small></td><td class=""><small>۲۴ تا پاداش</small></td><td class=""><small>۶ تا پاداش</small></td><td class=""><small>۲۸ تا پاداش</small></td></tr>
+<tr class="yz2-sep" aria-hidden="true"><td colspan="5"></td></tr>
+<tr data-card="row"><th scope="row" tabindex="0" data-zoom="260" data-zoom-cap="دست‌کم سه تاس یکسان: جمع همهٔ تاس‌ها.">سه‌تایی<small>۳ یکسان: جمع تاس‌ها</small></th><td class="is-me"><b>۲۲</b></td><td class=""><b>۲۶</b></td><td class="is-open">–</td><td class=""><b>۱۸</b></td></tr><tr data-card="row"><th scope="row">چهارتایی<small>۴ یکسان: جمع تاس‌ها</small></th><td class="is-me"><button class="yz2-opt is-zero" type="button" aria-label="چهارتایی: ۰ امتیاز">۰</button></td><td class="is-open">–</td><td class=""><b>۰</b></td><td class="is-open">–</td></tr><tr data-card="row"><th scope="row" tabindex="0" data-zoom="260" data-zoom-cap="سه تاس یکسان و دو تاس یکسان دیگر: ۲۵ امتیاز.">فول‌هاوس<small>۳+۲: ۲۵</small></th><td class="is-me"><b>۲۵</b></td><td class="is-open">–</td><td class=""><b>۲۵</b></td><td class=""><b>۲۵</b></td></tr><tr data-card="row"><th scope="row">ردیف کوچک<small>۴ پشت سر هم: ۳۰</small></th><td class="is-me"><b>۳۰</b></td><td class=""><b>۳۰</b></td><td class="is-open">–</td><td class=""><b>۰</b></td></tr><tr data-card="row"><th scope="row">ردیف بزرگ<small>۵ پشت سر هم: ۴۰</small></th><td class="is-me"><button class="yz2-opt is-zero" type="button" aria-label="ردیف بزرگ: ۰ امتیاز">۰</button></td><td class="is-open">–</td><td class=""><b>۴۰</b></td><td class="is-open">–</td></tr><tr data-card="row"><th scope="row" tabindex="0" data-zoom="260" data-zoom-cap="پنج تاس یکسان: ۵۰ امتیاز؛ هر یاتزی بعدی ۱۰۰ امتیاز پاداش دارد.">یاتزی<small>۵ یکسان: ۵۰</small></th><td class="is-me"><button class="yz2-opt is-zero" type="button" aria-label="یاتزی: ۰ امتیاز">۰</button></td><td class=""><b>۵۰</b></td><td class="is-open">–</td><td class=""><b>۰</b></td></tr><tr data-card="row"><th scope="row" tabindex="0" data-zoom="260" data-zoom-cap="هر ترکیبی: جمع همهٔ تاس‌ها.">شانس<small>جمع تاس‌ها</small></th><td class="is-me"><b>۲۳</b></td><td class=""><b>۱۹</b></td><td class=""><b>۲۲</b></td><td class="is-open">–</td></tr>
+<tr class="yz2-sum"><th scope="row">پاداش یاتزی</th><td class="is-me">۰</td><td class="">۰</td><td class="">۰</td><td class="">۰</td></tr>
+<tr class="yz2-total"><th scope="row">امتیاز کل</th><td class="is-me"><b>۱۲۱</b></td><td class=""><b>۱۶۴</b></td><td class=""><b>۱۴۴</b></td><td class=""><b>۷۸</b></td></tr>
+</tbody></table></section>
+</main>
+<aside class="gd-rail" aria-label="بازیکنان و رویدادها">
+<section class="gd-pl is-turn" style="--pc:var(--seat-1)" aria-label="مینا، شما">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">م</span><span class="gd-pl__id"><b>مینا <small class="gd-you">شما</small></b><small>نوبت، ۰:۴۷</small></span><span class="gd-pl__score">۱۲۱<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">نفر ۳</span><span class="gd-stat">۲۱<small>از ۶۳ بالا</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-6)" aria-label="رضا">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ر</span><span class="gd-pl__id"><b>رضا</b><small>۱:۰۰</small></span><span class="gd-pl__score">۱۶۴<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">نفر اول</span><span class="gd-stat">۳۹<small>از ۶۳ بالا</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-3)" aria-label="سارا">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">س</span><span class="gd-pl__id"><b>سارا</b><small>۱:۰۰</small></span><span class="gd-pl__score">۱۴۴<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">نفر ۲</span><span class="gd-stat">۵۷<small>از ۶۳ بالا</small></span></span>
+</section>
+<section class="gd-pl" style="--pc:var(--seat-2)" aria-label="نیلوفر">
+ <span class="gd-pl__head"><span class="gd-pl__av gd-pl__ini">ن</span><span class="gd-pl__id"><b>نیلوفر</b><small>۱:۰۰</small></span><span class="gd-pl__score">۷۸<small>امتیاز</small></span></span>
+ <span class="gd-pl__row"><span class="gd-stat">نفر ۴</span><span class="gd-stat">۳۵<small>از ۶۳ بالا</small></span></span>
+</section>
+<section class="gd-log" aria-label="رویدادها"><h3>رویدادها</h3><ol><li><b style="--pc:var(--seat-1)">شما</b> ۶، ۶، ۱، ۳ و ۴ آوردید و دو شش را نگه داشتید</li><li><small>دور ۹</small></li><li><b style="--pc:var(--seat-2)">نیلوفر</b> در «یاتزی» ۰ نوشت</li><li><b style="--pc:var(--seat-3)">سارا</b> در «چهارتایی» ۰ نوشت</li><li><b style="--pc:var(--seat-6)">رضا</b> در «یاتزی» ۵۰ نوشت</li><li><b style="--pc:var(--seat-1)">شما</b> در «ردیف کوچک» ۳۰ نوشتید</li><li><small>دور ۸</small></li></ol></section>
+<section class="gd-tut" aria-label="آموزش"><span class="gd-tut__h"><svg class="bgv-icon bgv-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z" /> <path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>آموزش یاتزی</span><button class="gd-tut__more" type="button" aria-expanded="false">بیشتر ▾</button></section>
+</aside>
+</div>
+<script>(()=>{const r=document.querySelector('.gd-rail');if(!r)return;const f=()=>{r.classList.remove('is-sticky');r.classList.toggle('is-sticky',r.offsetHeight+84<=innerHeight)};f();addEventListener('resize',f)})()</script>
+<script>/* Reference placement for hover / tooltip / card-zoom layers (GLOBAL-SPEC §6).
+ * - The layer is rendered in a portal on <body> (React: createPortal(layer, document.body)), position: fixed,
+ *   z-index: var(--z-pop) — above every bar, dock, rail and sticky header. No ancestor overflow can clip it.
+ * - It opens on the preferred side of its trigger; if that side has no room it flips, then tries the two sides;
+ *   if nothing fits it takes the side with the most room and is clamped inside the viewport (8 px margin).
+ * - It never covers its own trigger (so the pointer stays on the card) unless the viewport is too small to avoid it.
+ * - Marked data-layer="hover" + data-trigger="<trigger id>" so the QA audit can find and check it.
+ * Works in RTL: "inline-end" is resolved from the document direction. */
+function bgvPlaceLayer(layer, trigger, opts = {}) {
+  const W = layer.ownerDocument.defaultView;
+  const gap = opts.gap ?? 8, m = opts.margin ?? 8;
+  const rtl = W.getComputedStyle(layer.ownerDocument.documentElement).direction === 'rtl';
+  const order = opts.prefer ?? ['top', 'inline-end', 'inline-start', 'bottom'];
+  if (layer.parentElement !== layer.ownerDocument.body) layer.ownerDocument.body.appendChild(layer);
+  layer.dataset.layer = 'hover';
+  if (trigger.id) layer.dataset.trigger = trigger.id;
+  Object.assign(layer.style, { position: 'fixed', zIndex: 'var(--z-pop, 55)', inset: 'auto', transform: 'none', margin: '0',
+    maxBlockSize: `${W.innerHeight - 2 * m}px`, maxInlineSize: `${W.innerWidth - 2 * m}px`, visibility: 'visible', opacity: '1' });
+  const t = trigger.getBoundingClientRect();
+  const lw = layer.offsetWidth, lh = layer.offsetHeight, vw = W.innerWidth, vh = W.innerHeight;
+  const side = (s) => (s === 'inline-end' ? (rtl ? 'left' : 'right') : s === 'inline-start' ? (rtl ? 'right' : 'left') : s);
+  const cand = (s) => {
+    const k = side(s);
+    if (k === 'top') return { x: t.left + t.width / 2 - lw / 2, y: t.top - gap - lh };
+    if (k === 'bottom') return { x: t.left + t.width / 2 - lw / 2, y: t.bottom + gap };
+    if (k === 'left') return { x: t.left - gap - lw, y: t.top + t.height / 2 - lh / 2 };
+    return { x: t.right + gap, y: t.top + t.height / 2 - lh / 2 };
+  };
+  const room = (p) => { // visible area of the layer at p, before clamping
+    const x = Math.max(0, Math.min(p.x + lw, vw - m) - Math.max(p.x, m));
+    const y = Math.max(0, Math.min(p.y + lh, vh - m) - Math.max(p.y, m));
+    return x * y;
+  };
+  // the main axis must fit; the cross axis may be clamped
+  const fitsMain = (s, p) => (['top', 'bottom'].includes(side(s)) ? p.y >= m && p.y + lh <= vh - m : p.x >= m && p.x + lw <= vw - m);
+  let pick = order.map((s) => ({ s, p: cand(s) })).find((c) => fitsMain(c.s, c.p));
+  if (!pick) pick = order.map((s) => ({ s, p: cand(s) })).sort((a, b) => room(b.p) - room(a.p))[0];
+  const x = Math.min(Math.max(pick.p.x, m), vw - m - lw), y = Math.min(Math.max(pick.p.y, m), vh - m - lh);
+  layer.style.left = `${Math.round(x)}px`; layer.style.top = `${Math.round(y)}px`;
+  layer.dataset.side = pick.s;
+  return { side: pick.s, x, y, w: lw, h: lh };
+}
+if (typeof window !== 'undefined') window.bgvPlaceLayer = bgvPlaceLayer;
+
+window.__fixLeft=function(el,want){el.style.left=want+'px';var dx=el.getBoundingClientRect().left-want;if(Math.abs(dx)>0.5)el.style.left=(want-dx)+'px'};
+(()=>{const place0=window.bgvPlaceLayer;window.bgvPlaceLayer=function(l,t,o){l.style.translate='none';const r=place0(l,t,o);__fixLeft(l,Math.round(r.x));return r};
+let pop=null,cur=null;const show=(t)=>{hide();cur=t;pop=document.createElement('div');pop.className='gd-pop bgv';pop.dataset.theme='light';pop.setAttribute('role','tooltip');
+const src=t.querySelector('[data-zoom-src]')||t;const c=src.cloneNode(true);c.removeAttribute('data-zoom');c.classList.add('gd-pop__c');pop.style.setProperty('--zoom-w',(t.dataset.zoom||'340')+'px');pop.appendChild(c);
+if(t.dataset.zoomCap){const p=document.createElement('p');p.className='gd-pop__cap';p.textContent=t.dataset.zoomCap;pop.appendChild(p)}
+document.body.appendChild(pop);const go=()=>pop&&bgvPlaceLayer(pop,t,{prefer:['inline-end','inline-start','top','bottom']});go();pop.querySelectorAll('img').forEach(i=>i.complete||i.addEventListener('load',go));new ResizeObserver(go).observe(pop)};
+const hide=()=>{if(pop)pop.remove();pop=null;cur=null};
+document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-zoom]');if(t&&t!==cur)show(t);else if(!t&&cur&&!e.target.closest('.gd-pop'))hide()});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-zoom]');t?show(t):hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',()=>cur&&show(cur));
+const n=document.body.dataset.hover;if(n!==undefined){const t=document.querySelectorAll('[data-zoom]')[+n];if(t){t.classList.add('is-hover');show(t)}}})();</script>
+</body>
+</html>

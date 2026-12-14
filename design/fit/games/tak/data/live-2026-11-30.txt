@@ -1,0 +1,5 @@
+2026-11-30T01:58:00+03:30 start
+2026-11-30T01:58:23+03:30 before 2560x1215 page 1334 board 720x720 => PASS | after 2560x1215 page 1215 board 1111x1111 kind buttons in bar sticky true pop inline-end => PASS
+2026-11-30T01:58:46+03:30 before 1920x1080 page 1360 board 720x720 => PASS | after 1920x1080 page 1080 board 976x976 sticky true pop inline-end => PASS
+2026-11-30T01:59:10+03:30 before 1440x900 page 1385 board 720x720 => PASS | after 1440x900 page 900 board 796x796 sticky true pop inline-end => PASS
+2026-11-30T01:59:43+03:30 after 768x1024 [board] page 1182 board 727x727 => PASS | [players] => PASS; after 390x844 [board] page 852 board 349x349 => PASS | [players] => PASS. GAME DONE: all PASS

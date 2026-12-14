@@ -1,0 +1,150 @@
+/* Terraforming Mars v2 fit proof (CP3, 2026-11-27): BGA's zone structure on the live DOM.
+ * Rule 2 (owner): exactly like BGA. The page scrolls; no component scrolls inside itself; nothing is shrunk to fit;
+ * the hand + draft row is at the top; cards at least BGA's size (capture: played 182/162/135, corp 256/228/190);
+ * one merged top bar. Scoped to html.fp-tm (fit-proof.js adds it). Developer target: workers/tm-v2/artboards/TMv3-*.
+ * Sizes: >= 2400 wide (board beside my area, as BGA at 2560) · 1700-2399 (1920) · 900-1699 (1440) · < 900 phone tabs. */
+
+/* ---------- desktop ---------- */
+@media (min-width: 900px) {
+  .fp-tm { --fp-rail: 240px; --fp-hand: 182px; --fp-play: 174px; --fp-corp: 228px; --fp-board: 980px; --fp-top: 12px; }
+  /* rail 240 like BGA (S9 → 240 for TM); the page scrolls, the rail and the top bar stay (sticky) */
+  .fp-tm .tbl-screen { grid-template-columns: var(--fp-rail) minmax(0, 1fr) !important; }
+  .fp-tm .tbl-top { position: sticky; top: var(--fp-top); z-index: var(--z-dock, 30); box-shadow: 0 calc(var(--fp-top) * -1) 0 var(--bg); }
+  .fp-tm .tbl-rail { position: sticky; top: calc(var(--fp-top) + var(--gamebar-h, 56px) + 12px); align-self: start; max-block-size: none; overflow: visible; }
+  .fp-tm .tbl-felt, .fp-tm .bgv-felt__stage, .fp-tm .tbl-stage { overflow: visible !important; max-block-size: none !important; block-size: auto !important; }
+
+  /* merged top bar: the action bar sits in the game bar's free middle (positions from fit-proof.js), one row */
+  .fp-tm .tm-bar { position: fixed; z-index: calc(var(--z-dock, 30) + 1); top: var(--fp-bar-t); inset-inline-start: var(--fp-bar-s); inset-inline-end: var(--fp-bar-e);
+    block-size: var(--fp-bar-h); box-sizing: border-box; margin: 0; padding: 0 8px; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px;
+    background: transparent; box-shadow: none; border: 0; overflow: visible; }
+  .fp-tm .tm-bar__row { flex: none; flex-wrap: nowrap; gap: 6px; margin: 0; }
+  .fp-tm .tm-bar__row:first-child { flex: 0 1 auto; min-inline-size: 0; }
+  .fp-tm .tm-bar__text { white-space: nowrap; font-size: 14.5px; }
+  .fp-tm .tm-bar__hint { display: none; }
+  .fp-tm .tm-bar .bgv-btn { block-size: 36px; min-block-size: 36px; padding-inline: 10px; font-size: 13.5px; white-space: nowrap; }
+
+  /* game column in BGA's order: hand + draft row → my player area → Mars board → other players */
+  .fp-tm .tbl-stage > .tm { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; --tm-z: 1 !important; }
+  .fp-tm .tm-players { display: contents; }
+  .fp-tm .tm-handzone { order: 1; }
+  .fp-tm .tm-player.is-you { order: 2; }
+  .fp-tm .tm-zone--mars { order: 3; }
+  .fp-tm .tm-player:not(.is-you) { order: 4; }
+  .fp-tm .tm-result { order: 5; }
+
+  /* hand + draft row: one row while the cards fit, then wraps (never overlaps, never shrinks, never scrolls) */
+  .fp-tm .tm-handzone { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; overflow: visible; max-block-size: none; }
+  .fp-tm .tm-handzone > .tm-zone__head { flex: 0 0 150px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .fp-tm .tm-handzone > .tm-zone__head small { font-size: 12.5px; line-height: 1.6; }
+  .fp-tm .tm-handzone .tm-hand { flex: 1; min-inline-size: 0; justify-content: flex-start; flex-wrap: wrap; gap: 12px 10px; overflow: visible; }
+  .fp-tm .tm-hand .tm-card { --cw: var(--fp-hand) !important; }
+  .fp-tm .tm-handzone .tm-pickzone { flex: 1; }
+  .fp-tm .tm-corps .tm-card { --cw: calc(var(--fp-hand) * 1.406 * 450 / 322) !important; }
+
+  /* player areas: header, then HQ | Automated | Effects | Actions in BGA's physical order, at full height */
+  .fp-tm .tm-player { overflow: visible; }
+  .fp-tm .tm-secs { flex-direction: row-reverse; justify-content: flex-end; flex-wrap: wrap; overflow: visible; }
+  .fp-tm .tm-sec { --cw: var(--fp-play) !important; overflow: visible; max-block-size: none; }
+  .fp-tm .tm-sec[data-tm-section="hq"] { --cw: var(--fp-corp) !important; }
+  /* each TmCard carries its own inline --cw (renderer.tsx:114), so the card needs the override too */
+  .fp-tm .tm-sec .tm-card { --cw: var(--fp-play) !important; }
+  .fp-tm .tm-sec[data-tm-section="hq"] .tm-card { --cw: var(--fp-corp) !important; }
+  .fp-tm .tm-sec__body { overflow: visible; max-block-size: none; }
+
+  /* Mars board: at least BGA's main-board width, centred as on BGA */
+  .fp-tm .tm-zone--mars { justify-self: center; inline-size: var(--fp-board); max-inline-size: 100%; padding: 0; overflow: visible; }
+  .fp-tm .tm-zone--mars .tm-board { inline-size: 100%; }
+
+  /* rail panels at 240 (about 190 px each, as BGA's 191) */
+  .fp-tm .tbl-rail .bgv-pcard { padding: 6px 8px; }
+  .fp-tm .tbl-rail .tm-panel { padding: 0; gap: 4px; }
+  .fp-tm .tbl-rail .tm-panel__row { gap: 6px; }
+  .fp-tm .tbl-rail .tm-panel__row .tm-tr { inline-size: 40px; block-size: 28px; }
+  .fp-tm .tbl-rail .tm-panel__row .tm-handn { block-size: 28px; font-size: 14px; padding-inline: 6px; }
+  .fp-tm .tbl-rail .tm-panel__row .tm-logo { block-size: 24px; }
+  .fp-tm .tbl-rail .tm-panel__res { padding: 3px 2px; gap: 2px; }
+  .fp-tm .tbl-rail .tm-r__ic .tm-ic { block-size: 26px; }
+  .fp-tm .tbl-rail .tm-r__ic b { font-size: 14px; min-inline-size: 18px; padding: 0 3px; }
+  .fp-tm .tbl-rail .tm-prodv { min-inline-size: 0; padding: 0 3px; font-size: 12.5px; line-height: 1.35; }
+  .fp-tm .tbl-rail .tm-tags { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px 3px; justify-items: center; }
+  .fp-tm .tbl-rail .tm-tags .tm-tagc { inline-size: 24px; block-size: 24px; }
+  .fp-tm .tbl-rail .tm-tags .tm-tagc b { font-size: 12px; min-inline-size: 14px; padding: 0 2px; }
+  .fp-tm .tbl-rail .bgv-pcard__score .tm-score { inline-size: 40px; block-size: 40px; }
+}
+
+/* ---------- 2560 (BGA wide): my player area left, board right, both under the hand row ---------- */
+@media (min-width: 2400px) {
+  .fp-tm { --fp-hand: 190px; --fp-play: 190px; --fp-corp: 256px; --fp-board: 1100px; }
+  /* RTL grid: the first track is on the right → board right, my area left (physical, as on BGA) */
+  .fp-tm .tbl-stage > .tm { grid-template-columns: var(--fp-board) minmax(0, 1fr); }
+  .fp-tm .tm-handzone, .fp-tm .tm-player:not(.is-you), .fp-tm .tm-result { grid-column: 1 / -1; }
+  .fp-tm .tm-zone--mars { grid-column: 1; grid-row: 2; justify-self: stretch; }
+  .fp-tm .tm-player.is-you { grid-column: 2; grid-row: 2; }
+}
+
+/* ---------- 1440: smaller BGA floor; the less used actions move into «بیشتر ▾» (fit-proof.js) ---------- */
+@media (min-width: 900px) and (max-width: 1699px) {
+  .fp-tm { --fp-hand: 140px; --fp-play: 140px; --fp-corp: 190px; --fp-board: 820px; }
+  .fp-tm .tm-bar [data-fp-more] { display: none; }
+  .fp-tm .tm-handzone > .tm-zone__head { flex-basis: 110px; }
+  /* 4 panels + log do not fit 900 px: the rail flows with the page (as BGA's), never clipped */
+  .fp-tm .tbl-rail { position: static; }
+}
+.fp-more { position: fixed; z-index: var(--z-pop, 55); display: flex; inline-size: max-content; }
+.fp-more__menu { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; display: grid; gap: 4px; min-inline-size: 220px; padding: 6px;
+  border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float), 0 0 0 1px var(--line); }
+.fp-more__menu[hidden] { display: none; }
+.fp-more__menu .bgv-btn { justify-content: flex-start; }
+
+/* ---------- S1: card previews are a portal on <body>, fixed, --z-pop, placed by bgvPlaceLayer ---------- */
+.fp-tm .tbl-screen .tm-card > .tm-zoom { display: none !important; }
+.tm-zoom.is-portal { position: fixed; z-index: var(--z-pop, 55); inset: auto; transform: none; translate: none; visibility: visible; opacity: 1;
+  display: grid; gap: 4px; inline-size: 340px; max-inline-size: calc(100vw - 16px); padding: 8px; border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-float), 0 0 0 1px var(--line); pointer-events: none; }
+.tm-zoom.is-portal img { inline-size: 100%; border-radius: 6px; display: block; }
+.tm-zoom.is-portal b { font-size: 14px; color: var(--heading); }
+.tm-zoom.is-portal small { font-size: 12.5px; color: var(--danger); }
+
+/* ---------- phone and tablet (< 900): BGA mobile order as tabs; hand tab first; board edge to edge ---------- */
+@media (max-width: 899px) {
+  /* S14/S21: 28 px of side gutter (main 16 + tablescreen 12) cut the game name and pushed the players strip into a 6 px scroll */
+  .fp-tm .bgv-app__main { padding-inline: 0 !important; }
+  .fp-tm .tbl-screen { padding-inline: 8px !important; }
+  .fp-tm .tm-mstrip > * { min-inline-size: 0; }
+  /* S11: the fixed action dock (104 px) covered the end of the page; reserve its height */
+  .fp-tm .tbl-stage > .tm { padding-block-end: calc(var(--fit-dock-h, 104px) + 16px); }
+  /* 160 px columns: the section title covered its «≡» button */
+  .fp-tm .tm-sec__head { flex-wrap: nowrap; }
+  .fp-tm .tm-sec__toggle { flex: 1 1 auto; min-inline-size: 0; }
+  .fp-tm .tm-sec__t small { display: none; }
+  .fp-tm .tm-sec__t b { white-space: normal; }
+  /* F1 (re-check 2026-11-28): the renderer's phone .tm-secs is a 2-column grid (renderer.css:278); the 300 px corp card
+     spilled 169 px out of its half-width cell over «خودکار». HQ (and any closed section) spans the whole row; the corp
+     card is never wider than the tab. */
+  .fp-tm .tm-secs > .tm-sec[data-tm-section="hq"], .fp-tm .tm-secs > .tm-sec.is-closed { grid-column: 1 / -1; }
+  .fp-tm .tm-sec[data-tm-section="hq"] .tm-card { max-inline-size: 100%; }
+  /* the section «≡» stays on top of its own title's overflow */
+  .fp-tm .tm-sec__menu { position: relative; z-index: 1; }
+  .fp-tm .tm-tabs > button:nth-child(2) { order: -1; }
+  .fp-tm .tm-mhand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-tm .tm-sec, .fp-tm .tm-sec .tm-card { --cw: 160px !important; }
+  .fp-tm .tm-sec[data-tm-section="hq"], .fp-tm .tm-sec[data-tm-section="hq"] .tm-card { --cw: 300px !important; }
+}
+/* F1 live re-check (2026-11-28): at 390 the 2-column phone grid is 315-330 px, so a column is about 150 px.
+   Played 130 (BGA 78) and corp 280 (BGA 110) keep every section box inside its cell (spill 0). */
+@media (max-width: 599px) {
+  .fp-tm .tm-sec, .fp-tm .tm-sec .tm-card { --cw: 130px !important; }
+  .fp-tm .tm-sec[data-tm-section="hq"], .fp-tm .tm-sec[data-tm-section="hq"] .tm-card { --cw: 280px !important; }
+}
+@media (max-width: 899px) {
+  .fp-tm .tm-sec { min-inline-size: 0; max-inline-size: 100%; }
+  .fp-tm .tm-sec__head, .fp-tm .tm-sec__body { min-inline-size: 0; }
+}
+/* S14: the game name wraps to two lines on phones instead of an ellipsis */
+@media (max-width: 479px) {
+  .fp-tm .bgv-gamebar__name, .fp-tm .bgv-gamebar__name > span { white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.35; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .fp-tm .tm-mhand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fp-tm .tm-sec:not([data-tm-section="hq"]), .fp-tm .tm-sec:not([data-tm-section="hq"]) .tm-card { --cw: 170px !important; }
+}

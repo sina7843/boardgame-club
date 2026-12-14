@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پروژهٔ گایا v2، ۳۹۰×۸۴۴</title>
+<link rel="stylesheet" href="../ds/bgv/tokens.css"><link rel="stylesheet" href="../ds/bgv/components/bundle.css">
+<style>
+body{margin:0}
+.gp{--own:#F0624F;--gp-red:#C8402F;--gp-yellow:#E9B92F;--gp-brown:#8A5A35;--gp-orange:#E07A22;--pick:#E8A642;--hexline:rgba(132,164,214,.85)}
+.gp[lang="en"]{font-family:var(--font-latin)}
+.gp-desk{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:var(--gamebar-h) auto;block-size:auto;min-block-size:900px;align-items:start}
+.gp-desk>.bgv-gamebar{grid-column:1/-1;grid-row:1}
+.gp-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:16px;min-inline-size:0}
+.gp-rail{grid-column:2;grid-row:2;position:sticky;inset-block-start:0;max-block-size:100dvh;overflow:auto;display:grid;gap:8px;align-content:start}
+.gp-lang{display:inline-flex;padding:3px;gap:2px;border-radius:var(--radius-sm);background:var(--surface-sunken);box-shadow:var(--shadow-field)}
+.gp-lang button{block-size:30px;padding-inline:10px;border:0;border-radius:6px;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--text-muted);cursor:pointer}
+.gp-lang button[aria-pressed="true"]{background:var(--selected);color:var(--on-selected)}
+.gp-ic{display:inline-block;block-size:20px;inline-size:auto;vertical-align:middle}
+.gp-planet{block-size:16px;inline-size:16px;vertical-align:-3px}
+/* status bar, BGA style */
+.gp-status{position:sticky;inset-block-start:0;z-index:var(--z-dock);display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 16px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line);font-size:15px;line-height:1.6;color:var(--text)}
+.gp-status__text{flex:1 1 360px;min-inline-size:0}
+.gp-status__text b{color:var(--heading);font-weight:900}
+.gp-status .bgv-btn{white-space:nowrap}
+.gp-actbar{flex-direction:column;align-items:stretch;gap:8px}
+.gp-actbar__row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gp-actbar .gp-costpill{block-size:24px;padding:0 6px;font-size:13px}
+.gp-actbar .gp-costpill .gp-ic{block-size:15px}
+.gp-leechset{margin-inline-start:auto}
+.gp-actbar__label{font-size:13px;font-weight:700;color:var(--label);margin-inline-end:4px}
+.gp-chipbtn{display:inline-flex;align-items:center;gap:3px;block-size:32px;padding:0 10px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--heading);font:inherit;font-size:13px;font-weight:900;cursor:pointer;unicode-bidi:isolate;direction:ltr}
+.gp-chipbtn .gp-ic{block-size:17px}
+.gp-chipbtn:hover{border-color:var(--control-edge)}
+.gp-chipbtn:disabled{opacity:.42;cursor:not-allowed}
+.gp-actbar__hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--text-muted)}
+.is-avail{box-shadow:0 0 0 3px var(--pick)!important;border-radius:8px}
+.gp-costpill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;block-size:28px;border-radius:var(--radius-pill);background:var(--surface-sunken);font-weight:900;color:var(--heading);vertical-align:middle}
+.gp-costpill .gp-ic{block-size:18px}
+/* zones */
+.gp-zone{padding:14px;gap:10px;display:flex;flex-direction:column}
+.gp-split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+.gp-split--even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+/* BGA "View all": map and research board side by side at the same height, then every player's board, then the rest */
+.gp-zone.gp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.387fr);gap:14px;align-items:center}
+.gp-mapwrap{position:relative;min-inline-size:0}
+/* the board rows keep the same left-to-right order in every language (owner, review 8): research | map, own board first on the left, scoring | boosters */
+.gp-zone.gp-top,.gp-pboards,.gp-split--even{direction:ltr}
+.gp[dir="rtl"] .gp-pboards>.gp-pb,.gp[dir="rtl"] .gp-split--even>*{direction:rtl}
+.gp-pboards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 18px;align-items:start}
+.gp-pb{display:grid;gap:8px;min-inline-size:0}
+.gp-pb__head{display:flex;align-items:center;gap:6px;min-inline-size:0;font-size:14px;color:var(--felt-ink)}
+.gp-pb__head b{font-weight:900}
+.gp-pb__head small{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--felt-muted)}
+.gp-pb .gp-owned{gap:10px;padding:8px 10px}
+.gp-pb .gp-owned img{block-size:72px}
+.gp-pb .gp-owned figure{font-size:11.5px}
+.gp-pb .gp-owned:not(:has(figure)){display:none}
+.gp-pb:not(.is-you) .gp-bld{filter:drop-shadow(1.5px 0 0 #0D1A23) drop-shadow(-1.5px 0 0 #0D1A23) drop-shadow(0 1.5px 0 #0D1A23) drop-shadow(0 -1.5px 0 #0D1A23)}
+.gp-pb.is-you .gp-board--fac{box-shadow:0 0 0 2px var(--own)}
+/* map */
+.gp-map{position:relative;inline-size:100%;aspect-ratio:2450/1895}
+.gp-map>img{position:absolute;display:block}
+.gp-sec{inline-size:26.531%;block-size:37.203%}
+.gp-grid{position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+.gp-grid path{fill:none;stroke:var(--hexline);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.gp-piece{inline-size:5.2%;transform:translate(-50%,-50%);filter:drop-shadow(1.5px 0 0 #0D1A23) drop-shadow(-1.5px 0 0 #0D1A23) drop-shadow(0 1.5px 0 #0D1A23) drop-shadow(0 -1.5px 0 #0D1A23) saturate(1.25) contrast(1.1)}
+.gp-piece--own{filter:drop-shadow(1.5px 0 0 #0D1A23) drop-shadow(-1.5px 0 0 #0D1A23) drop-shadow(0 1.5px 0 #0D1A23) drop-shadow(0 -1.5px 0 #0D1A23) drop-shadow(2px 0 0 var(--own)) drop-shadow(-2px 0 0 var(--own)) drop-shadow(0 2px 0 var(--own)) drop-shadow(0 -2px 0 var(--own)) saturate(1.25) contrast(1.1)}
+.gp-piece--mt{inline-size:8.2%}
+.gp-piece--ts{inline-size:6.5%}
+.gp-piece--rl{inline-size:6.2%}
+.gp-piece--ac{inline-size:5.6%}
+.gp-picks{position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+.gp-hex{fill:rgba(232,166,66,.10);stroke:var(--pick);stroke-width:9;stroke-dasharray:24 14;stroke-linejoin:round}
+.gp-hex--picked{fill:rgba(232,166,66,.28);stroke-width:13;stroke-dasharray:none}
+.gp-hexbtn{position:absolute;inline-size:6.53%;block-size:7.39%;transform:translate(-50%,-50%);border:0;padding:0;background:transparent;cursor:pointer;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%)}
+.gp-hexbtn:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:4px;clip-path:none;border-radius:8px}
+.gp-check{position:absolute;inline-size:26px;block-size:26px;border-radius:50%;background:var(--pick);color:var(--ink-felt);display:grid;place-items:center;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--ink-felt)}
+.gp-check .bgv-icon{inline-size:16px;block-size:16px;stroke-width:3}
+.gp-tag{position:absolute;transform:translate(-50%,0);display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:var(--radius-pill);background:var(--felt-control);color:var(--brand-ink);font-size:12.5px;font-weight:900;box-shadow:0 0 0 1.5px var(--ink-felt),0 2px 0 var(--ink-felt);white-space:nowrap}
+.gp-tag .gp-ic{block-size:15px}
+.gp-zoom{position:absolute;inset-block-start:8px;inset-inline-end:8px;display:grid;gap:8px}
+.gp-fed{padding:10px 12px;border-radius:var(--radius-md);background:var(--felt-plate);color:var(--felt-ink);display:grid;gap:8px}
+.gp-fed>b{font-size:13px;font-weight:700;color:var(--felt-muted)}
+.gp-fed__grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.gp-fed__t{display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:900}
+.gp-fed__t img{inline-size:100%;max-inline-size:64px;block-size:auto;display:block}
+.gp-fed__t.is-out img{opacity:.35}
+/* boards */
+.gp-board{position:relative;inline-size:100%}
+.gp-board>img{position:absolute;display:block}
+.gp-board>.gp-base{position:static;inline-size:100%;block-size:auto}
+.gp-board>.gp-at,.gp-at{position:absolute;transform:translate(-50%,-50%)}
+.gp-tech{inline-size:16.3%}
+.gp-adv{inline-size:13.3%}
+.gp-token{inline-size:12.4%;pointer-events:none}
+.gp-token--q{inline-size:13.6%}
+.gp-act{position:absolute;transform:translate(-50%,-50%);inline-size:8.16%;block-size:7.61%;border:0;padding:0;background:transparent;border-radius:14px;cursor:pointer}
+.gp-act--q{inline-size:9.52%;block-size:8.11%}
+.gp-act:hover,.gp-act.is-hover{box-shadow:0 0 0 3px var(--pick)}
+.gp-act:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:2px}
+.gp-act:disabled{cursor:default;box-shadow:none}
+.gp-disc{position:absolute;inline-size:2.4%;aspect-ratio:1;border-radius:50%;border:2px solid var(--ink-felt);box-shadow:var(--shadow-piece);transform:translate(-50%,-50%)}
+.gp-disc--lg{inline-size:3.3%}
+.gp-c-red{background:var(--gp-red)}.gp-c-yellow{background:var(--gp-yellow)}.gp-c-brown{background:var(--gp-brown)}.gp-c-orange{background:var(--gp-orange)}
+.gp-rnd{inline-size:17.7%;transform:translate(-50%,-50%) rotate(var(--a))}
+.gp-tok{inline-size:3.2%;pointer-events:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.gp-tok--fin{inline-size:3.1%}
+/* planet-type counters: the player's own token with the count on it, on the ring planets */
+.gp-cnt{position:absolute;inline-size:5.4%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.gp-cnt img{grid-area:1/1;inline-size:100%;block-size:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.gp-cnt b{grid-area:1/1;position:relative;z-index:1;margin-block-start:-8%;color:#FFFFFF;font-family:var(--font-latin);font-weight:800;font-size:20px;text-shadow:1px 1px 0 #0D1A23,-1px 1px 0 #0D1A23,1px -1px 0 #0D1A23,-1px -1px 0 #0D1A23,0 2px 0 #0D1A23}
+.gp-fin{inline-size:14.4%}
+.gp-board--fac{border-radius:var(--radius-md);overflow:hidden}
+.gp-bld{inline-size:6.6%;filter:drop-shadow(1.5px 0 0 #0D1A23) drop-shadow(-1.5px 0 0 #0D1A23) drop-shadow(0 1.5px 0 #0D1A23) drop-shadow(0 -1.5px 0 #0D1A23) drop-shadow(2px 0 0 var(--own)) drop-shadow(-2px 0 0 var(--own)) drop-shadow(0 2px 0 var(--own)) drop-shadow(0 -2px 0 var(--own))}
+.gp-bld--pi{inline-size:9.6%}
+.gp-bld{transition:opacity var(--dur-fast) var(--ease-out);cursor:help}
+.gp-bld:hover,.gp-bld.is-peek{opacity:.18}
+.gp-bld--ac{inline-size:8.6%}
+.gp-ptok{inline-size:4.8%;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.gp-pwn{position:absolute;transform:translate(-50%,-50%);font-size:13px;padding:4px 9px}
+.gp-fwrap{display:grid;grid-template-columns:minmax(0,1fr) 11.6%;gap:10px;align-items:end}
+.gp-fwrap>.gp-boost{margin-block-end:1.4%}
+.gp-fwrap>.gp-boost img{inline-size:100%;block-size:auto;border-radius:8px;box-shadow:0 0 0 2px var(--felt-line)}
+.gp-owned{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:12px;border-radius:var(--radius-md);background:var(--felt-plate)}
+.gp-owned figure{margin:0;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--felt-muted)}
+.gp-owned img{display:block;block-size:128px;inline-size:auto;border-radius:6px}
+.gp-owned button{position:relative;padding:0;border:0;background:none;border-radius:8px;cursor:pointer}
+.gp-owned button:hover,.gp-owned button.is-hover{box-shadow:0 0 0 3px var(--pick)}
+.gp-owned button:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:3px}
+.gp-owned .gp-used{position:relative}
+.gp-owned .gp-used::after{content:"";position:absolute;inset:6% 18% 6% 8%;background:url(../assets/games/gaia/actiontoken.webp) center/contain no-repeat}
+.gp-tip{position:absolute;z-index:var(--z-sheet);inline-size:260px;display:grid;gap:6px;color:var(--text);font-size:13.5px;line-height:1.65}
+.gp-tip{display:none}
+.gp-board:has([aria-describedby="gp-tip-pw1"]:is(:hover,:focus-visible)) #gp-tip-pw1{display:grid}
+.gp-tip b{color:var(--heading);font-size:14px}
+.gp-tip small{color:var(--text-muted);font-size:12.5px;line-height:1.6}
+.gp-boosters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.gp-boost{position:relative;margin:0;padding:0;border:0;background:none;display:grid;justify-items:center;gap:4px;color:var(--felt-muted);font:inherit;font-size:12px;cursor:pointer}
+.gp-boost img{inline-size:100%;block-size:auto;display:block;border-radius:6px}
+.gp-boost.is-taken img{filter:brightness(.6)}
+.gp-boost .bgv-avatar{position:absolute;inset-block-start:38%;inset-inline-start:50%;transform:translateX(-50%)}
+.gp[dir="rtl"] .gp-boost .bgv-avatar{transform:translateX(50%)}
+.gp-boost.is-free img{box-shadow:0 0 0 2px var(--felt-line)}
+.gp-hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--felt-muted)}
+.gp-tabs{display:flex;gap:4px;padding:4px;border-radius:var(--radius-md);background:var(--felt-plate);inline-size:max-content;max-inline-size:100%}
+.gp-tabs button{block-size:var(--control-sm);padding-inline:14px;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:var(--radius-sm);background:none;color:var(--felt-muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.gp-tabs button[aria-selected="true"]{background:var(--felt-control);color:var(--brand-ink)}
+.gp-fboard{position:relative}
+.gp-fboard>img{inline-size:100%;block-size:auto;display:block;border-radius:var(--radius-md)}
+.gp-bowlplate{position:absolute;transform:translate(-50%,-50%);font-size:14px}
+.gp-conv{position:absolute;inline-size:11.12%;block-size:7.01%;border:0;padding:0;background:transparent;border-radius:6px;cursor:pointer}
+.gp-conv:hover,.gp-conv.is-hover{box-shadow:0 0 0 3px var(--pick)}
+/* player panels, BGA style */
+.gp-panel{padding:10px 12px;display:grid;gap:8px}
+.gp-panel__head{display:flex;align-items:center;gap:8px;min-inline-size:0}
+.gp-panel__id{flex:1;min-inline-size:0;display:grid;line-height:1.35}
+.gp-panel__id b{font-size:15px;font-weight:900;color:var(--heading);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-panel__id small{font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:4px}
+.gp-vp{inline-size:50px;block-size:50px;flex:none;border-radius:8px;background:url(../assets/games/gaia/vp.webp) center/cover;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--ink-felt)}
+.gp-vp b{min-inline-size:32px;padding:1px 4px;border-radius:6px;background:rgba(13,26,35,.78);color:#FFFFFF;font-size:18px;font-weight:900;text-align:center;line-height:1.35}
+.gp-side{display:grid;justify-items:center;gap:4px;flex:none}
+.gp-order{inline-size:28px;block-size:28px;border-radius:50%;background:var(--success);color:#FFFFFF;font-size:15px;font-weight:900;display:grid;place-items:center}
+.gp-panel.is-turn .gp-order{background:var(--primary);color:var(--on-primary)}
+.gp-panel__res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 4px;border-radius:var(--radius-sm);background:var(--surface-sunken)}
+.gp-r{display:grid;justify-items:center;gap:0}
+.gp-r>span{display:flex;align-items:center;gap:4px;font-size:17px;font-weight:900;color:var(--heading)}
+.gp-r>span .gp-ic{block-size:22px}
+.gp-r small{font-size:12.5px;font-weight:700;color:var(--success)}
+.gp-panel__pow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gp-bowl{display:flex;align-items:center;justify-content:center;gap:5px}
+.gp-bowl i{inline-size:24px;block-size:24px;border-radius:50%;background:#6F2A82;color:#FFFFFF;font-style:normal;font-family:var(--font-latin);font-size:11px;font-weight:800;display:grid;place-items:center}
+.gp-bowl--g i{background:#2E7D4F}
+.gp-bowl b{font-size:16px;font-weight:900;color:var(--heading)}
+.gp-bowl.is-ready i{box-shadow:0 0 0 2px var(--primary)}
+.gp-panel__inc{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted)}
+.gp-panel__inc b{color:var(--success);font-weight:900}
+.gp-panel__inc .gp-ic{block-size:16px}
+.gp-panel__foot{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.gp-r small,.gp-panel__inc b,.gp-tag,.gp-costpill,.gp-fed__t{unicode-bidi:isolate;direction:ltr}
+.gp-log{max-block-size:300px;overflow:auto}
+.gp-log .bgv-log__item{font-size:13.5px}
+.gp-log .gp-ic{block-size:16px}
+.gp-log .bgv-log__item--round{color:var(--text-muted);font-weight:700}
+
+
+
+.gp[lang="en"]{font-family:var(--font-latin)}
+.gp-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:16px;min-inline-size:0}
+.gp-ic{display:inline-block;block-size:20px;inline-size:auto;vertical-align:middle}
+/* status bar, BGA style */
+.gp-actbar{flex-direction:column;align-items:stretch;gap:8px}
+.gp-actbar__row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gp-actbar .gp-costpill{block-size:24px;padding:0 6px;font-size:13px}
+.gp-actbar .gp-costpill .gp-ic{block-size:15px}
+.gp-leechset{margin-inline-start:auto}
+.gp-actbar__label{font-size:13px;font-weight:700;color:var(--label);margin-inline-end:4px}
+.gp-chipbtn{display:inline-flex;align-items:center;gap:3px;block-size:32px;padding:0 10px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--heading);font:inherit;font-size:13px;font-weight:900;cursor:pointer;unicode-bidi:isolate;direction:ltr}
+.gp-chipbtn .gp-ic{block-size:17px}
+.gp-chipbtn:hover{border-color:var(--control-edge)}
+.gp-chipbtn:disabled{opacity:.42;cursor:not-allowed}
+.gp-actbar__hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--text-muted)}
+.is-avail{box-shadow:0 0 0 3px var(--pick)!important;border-radius:8px}
+.gp-costpill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;block-size:28px;border-radius:var(--radius-pill);background:var(--surface-sunken);font-weight:900;color:var(--heading);vertical-align:middle}
+.gp-costpill .gp-ic{block-size:18px}
+/* zones */
+.gp-split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;align-items:start}
+/* map */
+.gp-sec{inline-size:26.531%;block-size:37.203%}
+.gp-picks{position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+.gp-fed{padding:10px 12px;border-radius:var(--radius-md);background:var(--felt-plate);color:var(--felt-ink);display:grid;gap:8px}
+.gp-fed>b{font-size:13px;font-weight:700;color:var(--felt-muted)}
+.gp-fed__grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.gp-fed__t{display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:900}
+.gp-fed__t img{inline-size:100%;max-inline-size:64px;block-size:auto;display:block}
+.gp-fed__t.is-out img{opacity:.35}
+/* boards */
+.gp-board{position:relative;inline-size:100%}
+.gp-board>img{position:absolute;display:block}
+.gp-board>.gp-base{position:static;inline-size:100%;block-size:auto}
+.gp-board>.gp-at,.gp-at{position:absolute;transform:translate(-50%,-50%)}
+.gp-tech{inline-size:16.3%}
+.gp-adv{inline-size:13.3%}
+.gp-token{inline-size:12.4%;pointer-events:none}
+.gp-token--q{inline-size:13.6%}
+.gp-act{position:absolute;transform:translate(-50%,-50%);inline-size:8.16%;block-size:7.61%;border:0;padding:0;background:transparent;border-radius:14px;cursor:pointer}
+.gp-act--q{inline-size:9.52%;block-size:8.11%}
+.gp-act:hover,.gp-act.is-hover{box-shadow:0 0 0 3px var(--pick)}
+.gp-act:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:2px}
+.gp-act:disabled{cursor:default;box-shadow:none}
+.gp-disc{position:absolute;inline-size:2.4%;aspect-ratio:1;border-radius:50%;border:2px solid var(--ink-felt);box-shadow:var(--shadow-piece);transform:translate(-50%,-50%)}
+.gp-disc--lg{inline-size:3.3%}
+.gp-c-red{background:var(--gp-red)}.gp-c-yellow{background:var(--gp-yellow)}.gp-c-brown{background:var(--gp-brown)}.gp-c-orange{background:var(--gp-orange)}
+.gp-rnd{inline-size:17.7%;transform:translate(-50%,-50%) rotate(var(--a))}
+.gp-tok{inline-size:3.2%;pointer-events:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.gp-tok--fin{inline-size:3.1%}
+/* planet-type counters: the player's own token with the count on it, on the ring planets */
+.gp-cnt{position:absolute;inline-size:5.4%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.gp-cnt img{grid-area:1/1;inline-size:100%;block-size:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.gp-cnt b{grid-area:1/1;position:relative;z-index:1;margin-block-start:-8%;color:#FFFFFF;font-family:var(--font-latin);font-weight:800;font-size:20px;text-shadow:1px 1px 0 #0D1A23,-1px 1px 0 #0D1A23,1px -1px 0 #0D1A23,-1px -1px 0 #0D1A23,0 2px 0 #0D1A23}
+.gp-fin{inline-size:14.4%}
+.gp-board--fac{border-radius:var(--radius-md);overflow:hidden}
+.gp-bld{inline-size:6.6%;filter:drop-shadow(1.5px 0 0 #0D1A23) drop-shadow(-1.5px 0 0 #0D1A23) drop-shadow(0 1.5px 0 #0D1A23) drop-shadow(0 -1.5px 0 #0D1A23) drop-shadow(2px 0 0 var(--own)) drop-shadow(-2px 0 0 var(--own)) drop-shadow(0 2px 0 var(--own)) drop-shadow(0 -2px 0 var(--own))}
+.gp-bld--pi{inline-size:9.6%}
+.gp-bld{transition:opacity var(--dur-fast) var(--ease-out);cursor:help}
+.gp-bld:hover,.gp-bld.is-peek{opacity:.18}
+.gp-bld--ac{inline-size:8.6%}
+.gp-ptok{inline-size:4.8%;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.gp-pwn{position:absolute;transform:translate(-50%,-50%);font-size:13px;padding:4px 9px}
+.gp-fwrap{display:grid;grid-template-columns:minmax(0,1fr) 11.6%;gap:10px;align-items:end}
+.gp-fwrap>.gp-boost{margin-block-end:1.4%}
+.gp-fwrap>.gp-boost img{inline-size:100%;block-size:auto;border-radius:8px;box-shadow:0 0 0 2px var(--felt-line)}
+.gp-owned{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:12px;border-radius:var(--radius-md);background:var(--felt-plate)}
+.gp-owned figure{margin:0;display:grid;gap:4px;justify-items:center;font-size:12px;color:var(--felt-muted)}
+.gp-owned img{display:block;block-size:128px;inline-size:auto;border-radius:6px}
+.gp-owned button{position:relative;padding:0;border:0;background:none;border-radius:8px;cursor:pointer}
+.gp-owned button:hover,.gp-owned button.is-hover{box-shadow:0 0 0 3px var(--pick)}
+.gp-owned button:focus-visible{outline:3px solid var(--focus-on-felt);outline-offset:3px}
+.gp-owned .gp-used{position:relative}
+.gp-owned .gp-used::after{content:"";position:absolute;inset:6% 18% 6% 8%;background:url(../assets/games/gaia/actiontoken.webp) center/contain no-repeat}
+.gp-tip{position:absolute;z-index:var(--z-sheet);inline-size:260px;display:grid;gap:6px;color:var(--text);font-size:13.5px;line-height:1.65}
+.gp-tip{display:none}
+.gp-board:has([aria-describedby="gp-tip-pw1"]:is(:hover,:focus-visible)) #gp-tip-pw1{display:grid}
+.gp-tip b{color:var(--heading);font-size:14px}
+.gp-tip small{color:var(--text-muted);font-size:12.5px;line-height:1.6}
+.gp-boosters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.gp-boost{position:relative;margin:0;padding:0;border:0;background:none;display:grid;justify-items:center;gap:4px;color:var(--felt-muted);font:inherit;font-size:12px;cursor:pointer}
+.gp-boost img{inline-size:100%;block-size:auto;display:block;border-radius:6px}
+.gp-boost.is-taken img{filter:brightness(.6)}
+.gp-boost .bgv-avatar{position:absolute;inset-block-start:38%;inset-inline-start:50%;transform:translateX(-50%)}
+.gp[dir="rtl"] .gp-boost .bgv-avatar{transform:translateX(50%)}
+.gp-boost.is-free img{box-shadow:0 0 0 2px var(--felt-line)}
+.gp-hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--felt-muted)}
+.gp-fboard{position:relative}
+.gp-fboard>img{inline-size:100%;block-size:auto;display:block;border-radius:var(--radius-md)}
+.gp-conv{position:absolute;inline-size:11.12%;block-size:7.01%;border:0;padding:0;background:transparent;border-radius:6px;cursor:pointer}
+.gp-conv:hover,.gp-conv.is-hover{box-shadow:0 0 0 3px var(--pick)}
+/* player panels, BGA style */
+.gp-vp{inline-size:50px;block-size:50px;flex:none;border-radius:8px;background:url(../assets/games/gaia/vp.webp) center/cover;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--ink-felt)}
+.gp-vp b{min-inline-size:32px;padding:1px 4px;border-radius:6px;background:rgba(13,26,35,.78);color:#FFFFFF;font-size:18px;font-weight:900;text-align:center;line-height:1.35}
+.gp-side{display:grid;justify-items:center;gap:4px;flex:none}
+.gp-order{inline-size:28px;block-size:28px;border-radius:50%;background:var(--success);color:#FFFFFF;font-size:15px;font-weight:900;display:grid;place-items:center}
+
+body{margin:0}
+.gp{--pick:#E8A642;--hexline:rgba(132,164,214,.85)}
+.gp .bgv-pcard--mini{padding:10px 12px}
+.gp .bgv-pcard--mini>.bgv-avatar{margin-block:4px 9px}
+.gp .bgv-pcard--mini .bgv-pcard__score{flex-wrap:wrap;row-gap:0}
+.gp .bgv-pcard--mini.is-leader .bgv-pcard__score::before{flex-basis:100%;text-align:center}
+.gp .bgv-turn{max-inline-size:100%;min-inline-size:0}
+@media (max-width:899px){.bgv-gamebar__meta{gap:4px}.bgv-gamebar__meta .bgv-sep{margin-inline:3px}}
+.gp-ic{display:inline-block;block-size:16px;inline-size:auto;vertical-align:-3px}
+.gp-tabs{display:flex;gap:2px;padding:3px;border-radius:var(--radius-md);background:var(--felt-plate)}
+.gp-tabs button{flex:1;block-size:36px;padding-inline:6px;border:0;border-radius:var(--radius-sm);background:none;color:var(--felt-muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gp-tabs button[aria-selected="true"]{background:var(--felt-control);color:var(--brand-ink)}
+.gp-mview{position:relative;contain:paint;flex:1;min-block-size:0;overflow:hidden;border-radius:var(--radius-md);background:#060B1C}
+.gp-map{position:absolute;inline-size:808px;aspect-ratio:2450/1895;left:-180px;top:-262px}
+.gp-map>img{position:absolute;display:block}
+.gp-sec{inline-size:26.531%;block-size:37.203%}
+.gp-piece{inline-size:5.2%;transform:translate(-50%,-50%);filter:drop-shadow(1px 0 0 #0D1A23) drop-shadow(-1px 0 0 #0D1A23) drop-shadow(0 1px 0 #0D1A23) drop-shadow(0 -1px 0 #0D1A23) saturate(1.25) contrast(1.1)}
+.gp-piece--own{filter:drop-shadow(1px 0 0 #0D1A23) drop-shadow(-1px 0 0 #0D1A23) drop-shadow(0 1px 0 #0D1A23) drop-shadow(0 -1px 0 #0D1A23) drop-shadow(1.5px 0 0 #F0624F) drop-shadow(-1.5px 0 0 #F0624F) drop-shadow(0 1.5px 0 #F0624F) drop-shadow(0 -1.5px 0 #F0624F) saturate(1.25) contrast(1.1)}
+.gp-piece--mt{inline-size:8.2%}
+.gp-piece--ts{inline-size:6.5%}
+.gp-grid{position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+.gp-grid path{fill:none;stroke:var(--hexline);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.gp-tag{position:absolute;transform:translate(-50%,0);display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:var(--radius-pill);background:var(--felt-control);color:var(--brand-ink);font-size:12px;font-weight:900;box-shadow:0 0 0 1.5px var(--ink-felt);white-space:nowrap;unicode-bidi:isolate;direction:ltr}
+.gp-tag .gp-ic{block-size:14px}
+.gp-costpill{display:inline-flex;align-items:center;gap:3px;padding:0 7px;block-size:26px;border-radius:var(--radius-pill);background:var(--surface-sunken);font-weight:900;color:var(--heading);unicode-bidi:isolate;direction:ltr}
+.gp-picks{position:absolute;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+.gp-hex{fill:rgba(232,166,66,.10);stroke:var(--pick);stroke-width:11;stroke-dasharray:26 16;stroke-linejoin:round}
+.gp-hex--picked{fill:rgba(232,166,66,.24);stroke-width:15;stroke-dasharray:none}
+.gp-hexbtn{position:absolute;inline-size:6.53%;block-size:7.39%;transform:translate(-50%,-50%);border:0;padding:0;background:transparent;cursor:pointer;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%)}
+.gp-check{position:absolute;inline-size:24px;block-size:24px;border-radius:50%;background:var(--pick);color:var(--ink-felt);display:grid;place-items:center;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--ink-felt)}
+.gp-check .bgv-icon{inline-size:15px;block-size:15px;stroke-width:3}
+.gp-zoom{position:absolute;inset-block-start:8px;inset-inline-start:8px;display:grid;gap:6px}
+.gp-mapinfo{position:absolute;inset-block-end:8px;inset-inline-end:8px}
+.gp-steps{display:flex;gap:6px;align-items:center}
+.gp-step{display:inline-flex;align-items:center;gap:4px;block-size:24px;padding-inline:8px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;background:var(--surface-sunken);color:var(--text-muted)}
+.gp-step.is-done{background:var(--success-soft);color:var(--success)}
+.gp-step.is-cur{background:var(--invite-soft);color:var(--heading)}
+.gp-cost{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--text);line-height:1.6}
+.gp-cost b{font-weight:900;color:var(--heading)}
+.gp .bgv-actiondock__actions{flex-wrap:nowrap}
+.gp .bgv-actiondock__actions>.bgv-btn--primary{flex:1}
+
+
+.gp-bview{position:relative;flex:1;min-block-size:0;overflow:auto;display:flex;flex-direction:column;gap:10px;border-radius:var(--radius-md);scrollbar-width:none}
+.gp-bview>*{flex:none}
+.gp-ptabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.gp-ptabs button{flex:none;display:inline-flex;align-items:center;gap:6px;block-size:32px;padding-inline:10px;border:0;border-radius:var(--radius-pill);background:var(--felt-plate);color:var(--felt-muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.gp-ptabs button[aria-selected="true"]{background:var(--felt-control);color:var(--brand-ink)}
+.gp-owned{gap:10px;padding:10px}
+.gp-owned img{block-size:72px}
+.gp-cnt b{font-size:11px}
+.gp-fwrap{gap:6px}
+.gp-boosters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gp-fed{padding:8px 10px}
+.gp-fed__t img{block-size:40px}
+.gp-sheetwrap{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end}
+.gp-sheet{position:relative;max-block-size:78%;padding:0 14px 14px;gap:10px}
+.gp-sheet__head{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.6}
+.gp-sheet__head b{color:var(--heading);font-weight:900}
+.gp-sheet__head .bgv-clock{margin-inline-start:auto;flex:none}
+.gp-main{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gp-main .bgv-btn{inline-size:100%;block-size:auto;min-block-size:48px;padding:6px 10px;flex-direction:column;gap:2px;white-space:normal;line-height:1.4}
+.gp-main .bgv-btn small{font-size:11.5px;font-weight:400;color:var(--text-muted)}
+.gp-free{display:flex;flex-wrap:wrap;gap:6px}
+.gp-free .gp-chipbtn{block-size:36px}
+.gp-sheet .gp-label{font-size:12px;font-weight:700;color:var(--label)}
+.gp-sheet .gp-row{display:flex;align-items:center;gap:8px}
+.gp-sheet .gp-row .bgv-btn{flex:1}
+.gp-sheet .gp-hint2{margin:0;font-size:12px;line-height:1.6;color:var(--text-muted)}
+.gp-dockbar{display:flex;align-items:center;gap:8px}
+.gp-dockbar>span{flex:1;min-inline-size:0;font-size:14px;line-height:1.5}
+.gp-dockbar b{color:var(--heading);font-weight:900}
+.gp-chk{display:flex;gap:8px;align-items:center;font-size:13px}
+
+
+
+/* ---- v2 mobile 390x844 ---- */
+body{margin:0;background:var(--bg)}
+.gp2m{inline-size:390px;min-block-size:844px;box-sizing:border-box;padding:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+.gp2m>*,.gp2m-felt>*,.gp2m-players>*{min-inline-size:0}
+.gp2m .bgv-gamebar{margin:0}
+/* players: BGA puts the rail on top, 2 columns */
+.gp2m-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gp2m .gp-panel{padding:6px 7px;gap:4px;grid-template-columns:minmax(0,1fr) auto;min-inline-size:0}
+.gp2m .gp-panel__head,.gp2m .gp-panel__res,.gp2m .gp-panel__foot{grid-column:1/-1}
+.gp2m .gp-panel__head{gap:6px}
+.gp2m .gp-panel__id small{display:none}
+.gp2m .gp-panel__id b{font-size:13px;white-space:nowrap}
+.gp2m .gp-panel__id .bgv-league{display:none}
+.gp2m .gp-vp{inline-size:30px;block-size:30px}
+.gp2m .gp-vp b{font-size:13px;min-inline-size:22px}
+.gp2m .gp-order{display:none}
+.gp2m .gp-panel__res{padding:2px;gap:0}
+.gp2m .gp-r{display:flex;align-items:baseline;justify-content:center;gap:1px}
+.gp2m .gp-r>span{font-size:12.5px}
+.gp2m .gp-r>span .gp-ic{block-size:14px}
+.gp2m .gp-r small{font-size:9.5px}
+.gp2m .gp-panel__pow{gap:1px}
+.gp2m .gp-bowl i{inline-size:16px;block-size:16px;font-size:9px}
+.gp2m .gp-bowl b{font-size:12px}
+.gp2m .gp-panel__inc{display:none}
+.gp2m .gp-panel__foot{font-size:11px}
+.gp2m .gp-fedmini{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-card);font-size:12px}
+.gp2m .gp-fedmini>b{font-weight:700;color:var(--label);margin-inline-end:auto}
+.gp2m .gp-fedmini span{display:inline-flex;align-items:center;gap:1px;font-weight:900;color:var(--heading)}
+.gp2m .gp-fedmini img{block-size:20px;inline-size:auto}
+.gp2m .gp-fedmini .is-out{opacity:.4}
+/* felt + tabs */
+/* game zones edge to edge like BGA mobile (research 766 at 768, 388 at 390) */
+.gp2m-felt{margin-inline:-8px;padding:8px 0;display:grid;gap:8px;border-radius:0;align-content:start}
+.gp2m-tabs{margin-inline:8px}
+.gp2m .gp-pb>.gp-pb__head,.gp2m .gp-pb>.gp-owned,.gp2m-strip,.gp2m .gp-hint,.gp2m .gp-fed{margin-inline:8px}
+.gp2m-tabs{inline-size:auto}
+.gp2m-tabs button{flex:1 1 0;justify-content:center;white-space:nowrap;padding-inline:8px;font-size:13px}
+.gp2m [hidden]{display:none}
+.gp2m-pane{display:grid;gap:8px;min-inline-size:0}
+/* tab 1 */
+.gp2m-mapbox{position:relative;inline-size:100%;aspect-ratio:2450/1895;border-radius:var(--radius-md);background:#060B1C;overflow:hidden}
+.gp2m .gp-map{position:relative;left:auto;top:auto;inline-size:100%;block-size:100%;aspect-ratio:auto}
+.gp2m .gp-zoom{position:absolute;inset-block-start:8px;left:8px;right:auto;display:flex;gap:6px;z-index:2}
+.gp2m .gp-zoom .bgv-btn{min-inline-size:44px;min-block-size:44px}
+.gp2m .gp-board--res{inline-size:100%;border-radius:var(--radius-md)}
+.gp2m-strip{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;border-radius:var(--radius-md);background:var(--felt-plate);color:var(--felt-ink);justify-content:space-between}
+.gp2m-strip__grp{display:grid;gap:4px;justify-items:start}
+.gp2m-strip__grp>b{font-size:12.5px;font-weight:700;color:var(--felt-muted);line-height:18px}
+.gp2m-strip__imgs{display:flex;gap:8px;align-items:flex-end}
+.gp2m-strip figure{margin:0;position:relative}
+.gp2m-strip img{display:block;block-size:96px;inline-size:auto;border-radius:6px}
+.gp2m-strip .is-now img{box-shadow:0 0 0 3px var(--pick)}
+.gp2m-strip .is-now figcaption{position:absolute;inset-block-start:-9px;inset-inline-start:50%;translate:50% 0;padding:0 6px;border-radius:var(--radius-pill);background:var(--pick);color:#1b1206;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap}
+/* tab 2: one board per row, own first */
+.gp2m .gp-pboards{direction:rtl;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.gp2m .gp-pb{display:grid;gap:6px;min-inline-size:0}
+.gp2m .gp-pb>.gp-pb__head{display:flex;align-items:center;gap:6px;font-size:15px}
+.gp2m .gp-pb>.gp-pb__head small{display:flex;align-items:center;gap:4px;font-size:12.5px;margin-inline-start:auto}
+.gp2m .gp-pb>.gp-fwrap{grid-template-columns:minmax(0,1fr) 11.5%;gap:6px;direction:ltr;align-items:end}
+.gp2m .gp-pb>.gp-owned{display:flex;flex-wrap:wrap;gap:8px;padding:6px 8px;align-items:center}
+.gp2m .gp-pb .gp-owned:not(:has(figure)){display:none}
+.gp2m .gp-pb .gp-owned img{block-size:62px}
+.gp2m .gp-pb .gp-owned figcaption{display:none}
+/* tab 3 */
+.gp2m-pane--scoring>.gp-split{grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;direction:ltr}
+.gp2m-pane--scoring>.gp-split>*{direction:rtl;min-inline-size:0}
+.gp2m .gp-boosters{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
+.gp2m .gp-boost.is-free{grid-row:1}
+.gp2m .gp-boost.is-taken{grid-row:2}
+.gp2m .gp-fed__grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.gp2m .gp-fed__t img{max-inline-size:none;inline-size:100%;block-size:auto}
+/* dock pinned at the bottom of the screen */
+.gp2m .bgv-actiondock{position:sticky;inset-block-end:8px;z-index:30;margin:0}
+</style></head>
+<body><div class="bgv gp gp2m" data-theme="light" dir="rtl" lang="fa" data-tab="scoring">
+<header class="bgv-gamebar"><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="بازگشت به میزها"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button><div class="bgv-gamebar__title"><span class="bgv-gamebar__name">پروژه گایا</span><span class="bgv-gamebar__meta" data-clip-ok title="نوبتی · ۲۴ ساعت هر نوبت"><span class="bgv-gamebar__mi is-first">نوبتی</span><span class="bgv-gamebar__mi">۲۴ ساعت هر نوبت</span></span></div><button class="bgv-btn bgv-btn--icon bgv-btn--secondary bgv-iconbtn-count" type="button" aria-label="گفت‌وگوی میز، ۲ پیام تازه"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg><span class="bgv-badge bgv-badge--count">۲</span></button><button class="bgv-btn bgv-btn--leave bgv-btn--icon" type="button" aria-label="ترک میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></svg></button><button class="bgv-btn bgv-btn--icon bgv-btn--ghost" type="button" aria-label="گزینه‌های میز"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></header>
+<section class="gp2m-players tbl-rail" data-zone="rail" aria-label="بازیکنان"><div class="bgv-pcard gp-panel" role="button" tabindex="0" aria-label="نیلوفر، صفحهٔ بازیکن">
+  <div class="gp-panel__head"><span class="bgv-avatar bgv-avatar--sm seat-2">ن</span><div class="gp-panel__id"><b><i class="bgv-seat seat-2"></i>نیلوفر<span class="bgv-league bgv-league--diamond">الماس</span></b><small><img class="gp-planet" src="../assets/games/gaia/planet-yellow.webp" alt="">زنوس</small></div><span class="gp-vp" title="امتیاز"><b>۳۲</b></span><span class="gp-side"><span class="gp-order" title="ترتیب نوبت در این دور">۱</span></span></div>
+  <div class="gp-panel__res"><span class="gp-r" title="اعتبار"><span><img class="gp-ic" src="../assets/games/gaia/credits.webp" alt="">۸</span><small>+۶</small></span><span class="gp-r" title="سنگ معدن"><span><img class="gp-ic" src="../assets/games/gaia/ores.webp" alt="">۳</span><small>+۳</small></span><span class="gp-r" title="دانش"><span><img class="gp-ic" src="../assets/games/gaia/knowledge.webp" alt="">۲</span><small>+۳</small></span><span class="gp-r" title="QIC"><span><img class="gp-ic" src="../assets/games/gaia/qic.webp" alt="">۱</span><small>+۱</small></span></div>
+  <div class="gp-panel__pow" title="چرخهٔ قدرت: ناحیهٔ گایا و کاسه‌های I، II، III"><span class="gp-bowl gp-bowl--g"><i>G</i><b>۰</b></span><span class="gp-bowl"><i>I</i><b>۰</b></span><span class="gp-bowl"><i>II</i><b>۳</b></span><span class="gp-bowl"><i>III</i><b>۰</b></span></div>
+  <div class="gp-panel__inc" title="درآمد قدرت: شارژ +۵، ژتون +۰"><img class="gp-ic" src="../assets/games/gaia/power.webp" alt="شارژ"><b>+۵</b><img class="gp-ic" src="../assets/games/gaia/power-token.webp" alt="ژتون"><b>+۰</b></div>
+ </div>
+<div class="bgv-pcard gp-panel" role="button" tabindex="0" aria-label="سارا، صفحهٔ بازیکن">
+  <div class="gp-panel__head"><span class="bgv-avatar bgv-avatar--sm seat-4">س</span><div class="gp-panel__id"><b><i class="bgv-seat seat-4"></i>سارا<span class="bgv-league bgv-league--platinum">پلاتین</span></b><small><img class="gp-planet" src="../assets/games/gaia/planet-orange.webp" alt="">ژئودن‌ها</small></div><span class="gp-vp" title="امتیاز"><b>۱۴</b></span><span class="gp-side"><span class="gp-order" title="ترتیب نوبت در این دور">۲</span></span></div>
+  <div class="gp-panel__res"><span class="gp-r" title="اعتبار"><span><img class="gp-ic" src="../assets/games/gaia/credits.webp" alt="">۷</span><small>+۶</small></span><span class="gp-r" title="سنگ معدن"><span><img class="gp-ic" src="../assets/games/gaia/ores.webp" alt="">۰</span><small>+۴</small></span><span class="gp-r" title="دانش"><span><img class="gp-ic" src="../assets/games/gaia/knowledge.webp" alt="">۳</span><small>+۳</small></span><span class="gp-r" title="QIC"><span><img class="gp-ic" src="../assets/games/gaia/qic.webp" alt="">۰</span><small>+۰</small></span></div>
+  <div class="gp-panel__pow"><span class="gp-bowl gp-bowl--g"><i>G</i><b>۱</b></span><span class="gp-bowl"><i>I</i><b>۱</b></span><span class="gp-bowl"><i>II</i><b>۷</b></span><span class="gp-bowl"><i>III</i><b>۰</b></span></div>
+  <div class="gp-panel__inc" title="درآمد قدرت: شارژ +۲، ژتون +۰"><img class="gp-ic" src="../assets/games/gaia/power.webp" alt="شارژ"><b>+۲</b><img class="gp-ic" src="../assets/games/gaia/power-token.webp" alt="ژتون"><b>+۰</b></div>
+  <div class="gp-panel__foot"><span class="bgv-strikes" aria-hidden="true"><i></i><i></i><i></i></span><span style="color:var(--text-muted)">یک تأخیر از سه</span></div>
+ </div>
+<div class="bgv-pcard gp-panel is-you is-turn" style="--clock-c:var(--clock-calm)" role="button" tabindex="0" aria-label="مینا، شما">
+  <div class="gp-panel__head"><span class="bgv-avatar bgv-avatar--sm seat-1 is-you is-turn" style="--clock-c:var(--clock-calm);">م</span><div class="gp-panel__id"><b><i class="bgv-seat seat-1"></i>مینا<span class="bgv-league bgv-league--gold">طلا</span></b><small><img class="gp-planet" src="../assets/games/gaia/planet-red.webp" alt="">هادش هالا</small></div><span class="gp-vp" title="امتیاز"><b>۱۸</b></span><span class="gp-side"><span class="gp-order" title="ترتیب نوبت در این دور">۳</span></span></div>
+  <div class="gp-panel__res"><span class="gp-r" title="اعتبار"><span><img class="gp-ic" src="../assets/games/gaia/credits.webp" alt="">۱۸</span><small>+۹</small></span><span class="gp-r" title="سنگ معدن"><span><img class="gp-ic" src="../assets/games/gaia/ores.webp" alt="">۵</span><small>+۳</small></span><span class="gp-r" title="دانش"><span><img class="gp-ic" src="../assets/games/gaia/knowledge.webp" alt="">۴</span><small>+۲</small></span><span class="gp-r" title="QIC"><span><img class="gp-ic" src="../assets/games/gaia/qic.webp" alt="">۱</span><small>+۰</small></span></div>
+  <div class="gp-panel__pow"><span class="gp-bowl gp-bowl--g"><i>G</i><b>۰</b></span><span class="gp-bowl"><i>I</i><b>۴</b></span><span class="gp-bowl"><i>II</i><b>۲</b></span><span class="gp-bowl"><i>III</i><b>۰</b></span></div>
+  <div class="gp-panel__inc" title="درآمد قدرت: شارژ +۴، ژتون +۱"><img class="gp-ic" src="../assets/games/gaia/power.webp" alt="شارژ"><b>+۴</b><img class="gp-ic" src="../assets/games/gaia/power-token.webp" alt="ژتون"><b>+۱</b></div>
+ </div>
+<div class="bgv-pcard gp-panel" role="button" tabindex="0" aria-label="آرش، صفحهٔ بازیکن">
+  <div class="gp-panel__head"><span class="bgv-avatar bgv-avatar--sm seat-3">آ</span><div class="gp-panel__id"><b><i class="bgv-seat seat-3"></i>آرش<span class="bgv-league bgv-league--silver">نقره</span></b><small><img class="gp-planet" src="../assets/games/gaia/planet-brown.webp" alt="">تاکلون‌ها</small></div><span class="gp-vp" title="امتیاز"><b>۱۲</b></span><span class="gp-side"><span class="gp-order" title="ترتیب نوبت در این دور">۴</span></span></div>
+  <div class="gp-panel__res"><span class="gp-r" title="اعتبار"><span><img class="gp-ic" src="../assets/games/gaia/credits.webp" alt="">۱۱</span><small>+۴</small></span><span class="gp-r" title="سنگ معدن"><span><img class="gp-ic" src="../assets/games/gaia/ores.webp" alt="">۱</span><small>+۲</small></span><span class="gp-r" title="دانش"><span><img class="gp-ic" src="../assets/games/gaia/knowledge.webp" alt="">۱</span><small>+۲</small></span><span class="gp-r" title="QIC"><span><img class="gp-ic" src="../assets/games/gaia/qic.webp" alt="">۰</span><small>+۱</small></span></div>
+  <div class="gp-panel__pow"><span class="gp-bowl gp-bowl--g"><i>G</i><b>۰</b></span><span class="gp-bowl"><i>I</i><b>۰</b></span><span class="gp-bowl"><i>II</i><b>۴</b></span><span class="gp-bowl is-ready"><i>III</i><b>۲</b></span></div>
+  <div class="gp-panel__inc" title="درآمد قدرت: شارژ +۲، ژتون +۱"><img class="gp-ic" src="../assets/games/gaia/power.webp" alt="شارژ"><b>+۲</b><img class="gp-ic" src="../assets/games/gaia/power-token.webp" alt="ژتون"><b>+۱</b></div>
+  <div class="gp-panel__foot"><span class="bgv-pstate bgv-pstate--done"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>پاس داده؛ نفر اول دور بعد</span></div>
+ </div>
+<div class="gp-fedmini" title="توکن‌های فدراسیون باقی‌مانده"><b>فدراسیون</b><span class=""><img src="../assets/games/gaia/fedvps.webp" alt="">۲</span><span class=""><img src="../assets/games/gaia/fedqic.webp" alt="">۳</span><span class=""><img src="../assets/games/gaia/fedpwt.webp" alt="">۳</span><span class=""><img src="../assets/games/gaia/fedore.webp" alt="">۲</span><span class=""><img src="../assets/games/gaia/fedcre.webp" alt="">۲</span><span class="is-out"><img src="../assets/games/gaia/fedknw.webp" alt="">۰</span></div></section>
+<section class="bgv-felt gp2m-felt tbl-stage" aria-label="میز بازی"><div class="gp-tabs gp2m-tabs" role="tablist" aria-label="بخش‌های میز"><button type="button" role="tab" aria-selected="false">نقشه و پژوهش</button><button type="button" role="tab" aria-selected="false">جناح‌ها</button><button type="button" role="tab" aria-selected="true">دورها و بوسترها</button></div>
+<div class="gp2m-pane gp2m-pane--scoring" role="tabpanel" data-zone="scoring"><div class="gp-split gp-split--even">
+  <div>
+   <div class="gp-board" dir="ltr" role="group" aria-label="صفحهٔ امتیاز">
+    <img class="gp-base" src="../assets/games/gaia/scoring-board.webp" alt="صفحهٔ امتیاز با چرخهٔ سیاره‌ها" width="1737" height="1718">
+    <img class="gp-rnd" src="../assets/games/gaia/rnd-back.webp" alt="دور ۱، انجام شد" style="left:26.88%;top:42.37%;--a:-75deg">
+    <img class="gp-rnd" src="../assets/games/gaia/rnd-back.webp" alt="دور ۲، انجام شد" style="left:32.99%;top:31.67%;--a:-45deg">
+    <img class="gp-rnd" src="../assets/games/gaia/rnd-back.webp" alt="دور ۳، انجام شد" style="left:43.57%;top:25.49%;--a:-15deg">
+    <img class="gp-rnd" src="../assets/games/gaia/rndtrs3.webp" alt="دور ۴: هر ایستگاه تجاری ۳ امتیاز" style="left:55.79%;top:25.49%;--a:15deg">
+    <img class="gp-rnd" src="../assets/games/gaia/rndfed.webp" alt="دور ۵: هر فدراسیون ۵ امتیاز" style="left:66.37%;top:31.67%;--a:45deg">
+    <img class="gp-rnd" src="../assets/games/gaia/rndpia.webp" alt="دور ۶: مؤسسه یا آکادمی ۵ امتیاز" style="left:72.48%;top:42.37%;--a:75deg">
+    <img class="gp-at gp-fin" src="../assets/games/gaia/finbld.webp" alt="امتیاز پایانی: بیشترین سازه روی نقشه" style="left:69.6%;top:55.59%">
+    <img class="gp-at gp-fin" src="../assets/games/gaia/finsec.webp" alt="امتیاز پایانی: حضور در بیشترین بخش" style="left:69.6%;top:74.1%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-yellow.webp" alt="نیلوفر 7" title="نیلوفر 7" style="left:44.51%;top:51.11%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-red.webp" alt="مینا 5" title="مینا 5" style="left:37.42%;top:54.13%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-brown.webp" alt="آرش 4" title="آرش 4" style="left:33.87%;top:57.16%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-orange.webp" alt="سارا 5" title="سارا 5" style="left:37.42%;top:60.19%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-yellow.webp" alt="نیلوفر 4" title="نیلوفر 4" style="left:33.87%;top:69.27%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-red.webp" alt="مینا 3" title="مینا 3" style="left:30.33%;top:72.29%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-brown.webp" alt="آرش 2" title="آرش 2" style="left:26.78%;top:75.32%">
+    <img class="gp-at gp-tok gp-tok--fin" src="../assets/games/gaia/sat-orange.webp" alt="سارا 3" title="سارا 3" style="left:30.33%;top:78.35%">
+    <span class="gp-cnt" style="left:83.13%;top:23.28%" title="مینا: ۲"><img src="../assets/games/gaia/sat-red.webp" alt=""><b>۲</b></span>
+    <span class="gp-cnt" style="left:67.82%;top:90.28%" title="نیلوفر: ۳"><img src="../assets/games/gaia/sat-yellow.webp" alt=""><b>۳</b></span>
+    <span class="gp-cnt" style="left:32.01%;top:90.28%" title="آرش: ۲"><img src="../assets/games/gaia/sat-brown.webp" alt=""><b>۲</b></span>
+    <span class="gp-cnt" style="left:91.48%;top:60.13%" title="سارا: ۲"><img src="../assets/games/gaia/sat-orange.webp" alt=""><b>۲</b></span>
+   </div>
+  </div>
+  <div style="display:grid;gap:14px;align-content:start">
+   <div class="gp-boosters" dir="rtl" role="group" aria-label="بوسترهای دور">
+    <button class="gp-boost is-taken" type="button" disabled="" aria-label="بوستر مینا"><img src="../assets/games/gaia/booter.webp" alt=""><span class="bgv-avatar bgv-avatar--xs seat-1">م</span></button>
+    <button class="gp-boost is-taken" type="button" disabled="" aria-label="بوستر نیلوفر"><img src="../assets/games/gaia/boonav.webp" alt=""><span class="bgv-avatar bgv-avatar--xs seat-2">ن</span></button>
+    <button class="gp-boost is-taken" type="button" disabled="" aria-label="بوستر آرش"><img src="../assets/games/gaia/booqic.webp" alt=""><span class="bgv-avatar bgv-avatar--xs seat-3">آ</span></button>
+    <button class="gp-boost is-taken" type="button" disabled="" aria-label="بوستر سارا"><img src="../assets/games/gaia/boomin.webp" alt=""><span class="bgv-avatar bgv-avatar--xs seat-4">س</span></button>
+    <button class="gp-boost is-free" type="button" aria-label="بوستر آزاد: +۱ دانش، +۱ سنگ معدن"><img src="../assets/games/gaia/booknw.webp" alt=""></button>
+    <button class="gp-boost is-free" type="button" aria-label="بوستر آزاد: +۱ سنگ معدن، +۲ ژتون قدرت"><img src="../assets/games/gaia/boopwt.webp" alt=""></button>
+    <button class="gp-boost is-free" type="button" aria-label="بوستر آزاد: هنگام پاس ۲ امتیاز برای هر ایستگاه تجاری"><img src="../assets/games/gaia/bootrs.webp" alt=""></button>
+   </div>
+   <p class="gp-hint">هنگام پاس، بوستر خود را برمی‌گردانید و یکی از سه بوستر آزاد را برمی‌دارید.</p>
+  <div class="gp-fed" role="group" aria-label="توکن‌های فدراسیون باقی‌مانده"><b>توکن‌های فدراسیون</b><div class="gp-fed__grid">
+    <span class="gp-fed__t" title="۱۲ امتیاز"><img src="../assets/games/gaia/fedvps.webp" alt="۱۲ امتیاز">×۲</span>
+    <span class="gp-fed__t" title="۸ امتیاز و ۱ QIC"><img src="../assets/games/gaia/fedqic.webp" alt="۸ امتیاز و ۱ QIC">×۳</span>
+    <span class="gp-fed__t" title="۸ امتیاز و ۲ ژتون قدرت"><img src="../assets/games/gaia/fedpwt.webp" alt="۸ امتیاز و ۲ ژتون قدرت">×۳</span>
+    <span class="gp-fed__t" title="۷ امتیاز و ۲ سنگ معدن"><img src="../assets/games/gaia/fedore.webp" alt="۷ امتیاز و ۲ سنگ معدن">×۲</span>
+    <span class="gp-fed__t" title="۷ امتیاز و ۶ اعتبار"><img src="../assets/games/gaia/fedcre.webp" alt="۷ امتیاز و ۶ اعتبار">×۲</span>
+    <span class="gp-fed__t is-out" title="۶ امتیاز و ۲ دانش"><img src="../assets/games/gaia/fedknw.webp" alt="۶ امتیاز و ۲ دانش">×۰</span>
+  </div></div>
+  </div>
+ </div></div></section>
+<section class="bgv-actiondock" data-zone="actionbar" aria-label="نوار کنش">
+ <div class="gp-dockbar"><span><b>نوبت شماست</b></span><span class="bgv-clock bgv-clock--chip" data-state="calm" style="--p:0.875;" role="timer" aria-label="زمان نوبت شما"><span class="bgv-clock__ring"></span><span class="bgv-clock__time">۲۱ ساعت</span></span><button class="bgv-btn bgv-btn--primary" type="button" aria-haspopup="dialog"><svg class="bgv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>کنش‌ها</button></div>
+</section>
+</div></body></html>

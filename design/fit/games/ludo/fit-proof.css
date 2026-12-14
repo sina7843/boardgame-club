@@ -1,0 +1,39 @@
+/* Ludo v2 fit proof (CP1 + CP2 passed). BGA Ludo: rules line, BOARD 700 fixed and centred, dice column 75×160 right of it
+   (x = board right + 45), rail 240. Ours (leader CP1 answer 4): the board is contain-fit to the first screen, never below 700;
+   the dice column (236) also holds the move buttons.
+   Live DOM (games/ludo/src/renderer.tsx:169-249, tutorial = !framed):
+   .ld > p.visually-hidden, .turn (TurnIndicator), .ld-main > .zb (.zb__controls, .zb__viewport > .zb__content > svg.ld-board)
+   + .ld-side > (.ld-roll > svg.ld-die + button «تاس بریز» (DockSlot renders inline in tutorials), .ld-choices, ul.ld-players,
+   details.ld-log). renderer.css:3-5 caps the board at 560 under a container query; this proof sizes it from 100vw/100vh only
+   and adds no container query or size containment (freeze guard, as Ticket to Ride). */
+.fp-ludo .ld-players, .fp-ludo .ld-log { display: none; } /* repeat the rail cards and .tbl-moves */
+.fp-ludo .ld-board { max-inline-size: none; }
+@media (min-width: 900px) {
+  /* felt column = 100vw - 355 (live gutter, TTR run); board <= column - side 236 - 2 gaps of 28 - the zoom column 44 */
+  .fp-ludo { --fp-bd: max(700px, min(calc(100vh - 120px), calc(100vw - 355px - 236px - 56px - 52px))); }
+  .fp-ludo .ld-main { display: grid !important; direction: ltr; grid-template-columns: minmax(44px, 1fr) var(--fp-bd) minmax(236px, 1fr) !important; column-gap: 28px; align-items: center; }
+  .fp-ludo .ld-main > .zb { grid-column: 2; grid-row: 1; inline-size: var(--fp-bd); max-inline-size: none; margin: 0; }
+  .fp-ludo .ld-board { inline-size: var(--fp-bd); block-size: var(--fp-bd); }
+  /* zoom buttons on the board's empty left margin (GLOBAL-SPEC §0.11), never over the board */
+  .fp-ludo .ld-main > .zb > .zb__controls { position: absolute; right: calc(100% + 8px); top: 0; flex-direction: column; }
+  /* dice + moves column (BGA's dice column, right of the board, vertically centred) */
+  .fp-ludo .ld-side { grid-column: 3; grid-row: 1; direction: rtl; justify-self: start; inline-size: 236px; display: flex; flex-direction: column; gap: 10px; }
+  .fp-ludo .ld-roll { flex-direction: column; align-items: center; }
+  .fp-ludo .ld-die { inline-size: 84px; block-size: 84px; }
+  .fp-ludo .ld-choices .bgv-btn { inline-size: 100%; block-size: auto; min-block-size: 46px; white-space: normal; text-align: start; }
+}
+/* phone + tablet tabs «صفحه | بازیکنان»: dice and moves ABOVE the board (BGA mobile), board whole at the tab width,
+   edge to edge on phone (BGA 385 at 390), 750 on tablet (BGA 700) */
+@media (max-width: 899px) {
+  .fp-ludo .ld-main { display: flex !important; flex-direction: column; gap: 10px; }
+  .fp-ludo .ld-side { order: -1; }
+  .fp-ludo .ld-roll { justify-content: flex-start; }
+  .fp-ludo .ld-die { inline-size: 64px; block-size: 64px; }
+  .fp-ludo .ld-choices { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .fp-ludo .ld-choices .bgv-btn { block-size: auto; min-block-size: 44px; white-space: normal; }
+  .fp-ludo .ld-main > .zb { inline-size: min(750px, 100%); max-inline-size: none; margin-inline: auto; } /* container-relative: 100vw would include the harness iframe's classic scrollbar */
+  .fp-ludo .ld-board { inline-size: 100%; block-size: auto; }
+}
+@media (max-width: 600px) {
+  .fp-ludo .ld-main > .zb { inline-size: calc(100% + 24px); margin-inline: -12px; } /* edge to edge over the 8 + 4 px phone gutters */
+}

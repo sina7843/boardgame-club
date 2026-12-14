@@ -1,5 +1,5 @@
 /* ست: white playing cards on a felt table; vector shapes in the three classic inks. */
-.set { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); }
+.set { --cw: 116px; display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); color: var(--text); }
 .set > * { min-inline-size: 0; }
 .set__defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 .set__status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
@@ -11,12 +11,12 @@
 .set__last--miss { color: #b0202f; }
 .set__last--timeout { color: inherit; }
 
-.set__board { display: grid; gap: var(--sp-2); grid-template-columns: repeat(4, minmax(0, 1fr)); padding: var(--sp-3);
+.set__board { display: grid; gap: var(--sp-2); grid-template-columns: repeat(3, var(--cw)); padding: var(--sp-3);
   border-radius: 16px; background: radial-gradient(ellipse at 50% 30%, #2f6b4f, #1d4733); box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.45); }
 /* Reference: 4 columns x 3 rows (12 cards); extra cards add rows. */
-.set__board { inline-size: min(100%, 34rem); justify-self: center; }
+.set__board { grid-template-columns: repeat(3, var(--cw)); justify-content: center; }
 
-.set-card { position: relative; display: grid; place-items: center; aspect-ratio: 5 / 6.2; padding: 6%; border: 0; border-radius: 10px;
+.set-card { position: relative; display: grid; place-items: center; inline-size: var(--cw); aspect-ratio: 5 / 6.2; padding: 6%; border: 0; border-radius: 10px;
   background: #fbfaf6; cursor: pointer; min-block-size: var(--touch, 44px);
   box-shadow: 0 1px 1px rgb(0 0 0 / 0.35), 0 4px 8px rgb(0 0 0 / 0.25);
   transition: transform var(--dur, 160ms) var(--ease, ease), box-shadow var(--dur, 160ms) var(--ease, ease); }
@@ -29,11 +29,10 @@
 .set-hint { animation: set-pulse 1s ease-in-out infinite; box-shadow: 0 0 0 3px #ffd27a !important; }
 @keyframes set-pulse { 50% { box-shadow: 0 0 0 7px rgb(255 210 122 / 0.45) !important; } }
 
-.set__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2); position: sticky; inset-block-end: 0;
-  padding: var(--sp-2); border-radius: 12px; background: var(--surface, #fff); box-shadow: 0 -2px 10px rgb(0 0 0 / 0.12); }
+.set__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
 .set__bar .muted { margin-inline-end: auto; }
 
-.set__players { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.set__players { display: grid; gap: var(--space-3); align-content: start; }
 .set-seat { display: grid; gap: 4px; padding: var(--sp-2) var(--sp-3); border-radius: 12px; border: 1px solid rgb(0 0 0 / 0.12); }
 .set-seat--me { border-color: #c79a2c; box-shadow: 0 0 0 1px #c79a2c; }
 .set-seat--out { opacity: 0.6; }
@@ -41,24 +40,15 @@
 .set-seat__head bdi { min-inline-size: 0; overflow-wrap: anywhere; }
 .set-seat__score { margin-inline-start: auto; font-size: 1.25rem; }
 .set-seat__meta { font-size: 0.85rem; }
-.set-seat__tray { display: flex; flex-wrap: wrap; gap: 2px; }
-.set-mini { display: inline-block; inline-size: 1.4rem; aspect-ratio: 5 / 6.2; border-radius: 3px; background: #fbfaf6; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2); }
+.set-seat__tray { display: flex; flex-wrap: wrap; gap: var(--space-3); direction: ltr; }
+.set-found { display: inline-flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-sm); box-shadow: var(--shadow-ring); }
+.set-mini { position: relative; display: inline-block; inline-size: var(--fw); aspect-ratio: 5 / 6.2; border-radius: 3px; background: #fbfaf6; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2); }
 .set-mini svg { inline-size: 100%; block-size: 100%; }
 
 @media (prefers-reduced-motion: reduce) { .set-hint { animation: none; } .set-card, .set-card:not(:disabled):hover { transition: none; transform: none; } }
 
-.set__deck-img { inline-size: 1.6rem; block-size: auto; border-radius: 3px; }
+.set__deck-img { inline-size: 3rem; block-size: auto; border-radius: 3px; }
 img.set-card__face { object-fit: contain; border-radius: 6px; }
-/* Inside the table frame the felt and the dock come from the shell. */
-.set--framed .set__board { background: none; box-shadow: none; padding: 0; }
-.set--framed .set-card--on, .set--framed .set-hint { box-shadow: 0 0 0 4px var(--felt-gold) !important; }
-.set--framed .set__bar { position: static; background: none; box-shadow: none; padding: 0; }
-.set--framed .set__deck { color: var(--felt-ink); }
-.set--framed .set__status { justify-content: center; }
-
-.set__status { padding-inline: var(--space-3); }
-.set--framed .set__bar { padding-inline: var(--space-3); }
-
 /* A printed card face is already a card: no second white frame around it (QA round 2: nested card frames). */
 .set-card:has(> img.set-card__face) { padding: 0; background: none; box-shadow: none; }
 .set__count { margin: 0; text-align: center; font-size: 0.9rem; color: var(--text-muted); }
@@ -73,3 +63,32 @@ img.set-card__face { object-fit: contain; border-radius: 6px; }
    drawn cards. It is scaled by exactly that margin (120 -> 132, 150 -> 162) and clipped to the same box. */
 .set-card:has(> img.set-card__face) { overflow: hidden; background: #fbfaf6; } /* ds-check-ignore: card stock colour of the printed face */
 .set-card > img.set-card__face { scale: 1.1 1.08; }
+
+/* Fit v3.2 (Point Salad block): found sets at the inline-start, the market box right of it (LTR). */
+.set { --fw: 114px; }
+.set__market { display: grid; gap: var(--space-3); justify-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.set__deck { display: inline-flex; align-items: center; gap: var(--space-2); }
+.set__board { box-shadow: none; background: none; padding: 0; }
+.set__rule { margin: 0; font-size: 0.8rem; color: var(--text-muted); text-align: center; }
+.set-seat { background: var(--surface); box-shadow: var(--shadow-card); border: 0; }
+.set-seat--me { box-shadow: var(--shadow-ring-strong); }
+.set-card:focus-visible { outline-color: var(--focus); }
+.set-card--on { box-shadow: var(--shadow-ring-strong); }
+.set-hint { box-shadow: var(--shadow-ring-strong) !important; }
+.set-card--on::after { color: var(--heading); }
+.set-peek { inline-size: 300px; aspect-ratio: 5 / 6.2; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-float); overflow: hidden; }
+.set-peek .set-card__face { display: block; inline-size: 100%; block-size: 100%; scale: none; }
+@media (min-width: 900px) {
+  .set { grid-template-columns: minmax(0, 1fr) max-content; align-items: start; direction: ltr; }
+  .set > * { direction: rtl; }
+  .set__players { grid-column: 1; grid-row: 1; }
+  .set__market { grid-column: 2; grid-row: 1; }
+}
+@media (min-width: 900px) and (max-width: 1799px) { .set { --cw: 116px; } }
+@media (min-width: 1800px) { .set { --cw: 150px; } }
+@media (min-width: 2400px) { .set { --cw: 176px; --fw: 132px; } }
+@media (max-width: 899px) {
+  .set { --fw: 4.5rem; container-type: inline-size; }
+  .set > * { --cw: calc((100cqi - var(--space-4) * 2 - var(--space-2) * 2 - var(--space-3) * 2) / 3); }
+  .set__market { order: 1; } .set__players { order: 2; }
+}
