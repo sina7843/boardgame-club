@@ -25,8 +25,11 @@ export function InvitePanel({ tableId, link, onCopy }: { tableId: string; link?:
   return (
     <Card title={<span className="bgv-row"><Icon name="link" />دعوت به میز</span>} aria-label="دعوت به میز">
       <div className="bgv-stack" style={{ gap: 'var(--space-2)' }}>
-        {link && <TextField label="لینک دعوت" readOnly value={link} dir="ltr" onFocus={(e) => e.target.select()}
-          end={<Button variant="secondary" size="sm" icon="copy" onClick={() => onCopy?.(link)}>کپی</Button>} />}
+        {/* Field and «کپی» side by side (reference .ts-link): the button never covers the URL. */}
+        {link && <div className="tbl-link">
+          <TextField label="لینک دعوت" readOnly value={link} dir="ltr" onFocus={(e) => e.target.select()} />
+          <Button variant="secondary" icon="copy" onClick={() => onCopy?.(link)}>کپی</Button>
+        </div>}
         {friends.loading && !friends.data && <Skeleton lines={2} />}
         {friends.data && friends.data.friends.length === 0 && activeGroups.length === 0 && <p className="t-caption bgv-muted" style={{ margin: 0 }}>هنوز دوست یا گروهی ندارید{link ? '؛ لینک بالا را بفرستید.' : '.'}</p>}
         {friends.data?.friends.map((f) => <Identity key={f.id} {...userIdentity(f)} trailing={btn(f.id, { userId: f.id })} />)}

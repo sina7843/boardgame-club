@@ -4,7 +4,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { type TournamentDetail, BOT_LEVEL_FA, BOT_STYLE_FA, clockClass, clockThresholds, cosmetic, EMOTE_BODY, QUICK_CHAT, parseAvatar, RATING_MODE_FA, type MessageItem, type PublicSummaryView, type TableSnapshot, type UserCard } from '@bg/contracts';
 import { BarSlotHost, DockSlotHost, FrameKindHost, MenuSlotHost, RailSlotHost, useOnline, useToast, type FrameClockState, type TableFrame } from '@bg/ui';
 import {
-  ActionDock, Avatar, CritBar, Badge, League, MoveLog, Spectators, Banner, Breadcrumbs, Button, Card, Connection, Dialog, Felt, FeltPlate, GameBar, Hud, Icon, ListItem, LobbySeat, PageHead,
+  ActionDock, Avatar, CritBar, Badge, League, MoveLog, Spectators, Banner, Breadcrumbs, Button, Card, Connection, Dialog, Felt, FeltPlate, GameBar, Hud, Icon, LobbySeat, PageHead,
   LoginSheet, ReadyCheck, Rematch, Result, Sheet, StateBlock, TableScreen, TextField, TurnPill, emojify,
   type AvatarProps, type ClockState, type PlayerCardProps, type RewardProps, type SeatNo
 } from '@bg/ui/bgv';
@@ -72,16 +72,21 @@ function tableMeta(t: Lobby): string[] {
     ...(t.settings.minReputation ? [`حداقل اعتبار ${faNum(t.settings.minReputation)}`] : [])];
 }
 
+function Rule({ icon, title, sub }: { icon: React.ComponentProps<typeof Icon>['name']; title: ReactNode; sub?: ReactNode }) {
+  return <div className="tbl-rule"><Icon name={icon} /><div><b>{title}</b>{sub}</div></div>;
+}
+
 /** Time / timeout / disconnect / resign rules of the table, plus its rule variants. */
 function Policies({ table }: { table: Lobby }) {
   return (
     <Card title={<span className="bgv-row"><Icon name="shield" />قوانین زمان و ترک میز</span>}>
+      {/* Hairline tiles with plain icons (reference .ts-rule): no tinted fill, icons are not pressable tokens. */}
       <div className="tbl-rules">
-        {!table.isTutorial && <ListItem icon="timer" title={clockLabelFa(table.settings.options?.clock) ?? `${PACE_FA[table.pace]}، ${durationFa(table.settings.turnSeconds)} هر نوبت`} />}
-        <ListItem icon="alarm-clock" title="اتمام زمان" sub={table.policies.timeoutFa} />
-        <ListItem icon="wifi-off" title="قطع اتصال" sub={table.policies.disconnectFa} />
-        <ListItem icon="flag" title="انصراف" sub={table.policies.resignFa} />
-        {table.variants.map((v) => <ListItem key={v.labelFa} icon="sliders-horizontal" title={v.labelFa} sub={v.valueFa} />)}
+        {!table.isTutorial && <Rule icon="timer" title={clockLabelFa(table.settings.options?.clock) ?? `${PACE_FA[table.pace]}، ${durationFa(table.settings.turnSeconds)} هر نوبت`} />}
+        <Rule icon="alarm-clock" title="اتمام زمان" sub={table.policies.timeoutFa} />
+        <Rule icon="wifi-off" title="قطع اتصال" sub={table.policies.disconnectFa} />
+        <Rule icon="flag" title="انصراف" sub={table.policies.resignFa} />
+        {table.variants.map((v) => <Rule key={v.labelFa} icon="sliders-horizontal" title={v.labelFa} sub={v.valueFa} />)}
       </div>
     </Card>
   );
@@ -130,25 +135,30 @@ function LobbyView({ snap, invite, onChange }: { snap: TableSnapshot; invite: st
   const [chatOpen, setChatOpen] = useState(false);
   const { unread } = useTableChatAlerts(hasLobbyChat ? t.id : null, chatOpen || !phone);
 
-  const actions = !me && t.settings.tournament ? (
-    <p className="t-body-sm bgv-muted" style={{ margin: 0 }}>میز تورنمنت؛ شما تماشاگرید و بازی با آمادگی بازیکنان شروع می‌شود.</p>
-  ) : !me ? (
-    <Button variant="primary" block icon="armchair" loading={busy}
-      onClick={() => run(async () => onChange(await api<TableSnapshot>(`/tables/${t.id}/join`, { method: 'POST', body: invite ? { inviteCode: invite } : {} })))}>
-      پیوستن به میز
-    </Button>
-  ) : (
-    <>
-      <Button variant={me.ready ? 'secondary' : 'primary'} block icon={me.ready ? 'x' : 'check'} loading={busy}
+  // `bar`: the phone action bar orders start to end chat, «ترک میز», «آماده‌ام» (primary last, reference Table-Lobby-Mobile).
+  const actionsFor = (bar: boolean) => {
+    if (!me && t.settings.tournament) return <p className="t-body-sm bgv-muted" style={{ margin: 0 }}>میز تورنمنت؛ شما تماشاگرید و بازی با آمادگی بازیکنان شروع می‌شود.</p>;
+    if (!me) return (
+      <Button variant="primary" block={!bar} icon="armchair" loading={busy}
+        onClick={() => run(async () => onChange(await api<TableSnapshot>(`/tables/${t.id}/join`, { method: 'POST', body: invite ? { inviteCode: invite } : {} })))}>
+        پیوستن به میز
+      </Button>
+    );
+    const ready = (
+      <Button key="ready" variant={me.ready ? 'secondary' : 'primary'} block={!bar} icon={me.ready ? 'x' : 'check'} loading={busy}
         onClick={() => run(async () => onChange(await api<TableSnapshot>(`/tables/${t.id}/ready`, { method: 'POST', body: { ready: !me.ready } })))}>
         {me.ready ? 'لغو آمادگی' : 'آماده‌ام'}
       </Button>
-      <Button variant={t.isMatchmade ? 'secondary' : 'leave'} block disabled={busy}
+    );
+    const leave = (
+      <Button key="leave" variant={t.isMatchmade ? 'secondary' : 'leave'} block={!bar} {...(t.isMatchmade ? {} : { icon: 'log-out' as const })} disabled={busy}
         onClick={() => run(async () => { await api(`/tables/${t.id}/leave`, { method: 'POST' }); navigate(t.isMatchmade ? '/play' : '/'); })}>
         {t.isMatchmade ? 'رد کردن' : 'ترک میز'}
       </Button>
-    </>
-  );
+    );
+    return bar ? <>{leave}{ready}</> : <>{ready}{leave}</>;
+  };
+  const actions = actionsFor(false);
 
   return (
     <>
@@ -197,8 +207,10 @@ function LobbyView({ snap, invite, onChange }: { snap: TableSnapshot; invite: st
             ? <div id="table-invite"><InvitePanel tableId={t.id} link={shareLink} onCopy={copy} /></div>
             : shareLink && (
               <div id="table-invite"><Card title={<span className="bgv-row"><Icon name="link" />دعوت به میز</span>}>
-                <TextField label="لینک دعوت" readOnly value={shareLink} dir="ltr" onFocus={(e) => e.target.select()}
-                  end={<Button variant="secondary" size="sm" icon="copy" onClick={() => void copy(shareLink)}>کپی</Button>} />
+                <div className="tbl-link">
+                  <TextField label="لینک دعوت" readOnly value={shareLink} dir="ltr" onFocus={(e) => e.target.select()} />
+                  <Button variant="secondary" icon="copy" onClick={() => void copy(shareLink)}>کپی</Button>
+                </div>
               </Card></div>
             )}
           <Policies table={t} />
@@ -211,7 +223,7 @@ function LobbyView({ snap, invite, onChange }: { snap: TableSnapshot; invite: st
           <div className="tbl-lobbybar__row">
             {hasLobbyChat && <Button variant="secondary" iconOnly icon="message-circle" count={unread} onClick={() => setChatOpen(true)}
               aria-label={`گفت‌وگوی میز${unread > 0 ? `، ${faNum(unread)} پیام تازه` : ''}`}>گفت‌وگوی میز</Button>}
-            {actions}
+            {actionsFor(true)}
           </div>
         </div>
       )}

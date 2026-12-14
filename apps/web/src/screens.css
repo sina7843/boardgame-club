@@ -69,3 +69,5 @@
 .rules-doc__body code { font-family: var(--font-latin); direction: ltr; unicode-bidi: isolate; }
 .rules-doc__body table { inline-size: 100%; border-collapse: collapse; margin-block-end: var(--space-3); }
 .rules-doc__body :is(th, td) { padding: var(--space-2) var(--space-3); border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+/* eNamad image blocked or offline: a local tile with the same label (Support-Desktop reference). */
+.app-page__sealtxt { display: grid; justify-items: center; gap: var(--space-1); font-size: 11px; font-weight: 700; line-height: 1.5; text-align: center; color: inherit; }

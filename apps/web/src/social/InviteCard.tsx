@@ -37,7 +37,7 @@ export function InviteCard() {
           {invited.length > 0 && <> تا حالا {faNum(invited.length)} نفر با لینک تو آمده‌اند.</>}
         </p>
         <div className="bgv-row">
-          <Button variant="primary" icon="link" onClick={() => copy(referralUrl(code), 'لینک دعوت کپی شد.')}>کپی لینک دعوت</Button>
+          <Button variant="secondary" icon="link" onClick={() => copy(referralUrl(code), 'لینک دعوت کپی شد.')}>کپی لینک دعوت</Button>
           <Button variant="ghost" href="/friends?tab=invite">دعوت‌شده‌ها و کد دعوت</Button>
         </div>
       </div>

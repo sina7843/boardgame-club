@@ -141,15 +141,15 @@ export function RankingPage() {
             <Leagues b={board.data} title={`لیگ‌های ${gameFa} ${RATING_MODE_FA[mode]}`} />
             {board.data.season?.status === 'closed' && <p className="t-caption bgv-muted" style={{ margin: 0 }}>{board.data.season.nameFa}: نتایج نهایی و ثابت</p>}
             {rows.length === 0 ? <StateBlock kind="empty" title={board.data.items.length ? 'بازیکنی با این فیلتر نیست' : 'هنوز کسی واجد شرایط جدول نیست'} />
-              : <DataTable caption="رتبه‌بندی" rowKey="rank" rows={rows} youRow={(r) => r.user.id === me.id} columns={[
-                { key: 'rank', label: 'رتبه', strong: true, render: (r) => (r.rank === 1 ? <span className="pf-rank1" aria-label="رتبهٔ ۱"><Icon name="crown" size="sm" /></span> : faNum(r.rank)) },
-                { key: 'user', label: 'بازیکن', render: (r) => <Identity {...userIdentity(r.user, { size: 'sm', you: r.user.id === me.id, name: <a href={`/users/${r.user.id}`}><bdi>{r.user.displayName}</bdi></a> })} /> },
+              : <div className="bgv-scroll-x"><DataTable stack caption="رتبه‌بندی" rowKey="rank" rows={rows} youRow={(r) => r.user.id === me.id} columns={[
+                { key: 'rank', label: 'رتبه', strong: true, stack: 'lead', render: (r) => (r.rank === 1 ? <span className="pf-rank1" aria-label="رتبهٔ ۱"><Icon name="crown" size="sm" /></span> : faNum(r.rank)) },
+                { key: 'user', label: 'بازیکن', stack: 'main', render: (r) => <Identity {...userIdentity(r.user, { size: 'sm', you: r.user.id === me.id, name: <a href={`/users/${r.user.id}`}><bdi>{r.user.displayName}</bdi></a> })} /> },
                 { key: 'league', label: 'لیگ', render: (r) => (r.league ? <League tier={r.league} /> : '-') },
-                { key: 'rating', label: 'امتیاز', strong: true, render: (r) => <span className="bgv-num">{faNum(r.rating)}</span> },
+                { key: 'rating', label: 'امتیاز', strong: true, stack: 'end', render: (r) => <span className="bgv-num">{faNum(r.rating)}</span> },
                 { key: 'games', label: 'بازی', render: (r) => faNum(r.games) },
                 { key: 'win', label: 'نرخ برد', render: (r) => `${faNum(r.winRate)}٪` },
-                { key: 'week', label: 'این هفته', render: (r) => delta(r.weekDelta) }
-              ]} />}
+                { key: 'week', label: 'این هفته', stack: 'hide', render: (r) => delta(r.weekDelta) }
+              ]} /></div>}
             {board.data.me?.rank && !rows.some((r) => r.user.id === me.id) && !q && !friendsOnly && (
               <p className="pf-yourow"><b>{faNum(board.data.me.rank)}</b><bdi>{me.displayName}</bdi><Badge size="sm" tone="you">شما</Badge><span className="bgv-spacer" /><span className="bgv-num">{faNum(board.data.me.rating)}</span></p>
             )}

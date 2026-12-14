@@ -16,6 +16,7 @@ import { OnboardingProvider } from './Onboarding.tsx';
 import { AccountPopover, hasFooter, HeaderSearch, InboxButton, InboxPanel, PublicFooter } from './SiteChrome.tsx';
 import { TermsGate } from './Account.tsx';
 import { PAGE_GROUPS } from './PageTabs.tsx';
+import { useNotFoundShown } from '../pages/NotFound.tsx';
 
 const LOGO = {
   src: '/brand/logo-fa-primary.svg', srcDark: '/brand/logo-fa-reversed.svg',
@@ -37,7 +38,9 @@ function phoneTop(path: string): { title?: string; back?: string } {
   if (path === '/progress' || path === '/ranking') return { title: 'پیشرفت و رتبه', back: '/more' };
   if (path === '/messages' || path === '/friends' || path === '/clubs') return { title: 'پیام‌ها و دوستان' };
   if (path === '/plans' || path === '/coins') return { title: 'اشتراک و سکه' };
-  if (path === '/shop' || path === '/me/wardrobe' || path === '/me/studio') return { back: '/me/profile' };
+  // Shop-Mobile: back, search, theme, coins and bell leave room for a short title only («فروشگاه کازمتیک» was cut to «فروشگاه...»).
+  if (path === '/shop') return { title: 'فروشگاه', back: '/me/profile' };
+  if (path === '/me/wardrobe' || path === '/me/studio') return { back: '/me/profile' };
   if (path === '/me/profile') return { back: '/more' };
   if (path === '/me/avatar') return { back: '/me/studio' };
   if (path.startsWith('/users/')) return { back: '/friends' };
@@ -100,6 +103,7 @@ export function Layout() {
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const onPhone = useSyncExternalStore(subscribePhone, () => matchMedia(phoneMq).matches, () => false);
   const route = useLinkRouting();
+  const notFound = useNotFoundShown();
   const title = usePageTitleText();
   const signedIn = !!me;
   const unread = useUnreadMessages(signedIn);
@@ -147,8 +151,8 @@ export function Layout() {
     { icon: 'message-circle', label: 'پیام‌ها', href: '/messages', active: inGroup('social', pathname), count: unread, 'data-tour': 'nav-messages' },
     { icon: 'menu', label: 'بیشتر', href: '/more', active: false, 'data-tour': 'nav-more' }
   ];
-  // Pages without a dock slot (games, progress, settings, shop …) light up «بیشتر», where they are listed.
-  dockItems[3]!.active = !dockItems.slice(0, 3).some((d) => d.active);
+  // Pages without a dock slot (games, progress, settings, shop …) light up «بیشتر», where they are listed; 404 and notifications light none.
+  dockItems[3]!.active = !notFound && pathname !== '/notifications' && !dockItems.slice(0, 3).some((d) => d.active);
 
   const page = status === 'error'
     ? <StateBlock kind="error" title="ارتباط با سرور برقرار نشد" text="وضعیت حساب شما دریافت نشد. اتصال را بررسی کنید."
@@ -175,7 +179,7 @@ export function Layout() {
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
   const header = (
     <SiteHeader logo={{ src: LOGO.src, srcDark: LOGO.srcDark }} nav={nav} themeToggle={themeToggle} guest={!signedIn} search={<HeaderSearch />}
-      quickPlay={pathname === '/' || pathname === '/games' || /^\/games\/[^/]+$/.test(pathname) ? false : { href: '/play' }} loginHref={loginHref}
+      quickPlay={!online || pathname === '/' || pathname === '/games' || /^\/games\/[^/]+$/.test(pathname) ? false : { href: '/play' }} loginHref={loginHref}
       {...(me ? { user: { initials, name: me.displayName, current: menuOpen || inGroup('progress', pathname) || pathname.startsWith('/me/') }, onAvatar: () => { setInboxOpen(false); setMenuOpen((o) => !o); }, menuOpen } : {})}
       messages={false} notifications={false}>
       {me && <InboxButton count={unread + notifications} open={inboxOpen} onToggle={() => { setMenuOpen(false); setInboxOpen((o) => !o); }} />}

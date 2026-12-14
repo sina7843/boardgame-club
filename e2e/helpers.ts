@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync } from 'node:fs';
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 /** Unique mobile per call within a run (per-mobile resend limits are real). */
 // Random, not clock-based: the clock form repeated every 16.7 minutes and across parallel runs, signing two players into one account.
@@ -111,4 +112,45 @@ export async function pickPlayers(page: Page, n: number): Promise<void> {
   await seg.or(page.getByLabel('تعداد بازیکن')).first().waitFor();
   if (await seg.count()) { await seg.getByRole('radio', { name: `${n.toLocaleString('fa-IR')} نفر`, exact: true }).click(); return; }
   await page.getByLabel('تعداد بازیکن').first().selectOption(String(n));
+}
+
+// ---------- Design-QA setup (e2e/qa-*.spec.ts, e2e/design-qa.spec.ts) ----------
+// Defaults are the dev stack (5173, database `boardgame`, container boardgame-dev-postgres-1). A second stack, e.g. the
+// QA stack of a worktree: BGV_QA_BASEURL=http://127.0.0.1:5174 BGV_QA_DB=boardgame_qa BGV_QA_PG_CONTAINER=<container>.
+export const QA_BASE = process.env.BGV_QA_BASEURL ?? 'http://127.0.0.1:5173';
+export const QA_HDR = { origin: QA_BASE };
+
+/** Dev/QA database only: runs one SQL statement through psql in the dev Postgres container; returns psql's -At output. */
+export function qaSql(sql: string): string {
+  return execFileSync('docker', ['exec', process.env.BGV_QA_PG_CONTAINER ?? 'boardgame-dev-postgres-1', 'psql', '-U', 'boardgame', '-d', process.env.BGV_QA_DB ?? 'boardgame',
+    '-v', 'ON_ERROR_STOP=1', '-At', '-c', sql], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+/** Rows touched by an UPDATE/INSERT run through qaSql. */
+export const qaRows = (out: string) => Number(/(?:UPDATE|INSERT \d+|DELETE) (\d+)/.exec(out)?.[1] ?? 0);
+
+export interface QaAccount { ctx: BrowserContext; page: Page; mobile: string; id: string }
+/** A signed-in account in its own context (own cookie) on the QA base URL. */
+export async function qaAccount(browser: Browser, name: string): Promise<QaAccount> {
+  const ctx = await browser.newContext({ locale: 'fa-IR', timezoneId: 'Asia/Tehran', baseURL: QA_BASE });
+  const page = await ctx.newPage();
+  const mobile = await signIn(page, name);
+  const me = await (await page.request.get('/api/me')).json() as { id?: string; user?: { id: string } };
+  return { ctx, page, mobile, id: (me.id ?? me.user?.id)! };
+}
+export const qaPost = (p: Page, url: string, data: unknown = {}) => p.request.post(url, { headers: QA_HDR, data });
+
+/**
+ * Keeps a live table alive until the capture run: waits until it runs (and, with `myTurn`, until the viewer's seat is
+ * the one to move, so bots have played), then moves its pending turn deadline a day ahead. The capture sets the real
+ * time left (design-qa `setTurnLeft`). Without this the running worker times the turn out and the table finishes.
+ */
+export async function parkTable(page: Page, id: string, opts: { myTurn?: boolean } = {}): Promise<void> {
+  for (let i = 0; i < 60; i++) {
+    const s = await (await page.request.get(`/api/tables/${id}`)).json() as { table: { status: string; mySeat: number | null }; game: { pendingSeats: number[] } | null };
+    if (s.table.status === 'active' && s.game && (!opts.myTurn || s.game.pendingSeats.includes(s.table.mySeat ?? -1))) {
+      if (qaRows(qaSql(`update scheduled_deadlines set due_at = now() + interval '1 day' where table_id = '${id}' and deadline_key = 'turn' and status = 'pending'`)) > 0) return;
+    }
+    await page.waitForTimeout(500);
+  }
+  throw new Error(`table ${id} never reached a parkable turn`);
 }

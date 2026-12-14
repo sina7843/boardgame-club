@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from 'react';
 import { GuestState } from '../shell/GuestState.tsx';
 import type { MyTableItem } from '@bg/contracts';
-import { Avatar, Badge, Button, Card, Clock, Icon, PageHead, Segmented, Skeleton, StateBlock } from '@bg/ui/bgv';
+import { Avatar, Badge, Button, Card, ChipGroup, Clock, Icon, PageHead, Progress, Skeleton, StateBlock, Tabs } from '@bg/ui/bgv';
+import { PageTabs } from '../shell/PageTabs.tsx';
 import { AvatarArt } from '../lib/bgv.tsx';
 import { useOnline } from '@bg/ui';
 import { useApi } from '../lib/api.ts';
@@ -122,13 +123,18 @@ function History({ items }: { items: MyTableItem[] }) {
   );
 }
 
-type Tab = 'running' | 'invites' | 'finished';
+type Tab = 'running' | 'finished';
+type Filter = 'all' | 'mine' | 'live' | 'open';
+const FILTERS: Record<Filter, (t: MyTableItem) => boolean> = {
+  all: () => true, mine: (t) => t.isMyTurn, live: (t) => t.pace === 'live' && t.status === 'active', open: (t) => t.status === 'open'
+};
 
 export function MyTablesPage() {
   usePageTitle('میزهای من');
   const { me, status } = useSession();
   const tables = useMyTables();
   const [tab, setTab] = useState<Tab>('running');
+  const [filter, setFilter] = useState<Filter>('all');
   const limits = useApi<{ limits: { turnTables: { free: number; premium: number } } }>('/plans');
   const sub = useApi<{ premium: boolean }>(me ? '/me/subscription' : null);
 
@@ -136,7 +142,7 @@ export function MyTablesPage() {
   const running = all.filter((t) => t.status !== 'finished' && t.status !== 'cancelled').sort(byUrgency);
   const finished = all.filter((t) => t.status === 'finished');
   const turns = running.filter((t) => t.isMyTurn).length;
-  const shown = tab === 'finished' ? finished : tab === 'invites' ? [] : running;
+  const shown = tab === 'finished' ? finished : running.filter(FILTERS[filter]);
 
   let body;
   if (status !== 'loading' && !me) {
@@ -145,11 +151,11 @@ export function MyTablesPage() {
     body = <StateBlock kind="error" title="میزهای شما دریافت نشد" text={tables.error.messageFa} action={<Button variant="primary" icon="refresh-cw" onClick={tables.reload}>تلاش دوباره</Button>} />;
   } else if (!tables.data) {
     body = <div style={{ padding: 20 }}><Skeleton lines={4} /></div>;
-  } else if (tab === 'invites') {
-    body = <StateBlock kind="empty" icon="users" title="دعوت تازه‌ای ندارید" text="دعوت دوستان به میز، به صورت کارت در گفت‌وگوی خصوصی و در اعلان‌ها می‌رسد." action={<Button href="/messages">باز کردن پیام‌ها</Button>} />;
   } else if (!shown.length) {
-    body = <StateBlock kind="empty" title={tab === 'finished' ? 'هنوز میز تمام‌شده‌ای ندارید' : 'میزی منتظر شما نیست'} text="میز بسازید یا به یک میز باز بپیوندید."
-      action={<Button href="/games">شروع بازی تازه</Button>} />;
+    body = filter !== 'all' && tab === 'running' && running.length
+      ? <StateBlock kind="empty" title="میزی با این فیلتر نیست" action={<Button onClick={() => setFilter('all')}>نمایش همه</Button>} />
+      : <StateBlock kind="empty" title={tab === 'finished' ? 'هنوز میز تمام‌شده‌ای ندارید' : 'میزی منتظر شما نیست'} text="میز بسازید یا به یک میز باز بپیوندید."
+        action={<Button href="/games">شروع بازی تازه</Button>} />;
   } else {
     body = (
       <>
@@ -157,7 +163,7 @@ export function MyTablesPage() {
         <ul className="hm-ul" aria-label="میزهای من">
           {shown.map((t, i) => (
             <Fragment key={t.id}>
-            {tab === 'running' && (i === 0 || shown[i - 1]!.isMyTurn !== t.isMyTurn) && (
+            {tab === 'running' && filter === 'all' && (i === 0 || shown[i - 1]!.isMyTurn !== t.isMyTurn) && (
               <li className="hm-group" role="presentation">{t.isMyTurn ? <>نوبت شما <Badge tone="you" size="sm">{faNum(turns)}</Badge></> : 'منتظر دیگران'}</li>
             )}
             <li key={t.id} className={`hm-myrow hm-myrow--players${t.isMyTurn ? ' is-mine' : ''}${isUrgent(t) ? ' is-urgent' : ''}`}>
@@ -177,17 +183,28 @@ export function MyTablesPage() {
     );
   }
 
+  // Turn-table quota from the server (/plans limits; free or premium by /me/subscription).
   const maxTurn = limits.data && sub.data ? (sub.data.premium ? limits.data.limits.turnTables.premium : limits.data.limits.turnTables.free) : undefined;
   const usedTurn = running.filter((t) => t.pace === 'turn' && !t.isTutorial).length;
+  const quota = me && maxTurn ? (
+    <Card className="hm-quota">
+      <Progress value={Math.min(1, usedTurn / maxTurn)} label="میزهای نوبتی" valueText={`${faNum(usedTurn)} از ${faNum(maxTurn)}`} />
+      {!sub.data?.premium && limits.data && <span className="hm-meta">با اشتراک پریمیوم تا {faNum(limits.data.limits.turnTables.premium)} میز</span>}
+    </Card>
+  ) : undefined;
+  const myTurns = running.filter(FILTERS.mine).length;
   return (
     <>
-      <PageHead title="میزهای من" />
-      <Segmented block label="وضعیت میزها" value={tab} onChange={(v) => setTab(v as Tab)}
-        options={[{ value: 'running', label: `در جریان ${faNum(running.length)}` }, { value: 'invites', label: 'دعوت‌ها' }, { value: 'finished', label: `تاریخچه ${faNum(finished.length)}` }]} />
-      {tab === 'running' && (
-        <div className="bgv-row" style={{ justifyContent: 'space-between' }}>
-          <span className="hm-meta">{maxTurn ? `${faNum(usedTurn)} از ${faNum(maxTurn)} میز نوبتی` : `${faNum(running.length)} میز`}</span>
-          <span className="hm-meta bgv-row" style={{ gap: 4 }}><Icon name="arrow-down" size="sm" />فوری‌ترین اول</span>
+      <PageTabs group="tables" />
+      <PageHead title="میزهای من" sub="میزهایی که کمترین وقت را دارند بالاترند؛ تاریخچهٔ بازی‌ها هم اینجاست." actions={quota} />
+      {me && (
+        <div className="hm-tabsbar">
+          <Tabs label="وضعیت میزها" value={tab} onChange={(v) => setTab(v as Tab)}
+            items={[{ value: 'running', label: 'در جریان', count: running.length }, { value: 'finished', label: 'تمام‌شده', count: finished.length }]} />
+          {tab === 'running' && running.length > 0 && (
+            <ChipGroup size="sm" label="فیلتر میزها" value={filter} onChange={(v) => setFilter(v as Filter)}
+              options={[{ value: 'all', label: 'همه' }, { value: 'mine', label: 'نوبت من', ...(myTurns ? { count: myTurns } : {}) }, { value: 'live', label: 'زنده' }, { value: 'open', label: 'در انتظار بازیکن' }]} />
+          )}
         </div>
       )}
       <Card flush>{body}</Card>

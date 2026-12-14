@@ -37,10 +37,11 @@ export function PlansPage() {
   if (plans.error) return <StateBlock kind="error" title="پلن‌ها دریافت نشد" action={<Button variant="primary" icon="refresh-cw" onClick={plans.reload}>تلاش دوباره</Button>} />;
   if (!plans.data) return <StateBlock kind="loading" title="در حال بارگذاری…" />;
   const s = status.data;
-  // The longest purchasable plan is the café's recommendation.
-  const featured = plans.data.items.filter((p) => p.purchasable).sort((a, b) => b.durationDays - a.durationDays)[0]?.id;
+  // Plans-Desktop: the longest plan (purchasable first) is the featured felt card with «به‌صرفه‌تر» and the one amber button.
+  const featured = [...plans.data.items].sort((a, b) => Number(b.purchasable) - Number(a.purchasable) || b.durationDays - a.durationDays)[0]?.id;
   // No plans listed = the store is closed (launch promo): show only my premium status.
   const store = plans.data.items.length > 0;
+  const items = plans.data.items;
   // The Cafe Bazaar app sells nothing for money; outside the launch promo the server says so instead of the promo note.
   const closedNote = (navigator.userAgent.includes('BGVBazaar/') && plans.data.checkout.reasonFa) || 'در دوران افتتاح سایت، هر بازیکن با ورود، پریمیوم رایگان هدیه می‌گیرد.';
   return (
@@ -50,8 +51,8 @@ export function PlansPage() {
       {store && plans.data.checkout.fixture && <Banner tone="warning" text="حالت آزمایشی: درگاه پرداخت آزمایشی است و پول واقعی جابه‌جا نمی‌شود." />}
       {store && !plans.data.checkout.available && <Banner tone="info" text={plans.data.checkout.reasonFa} />}
       {me && s && (
-        <Card aria-labelledby="mine-h" style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', ...(s.premium ? { outline: '2px solid var(--accent)' } : {}) }}>
-          <span className="ac-tile" style={{ inlineSize: 48, blockSize: 48, ...(s.premium ? { background: 'var(--accent)', color: 'var(--on-accent)' } : {}) }}><Icon name="crown" size="lg" /></span>
+        <Card aria-labelledby="mine-h" style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <span className="ac-tile" style={{ inlineSize: 48, blockSize: 48, ...(s.premium ? { background: 'var(--heading)', color: 'var(--surface)' } : {}) }}><Icon name="crown" size="lg" /></span>
           <div style={{ flex: '1 1 320px', display: 'grid', gap: 4, minInlineSize: 0 }}>
             <h2 id="mine-h" className="ac-h3" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>وضعیت من{s.premium && <Badge tone="premium" icon="crown">پریمیوم فعال</Badge>}</h2>
             {s.premium ? <p className="t-body-sm" style={{ margin: 0 }}>{s.premiumUntil ? `تا ${jalaliDate(s.premiumUntil)}` : ''}؛ پس از پایان، بازی‌های در جریان قطع نمی‌شوند.</p>
@@ -68,23 +69,23 @@ export function PlansPage() {
             <Card key={p.id} className={`ac-plan${top ? ' ac-plan--top' : ''}`} aria-labelledby={`plan-${p.id}`}>
               <div className="ac-between" style={{ flexWrap: 'wrap', gap: 8 }}>
                 <h2 id={`plan-${p.id}`} className="ac-h2">{p.titleFa}</h2>
-                <span className="bgv-row" style={{ gap: 6 }}>{top && <Badge tone="premium" icon="sparkles" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>پیشنهاد کافه</Badge>}<Badge>{faNum(p.durationDays)} روز</Badge></span>
+                <span className="bgv-row" style={{ gap: 6 }}>{top && items.some((o) => o.id !== p.id && o.priceAmount && p.priceAmount && p.priceAmount / p.durationDays < o.priceAmount / o.durationDays) && <Badge tone="success">به‌صرفه‌تر</Badge>}<Badge>{faNum(p.durationDays)} روز</Badge></span>
               </div>
               <p className="ac-plan__price">{p.priceAmount ? money(p.priceAmount, p.currency) : <small>قیمت تعیین نشده</small>}</p>
               <p className="t-body-sm ac-muted">{p.termsFa}</p>
               <ul className="ac-perks">{PERKS.map((k) => <li key={k}><i><Icon name="check" size="sm" /></i><span>{k}</span></li>)}</ul>
               <div style={{ marginBlockStart: 'auto', display: 'grid', gap: 8 }}>
-                {!me ? <Button variant="primary" block href="/login?next=/plans">برای خرید وارد شوید</Button>
-                  : <Button variant="primary" block loading={busy === p.id} disabled={!p.purchasable} onClick={() => buy(p.id)}>{s?.premium ? 'تمدید (از پایان دوره فعلی)' : 'خرید'}</Button>}
+                {!me ? <Button variant={top ? 'primary' : 'secondary'} block href="/login?next=/plans">برای خرید وارد شوید</Button>
+                  : <Button variant={top ? 'primary' : 'secondary'} block loading={busy === p.id} disabled={!p.purchasable} onClick={() => buy(p.id)}>{s?.premium ? 'تمدید (از پایان دوره فعلی)' : 'خرید'}</Button>}
                 {!p.purchasable && p.unavailableReasonFa && <span className="ac-plan__why ac-muted">{p.unavailableReasonFa}</span>}
               </div>
             </Card>
           );
         })}
       </div>
-      <section className="ac-stack" style={{ gap: 12 }} aria-labelledby="cmp-h">
-        <h2 id="cmp-h" className="ac-h2">رایگان و پریمیوم کنار هم</h2>
-        <Card flush className="ac-tablecard"><div className="bgv-scroll-x" tabIndex={0} role="region" aria-labelledby="cmp-h">
+      <Card flush className="ac-tablecard" aria-labelledby="cmp-h">
+        <div className="ac-sec__head"><h2 id="cmp-h" className="ac-h3">مقایسهٔ رایگان و پریمیوم</h2></div>
+        <div className="bgv-scroll-x" tabIndex={0} role="region" aria-labelledby="cmp-h">
           <table className="bgv-table ac-cmp">
             <thead><tr><th scope="col">امکان</th><th scope="col">رایگان</th><th scope="col" className="ac-cmp__hl">پریمیوم</th></tr></thead>
             <tbody>
@@ -95,8 +96,8 @@ export function PlansPage() {
               <tr><th scope="row">امتیاز مهارتی، اولویت صف و کمک حین بازی</th><td className="ac-muted">یکسان برای همه</td><td className="ac-cmp__hl ac-muted">یکسان برای همه</td></tr>
             </tbody>
           </table>
-        </div></Card>
-      </section>
+        </div>
+      </Card>
       <div className="ac-between">
         {store && me && <p className="t-body-sm" style={{ margin: 0 }}>سکه دارید؟ با سکه‌های بازی هم می‌توانید روز پریمیوم بگیرید: <Link to="/coins">کیف سکه</Link></p>}
         {store && <p className="ac-note"><Icon name="info" size="sm" />پرداخت از درگاه زرین‌پال؛ تأیید نهایی همیشه روی سرور انجام می‌شود.</p>}

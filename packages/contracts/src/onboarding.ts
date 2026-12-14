@@ -27,7 +27,7 @@ export interface OnboardingTour { key: string; kind: 'tour' | 'walkthrough'; tit
 
 export const ONBOARDING_TOURS: readonly OnboardingTour[] = [
   {
-    key: 'welcome', kind: 'tour', titleFa: 'آشنایی با باشگاه', summaryFa: 'گشتی کوتاه در بخش‌های اصلی سایت.',
+    key: 'welcome', kind: 'tour', titleFa: 'آشنایی با بردگیم‌ورس', summaryFa: 'گشتی کوتاه در بخش‌های اصلی سایت.',
     steps: [
       { key: 'games', target: 'nav-games', titleFa: 'بازی‌ها', bodyFa: 'همهٔ بازی‌ها با قانون، آموزش تعاملی و ساخت میز از همین‌جا.' },
       { key: 'tables', target: 'nav-tables', titleFa: 'میزها', bodyFa: 'به میز باز دیگران بپیوندید، با بازی سریع هم‌بازی هم‌سطح پیدا کنید یا در تورنمنت شرکت کنید.' },
